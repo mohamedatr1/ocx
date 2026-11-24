@@ -11,44 +11,49 @@ OCX installs alongside OpenCode. It does not modify or overwrite an existing `op
 ## From source
 
 ```sh
-git clone <your-ocx-fork> ocx
+git clone <your-ocx-repository> ocx
 cd ocx
-bun install --frozen-lockfile
-bun run build:ocx
+bun run upstream
+bun run build
 ```
 
 Output:
 
 ```text
-packages/cli/dist-ocx/ocx-<platform>-<arch>/bin/ocx[.exe]
+artifacts/ocx-<platform>-<arch>/bin/ocx[.exe]
 ```
 
-The release build matrix produced win32-x64/arm64, darwin-arm64/x64 and linux-x64/arm64 artifacts. Only Windows x64 was executed on the build host; the others require native CI runners.
+Build all six targets and package them:
+
+```sh
+bun run build --all
+bun run package
+```
+
+The standalone overlay project pins upstream OpenCode at `6f05140` and applies the OCX overlay and patch series. Only Windows x64 was executed on the build host; the other targets require native CI runners.
 
 Verify:
 
 ```sh
-./packages/cli/dist-ocx/ocx-windows-x64/bin/ocx.exe version --json
+./artifacts/ocx-windows-x64/bin/ocx.exe version --json
 ```
-
-The local build script uses `--skip-install` because the all-platform native dependency install can be large. Release CI must run the full build without that flag.
 
 ## From a release
 
 No public OCX download endpoint is configured in this build. The installers accept an explicit HTTPS base URL and verify the release manifest and SHA-256:
 
 ```sh
-./packaging/install.sh --base-url https://your-release-host/ocx --version 0.1.0
+./overlay/packaging/install.sh --base-url https://your-release-host/ocx --version 0.1.0
 ```
 
 ```powershell
-.\packaging\install.ps1 -BaseUrl https://your-release-host/ocx -Version 0.1.0
+.\overlay\packaging\install.ps1 -BaseUrl https://your-release-host/ocx -Version 0.1.0
 ```
 
 The release base must contain `<version>/release-manifest.json` and the artifact paths listed there. A release directory produced by `script/ocx-package.ts` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `update-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`. Set `OCX_RELEASE_BASE_URL` while packaging to generate a signed update manifest whose artifact URLs point at the release host. Verify a downloaded release directory and signed checksum file with:
 
 ```sh
-bun run script/ocx-verify-release.ts packages/cli/dist-ocx [public-key.pem]
+bun run overlay/script/ocx-verify-release.ts artifacts [public-key.pem]
 ```
 
 Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set; the local verification used a test Ed25519 key, and an official release key is still required before publishing. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
@@ -56,18 +61,18 @@ Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is s
 Local binary install:
 
 ```sh
-./packaging/install.sh --binary ./ocx
+./overlay/packaging/install.sh --binary ./artifacts/ocx-linux-x64/bin/ocx
 ```
 
 ```powershell
-.\packaging\install.ps1 -Binary .\ocx.exe
+.\overlay\packaging\install.ps1 -Binary .\artifacts\ocx-windows-x64\bin\ocx.exe
 ```
 
 ## Uninstall
 
 ```sh
-./packaging/uninstall.sh            # removes the executable, keeps user data
-./packaging/uninstall.sh --purge    # also removes OCX data/config/state/cache
+./overlay/packaging/uninstall.sh            # removes the executable, keeps user data
+./overlay/packaging/uninstall.sh --purge    # also removes OCX data/config/state/cache
 ```
 
 ```powershell
