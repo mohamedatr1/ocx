@@ -1,0 +1,72 @@
+# Releasing OCX
+
+OCX releases are built from this overlay repository, never from an edited `upstream/` checkout.
+
+## 1. Prepare the overlay tree
+
+```sh
+bun run upstream
+bun run apply
+bun install --cwd upstream --frozen-lockfile --os=* --cpu=* --libc=*
+bun run verify:separation
+```
+
+Run the OCX tests, CLI/TUI tests and lint from `upstream/` as described in `CONTRIBUTING.md`.
+
+## 2. Build the targets
+
+```sh
+bun run build --all
+```
+
+This produces `artifacts/ocx-<platform>-<arch>/` for win32-x64, win32-arm64, darwin-arm64, darwin-x64, linux-x64 and linux-arm64.
+
+Only the host artifact can be executed locally. Target-OS smoke tests belong in CI or on native runners.
+
+## 3. Package
+
+```sh
+bun run package
+```
+
+This creates `SHA256SUMS`, `release-manifest.json` and `sbom.cdx.json` in `artifacts/`.
+
+For a signed checksum file and update manifest:
+
+```sh
+export OCX_RELEASE_SIGNING_KEY=/secure/path/ocx-release.key
+export OCX_RELEASE_PUBLIC_KEY=/secure/path/ocx-release.pub
+export OCX_RELEASE_BASE_URL=https://your-release-host/ocx
+export OCX_RELEASE_CHANNEL=stable
+bun run package
+```
+
+The private key must never be committed or uploaded as an artifact. Back it up offline and rotate it only with a documented release note.
+
+## 4. Verify the packaged artifact
+
+```sh
+bun run overlay/script/ocx-verify-release.ts artifacts [artifacts/release-signing-key.pub]
+```
+
+Run the host binary:
+
+```sh
+artifacts/ocx-windows-x64/bin/ocx.exe version --json
+```
+
+Run the TUI smoke test on the host, then test `/voice` and `/ocx`.
+
+## 5. Publish
+
+1. Tag the commit: `git tag ocx-v0.1.0`.
+2. Push the commit and tag to your own repository.
+3. Publish `artifacts/` contents and the checksums/SBOM as release assets.
+4. Point the update manifest at the release host.
+5. Record the artifact hashes and known limitations in the release notes.
+
+The repository intentionally has no configured remote; add your own origin first.
+
+## Reproducibility
+
+Byte-for-byte reproducibility of the compiled Bun binary has not been verified. Publish and test the exact artifact that users download. Do not claim that a rebuild from the same commit will produce the same hash until that is demonstrated.

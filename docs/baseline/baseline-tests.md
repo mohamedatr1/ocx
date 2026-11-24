@@ -7,7 +7,7 @@ Environment at acquisition:
 | Host | Windows (win32 x64) |
 | Bun used | 1.4.4 (official release, checksum-verified) |
 | Node | v24.14.1 (not used for the baseline) |
-| Checkout | `F:\ocx`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`, tag `v2.4.1` |
+| Checkout | pinned upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`, tag `v2.4.1` |
 | Symlinks | Not materialized (Windows account lacks symlink privilege) |
 
 All commands were run with the checksum-verified Bun 1.4.4 binary, from the repository root unless noted.

@@ -75,7 +75,7 @@ jobs:
       - run: bun run upstream
       - run: bun run apply
       - run: bun install --cwd upstream --frozen-lockfile
-      - run: bun run verify:separation
+      - run: bun run check
       - run: bun run --cwd upstream lint
       - run: bun run --cwd upstream typecheck
 
