@@ -1,6 +1,6 @@
 # Security
 
-OCX is an independent fork of OpenCode. Security reports for OCX should go to the OCX repository, not to the upstream project.
+OCX is an independent overlay project built on a pinned OpenCode checkout. Security reports for OCX should go to the OCX repository, not to the upstream project.
 
 ## Report a vulnerability
 
