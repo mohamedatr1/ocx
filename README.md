@@ -2,6 +2,8 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release, and it does not require an OCX account, hosted service, or telemetry endpoint.
 
+> **Status: 0.1.0 engineering release.** The Windows x64 host artifact is built, installed and exercised. The other five targets are built but not executed on their native operating systems. There is no official signing key or public update channel. See `reports/standalone-validation.md` before treating this as production software.
+
 This repository is the **OCX-owned overlay**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and kept in `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
 This repository has **no remote configured**. Add your own origin before pushing:
@@ -21,6 +23,17 @@ People who download OCX own their installation and their data. See `OWNERSHIP.md
 - Config, index, memory, voice models, recordings and transcripts live in user-controlled directories.
 - Releases can be self-hosted and signed with your own key.
 - The source is complete and forkable; build instructions are in this repository.
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `overlay/` | OCX-owned services, CLI handlers, TUI commands, docs-adjacent scripts and packaging |
+| `patches/` | Numbered patches against the pinned upstream files |
+| `scripts/` | Upstream pin, overlay apply, build, package and repository checks |
+| `upstream/` | Generated pinned OpenCode checkout, ignored by Git |
+| `artifacts/` | Generated build output, ignored by Git |
+| `docs/`, `reports/` | User and audit documentation |
 
 ## Build
 
@@ -95,6 +108,13 @@ No official public update channel or release key is configured in this repositor
 - `docs/compatibility.md`
 - `reports/standalone-validation.md`
 - `reports/final-summary.md` (development-fork evidence)
+
+## Contributing, security and releases
+
+- `CONTRIBUTING.md` explains the overlay/patch workflow.
+- `SECURITY.md` explains private vulnerability reporting.
+- `CODE_OF_CONDUCT.md` applies to project spaces.
+- `RELEASING.md` covers target builds, signing keys, checksums and publication.
 
 ## License
 

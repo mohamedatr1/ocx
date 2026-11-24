@@ -16,8 +16,11 @@ const forbidden = [
 
 const problems: string[] = []
 for (const file of files) {
+  if (file === "scripts/verify-repo.ts") continue
   if (!text.has(path.extname(file).toLowerCase())) continue
-  const content = fs.readFileSync(path.join(root, file), "utf8")
+  const absolute = path.join(root, file)
+  if (!fs.existsSync(absolute)) continue
+  const content = fs.readFileSync(absolute, "utf8")
   for (const rule of forbidden) {
     if (rule.pattern.test(content)) problems.push(`${file}: ${rule.message}`)
   }

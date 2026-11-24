@@ -1,29 +1,19 @@
 ## Summary
 
-## Type
+## What changed
 
-- [ ] fix
-- [ ] feat
-- [ ] docs
-- [ ] refactor
-- [ ] test
-- [ ] chore
+- [ ] OCX-only code is in `overlay/`.
+- [ ] Any upstream file change has a numbered patch and an entry in `docs/upstream/local-patches.md`.
+- [ ] `bun run verify:repo` passes.
+- [ ] `bun run verify:separation` passes.
+- [ ] OCX tests and relevant CLI/TUI tests pass.
+- [ ] No secrets, personal paths, telemetry or hidden network calls were added.
+- [ ] Unverified platforms or capabilities are reported honestly.
 
 ## Verification
 
-- [ ] `bun run --cwd packages/ocx typecheck`
-- [ ] `bun run --cwd packages/ocx test`
-- [ ] `bun run --cwd packages/cli typecheck`
-- [ ] CLI contract test
-- [ ] Built and smoke-tested the binary
-- [ ] Security impact reviewed (secrets, paths, network, permissions)
-- [ ] No new dependency without a register entry and license check
+```text
+Commands run and results:
+```
 
-## Upstream impact
-
-- [ ] No upstream file changed
-- [ ] Upstream file changed and `docs/upstream/local-patches.md` updated
-
-## Evidence
-
-Paste exact commands and relevant output. Do not include secrets or private source.
+## Notes
