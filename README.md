@@ -100,6 +100,26 @@ Packaging scripts are in `overlay/script/` and `overlay/packaging/` and are copi
 
 No official public update channel or release key is configured in this repository. Use your own HTTPS host and signing key, or publish a signed channel under community governance.
 
+## Publish this repository
+
+The repository is ready to push; it has no remote configured intentionally.
+
+```sh
+git remote add origin https://github.com/<your-account>/<your-repository>.git
+git push -u origin main
+git push origin ocx-v0.1.0
+```
+
+Then create a GitHub release for `ocx-v0.1.0` and upload the contents of `artifacts/`:
+
+- six `ocx-<platform>-<arch>/` directories
+- `SHA256SUMS`
+- `release-manifest.json`
+- `sbom.cdx.json`
+- optional `SHA256SUMS.sig` and `release-signing-key.pub` when signed
+
+`artifacts/` and `upstream/` are ignored by Git and must not be committed.
+
 ## Documentation
 
 - `docs/quickstart.md`
