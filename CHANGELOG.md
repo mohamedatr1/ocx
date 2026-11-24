@@ -16,10 +16,11 @@ Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
 - Model recommendations from live model metadata and recorded benchmarks; dry-run by default with no automatic switching.
 - Evaluation lab with deterministic built-in tasks, isolated temporary workspaces and recorded metrics.
 - Local voice pipeline: WAV parsing/resampling, platform capture adapters, verified whisper.cpp model manifest/download, local transcription, code-aware suggestions, optional Piper output, audio cleanup.
+- TUI voice recording with explicit start/stop, microphone selection, arbitrary Whisper language code selection, persisted choices and editable transcript insertion.
 - Packaging: `build:ocx`, six cross-built target artifacts, SHA-256 sums, release and signed update manifests, CycloneDX SBOM, installers and uninstallers.
 - Security hardening from independent review: validated upstream repository URLs and `--options` termination, trusted user-only secret allowlists, channel/host/redirect enforcement and streamed size caps in the updater, WMI-safe encoded activation scripts, private temp/database/audio permissions, temporary-directory ownership checks, and pre-extraction archive link rejection.
 - Security overrides for `fast-uri`, `hono` and `@hono/node-server`; documented accepted zod/minimatch advisories.
-- Verified on Windows x64: real whisper.cpp voice download/transcription/microphone/Piper, live model list/benchmark, a real evaluation task, local HTTPS update stage/activation/rollback, signed update-manifest acceptance, 72 OCX tests and 37/37 root typecheck with the app symlink materialized.
+- Verified on Windows x64: real whisper.cpp voice download/transcription/microphone/Piper, TUI start/stop recording and microphone/language menu, live model list/benchmark, a real evaluation task, local HTTPS update stage/activation/rollback, signed update-manifest acceptance, 75 OCX tests and 37/37 root typecheck with the app symlink materialized.
 - Documentation set covering installation, CLI, configuration, voice, index, memory, security, verification, models, evaluation, compatibility, privacy and testing.
 
 ### Known limitations
@@ -27,7 +28,7 @@ Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
 - Voice accuracy depends on the model, microphone, dialect and domain; Arabic base-model errors were observed. No dialect is claimed as fully supported.
 - macOS/Linux builds are covered by CI definitions and cross-builds where available but were not executed on the build host.
 - No public update channel is configured; `ocx update` requires an explicit HTTPS manifest. Staging, Windows activation and rollback were verified locally.
-- TUI `/voice` provides a menu and direct subcommands, with an editable transcript preview inserted into the focused composer. Push-to-talk is not provided; recording uses a fixed duration. `/ocx` and command-family slash shortcuts expose the remaining OCX features, while update activation remains terminal-only.
+- TUI `/voice` provides start/stop recording, microphone and language selection, with an editable transcript preview inserted into the focused composer. The terminal one-shot `ocx voice dictate` still uses a fixed `--seconds` duration. `/ocx` and command-family slash shortcuts expose the remaining OCX features, while update activation remains terminal-only.
 - The upstream permission system is not a sandbox; only an explicitly verified backend is reported as isolation.
 
 ## Upstream history

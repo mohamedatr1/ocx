@@ -26,7 +26,8 @@ describe("OCX config", () => {
   })
 
   test("rejects invalid values with a clear error", () => {
-    expect(() => validateConfig({ voice: { language: "de" } }, "test")).toThrow(/voice\.language/)
+    expect(validateConfig({ voice: { language: "de" } }, "test").voice.language).toBe("de")
+    expect(() => validateConfig({ voice: { language: "not-a-language" } }, "test")).toThrow(/voice\.language/)
     expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
     expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
   })

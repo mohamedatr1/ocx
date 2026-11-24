@@ -53,7 +53,7 @@ Full hashes are in `packages/ocx/src/voice/models.ts` and the generated SBOM. Do
 
 ## Language support
 
-`--language` accepts `auto`, `ar`, `en`, `fr`. The multilingual models support all three, but accuracy varies. Arabic dialects are not claimed as fully supported; test with your own corpus. `auto` may misdetect short utterances.
+`--language` accepts `auto` or any two- or three-letter Whisper language code (`en`, `fr`, `ar`, `de`, `es`, `ja`, `zh`, ...). The multilingual models support many languages, but accuracy varies by model, dialect and domain. Arabic dialects are not claimed as fully supported; test with your own corpus. `auto` may misdetect short utterances.
 
 ## Privacy
 
@@ -68,8 +68,13 @@ Full hashes are in `packages/ocx/src/voice/models.ts` and the generated SBOM. Do
 The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other OCX features:
 
 ```text
-/voice                         menu for dictation, status, devices, models, setup, speech and cleanup
-/voice dictate 15 fr           record 15 seconds in French, then review and insert
+/voice                         menu: start/stop, microphone, language, status, models, setup, speech, cleanup
+/voice start                   start recording with the selected microphone and language
+/voice stop                    stop, transcribe locally, review and insert
+/voice cancel                  discard the current recording
+/voice mic                     choose one of the detected microphones
+/voice language de             set any two- or three-letter Whisper language code
+/voice language Spanish        common language names are mapped to codes
 /voice status
 /voice devices
 /voice setup base
@@ -80,7 +85,7 @@ The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other 
 /index /memory /security /verify /doctor /eval /model /config /upstream
 ```
 
-`/voice dictate` captures audio, transcribes locally, and opens an editable transcript preview. Confirming inserts the text into the focused composer; nothing is submitted. The insertion uses the renderer's focused editor and does not patch the TUI composer. Long commands run as child OCX processes so the TUI remains responsive. Update activation is intentionally blocked from `/ocx`; run `ocx update` from a terminal.
+`/voice start` begins recording with no fixed duration. Speak for as long as you need, then run `/voice stop`: the recording is transcribed locally and an editable transcript preview opens. Confirming inserts the text into the focused composer; nothing is submitted. `/voice` also opens a menu with the same actions, including microphone and language selection. The selected microphone and language persist in TUI plugin storage. Every two- or three-letter Whisper language code is accepted, plus `auto`; common language names are mapped to codes. The insertion uses the renderer's focused editor and does not patch the TUI composer. Update activation is intentionally blocked from `/ocx`; run `ocx update` from a terminal.
 
 ## Limitations
 
@@ -88,4 +93,4 @@ The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other 
 - Engine downloads are pinned for Windows x64 and Linux x64. macOS needs a user-provided engine in this release.
 - Microphone capture was exercised on Windows with a real input device (including cleanup); other OS capture paths require platform testing.
 - Piper playback requires an OS player (`ffplay`, `afplay`, `aplay`, or `paplay`). If none is found, the WAV is kept and the path is printed.
-- Recording uses a fixed `--seconds` duration. Push-to-talk start/stop is not implemented; use `/voice dictate` in the TUI to record for a fixed duration and edit the transcript preview before insertion.
+- The TUI uses explicit start/stop recording. The terminal one-shot `ocx voice dictate` still accepts `--seconds` for scripted use.

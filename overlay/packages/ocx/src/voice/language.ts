@@ -1,0 +1,63 @@
+const NAMES: Record<string, string> = {
+  arabic: "ar",
+  bengali: "bn",
+  bulgarian: "bg",
+  catalan: "ca",
+  chinese: "zh",
+  croatian: "hr",
+  czech: "cs",
+  danish: "da",
+  dutch: "nl",
+  english: "en",
+  estonian: "et",
+  finnish: "fi",
+  french: "fr",
+  german: "de",
+  greek: "el",
+  gujarati: "gu",
+  hebrew: "he",
+  hindi: "hi",
+  hungarian: "hu",
+  icelandic: "is",
+  indonesian: "id",
+  italian: "it",
+  japanese: "ja",
+  kannada: "kn",
+  korean: "ko",
+  latvian: "lv",
+  lithuanian: "lt",
+  malay: "ms",
+  malayalam: "ml",
+  marathi: "mr",
+  nepali: "ne",
+  norwegian: "no",
+  persian: "fa",
+  polish: "pl",
+  portuguese: "pt",
+  punjabi: "pa",
+  romanian: "ro",
+  russian: "ru",
+  serbian: "sr",
+  slovak: "sk",
+  slovenian: "sl",
+  spanish: "es",
+  swahili: "sw",
+  swedish: "sv",
+  tamil: "ta",
+  telugu: "te",
+  thai: "th",
+  turkish: "tr",
+  ukrainian: "uk",
+  urdu: "ur",
+  vietnamese: "vi",
+  welsh: "cy",
+}
+
+export function languageCode(value: string | undefined) {
+  const normalized = value?.trim().toLowerCase()
+  if (!normalized) return undefined
+  if (normalized === "auto") return "auto"
+  if (NAMES[normalized]) return NAMES[normalized]
+  if (/^[a-z]{2,3}$/.test(normalized)) return normalized
+  return undefined
+}

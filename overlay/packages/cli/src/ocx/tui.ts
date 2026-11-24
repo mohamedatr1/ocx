@@ -1,4 +1,11 @@
+import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
+import { loadConfig } from "@opencode/ocx/config"
+import { resolvePaths } from "@opencode/ocx/paths"
+import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
+import { languageCode } from "@opencode/ocx/voice/language"
+import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whisper"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
 
@@ -13,7 +20,6 @@ type VoiceStatus = {
   notes: string[]
 }
 
-type VoiceDevice = { name: string; id: string; platform: string }
 type VoiceModel = { id: string; installed: boolean; size: number; license: string; path: string }
 type VoiceResult = {
   text: string
@@ -134,178 +140,332 @@ function insertTranscript(editor: PromptEditor | null, transcript: string) {
   return true
 }
 
-async function voiceDictate(context: Plugin.Context, seconds: number, language: string) {
-  const editor = context.renderer.currentFocusedEditor
-  context.ui.toast.show({ message: `Recording ${seconds}s (${language}). Speak now.`, variant: "info", duration: 4000 })
-  const result = await runJson<VoiceResult>(
-    ["voice", "dictate", "--seconds", String(seconds), "--language", language, "--yes"],
-    (seconds + 180) * 1000,
-  )
-  const transcript = result.text?.trim()
-  if (!transcript) {
-    context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
-    return
+type VoicePreferences = { language: string; device: string }
+
+type ActiveVoiceRecording = {
+  readonly recording: ActiveRecording
+  readonly language: string
+  readonly editor: PromptEditor | null
+}
+
+function createVoice(context: Plugin.Context) {
+  const paths = resolvePaths()
+  const stored = context.storage.store<VoicePreferences>("voice", { initial: { language: "", device: "" } })
+  const preferences = stored[0]
+  const updatePreferences = stored[1]
+  let active: ActiveVoiceRecording | undefined
+
+  const microphone = () => preferences.device || "system default"
+
+  async function chooseMicrophone() {
+    const devices = await listDevices()
+    if (devices.length === 0) {
+      await show(context, "Microphones", "No audio devices were reported. Install ffmpeg (Windows/macOS) or alsa-utils (Linux).")
+      return
+    }
+    const selected = await context.ui.dialog.select({
+      title: "Choose microphone",
+      options: devices.map((device) => ({
+        title: device.name,
+        value: device.id,
+        description: device.platform,
+      })),
+      current: preferences.device || undefined,
+    })
+    if (selected === undefined) return
+    await updatePreferences((draft) => {
+      draft.device = selected
+    })
+    context.ui.toast.show({ message: `Microphone set to ${selected}.`, variant: "success" })
   }
-  const edited = await context.ui.dialog.prompt({
-    title: "Voice transcript",
-    description: "Review and edit the transcript, then press Enter to insert it into the prompt.",
-    value: transcript,
-  })
-  if (edited === undefined) return
-  if (!edited.trim()) return
-  if (!insertTranscript(editor, edited.trim())) {
-    await show(context, "Voice transcript", edited.trim())
-    context.ui.toast.show({ message: "No composer was focused; copy the transcript from the dialog.", variant: "warning" })
-    return
+
+  async function chooseLanguage(value?: string) {
+    const input =
+      value ??
+      (await context.ui.dialog.prompt({
+        title: "Language",
+        description: "Use a Whisper language code or name. Every Whisper language is accepted; auto detects it.",
+        placeholder: "en, fr, ar, es, de, auto",
+        value: preferences.language,
+      }))
+    if (input === undefined) return
+    const code = languageCode(input)
+    if (!code) {
+      context.ui.toast.show({ message: `Unknown language "${input}". Use a two- or three-letter Whisper code.`, variant: "warning" })
+      return
+    }
+    await updatePreferences((draft) => {
+      draft.language = code
+    })
+    context.ui.toast.show({ message: `Language set to ${code}.`, variant: "success" })
   }
-  context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
-  if (result.keptAudio) context.ui.toast.show({ message: `Audio retained at ${result.keptAudio}`, variant: "info" })
-}
 
-async function voiceStatus(context: Plugin.Context) {
-  const status = await runJson<VoiceStatus>(["voice", "status"])
-  const lines = [
-    `Engine: ${status.engine ? `${status.engine.path} (${status.engine.source})` : "not found"}`,
-    `Model: ${status.model ? `${status.model.id} (${status.model.path})` : "not installed"}`,
-    `Recorder: ${status.recorder.ffmpeg ?? status.recorder.arecord ?? status.recorder.parecord ?? "not found"}`,
-    `Ready: ${status.ready ? "yes" : "no"}`,
-    ...status.notes.map((note) => `- ${note}`),
-  ]
-  await show(context, "Voice status", lines.join("\n"))
-}
-
-async function voiceDevices(context: Plugin.Context) {
-  const devices = await runJson<VoiceDevice[]>(["voice", "devices"])
-  if (devices.length === 0) {
-    await show(context, "Microphones", "No audio devices were reported. Install ffmpeg (Windows/macOS) or alsa-utils (Linux).")
-    return
+  async function start() {
+    if (active) {
+      context.ui.toast.show({ message: "Already recording. Run /voice stop to transcribe.", variant: "warning" })
+      return
+    }
+    const config = (await loadConfig(paths)).config
+    const engine = resolveEngine(paths, config.voice.enginePath)
+    if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base" or configure voice.enginePath')
+    const model = resolveModel(paths, config.voice.modelPath)
+    if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
+    const output = audioTempFile(paths.tmp)
+    const recording = await startRecording({ output, device: preferences.device || undefined })
+    const language = languageCode(preferences.language) ?? languageCode(config.voice.language) ?? "auto"
+    active = { recording, language, editor: context.renderer.currentFocusedEditor }
+    context.ui.toast.show({
+      message: `Recording with ${microphone()} (${language}). Run /voice stop when finished.`,
+      variant: "info",
+      duration: 6000,
+    })
   }
-  await show(
-    context,
-    "Microphones",
-    devices.map((device) => `${device.id}\n  ${device.name} (${device.platform})`).join("\n\n"),
-  )
-}
 
-async function voiceModels(context: Plugin.Context) {
-  const models = await runJson<VoiceModel[]>(["voice", "models"])
-  await show(
-    context,
-    "Local speech models",
-    models.map((model) => `${model.id}: ${model.installed ? "installed" : "not installed"} · ${model.size} bytes · ${model.license}`).join("\n"),
-  )
-}
-
-async function voiceSetup(context: Plugin.Context, model: string) {
-  const confirmed = await context.ui.dialog.confirm({
-    title: "Voice setup",
-    message: `Download the pinned whisper.cpp engine and the ${model} model? This uses the network.`,
-  })
-  if (!confirmed) return
-  context.ui.toast.show({ message: `Downloading the voice engine and ${model} model. This can take several minutes.`, variant: "info", duration: 6000 })
-  const result = await runJson<{ model: string; path: string; engine: { path: string } | null; note?: string }>([
-    "voice",
-    "setup",
-    "--model",
-    model,
-    "--yes",
-  ])
-  await show(
-    context,
-    "Voice setup",
-    [
-      `Model: ${result.model}`,
-      `Model path: ${result.path}`,
-      `Engine: ${result.engine?.path ?? "not installed"}`,
-      ...(result.note ? [result.note] : []),
-    ].join("\n"),
-  )
-}
-
-async function voiceTranscribe(context: Plugin.Context, file: string | undefined, language: string) {
-  const editor = context.renderer.currentFocusedEditor
-  const filePath = file ?? (await context.ui.dialog.prompt({ title: "Transcribe audio", placeholder: "C:\\path\\to\\audio.wav" }))
-  if (!filePath) return
-  const result = await runJson<VoiceResult>(["voice", "transcribe", "--file", filePath, "--language", language])
-  const transcript = result.text?.trim()
-  if (!transcript) {
-    context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
-    return
+  async function stop() {
+    const current = active
+    if (!current) {
+      context.ui.toast.show({ message: "Not recording. Run /voice to start.", variant: "warning" })
+      return
+    }
+    active = undefined
+    context.ui.toast.show({ message: "Stopping and transcribing locally…", variant: "info", duration: 3000 })
+    try {
+      await current.recording.stop()
+      const config = (await loadConfig(paths)).config
+      const engine = resolveEngine(paths, config.voice.enginePath)
+      if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
+      const model = resolveModel(paths, config.voice.modelPath)
+      if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
+      const result = await transcribe({
+        paths,
+        audio: current.recording.file,
+        engine,
+        model,
+        language: current.language,
+        timeoutMs: config.voice.maxSeconds * 60_000,
+        threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
+      })
+      const transcript = result.text.trim()
+      if (!transcript) {
+        context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
+        return
+      }
+      const edited = await context.ui.dialog.prompt({
+        title: "Voice transcript",
+        description: `Language: ${current.language}. Review and edit, then press Enter to insert into the prompt.`,
+        value: transcript,
+      })
+      if (edited === undefined || !edited.trim()) return
+      if (!insertTranscript(current.editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
+        await show(context, "Voice transcript", edited.trim())
+        context.ui.toast.show({ message: "No composer was focused; copy the transcript from the dialog.", variant: "warning" })
+        return
+      }
+      context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
+    } finally {
+      fs.rmSync(current.recording.file, { force: true })
+    }
   }
-  const edited = await context.ui.dialog.prompt({
-    title: "Transcript",
-    description: "Review and edit, then press Enter to insert it into the prompt.",
-    value: transcript,
-  })
-  if (!edited?.trim()) return
-  if (!insertTranscript(editor, edited.trim())) await show(context, "Transcript", edited.trim())
-}
 
-async function voiceSpeak(context: Plugin.Context, text: string) {
-  const value = text || (await context.ui.dialog.prompt({ title: "Speak text", placeholder: "Text to speak" }))
-  if (!value) return
-  await runOcx(["voice", "speak", value, "--json"])
-  context.ui.toast.show({ message: "Speech finished.", variant: "success" })
-}
+  async function cancel() {
+    const current = active
+    if (!current) {
+      context.ui.toast.show({ message: "Not recording.", variant: "warning" })
+      return
+    }
+    active = undefined
+    try {
+      await current.recording.stop()
+    } catch {}
+    fs.rmSync(current.recording.file, { force: true })
+    context.ui.toast.show({ message: "Recording discarded.", variant: "info" })
+  }
 
-async function voiceClean(context: Plugin.Context) {
-  const confirmed = await context.ui.dialog.confirm({
-    title: "Clean voice files",
-    message: "Delete retained recordings and temporary voice files?",
-  })
-  if (!confirmed) return
-  await runOcx(["voice", "clean", "--yes", "--json"])
-  context.ui.toast.show({ message: "Voice files cleaned.", variant: "success" })
-}
+  async function status() {
+    const report = await runJson<VoiceStatus>(["voice", "status"])
+    await show(
+      context,
+      "Voice status",
+      [
+        `Selected microphone: ${microphone()}`,
+        `Selected language: ${preferences.language || "auto"}`,
+        `Engine: ${report.engine ? `${report.engine.path} (${report.engine.source})` : "not found"}`,
+        `Model: ${report.model ? `${report.model.id} (${report.model.path})` : "not installed"}`,
+        `Recorder: ${report.recorder.ffmpeg ?? report.recorder.arecord ?? report.recorder.parecord ?? "not found"}`,
+        `Ready: ${report.ready ? "yes" : "no"}`,
+        ...report.notes.map((note) => `- ${note}`),
+      ].join("\n"),
+    )
+  }
 
-async function handleVoice(context: Plugin.Context, input: string | undefined) {
-  const args = splitArgs(input ?? "")
-  const action = args[0]
-  if (!action) {
+  async function devices() {
+    const list = await listDevices()
+    if (list.length === 0) {
+      await show(context, "Microphones", "No audio devices were reported. Install ffmpeg (Windows/macOS) or alsa-utils (Linux).")
+      return
+    }
+    await show(context, "Microphones", list.map((device) => `${device.id}\n  ${device.name} (${device.platform})`).join("\n\n"))
+  }
+
+  async function models() {
+    const list = await runJson<VoiceModel[]>(["voice", "models"])
+    await show(
+      context,
+      "Local speech models",
+      list.map((model) => `${model.id}: ${model.installed ? "installed" : "not installed"} · ${model.size} bytes · ${model.license}`).join("\n"),
+    )
+  }
+
+  async function setup(model: string) {
+    const confirmed = await context.ui.dialog.confirm({
+      title: "Voice setup",
+      message: `Download the pinned whisper.cpp engine and the ${model} model? This uses the network.`,
+    })
+    if (!confirmed) return
+    context.ui.toast.show({ message: `Downloading the voice engine and ${model} model. This can take several minutes.`, variant: "info", duration: 6000 })
+    const result = await runJson<{ model: string; path: string; engine: { path: string } | null; note?: string }>([
+      "voice",
+      "setup",
+      "--model",
+      model,
+      "--yes",
+    ])
+    await show(
+      context,
+      "Voice setup",
+      [
+        `Model: ${result.model}`,
+        `Model path: ${result.path}`,
+        `Engine: ${result.engine?.path ?? "not installed"}`,
+        ...(result.note ? [result.note] : []),
+      ].join("\n"),
+    )
+  }
+
+  async function fileTranscription(file: string | undefined, language: string) {
+    const editor = context.renderer.currentFocusedEditor
+    const filePath = file ?? (await context.ui.dialog.prompt({ title: "Transcribe audio", placeholder: "C:\\path\\to\\audio.wav" }))
+    if (!filePath) return
+    const result = await runJson<VoiceResult>(["voice", "transcribe", "--file", filePath, "--language", language])
+    const transcript = result.text?.trim()
+    if (!transcript) {
+      context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
+      return
+    }
+    const edited = await context.ui.dialog.prompt({
+      title: "Transcript",
+      description: `Language: ${language}. Review and edit, then press Enter to insert into the prompt.`,
+      value: transcript,
+    })
+    if (!edited?.trim()) return
+    if (!insertTranscript(editor, edited.trim())) await show(context, "Transcript", edited.trim())
+  }
+
+  async function speak(text: string) {
+    const value = text || (await context.ui.dialog.prompt({ title: "Speak text", placeholder: "Text to speak" }))
+    if (!value) return
+    await runOcx(["voice", "speak", value, "--json"])
+    context.ui.toast.show({ message: "Speech finished.", variant: "success" })
+  }
+
+  async function clean() {
+    const confirmed = await context.ui.dialog.confirm({
+      title: "Clean voice files",
+      message: "Delete retained recordings and temporary voice files?",
+    })
+    if (!confirmed) return
+    await runOcx(["voice", "clean", "--yes", "--json"])
+    context.ui.toast.show({ message: "Voice files cleaned.", variant: "success" })
+  }
+
+  async function menu() {
     const selected = await context.ui.dialog.select({
       title: "Voice",
-      options: [
-        { title: "Dictate 10s · English", value: "dictate-en", description: "Record, transcribe, review, insert" },
-        { title: "Dictate 10s · French", value: "dictate-fr" },
-        { title: "Dictate 10s · Arabic", value: "dictate-ar" },
-        { title: "Voice status", value: "status" },
-        { title: "List microphones", value: "devices" },
-        { title: "List models", value: "models" },
-        { title: "Download engine and model", value: "setup" },
-        { title: "Speak text", value: "speak" },
-        { title: "Clean voice files", value: "clean" },
-      ],
+      options: active
+        ? [
+            { title: "Stop recording and transcribe", value: "stop", description: `Language: ${active.language}` },
+            { title: "Cancel recording", value: "cancel" },
+            { title: "Choose microphone", value: "mic", description: microphone() },
+            { title: "Choose language", value: "language", description: preferences.language || "auto" },
+            { title: "Voice status", value: "status" },
+            { title: "List microphones", value: "devices" },
+            { title: "List models", value: "models" },
+            { title: "Speak text", value: "speak" },
+            { title: "Clean voice files", value: "clean" },
+          ]
+        : [
+            { title: "Start recording", value: "start", description: `Microphone: ${microphone()} · Language: ${preferences.language || "auto"}` },
+            { title: "Choose microphone", value: "mic", description: microphone() },
+            { title: "Choose language", value: "language", description: preferences.language || "auto" },
+            { title: "Voice status", value: "status" },
+            { title: "List microphones", value: "devices" },
+            { title: "List models", value: "models" },
+            { title: "Download engine and model", value: "setup" },
+            { title: "Speak text", value: "speak" },
+            { title: "Clean voice files", value: "clean" },
+          ],
     })
     if (!selected) return
-    if (selected === "dictate-en") return voiceDictate(context, 10, "en")
-    if (selected === "dictate-fr") return voiceDictate(context, 10, "fr")
-    if (selected === "dictate-ar") return voiceDictate(context, 10, "ar")
-    if (selected === "status") return voiceStatus(context)
-    if (selected === "devices") return voiceDevices(context)
-    if (selected === "models") return voiceModels(context)
-    if (selected === "setup") return voiceSetup(context, "base")
-    if (selected === "speak") return voiceSpeak(context, "")
-    if (selected === "clean") return voiceClean(context)
-    return
+    if (selected === "start") return start()
+    if (selected === "stop") return stop()
+    if (selected === "cancel") return cancel()
+    if (selected === "mic") return chooseMicrophone()
+    if (selected === "language") return chooseLanguage()
+    if (selected === "status") return status()
+    if (selected === "devices") return devices()
+    if (selected === "models") return models()
+    if (selected === "setup") return setup("base")
+    if (selected === "speak") return speak("")
+    if (selected === "clean") return clean()
   }
-  const rest = args.slice(1)
-  if (action === "status") return voiceStatus(context)
-  if (action === "devices" || action === "device") return voiceDevices(context)
-  if (action === "models") return voiceModels(context)
-  if (action === "setup") return voiceSetup(context, rest[0] === "tiny" || rest[0] === "small" ? rest[0] : "base")
-  if (action === "clean") return voiceClean(context)
-  if (action === "speak") return voiceSpeak(context, rest.join(" "))
-  if (action === "transcribe") {
-    const language = rest.find((item) => ["auto", "ar", "en", "fr"].includes(item)) ?? "auto"
-    const file = rest.find((item) => !["auto", "ar", "en", "fr"].includes(item))
-    return voiceTranscribe(context, file, language)
+
+  async function route(input: string | undefined) {
+    const args = splitArgs(input ?? "")
+    const action = args[0]
+    const rest = args.slice(1)
+    if (!action) return menu()
+    if (action === "start" || action === "record" || action === "dictate") return start()
+    if (action === "stop" || action === "finish") return stop()
+    if (action === "cancel" || action === "discard") return cancel()
+    if (action === "mic" || action === "microphone") return chooseMicrophone()
+    if (action === "language" || action === "lang") return chooseLanguage(rest[0])
+    if (action === "status") return status()
+    if (action === "devices" || action === "device") return devices()
+    if (action === "models") return models()
+    if (action === "setup") return setup(rest[0] === "tiny" || rest[0] === "small" ? rest[0] : "base")
+    if (action === "speak") return speak(rest.join(" "))
+    if (action === "clean") return clean()
+    if (action === "transcribe") {
+      const language = languageCode(rest[0]) ?? languageCode(rest[1]) ?? preferences.language
+      const file = languageCode(rest[0]) ? rest[1] : rest[0]
+      return fileTranscription(file, language)
+    }
+    throw new Error(`Unknown /voice subcommand: ${action}. Try /voice for the menu.`)
   }
-  if (action === "dictate") {
-    const seconds = Number(rest.find((item) => /^\d+$/.test(item)) ?? 10)
-    const language = rest.find((item) => ["auto", "ar", "en", "fr"].includes(item)) ?? "en"
-    return voiceDictate(context, Math.max(1, Math.min(3600, Number.isFinite(seconds) ? seconds : 10)), language)
+
+  async function handle(input: string | undefined) {
+    try {
+      await route(input)
+    } catch (cause) {
+      context.ui.toast.show({
+        message: cause instanceof Error ? cause.message : String(cause),
+        variant: "error",
+        duration: 8000,
+      })
+    }
   }
-  throw new Error(`Unknown /voice subcommand: ${action}. Try /voice for the menu.`)
+
+  async function cleanup() {
+    const current = active
+    active = undefined
+    if (!current) return
+    try {
+      await current.recording.stop()
+    } catch {}
+    fs.rmSync(current.recording.file, { force: true })
+  }
+
+  return { handle, cleanup }
 }
 
 async function handleOcx(context: Plugin.Context, input: string | undefined) {
@@ -315,7 +475,7 @@ async function handleOcx(context: Plugin.Context, input: string | undefined) {
       context,
       "OCX commands",
       [
-        "/voice                         Voice dictation and setup",
+        "/voice                         Start/stop recording, choose microphone and language",
         "/ocx doctor                    Diagnose the installation",
         "/ocx index build|status|search Build or query the project index",
         "/ocx memory list|remember|search",
@@ -361,6 +521,7 @@ export const ocxTuiPlugins = [
   Plugin.define({
     id: "opencode.ocx",
     setup(context) {
+      const voice = createVoice(context)
       context.keymap.layer(() => ({
         mode: "global",
         commands: [
@@ -371,7 +532,7 @@ export const ocxTuiPlugins = [
             group: "OCX",
             palette: true,
             slash: { name: "voice", arguments: true },
-            run: (input) => handleVoice(context, input),
+            run: (input) => voice.handle(input),
           },
           {
             id: "ocx.command",
@@ -393,6 +554,7 @@ export const ocxTuiPlugins = [
           forward(context, "upstream", "OCX upstream", "Inspect the pinned upstream baseline"),
         ],
       }))
+      return () => voice.cleanup()
     },
   }),
 ]

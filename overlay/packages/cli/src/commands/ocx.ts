@@ -65,7 +65,10 @@ const Voice = Spec.make("voice", {
       params: {
         seconds: Flag.Int("seconds").pipe(Flag.withSchema(Schema.Int.check(Schema.isBetween({ minimum: 1, maximum: 3600 }))), Flag.withDefault(10)),
         device: Flag.String("device").pipe(Flag.withDescription("Platform-specific audio device id/name"), Flag.optional),
-        language: Flag.Literals("language", ["auto", "ar", "en", "fr"]).pipe(Flag.withDefault("auto")),
+        language: Flag.String("language").pipe(
+          Flag.withDescription("Whisper language code/name, or auto"),
+          Flag.withDefault("auto"),
+        ),
         model: Flag.String("model").pipe(Flag.withDescription("Installed model id"), Flag.optional),
         keepAudio: Flag.Boolean("keep-audio").pipe(Flag.withDescription("Retain the recording in the OCX voice directory"), Flag.withDefault(false)),
         json,
@@ -76,7 +79,10 @@ const Voice = Spec.make("voice", {
       description: "Transcribe an existing audio file locally (no microphone)",
       params: {
         file: Flag.String("file").pipe(Flag.withDescription("Audio file (WAV, or any format ffmpeg can read)"), Flag.optional),
-        language: Flag.Literals("language", ["auto", "ar", "en", "fr"]).pipe(Flag.withDefault("auto")),
+        language: Flag.String("language").pipe(
+          Flag.withDescription("Whisper language code/name, or auto"),
+          Flag.withDefault("auto"),
+        ),
         model: Flag.String("model").pipe(Flag.optional),
         json,
       },

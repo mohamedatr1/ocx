@@ -103,6 +103,76 @@ export async function record(options: RecordOptions) {
   return { file: options.output, seconds, recorder: recorder.kind }
 }
 
+export type ActiveRecording = {
+  readonly file: string
+  readonly recorder: string
+  readonly stop: () => Promise<void>
+}
+
+export async function startRecording(options: {
+  output: string
+  device?: string
+  recorder?: Recorder
+}): Promise<ActiveRecording> {
+  const recorder = options.recorder ?? detectRecorder()
+  if (!recorder) {
+    throw new OcxError(
+      "voice-recorder",
+      "no supported audio recorder found. Install ffmpeg (Windows/macOS) or alsa-utils/pipewire (Linux).",
+      3,
+    )
+  }
+  ensurePrivateTempDir(path.dirname(options.output))
+  const device =
+    recorder.kind === "ffmpeg" && process.platform === "win32" && !options.device
+      ? (await listDevices(recorder))[0]?.id
+      : options.device
+  if (recorder.kind === "ffmpeg" && process.platform === "win32" && !device) {
+    throw new OcxError("voice-device", 'no DirectShow audio device found; run "ocx voice devices"', 3)
+  }
+  const command = (() => {
+    if (recorder.kind === "ffmpeg" && process.platform === "win32") {
+      return ["-hide_banner", "-loglevel", "error", "-f", "dshow", "-i", `audio=${device}`, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
+    }
+    if (recorder.kind === "ffmpeg") {
+      return ["-hide_banner", "-loglevel", "error", "-f", "avfoundation", "-i", `:${device ?? "0"}`, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
+    }
+    if (recorder.kind === "arecord") {
+      return ["-D", device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", options.output]
+    }
+    return ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
+  })()
+  const child = Bun.spawn({
+    cmd: [recorder.path, ...command],
+    stdin: "pipe",
+    stdout: "ignore",
+    stderr: "pipe",
+  })
+  const stderr = new Response(child.stderr).text()
+  let stopped = false
+  const stop = async () => {
+    if (stopped) return
+    stopped = true
+    try {
+      if (recorder.kind === "ffmpeg") child.stdin.write("q")
+      else child.kill("SIGINT")
+    } catch {}
+    const code = await Promise.race([
+      child.exited,
+      Bun.sleep(5_000).then(() => {
+        child.kill()
+        return child.exited
+      }),
+    ])
+    const detail = await stderr
+    if (code !== 0 && code !== 130 && code !== 255) {
+      throw new OcxError("voice-record", `${recorder.kind} failed with code ${code}: ${detail.slice(0, 800)}`, 1)
+    }
+    chmodPrivate(options.output)
+  }
+  return { file: options.output, recorder: recorder.kind, stop }
+}
+
 export function audioTempFile(dir: string, extension = ".wav") {
   ensurePrivateTempDir(dir)
   return path.join(dir, `recording-${process.pid}-${crypto.randomBytes(8).toString("hex")}${extension}`)

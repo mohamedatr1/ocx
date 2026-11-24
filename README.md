@@ -77,10 +77,19 @@ Voice is local after setup:
 ```powershell
 ocx voice setup --model base --yes
 ocx voice status
-ocx voice dictate --seconds 10 --language en --yes
 ```
 
-Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux) and a local whisper.cpp engine/model.
+In the TUI:
+
+```text
+/voice                 start/stop, choose microphone, choose language, status and setup
+/voice start           begin recording with no fixed duration
+/voice stop            stop, transcribe locally, review and insert
+/voice mic             choose a detected microphone
+/voice language de     set any two- or three-letter Whisper code
+```
+
+`/voice start` records until `/voice stop`. Every Whisper language code is accepted, and the selected microphone and language persist across TUI restarts. Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux) and a local whisper.cpp engine/model.
 
 ## Upstream sync
 

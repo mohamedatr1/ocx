@@ -8,6 +8,7 @@ import { suggestCorrections } from "@opencode/ocx/voice/codeaware"
 import { installWhisperEngine } from "@opencode/ocx/voice/engine"
 import { downloadModel, installedModels, removeModel } from "@opencode/ocx/voice/models"
 import { speak } from "@opencode/ocx/voice/tts"
+import { languageCode } from "@opencode/ocx/voice/language"
 import { resolveEngine, resolveModel, transcribe, voiceStatus } from "@opencode/ocx/voice/whisper"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { color, confirm, errorLine, field, heading, line, printJson } from "@opencode/ocx/util/output"
@@ -16,6 +17,13 @@ import { openIndex } from "@opencode/ocx/index/store"
 import { resolveProject } from "@opencode/ocx/index/query"
 import { Ocx } from "../../ocx"
 import { ocxHandler, optional } from "./_run"
+
+function selectedLanguage(requested: string, configured: string) {
+  const value = requested === "auto" ? configured : requested
+  const code = languageCode(value)
+  if (!code) throw new OcxError("voice-language", `unsupported language "${requested}"; use a Whisper code such as en, fr, ar, es or de`, 2)
+  return code
+}
 
 export const setup = ocxHandler(Ocx.voice.commands.setup, async (input) => {
   const paths = resolvePaths()
@@ -131,7 +139,7 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
       audio,
       engine,
       model,
-      language: input.language === "auto" ? config.voice.language : input.language,
+      language: selectedLanguage(input.language, config.voice.language),
       timeoutMs: config.voice.maxSeconds * 60_000,
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
     })
@@ -173,7 +181,7 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     audio: file,
     engine,
     model,
-    language: input.language === "auto" ? config.voice.language : input.language,
+    language: selectedLanguage(input.language, config.voice.language),
     timeoutMs: config.voice.maxSeconds * 60_000,
   })
   const suggestions = await codeSuggestions(transcription.raw)

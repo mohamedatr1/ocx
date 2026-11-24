@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { OcxError } from "./util/errors.js"
+import { languageCode as code } from "./voice/language.js"
 import { ensureDir, readTextIfExists, writeFileAtomic } from "./util/fs.js"
 import { editJsonc, parseJsonc } from "./util/json.js"
 import type { OcxPaths } from "./paths.js"
@@ -8,7 +9,7 @@ import type { OcxPaths } from "./paths.js"
 export type VoiceConfig = {
   enginePath?: string
   modelPath?: string
-  language: "auto" | "ar" | "en" | "fr"
+  language: string
   keepAudio: boolean
   maxSeconds: number
   tts: {
@@ -153,10 +154,8 @@ function stringArray(value: unknown, file: string, key: string) {
 
 function language(value: unknown, file: string) {
   const parsed = string(value, file, "voice.language", "auto")
-  if (parsed !== "auto" && parsed !== "ar" && parsed !== "en" && parsed !== "fr") {
-    fail(file, "voice.language", 'one of "auto", "ar", "en", "fr"')
-  }
-  return parsed
+  if (!code(parsed)) fail(file, "voice.language", "a two- or three-letter Whisper language code, or auto")
+  return code(parsed) ?? "auto"
 }
 
 export function validateConfig(raw: unknown, file: string): OcxConfig {

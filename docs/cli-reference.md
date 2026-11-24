@@ -40,13 +40,13 @@ ocx voice status [--json]
 ocx voice devices [--json]
 ocx voice models [--json]
 ocx voice remove-model --id <id> [--yes] [--json]
-ocx voice dictate [--seconds 10] [--device <id>] [--language auto|ar|en|fr] [--model <id>] [--keep-audio] [--yes] [--json]
-ocx voice transcribe --file <audio> [--language ...] [--model <id>] [--json]
+ocx voice dictate [--seconds 10] [--device <id>] [--language <whisper-code>] [--model <id>] [--keep-audio] [--yes] [--json]
+ocx voice transcribe --file <audio> [--language <whisper-code>] [--model <id>] [--json]
 ocx voice speak [text...] [--file <path>] [--no-play] [--json]
 ocx voice clean [--yes] [--json]
 ```
 
-`setup` downloads a checksum-verified model from Hugging Face and, where a pinned release exists, the whisper.cpp engine, then records both paths. Set `voice.enginePath` or `OCX_WHISPER_BIN` to use an existing engine. `dictate` records, transcribes locally, shows a preview and suggestions, and never submits. In the TUI, `/voice` provides a menu and `/voice dictate 15 fr` inserts a reviewed transcript into the composer.
+`setup` downloads a checksum-verified model from Hugging Face and, where a pinned release exists, the whisper.cpp engine, then records both paths. Set `voice.enginePath` or `OCX_WHISPER_BIN` to use an existing engine. `dictate` records, transcribes locally, shows a preview and suggestions, and never submits. In the TUI, `/voice` provides start/stop recording, microphone and language selection, and inserts a reviewed transcript into the composer.
 
 ## Project index
 
