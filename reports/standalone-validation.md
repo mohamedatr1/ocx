@@ -4,7 +4,7 @@ This repository separates OCX from upstream OpenCode:
 
 - Upstream is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) in `upstream.lock`.
 - The repository has no remote; a downloader must add their own origin.
-- The host binary was built before the final tooling/docs commit; the binary code is the same and embeds `16648bc`.
+- The host binary was built from the final release commit and embeds `5efa957`.
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - No remote is configured in this repository. `upstream/` is an ignored generated checkout.
@@ -20,16 +20,16 @@ bun run package        # manifests, checksums, SBOM, signature when configured
 
 ## Artifacts
 
-Built from this repository's `16648bc` overlay tree with build commit `16648bc` and Bun 1.4.4.
+Built from this repository's `5efa957` overlay tree with build commit `5efa957` and Bun 1.4.4.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| win32-x64 | 252,143,104 | `cd80f38f1ef7fbca3644493b2a02aa80feb1c4ddb4b8bb556d91a3fa28c2f85d` |
-| win32-arm64 | 229,351,936 | `93110b5d07b632c4261c74e9427bed3c9633844a091cf7e1e133bf2d26082823` |
-| darwin-arm64 | 214,997,858 | `22637c3039e870a9e0a736319f87c6e8717f6333119fe28f31d2273078d004dc` |
-| darwin-x64 | 215,444,960 | `ff5bc6d82b46e5f82ddba3e9ba59d3c3765f648e0901dec14f7182b624dc0d1d` |
-| linux-x64 | 248,936,624 | `4ba888e540930d630c3e33f792648f8d02cc740e35e866c3c702875de6fd4b1b` |
-| linux-arm64 | 243,256,312 | `413f7e4310ccc12f464906732189fd1d0203ff53f38d02b145c5b446dc3ebe97` |
+| win32-x64 | 252,143,104 | `fd756a39413c666d47175f9433a344306eca9ee420aacbf8fd61248f232e4c99` |
+| win32-arm64 | 229,351,936 | `61cf0dfb622e95479aaaa2b490a087b992ff7716887c2131b7d72b4bb65746f6` |
+| darwin-arm64 | 214,997,858 | `0834699d081a9e50249d82d9b163723923e16149b7009fcca66a95c6ccc5774e` |
+| darwin-x64 | 215,444,960 | `c66a101a34d361120776f166f86d457c65e82d750af67211e0e855914bff48d1` |
+| linux-x64 | 248,936,624 | `06b0bfeee788cd5d42029e0823fe1ee0ca683b45706784561be3ae3fb4a5ee38` |
+| linux-arm64 | 243,256,312 | `9b83235e2c914bfa1465d1190d160c77d6ef4a1ab75a735b54d3aa9eb3b349c4` |
 
 `artifacts/` contains the six target directories plus `SHA256SUMS`, `release-manifest.json` and `sbom.cdx.json`. The unsigned package verification passed; no official signing key is configured.
 
@@ -37,12 +37,13 @@ A rebuild of the same host source and commit produced a different binary hash, s
 
 ## Host checks
 
-- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `16648bc`.
+- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `5efa957`.
 - TUI PTY smoke against the standalone artifact:
   - `/voice` appears in slash completion and opens the full voice menu;
   - `/voice status` runs the child command and displays its result;
   - `/ocx` appears in slash completion and opens its help.
-- `bun run verify:separation`: pass.
+- `bun run verify:separation` and `bun run verify:repo`: pass.
+- A fresh clone of this repository was built with `OCX_UPSTREAM_SOURCE` pointing at a local mirror; the clone contained no ignored OCX source and produced a working host binary.
 - `actionlint` on both workflows: pass.
 - Build and package completed with `bun install --frozen-lockfile --os=* --cpu=* --libc=*` so cross-target native optional dependencies are present.
 
