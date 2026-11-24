@@ -1,8 +1,8 @@
-upstream/
-node_modules/
-.cache/
-artifacts/
-dist/
-dist-node/
+/upstream/
+/node_modules/
+/.cache/
+/artifacts/
+/dist/
+/dist-node/
 *.log
 .DS_Store
