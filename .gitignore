@@ -1,0 +1,8 @@
+upstream/
+node_modules/
+.cache/
+artifacts/
+dist/
+dist-node/
+*.log
+.DS_Store

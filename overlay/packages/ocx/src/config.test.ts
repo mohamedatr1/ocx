@@ -1,0 +1,50 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterAll, describe, expect, test } from "bun:test"
+import { loadConfig, saveConfig, updateConfig, validateConfig } from "./config.js"
+import { resolvePaths } from "./paths.js"
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-config-"))
+const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
+
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
+
+describe("OCX config", () => {
+  test("returns defaults when the file is missing", async () => {
+    const loaded = await loadConfig(paths)
+    expect(loaded.exists).toBe(false)
+    expect(loaded.config.memory.enabled).toBe(false)
+    expect(loaded.config.voice.language).toBe("auto")
+  })
+
+  test("validates partial config and preserves defaults", () => {
+    const config = validateConfig({ memory: { enabled: true }, voice: { language: "ar" } }, "test")
+    expect(config.memory.enabled).toBe(true)
+    expect(config.voice.language).toBe("ar")
+    expect(config.index.maxFileBytes).toBeGreaterThan(0)
+  })
+
+  test("rejects invalid values with a clear error", () => {
+    expect(() => validateConfig({ voice: { language: "de" } }, "test")).toThrow(/voice\.language/)
+    expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
+    expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
+  })
+
+  test("saves, loads and updates JSONC while preserving comments", async () => {
+    fs.mkdirSync(paths.config, { recursive: true })
+    fs.writeFileSync(path.join(paths.config, "ocx.jsonc"), '{\n  // comment\n  "memory": { "enabled": true }\n}\n')
+    const loaded = await loadConfig(paths)
+    expect(loaded.config.memory.enabled).toBe(true)
+    await updateConfig(paths, (config) => ({ ...config, security: { ...config.security, profile: "conservative" } }))
+    const text = fs.readFileSync(path.join(paths.config, "ocx.jsonc"), "utf8")
+    expect(text).toContain("// comment")
+    expect((await loadConfig(paths)).config.security.profile).toBe("conservative")
+  })
+
+  test("writes a full config atomically", async () => {
+    const target = await saveConfig(paths, validateConfig({ memory: { enabled: true } }, "test"))
+    expect(fs.existsSync(target)).toBe(true)
+    expect(JSON.parse(fs.readFileSync(target, "utf8")).schemaVersion).toBe(1)
+  })
+})

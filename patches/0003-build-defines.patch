@@ -1,0 +1,56 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index d9f1df9..d6c88ae 100755
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -17,7 +17,9 @@ import { NativeArch } from "../../../script/native-arch"
+ import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
+ 
+ const dir = path.resolve(import.meta.dirname, "..")
+-const binary = "opencode"
++const ocxBuild = process.argv.includes("--ocx") || process.env.OCX_BUILD === "1"
++const binary = ocxBuild ? "ocx" : "opencode"
++const ocxManifest = ocxBuild ? (await Bun.file(path.resolve(dir, "../ocx/package.json")).json()) as { version: string } : undefined
+ const outdir = path.resolve(
+   dir,
+   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
+@@ -181,7 +183,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+     },
+   }
+   const target = targetName(item)
+-  const name = target.replace(binary, "cli")
++  const name = ocxBuild ? target : target.replace(binary, "cli")
+   const executablePath = await compileExecutable(item)
+   console.log(`building ${name}`)
+   const result = await Bun.build({
+@@ -222,10 +224,19 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+       windows: {},
+     },
+     define: {
+-      OPENCODE_VERSION: `'${Script.version}'`,
+-      OPENCODE_CLI_NAME: "'opencode'",
+-      OPENCODE_CHANNEL: `'${Script.channel}'`,
++      OPENCODE_VERSION: `'${ocxBuild ? pkg.version : Script.version}'`,
++      OPENCODE_CLI_NAME: JSON.stringify(binary),
++      OPENCODE_CHANNEL: `'${ocxBuild ? process.env.OPENCODE_CHANNEL ?? "latest" : Script.channel}'`,
+       OPENCODE_ARTIFACT: `'cli'`,
++      ...(ocxBuild
++        ? {
++            OCX_VERSION: JSON.stringify(ocxManifest?.version ?? "0.0.0"),
++            OCX_BUILD_COMMIT: JSON.stringify(process.env.OCX_BUILD_COMMIT ?? process.env.GITHUB_SHA ?? "local"),
++            OCX_UPSTREAM_VERSION: JSON.stringify(pkg.version),
++            OCX_UPDATE_ENDPOINT: JSON.stringify(process.env.OCX_UPDATE_ENDPOINT ?? ""),
++            OCX_BUILD: "true",
++          }
++        : {}),
+       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
+       OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
+       // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
+@@ -245,7 +256,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+     path.join(outdir, name, "package.json"),
+     JSON.stringify(
+       {
+-        name: `@opencode/${name}`,
++        name: ocxBuild ? "@ocx/cli" : `@opencode/${name}`,
+         version: Script.version,
+         license: "MIT",
+         repository: { type: "git", url: "git+https://github.com/anomalyco/opencode.git" },

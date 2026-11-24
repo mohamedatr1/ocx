@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "ocx-standalone",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.4",
+  "scripts": {
+    "upstream": "bun run scripts/upstream.ts",
+    "apply": "bun run scripts/apply.ts",
+    "verify:separation": "bun run scripts/verify-separation.ts",
+    "build": "bun run scripts/build.ts",
+    "package": "bun run scripts/build.ts --package",
+    "check": "bun run verify:separation"
+  }
+}

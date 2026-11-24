@@ -1,0 +1,106 @@
+name: ocx-release
+run-name: "OCX release ${{ inputs.version }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "OCX version (for example 0.1.0)"
+        required: true
+        type: string
+  push:
+    tags:
+      - "ocx-v*"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: build (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            target: win32-x64
+          - os: windows-11-arm
+            target: win32-arm64
+          - os: macos-14
+            target: darwin-arm64
+          - os: macos-15-intel
+            target: darwin-x64
+          - os: ubuntu-24.04
+            target: linux-x64
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    steps:
+      # Pin actions to immutable commit SHAs before publishing releases.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Build
+        env:
+          OCX_BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          bun run --cwd packages/cli build --ocx --single --skip-web-ui --outdir=dist-ocx
+      - name: Package artifacts
+        run: bun run script/ocx-package.ts --verify
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocx-${{ matrix.target }}
+          path: |
+            packages/cli/dist-ocx/ocx-${{ matrix.target }}/**
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install
+        run: bun install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages/cli/dist-ocx
+          merge-multiple: true
+      - name: Assemble manifests and checksums
+        env:
+          OCX_BUILD_COMMIT: ${{ github.sha }}
+          OCX_RELEASE_SIGNING_KEY: ${{ secrets.OCX_RELEASE_SIGNING_KEY }}
+          OCX_RELEASE_PUBLIC_KEY: ${{ secrets.OCX_RELEASE_PUBLIC_KEY }}
+          OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
+          OCX_RELEASE_CHANNEL: ${{ vars.OCX_RELEASE_CHANNEL }}
+        run: |
+          bun run script/ocx-package.ts
+          bun run script/ocx-verify-release.ts packages/cli/dist-ocx
+          mkdir -p release
+          cp -r packages/cli/dist-ocx/* release/
+          cat release/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocx-release-assets
+          path: release/**
+      - name: Summary
+        run: |
+          echo "Release artifacts, checksums, manifests and SBOM assembled."
+          echo "Signing runs only when OCX_RELEASE_SIGNING_KEY is configured; publishing is not configured in this workflow."
+          echo "Do not publish until an official signing identity and target-OS smoke tests are verified."

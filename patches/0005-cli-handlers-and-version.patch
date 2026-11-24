@@ -1,0 +1,145 @@
+diff --git a/packages/cli/src/commands/handlers/default.ts b/packages/cli/src/commands/handlers/default.ts
+index b0a6d50..7d3ec3d 100644
+--- a/packages/cli/src/commands/handlers/default.ts
++++ b/packages/cli/src/commands/handlers/default.ts
+@@ -11,6 +11,7 @@ import { Updater } from "../../services/updater"
+ import { UpdatePreflight } from "../../services/update-preflight"
+ import { Npm } from "@opencode/util/npm"
+ import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_HIGHLIGHTS, OPENCODE_VERSION } from "../../version"
++import { OCX_BUILD_ENABLED } from "@opencode/ocx/version"
+ import { Env } from "../../env"
+ import { Service } from "@opencode/client/effect/service"
+ import { OpenCode } from "@opencode/client/promise"
+@@ -107,6 +108,10 @@ export default Runtime.handler(Commands, (input) =>
+     const runFork = Effect.runForkWith(context)
+     const runPromise = Effect.runPromiseWith(context)
+     const service = server.service
++    const plugins =
++      OCX_BUILD_ENABLED || process.env.OCX_DEV === "1"
++        ? (yield* Effect.promise(() => import("../../ocx/tui"))).ocxTuiPlugins
++        : undefined
+     yield* run({
+       app: {
+         name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
+@@ -156,6 +161,7 @@ export default Runtime.handler(Commands, (input) =>
+       packages: {
+         prepare: (spec, install = true) => runPromise(install ? npm.add(spec) : npm.resolve(spec)),
+       },
++      plugins,
+       environment: requestedServer === undefined ? Env.session() : undefined,
+       terminalHandoff: () => preflight.finish(),
+       log: (level, message, tags) => {
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index e5a47e6..acba369 100755
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -8,6 +8,7 @@ import { Commands } from "./commands/commands"
+ import { Runtime } from "./framework/runtime"
+ import { Observability } from "@opencode/util/observability"
+ import { Updater } from "./services/updater"
++import { OCX_BUILD_ENABLED, OCX_VERSION } from "@opencode/ocx/version"
+ import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "./version"
+ import { LayerNode } from "@opencode/util/effect/layer-node"
+ import { Global } from "@opencode/util/global"
+@@ -109,6 +110,91 @@ const Handlers = Runtime.handlers(Commands, {
+     unset: () => import("./commands/handlers/service/unset"),
+   },
+   serve: () => import("./commands/handlers/serve"),
++  doctor: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.doctor })),
++  version: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.version })),
++  update: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.update })),
++  native: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.native })),
++  upstream: {
++    status: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.upstreamStatusHandler })),
++    check: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.upstreamCheckHandler })),
++    changelog: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.upstreamChangelogHandler })),
++  },
++  voice: {
++    setup: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.setup })),
++    status: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.status })),
++    devices: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.devices })),
++    models: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.models })),
++    "remove-model": () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.removeModelHandler })),
++    dictate: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.dictate })),
++    transcribe: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.transcribeHandler })),
++    speak: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.speakHandler })),
++    clean: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.clean })),
++  },
++  index: {
++    build: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.build })),
++    update: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.update })),
++    status: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.status })),
++    search: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.search })),
++    symbol: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.symbol })),
++    dependencies: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.dependencyHandler })),
++    impact: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.impactHandler })),
++    explain: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.explainHandler })),
++    clean: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.clean })),
++    watch: () => import("./commands/handlers/ocx/index").then((module) => ({ default: module.watch })),
++  },
++  memory: {
++    remember: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.rememberHandler })),
++    list: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.list })),
++    search: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.search })),
++    show: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.showHandler })),
++    edit: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.edit })),
++    delete: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.deleteHandler })),
++    export: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.exportHandler })),
++    import: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.importHandler })),
++    stats: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.stats })),
++    clean: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.clean })),
++    enable: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.enable })),
++    disable: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.disable })),
++  },
++  security: {
++    secrets: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.secrets })),
++    deps: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.deps })),
++    status: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.status })),
++    audit: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.audit })),
++    logs: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.logs })),
++    report: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.report })),
++    sandbox: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.sandbox })),
++    server: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.server })),
++    profile: {
++      show: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.profileShow })),
++      install: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.profileInstall })),
++      uninstall: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.profileUninstall })),
++      status: () => import("./commands/handlers/ocx/security").then((module) => ({ default: module.profileStatus })),
++    },
++  },
++  verify: () => import("./commands/handlers/ocx/verify").then((module) => ({ default: module.verify })),
++  model: {
++    list: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.list })),
++    recommend: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.recommend })),
++    profiles: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.profiles })),
++    benchmark: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.benchmark })),
++    config: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.config })),
++  },
++  eval: {
++    list: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.list })),
++    inspect: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.inspect })),
++    run: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.run })),
++    compare: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.compare })),
++    report: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.report })),
++    clean: () => import("./commands/handlers/ocx/eval").then((module) => ({ default: module.clean })),
++  },
++  config: {
++    show: () => import("./commands/handlers/ocx/config").then((module) => ({ default: module.show })),
++    get: () => import("./commands/handlers/ocx/config").then((module) => ({ default: module.get })),
++    set: () => import("./commands/handlers/ocx/config").then((module) => ({ default: module.set })),
++    init: () => import("./commands/handlers/ocx/config").then((module) => ({ default: module.init })),
++    reset: () => import("./commands/handlers/ocx/config").then((module) => ({ default: module.reset })),
++  },
+ })
+ 
+ Effect.gen(function* () {
+@@ -140,7 +226,8 @@ Effect.gen(function* () {
+     local: OPENCODE_LOCAL,
+     args: loggedArgs,
+   })
+-  return yield* Runtime.run(Commands, Handlers, { version: OPENCODE_VERSION })
++  const cliVersion = OCX_BUILD_ENABLED ? `${OCX_VERSION} (OpenCode ${OPENCODE_VERSION})` : OPENCODE_VERSION
++  return yield* Runtime.run(Commands, Handlers, { version: cliVersion })
+ }).pipe(
+   Effect.catchCause((cause) =>
+     Effect.logError("cli process failed", {

@@ -1,0 +1,96 @@
+name: ocx-ci
+run-name: "OCX CI"
+
+on:
+  push:
+    paths:
+      - "packages/ocx/**"
+      - "packages/cli/**"
+      - "script/ocx-*"
+      - "packaging/**"
+      - "docs/**"
+      - ".github/workflows/ocx-ci.yml"
+      - "upstream.lock"
+  pull_request:
+    paths:
+      - "packages/ocx/**"
+      - "packages/cli/**"
+      - "script/ocx-*"
+      - "packaging/**"
+      - "docs/**"
+      - ".github/workflows/ocx-ci.yml"
+      - "upstream.lock"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      # Pin actions to immutable commit SHAs before publishing releases.
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install
+        run: bun install --frozen-lockfile
+      - name: Typecheck OCX services
+        run: bun run --cwd packages/ocx typecheck
+      - name: Test OCX services
+        run: bun run --cwd packages/ocx test
+      - name: Typecheck CLI
+        run: bun run --cwd packages/cli typecheck
+      - name: CLI contract tests
+        run: bun run --cwd packages/cli test test/ocx-contract.test.ts
+      - name: Build OCX (host target)
+        run: bun run build:ocx
+      - name: Smoke test
+        run: |
+          bin=$(find packages/cli/dist-ocx -type f \( -name ocx -o -name ocx.exe \) | head -n 1)
+          "$bin" version --json
+          "$bin" doctor --json > /dev/null
+          "$bin" security secrets --json > /dev/null || true
+
+  checks:
+    name: lint and full typecheck
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run typecheck
+
+  security:
+    name: security inventory
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Secret scan
+        run: bun --tsconfig-override packages/cli/tsconfig.json script/ocx-dev.ts security secrets --json > secret-findings.json || true
+      - name: Dependency inventory
+        run: bun --tsconfig-override packages/cli/tsconfig.json script/ocx-dev.ts security deps --json > dependency-inventory.json || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocx-security-evidence
+          path: |
+            secret-findings.json
+            dependency-inventory.json

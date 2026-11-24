@@ -1,0 +1,152 @@
+# CLI reference
+
+Running `ocx` with no arguments launches the original OpenCode terminal experience. Native OpenCode commands keep their behavior except for the documented `update` name collision.
+
+In the TUI, `/voice` opens the local voice menu and accepts direct subcommands such as `/voice dictate 15 fr`. `/ocx` runs any OCX command and shows its output; `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` are shortcuts for the corresponding command families.
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Findings, failed checks, or a failed doctor/security gate |
+| 2 | Usage, configuration, validation, or refused confirmation |
+| 3 | Unavailable or not applicable (no index, no model, no update channel, no backend) |
+| 130 | Interrupted |
+
+`--json` output follows the same exit codes. Skipped or unverified checks are never treated as passing.
+
+## Identity and diagnostics
+
+```text
+ocx version [--json]
+ocx doctor [--full] [--json]
+ocx update [--check] [--stage] [--rollback] [--yes] [--json]
+ocx upstream status|check|changelog [--json]
+ocx native <args...>
+```
+
+- `version` prints OCX version, upstream version, build, platform and runtime. `ocx --version` prints `0.1.0 (OpenCode 2.4.1)`; the native `opencode` build keeps its upstream version output.
+- `doctor --full` adds database integrity and deeper checks.
+- `update` requires an explicit HTTPS manifest configured by the build (`OCX_UPDATE_ENDPOINT`) or `update.endpoint`; no channel is configured in this build. `--check` verifies the manifest/signature and reports the platform artifact.
+- `upstream` reads `upstream.lock`; `check` queries the remote read-only and never merges.
+- `native` forwards arguments unchanged to the native OpenCode command surface.
+
+## Voice
+
+```text
+ocx voice setup [--model tiny|base|small] [--engine <path>] [--yes] [--json]
+ocx voice status [--json]
+ocx voice devices [--json]
+ocx voice models [--json]
+ocx voice remove-model --id <id> [--yes] [--json]
+ocx voice dictate [--seconds 10] [--device <id>] [--language auto|ar|en|fr] [--model <id>] [--keep-audio] [--yes] [--json]
+ocx voice transcribe --file <audio> [--language ...] [--model <id>] [--json]
+ocx voice speak [text...] [--file <path>] [--no-play] [--json]
+ocx voice clean [--yes] [--json]
+```
+
+`setup` downloads a checksum-verified model from Hugging Face and, where a pinned release exists, the whisper.cpp engine, then records both paths. Set `voice.enginePath` or `OCX_WHISPER_BIN` to use an existing engine. `dictate` records, transcribes locally, shows a preview and suggestions, and never submits. In the TUI, `/voice` provides a menu and `/voice dictate 15 fr` inserts a reviewed transcript into the composer.
+
+## Project index
+
+```text
+ocx index build [--json]
+ocx index update [--json]
+ocx index status [--json]
+ocx index search <query...> [--limit 20] [--json]
+ocx index symbol <name> [--limit 20] [--json]
+ocx index dependencies <path> [--json]
+ocx index impact <path> [--json]
+ocx index explain <path> [--json]
+ocx index clean [--all] [--yes] [--json]
+ocx index watch [--interval 2000] [--json]
+```
+
+`impact` labels direct importers as confirmed and lexical references/tests as inferred, and prints limitations. `watch` polls until interrupted.
+
+## Project memory
+
+```text
+ocx memory enable|disable [--json]
+ocx memory remember <content...> [--title <title>] [--category <category>] [--file <path>]... [--commit <sha>] [--verification unverified|verified|disputed] [--json]
+ocx memory list [--category <category>] [--limit 50] [--json]
+ocx memory search <query...> [--category <category>] [--json]
+ocx memory show <id> [--json]
+ocx memory edit <id> [--title ...] [--content ...] [--category ...] [--verification ...] [--json]
+ocx memory delete <id> [--yes] [--json]
+ocx memory export [--file <path>] [--json]
+ocx memory import <file> [--yes] [--json]
+ocx memory stats [--json]
+ocx memory clean --expired [--yes] [--json]
+```
+
+Categories: architecture, convention, constraint, bug, defect, dependency, deployment, testing, fact, discovery, other.
+
+## Security
+
+```text
+ocx security secrets [path...] [--staged] [--changed] [--all] [--json]
+ocx security deps [--online] [--json]
+ocx security status [--json]
+ocx security audit [--online] [--live] [--json]
+ocx security logs [--limit 50] [--clear --yes] [--json]
+ocx security report [--file <path>] [--online] [--json]
+ocx security sandbox [--verify] [--json]
+ocx security server [--live] [--json]
+ocx security profile show|status|install|uninstall [--yes] [--json]
+```
+
+- `secrets` never prints values. Exit 1 on findings.
+- `deps` is offline by default; `--online` sends package names/versions to OSV.
+- `audit` exits 1 for high/critical findings.
+- `sandbox` reports `verified`, `unavailable`, `misconfigured`, or `not-requested`. Detection is not proof.
+- `server` flags non-loopback listeners/unauthenticated exposure; `--live` inspects listening TCP sockets.
+- `profile install` edits the global OpenCode config with a backup; `uninstall` removes only exact OCX-owned rules.
+
+## Verification
+
+```text
+ocx verify [--changed|--staged] [--security] [--format default|json|markdown] [--report <file>] [--fix] [--dry-run] [--timeout <ms>] [--yes]
+```
+
+Non-interactive use requires `--yes`. `--dry-run` prints the plan without executing. `--fix` runs only detected fix scripts, bounded by config, and never commits/pushes.
+
+## Models
+
+```text
+ocx model list [--json]
+ocx model recommend [--task <category>] [--limit 5] [--json]
+ocx model profiles [--json]
+ocx model benchmark [--model provider/model]... [--runs 3] [--timeout <ms>] [--json]
+ocx model config [--json]
+```
+
+Recommendations use live model metadata and recorded measurements. Costs are labelled estimates. Automatic switching is off by default.
+
+## Evaluation
+
+```text
+ocx eval list [--json]
+ocx eval inspect <task> [--json]
+ocx eval run --model <provider/model> [--task <id>]... [--keep] [--timeout <ms>] [--json]
+ocx eval compare [--json]
+ocx eval report [--file <path>] [--json]
+ocx eval clean [--yes] [--json]
+```
+
+`eval run` requires an explicit model and writes results to the OCX data directory. Tasks run in temporary isolated workspaces; token/cost metrics are `null` when the provider output does not contain them.
+
+## Configuration
+
+```text
+ocx config show [--json]
+ocx config get <key> [--json]
+ocx config set <key> <json-value> [--json]
+ocx config init [--json]
+ocx config reset [--yes] [--json]
+```
+
+## Native commands
+
+All upstream commands remain: `upgrade`, `uninstall`, `acp`, `api`, `debug`, `auth`, `login`, `mcp`, `plugin`, `models`, `stats`, `mini`, `run`, `session`, `service`, `reload`, `machine`, `pair`, `serve`. The native `update` alias is available only through `ocx native` because OCX owns `ocx update`.

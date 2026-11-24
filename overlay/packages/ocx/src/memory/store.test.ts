@@ -1,0 +1,101 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterAll, describe, expect, test } from "bun:test"
+import { resolvePaths } from "../paths.js"
+import {
+  cleanMemories,
+  deleteMemory,
+  editMemory,
+  exportMemories,
+  importMemories,
+  listMemories,
+  memoryProject,
+  memoryStats,
+  openMemory,
+  remember,
+  searchMemories,
+  show,
+} from "./store.js"
+
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-memory-"))
+const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config"), OCX_TMP_DIR: path.join(root, "tmp") }, root)
+const opened = openMemory(paths)
+const project = await memoryProject(opened.db, root)
+
+afterAll(() => {
+  opened.db.close()
+  fs.rmSync(root, { recursive: true, force: true })
+})
+
+describe("project memory", () => {
+  test("stores and retrieves a memory with provenance", () => {
+    const record = remember(opened.db, project.id, {
+      category: "architecture",
+      title: "Use SQLite",
+      content: "The project stores derived data in SQLite.",
+      files: ["src/db.ts"],
+      verification: "verified",
+      confidence: 0.9,
+    })
+    expect(record.id.startsWith("mem_")).toBe(true)
+    expect(show(opened.db, project.id, record.id).title).toBe("Use SQLite")
+    expect(listMemories(opened.db, project.id)).toHaveLength(1)
+  })
+
+  test("searches within the project and filters by category", () => {
+    remember(opened.db, project.id, { category: "testing", title: "Run bun test", content: "Tests run from the package directory." })
+    const hits = searchMemories(opened.db, project.id, "SQLite")
+    expect(hits.some((hit) => hit.title === "Use SQLite")).toBe(true)
+    expect(listMemories(opened.db, project.id, { category: "testing" })).toHaveLength(1)
+  })
+
+  test("rejects secret-like content", () => {
+    expect(() =>
+      remember(opened.db, project.id, {
+        category: "other",
+        title: "leak",
+        content: "token = 'ghp_" + "c".repeat(36) + "'",
+      }),
+    ).toThrow(/secret/)
+  })
+
+  test("edits and deletes scoped records", () => {
+    const record = listMemories(opened.db, project.id)[0]
+    if (!record) throw new Error("expected a record")
+    const edited = editMemory(opened.db, project.id, record.id, { title: "Renamed", verification: "disputed" })
+    expect(edited.title).toBe("Renamed")
+    expect(edited.verification).toBe("disputed")
+    deleteMemory(opened.db, project.id, record.id)
+    expect(listMemories(opened.db, project.id).some((item) => item.id === record.id)).toBe(false)
+  })
+
+  test("does not read another project's record", () => {
+    const other = "proj_other"
+    opened.db.run("INSERT INTO projects (id, root, created_at, updated_at) VALUES (?, ?, ?, ?)", [other, path.join(root, "other"), Date.now(), Date.now()])
+    const record = remember(opened.db, project.id, { category: "fact", title: "private", content: "only for this project" })
+    expect(() => show(opened.db, other, record.id)).toThrow(/not found/)
+    expect(searchMemories(opened.db, other, "private")).toHaveLength(0)
+  })
+
+  test("exports and imports without overwriting duplicates", () => {
+    const payload = exportMemories(opened.db, project.id)
+    const result = importMemories(opened.db, project.id, payload)
+    expect(result.skipped).toBeGreaterThan(0)
+    const countBefore = listMemories(opened.db, project.id).length
+    const fresh = { ...payload, memories: [{ category: "fact", title: "fresh", content: "imported record", verification: "unverified" }] }
+    expect(importMemories(opened.db, project.id, fresh).imported).toBe(1)
+    expect(listMemories(opened.db, project.id).length).toBe(countBefore + 1)
+  })
+
+  test("cleans expired records and reports stats", () => {
+    remember(opened.db, project.id, {
+      category: "fact",
+      title: "expired",
+      content: "old",
+      expiresAt: Date.now() - 1000,
+    })
+    expect(memoryStats(opened.db, project.id).expired).toBeGreaterThanOrEqual(1)
+    expect(cleanMemories(opened.db, project.id, { expired: true })).toBeGreaterThanOrEqual(1)
+  })
+})

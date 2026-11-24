@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security report
+    url: https://github.com/your-org/ocx/security/advisories/new
+    about: Report vulnerabilities privately. Do not open a public issue with exploit details.
+  - name: Upstream OpenCode
+    url: https://github.com/anomalyco/opencode
+    about: OCX is independent. Upstream issues are not OCX issues.

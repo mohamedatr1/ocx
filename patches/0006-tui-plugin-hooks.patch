@@ -1,0 +1,72 @@
+diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+index 1abda2c..2031de0 100644
+--- a/packages/tui/src/app.tsx
++++ b/packages/tui/src/app.tsx
+@@ -99,6 +99,7 @@ import { Config, ConfigProvider, useConfig } from "./config"
+ import { newSessionLocation } from "./config/new-session-location"
+ import { UpdateNotificationProvider, useUpdateNotification, type UpdateSource } from "./context/update-notification"
+ import { PluginProvider, usePlugin, type PackageSource } from "./plugin/context"
++import type { Plugin } from "@opencode/plugin/tui"
+ import { localPluginDirectories } from "./plugin/discovery"
+ import { PluginRoute, Slot } from "./plugin/render"
+ import { CommandPaletteDialog } from "./component/command-palette"
+@@ -202,6 +203,7 @@ export type TuiInput = {
+   config: Config.Interface
+   updater?: UpdateSource
+   packages: PackageSource
++  plugins?: readonly Plugin.Definition[]
+   environment?: Readonly<Record<string, string>>
+   terminalHandoff?: () => Promise<
+     | {
+@@ -438,6 +440,7 @@ export const run = Effect.fn("Tui.run")(function* (input: TuiInput) {
+                                                                               <PluginProvider
+                                                                                 packages={input.packages}
+                                                                                 directories={pluginDirectories}
++                                                                                builtins={input.plugins}
+                                                                               >
+                                                                                 <App />
+                                                                               </PluginProvider>
+diff --git a/packages/tui/src/plugin/context.tsx b/packages/tui/src/plugin/context.tsx
+index 610d093..dcf4fd0 100644
+--- a/packages/tui/src/plugin/context.tsx
++++ b/packages/tui/src/plugin/context.tsx
+@@ -85,7 +85,9 @@ type Trace = <T>(stage: string, tags: LogTags, task: () => Promise<T>) => Promis
+ 
+ const PluginContext = createContext<Value>()
+ 
+-export function PluginProvider(props: ParentProps<{ packages: PackageSource; directories: string[] }>) {
++export function PluginProvider(
++  props: ParentProps<{ packages: PackageSource; directories: string[]; builtins?: readonly Plugin.Definition[] }>,
++) {
+   const host = usePluginHost()
+   const log = useLog({ component: "plugin" })
+   const config = useConfig()
+@@ -310,7 +312,7 @@ export function PluginProvider(props: ParentProps<{ packages: PackageSource; dir
+ 
+     // Resolve: fold entries into one desired generation. A source that fails
+     // to import keeps its running previous version and only reports failure.
+-    const { builtins } = await import("./builtins")
++    const builtins = [...(await import("./builtins")).builtins, ...(props.builtins ?? [])]
+     const desired = new Map<string, Desired>()
+     for (const plugin of builtins)
+       desired.set(plugin.id, { plugin, source: "builtin", version: "builtin", enabled: true })
+diff --git a/packages/tui/test/fixture/app.ts b/packages/tui/test/fixture/app.ts
+index f8dd14b..0e1a664 100644
+--- a/packages/tui/test/fixture/app.ts
++++ b/packages/tui/test/fixture/app.ts
+@@ -14,6 +14,7 @@ export async function createAppFixture(
+     state?: string
+     config?: Config.Info
+     args?: TuiInput["args"]
++    plugins?: TuiInput["plugins"]
+     fetch?: FetchHandler
+     // A renderer whose owner already set up its terminal, such as the simulation renderer.
+     setup?: TestRendererSetup
+@@ -57,6 +58,7 @@ export async function createAppFixture(
+         },
+       },
+       packages: { prepare: async () => ({ directory: "" }) },
++      plugins: input.plugins,
+       terminalHandoff: async () => ({ renderer: setup.renderer, mode: "dark", complete: ready.resolve }),
+       args: input.args ?? {},
+       log: () => {},

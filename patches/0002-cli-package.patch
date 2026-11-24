@@ -1,0 +1,13 @@
+diff --git a/packages/cli/package.json b/packages/cli/package.json
+index 077be39..cd15462 100644
+--- a/packages/cli/package.json
++++ b/packages/cli/package.json
+@@ -31,6 +31,8 @@
+     "@clack/prompts": "1.0.0-alpha.1",
+     "@effect/platform-node": "catalog:",
+     "@opencode/client": "workspace:*",
++    "@opencode/core": "workspace:*",
++    "@opencode/ocx": "workspace:*",
+     "@opencode/plugin": "workspace:*",
+     "@opencode/pty": "0.6.0",
+     "@opencode/schema": "workspace:*",

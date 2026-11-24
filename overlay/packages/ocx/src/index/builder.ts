@@ -1,0 +1,290 @@
+import fs from "node:fs"
+import path from "node:path"
+import type { Database } from "bun:sqlite"
+import type { OcxConfig } from "../config.js"
+import { sha256, toPosix } from "../util/fs.js"
+import { changedFiles, isGitRepo, listFiles, topLevel } from "../util/git.js"
+import { createIgnore, isBinaryExtension, isSensitivePath } from "./ignore.js"
+import { ensureProject, projectKey } from "./store.js"
+import { detectLanguage, extractFile, resolveImport } from "./symbols.js"
+
+export type BuildOptions = {
+  readonly root: string
+  readonly db: Database
+  readonly config: OcxConfig
+  readonly full?: boolean
+}
+
+export type BuildStats = {
+  readonly root: string
+  readonly projectId: string
+  readonly files: number
+  readonly indexed: number
+  readonly skipped: number
+  readonly removed: number
+  readonly renamed: number
+  readonly symbols: number
+  readonly durationMs: number
+  readonly git: boolean
+}
+
+type FileRow = { id: number; path: string; size: number; mtime_ms: number; hash: string }
+
+export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
+  const started = performance.now()
+  const root = path.resolve(options.root)
+  const gitRoot = await topLevel(root)
+  const projectRoot = gitRoot ? path.resolve(gitRoot) : root
+  const git = await isGitRepo(projectRoot)
+  const project = ensureProject(options.db, projectRoot)
+  const ignore = createIgnore(projectRoot, options.config.index.exclude)
+  const candidates = git ? await listFiles(projectRoot) : walk(projectRoot, ignore, options.config.index.maxFiles)
+  const capped = candidates.slice(0, options.config.index.maxFiles)
+
+  const existing = new Map<string, FileRow>()
+  for (const row of options.db.query("SELECT id, path, size, mtime_ms, hash FROM files WHERE project_id = ?").all(project.id) as FileRow[]) {
+    existing.set(row.path, row)
+  }
+
+  const seen = new Set<string>()
+  let indexed = 0
+  let skipped = 0
+  let symbols = 0
+  const parsed: { file: string; content: string; language: string; size: number; mtime: number; hash: string }[] = []
+
+  const read = (file: string) => {
+    const absolute = path.join(projectRoot, file)
+    try {
+      const stat = fs.lstatSync(absolute)
+      if (!stat.isFile() || stat.isSymbolicLink()) {
+        skipped++
+        return undefined
+      }
+      if (stat.size > options.config.index.maxFileBytes) {
+        skipped++
+        return undefined
+      }
+      const buffer = fs.readFileSync(absolute)
+      if (buffer.subarray(0, Math.min(buffer.length, 8_192)).includes(0)) {
+        skipped++
+        return undefined
+      }
+      return { stat, content: buffer.toString("utf8") }
+    } catch {
+      skipped++
+      return undefined
+    }
+  }
+
+  for (const file of capped) {
+    const normalized = toPosix(file)
+    if (seen.has(normalized)) continue
+    if (isSensitivePath(normalized) || isBinaryExtension(normalized)) {
+      skipped++
+      continue
+    }
+    if (ignore.ignores(normalized)) {
+      skipped++
+      continue
+    }
+    if (!detectLanguage(normalized)) {
+      skipped++
+      continue
+    }
+    seen.add(normalized)
+    const previous = existing.get(normalized)
+    const absolute = path.join(projectRoot, normalized)
+    let stat: fs.Stats
+    try {
+      stat = fs.statSync(absolute)
+    } catch {
+      skipped++
+      continue
+    }
+    if (!options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) continue
+    const content = read(normalized)
+    if (!content) continue
+    const hash = sha256(content.content)
+    if (!options.full && previous && previous.hash === hash) {
+      options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])
+      continue
+    }
+    parsed.push({
+      file: normalized,
+      content: content.content,
+      language: detectLanguage(normalized) ?? "unknown",
+      size: content.stat.size,
+      mtime: Math.floor(content.stat.mtimeMs),
+      hash,
+    })
+  }
+
+  // Reuse rows for renames: a new path with the same content hash as a removed path.
+  const removed = [...existing.keys()].filter((file) => !seen.has(file))
+  const removedByHash = new Map<string, string>()
+  for (const file of removed) {
+    const row = existing.get(file)
+    if (row) removedByHash.set(row.hash, file)
+  }
+  let renamed = 0
+
+  const transaction = options.db.transaction(() => {
+    if (options.full) {
+      options.db.run("DELETE FROM file_fts WHERE project_id = ?", [project.id])
+      options.db.run("DELETE FROM symbol_fts WHERE project_id = ?", [project.id])
+      options.db.run("DELETE FROM files WHERE project_id = ?", [project.id])
+      existing.clear()
+    } else {
+      for (const file of removed) {
+        const row = existing.get(file)
+        if (!row) continue
+        const replacement = parsed.find((item) => item.hash === row.hash)
+        if (replacement) {
+          options.db.run("UPDATE files SET path = ?, mtime_ms = ?, indexed_at = ? WHERE id = ?", [
+            replacement.file,
+            replacement.mtime,
+            Date.now(),
+            row.id,
+          ])
+          options.db.run("UPDATE file_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
+          options.db.run("UPDATE symbol_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
+          parsed.splice(parsed.indexOf(replacement), 1)
+          renamed++
+          continue
+        }
+        options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, file])
+        options.db.run("DELETE FROM files WHERE id = ?", [row.id])
+      }
+    }
+
+    const allFiles = new Set([...existing.keys(), ...seen])
+    for (const item of parsed) {
+      const previous = existing.get(item.file)
+      const fileId = previous
+        ? previous.id
+        : (options.db
+            .query("INSERT INTO files (project_id, path, language, size, mtime_ms, hash, indexed_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id")
+            .get(project.id, item.file, item.language, item.size, item.mtime, item.hash, Date.now()) as { id: number }).id
+      if (previous) {
+        options.db.run("UPDATE files SET language = ?, size = ?, mtime_ms = ?, hash = ?, indexed_at = ? WHERE id = ?", [
+          item.language,
+          item.size,
+          item.mtime,
+          item.hash,
+          Date.now(),
+          previous.id,
+        ])
+        options.db.run("DELETE FROM symbols WHERE file_id = ?", [previous.id])
+        options.db.run("DELETE FROM imports WHERE from_file_id = ?", [previous.id])
+        options.db.run("DELETE FROM refs WHERE from_file_id = ?", [previous.id])
+      }
+      options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
+      options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
+      const extracted = extractFile(item.file, item.content)
+      for (const symbol of extracted.symbols) {
+        options.db.run(
+          "INSERT INTO symbols (project_id, file_id, name, kind, line, exported, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          [project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence],
+        )
+        options.db.run("INSERT INTO symbol_fts (project_id, name, kind, path) VALUES (?, ?, ?, ?)", [
+          project.id,
+          symbol.name,
+          symbol.kind,
+          item.file,
+        ])
+      }
+      for (const imported of extracted.imports) {
+        options.db.run(
+          "INSERT INTO imports (project_id, from_file_id, specifier, resolved_path, line, kind) VALUES (?, ?, ?, ?, ?, ?)",
+          [project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind],
+        )
+      }
+      const content = item.content.length > 262_144 ? item.content.slice(0, 262_144) : item.content
+      options.db.run("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)", [project.id, item.file, content])
+      indexed++
+      symbols += extracted.symbols.length
+    }
+
+    // Resolve references for changed files after all symbols for this project are known.
+    const known = new Set(
+      (options.db.query("SELECT DISTINCT name FROM symbols WHERE project_id = ?").all(project.id) as { name: string }[]).map((row) => row.name),
+    )
+    for (const item of parsed) {
+      const row = options.db.query("SELECT id FROM files WHERE project_id = ? AND path = ?").get(project.id, item.file) as { id: number } | null
+      if (!row) continue
+      const extracted = extractFile(item.file, item.content)
+      options.db.run("DELETE FROM refs WHERE from_file_id = ?", [row.id])
+      for (const [name, token] of extracted.tokens) {
+        if (!known.has(name)) continue
+        options.db.run("INSERT INTO refs (project_id, from_file_id, symbol_name, line, hits) VALUES (?, ?, ?, ?, ?)", [
+          project.id,
+          row.id,
+          name,
+          token.firstLine,
+          token.count,
+        ])
+      }
+    }
+
+    const fileCount = options.db.query("SELECT COUNT(*) AS count FROM files WHERE project_id = ?").get(project.id) as { count: number }
+    const symbolCount = options.db.query("SELECT COUNT(*) AS count FROM symbols WHERE project_id = ?").get(project.id) as { count: number }
+    options.db.run(
+      `INSERT INTO index_meta (project_id, built_at, duration_ms, file_count, symbol_count) VALUES (?, ?, ?, ?, ?)
+       ON CONFLICT(project_id) DO UPDATE SET built_at = excluded.built_at, duration_ms = excluded.duration_ms, file_count = excluded.file_count, symbol_count = excluded.symbol_count`,
+      [project.id, Date.now(), Math.round(performance.now() - started), fileCount.count, symbolCount.count],
+    )
+  })
+  transaction()
+
+  return {
+    root: project.root,
+    projectId: project.id,
+    files: seen.size,
+    indexed,
+    skipped,
+    removed: removed.length - renamed,
+    renamed,
+    symbols,
+    durationMs: Math.round(performance.now() - started),
+    git,
+  }
+}
+
+export async function changedSince(db: Database, root: string) {
+  const project = projectKey(root)
+  const rows = db.query("SELECT path FROM files WHERE project_id = ?").all(project) as { path: string }[]
+  return new Set(rows.map((row) => row.path))
+}
+
+export async function gitChanged(root: string, staged = false) {
+  return changedFiles(root, staged)
+}
+
+function walk(root: string, ignore: ReturnType<typeof createIgnore>, maxFiles: number) {
+  const result: string[] = []
+  const stack = [root]
+  while (stack.length > 0 && result.length < maxFiles * 2) {
+    const directory = stack.pop()
+    if (!directory) break
+    let entries: fs.Dirent[]
+    try {
+      entries = fs.readdirSync(directory, { withFileTypes: true })
+    } catch {
+      continue
+    }
+    for (const entry of entries) {
+      const absolute = path.join(directory, entry.name)
+      const relative = toPosix(path.relative(root, absolute))
+      if (entry.isSymbolicLink()) continue
+      if (entry.isDirectory()) {
+        if (ignore.ignores(relative, true)) continue
+        stack.push(absolute)
+        continue
+      }
+      if (!entry.isFile() || ignore.ignores(relative)) continue
+      result.push(relative)
+      if (result.length >= maxFiles * 2) break
+    }
+  }
+  return result
+}

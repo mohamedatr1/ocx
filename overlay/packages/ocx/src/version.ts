@@ -1,0 +1,19 @@
+declare const OCX_VERSION: string | undefined
+declare const OCX_BUILD_COMMIT: string | undefined
+declare const OCX_UPSTREAM_VERSION: string | undefined
+declare const OCX_UPDATE_ENDPOINT: string | undefined
+declare const OCX_BUILD: boolean | undefined
+
+const version = typeof OCX_VERSION === "string" ? OCX_VERSION : "0.1.0-dev"
+const build = typeof OCX_BUILD_COMMIT === "string" ? OCX_BUILD_COMMIT : "local"
+const upstream = typeof OCX_UPSTREAM_VERSION === "string" ? OCX_UPSTREAM_VERSION : "2.4.1"
+const updateEndpoint = typeof OCX_UPDATE_ENDPOINT === "string" ? OCX_UPDATE_ENDPOINT : ""
+const ocxBuild = typeof OCX_BUILD === "boolean" ? OCX_BUILD : false
+
+export {
+  version as OCX_VERSION,
+  build as OCX_BUILD_COMMIT,
+  upstream as OCX_UPSTREAM_VERSION,
+  updateEndpoint as OCX_UPDATE_ENDPOINT,
+  ocxBuild as OCX_BUILD_ENABLED,
+}
