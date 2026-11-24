@@ -22,6 +22,9 @@ describe("OCX TUI commands", () => {
         },
       },
       renderer: { currentFocusedEditor: null },
+      storage: {
+        store: () => [{ language: "", device: "" }, async () => {}],
+      },
     } as unknown as Plugin.Context
 
     ocxTuiPlugins[0]!.setup(context)
