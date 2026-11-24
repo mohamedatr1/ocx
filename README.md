@@ -33,6 +33,13 @@ bun run build
 
 The resulting host binary is under `artifacts/ocx-<platform>-<arch>/bin/ocx[.exe]`.
 
+Build all six targets and package them:
+
+```powershell
+bun run build --all
+bun run package
+```
+
 ## Run
 
 ```powershell
@@ -78,7 +85,8 @@ No official public update channel or release key is configured in this repositor
 - `docs/voice.md`
 - `docs/security.md`
 - `docs/compatibility.md`
-- `reports/final-summary.md`
+- `reports/standalone-validation.md`
+- `reports/final-summary.md` (development-fork evidence)
 
 ## License
 

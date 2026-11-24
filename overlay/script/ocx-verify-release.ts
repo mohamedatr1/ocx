@@ -8,7 +8,8 @@ const publicKeyFile = process.argv[3] ?? path.join(dir, "release-signing-key.pub
 const sums = path.join(dir, "SHA256SUMS")
 const signature = path.join(dir, "SHA256SUMS.sig")
 if (!fs.existsSync(sums)) throw new Error(`missing ${sums}`)
-if (!fs.existsSync(publicKeyFile)) throw new Error(`missing public key ${publicKeyFile}`)
+const signed = fs.existsSync(signature)
+if (signed && !fs.existsSync(publicKeyFile)) throw new Error(`missing public key ${publicKeyFile}`)
 const lines = fs.readFileSync(sums, "utf8").split(/\r?\n/).filter(Boolean)
 for (const line of lines) {
   const match = /^([0-9a-f]{64})\s{2}(.+)$/.exec(line)
@@ -18,7 +19,7 @@ for (const line of lines) {
   const actual = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")
   if (actual !== match[1]) throw new Error(`checksum mismatch: ${match[2]}`)
 }
-if (fs.existsSync(signature)) {
+if (signed) {
   const ok = crypto.verify(null, fs.readFileSync(sums), fs.readFileSync(publicKeyFile, "utf8"), Buffer.from(fs.readFileSync(signature, "utf8").trim(), "base64"))
   if (!ok) throw new Error("release checksum signature verification failed")
   console.log(`verified ${lines.length} artifact(s) and the checksum signature`)

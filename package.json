@@ -9,7 +9,7 @@
     "apply": "bun run scripts/apply.ts",
     "verify:separation": "bun run scripts/verify-separation.ts",
     "build": "bun run scripts/build.ts",
-    "package": "bun run scripts/build.ts --package",
+    "package": "bun run scripts/package.ts",
     "check": "bun run verify:separation"
   }
 }

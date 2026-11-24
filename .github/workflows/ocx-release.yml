@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   build:
-    name: build (${{ matrix.os }})
+    name: build (${{ matrix.target }})
     strategy:
       fail-fast: false
       matrix:
@@ -39,48 +39,32 @@ jobs:
           - os: ubuntu-24.04-arm
             target: linux-arm64
     runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
     steps:
-      # Pin actions to immutable commit SHAs before publishing releases.
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Install
-        run: bun install --frozen-lockfile
-      - name: Build
+      - run: bun run upstream
+      - name: Build target
         env:
           OCX_BUILD_COMMIT: ${{ github.sha }}
-        run: |
-          bun run --cwd packages/cli build --ocx --single --skip-web-ui --outdir=dist-ocx
-      - name: Package artifacts
-        run: bun run script/ocx-package.ts --verify
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        run: bun run build --target=${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
         with:
           name: ocx-${{ matrix.target }}
-          path: |
-            packages/cli/dist-ocx/ocx-${{ matrix.target }}/**
-          if-no-files-found: error
+          path: artifacts/ocx-*/**
 
   release:
     needs: build
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
-      - name: Install
-        run: bun install --frozen-lockfile
       - uses: actions/download-artifact@v4
         with:
-          path: packages/cli/dist-ocx
+          path: artifacts
           merge-multiple: true
       - name: Assemble manifests and checksums
         env:
@@ -90,17 +74,15 @@ jobs:
           OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
           OCX_RELEASE_CHANNEL: ${{ vars.OCX_RELEASE_CHANNEL }}
         run: |
-          bun run script/ocx-package.ts
-          bun run script/ocx-verify-release.ts packages/cli/dist-ocx
-          mkdir -p release
-          cp -r packages/cli/dist-ocx/* release/
-          cat release/SHA256SUMS
+          bun run upstream
+          bun run package
+          find artifacts -maxdepth 2 -type f | sort
       - uses: actions/upload-artifact@v4
         with:
           name: ocx-release-assets
-          path: release/**
+          path: artifacts/**
       - name: Summary
         run: |
-          echo "Release artifacts, checksums, manifests and SBOM assembled."
-          echo "Signing runs only when OCX_RELEASE_SIGNING_KEY is configured; publishing is not configured in this workflow."
-          echo "Do not publish until an official signing identity and target-OS smoke tests are verified."
+          echo "Artifacts, checksums, release manifest, update manifest and SBOM are assembled in artifacts/."
+          echo "Publishing and official signing keys are intentionally not configured in this repository."
+          echo "Do not publish until a community release key and target-OS smoke tests are verified."

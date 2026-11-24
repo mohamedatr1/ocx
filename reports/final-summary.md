@@ -1,3 +1,5 @@
+> This report records the development-fork build. For the standalone overlay build, see eports/standalone-validation.md.
+
 # Final engineering summary — OCX 0.1.0
 
 ## Identity
