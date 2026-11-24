@@ -46,6 +46,8 @@ bun install --cwd upstream --frozen-lockfile
 bun run --cwd upstream build:ocx
 ```
 
+For an offline or mirrored upstream checkout, set `OCX_UPSTREAM_SOURCE` to a local clone containing the pinned commit.
+
 `bun run build` performs those steps and copies the host artifact to `artifacts/`:
 
 ```powershell
