@@ -4,6 +4,14 @@ OCX is an independent, local-first extension project for OpenCode. It is not an 
 
 This repository is the **OCX-owned overlay**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and kept in `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
+This repository has **no remote configured**. Add your own origin before pushing:
+
+```sh
+git remote add origin <your-own-repository-url>
+```
+
+Do not point `origin` at the upstream OpenCode repository.
+
 ## Ownership
 
 People who download OCX own their installation and their data. See `OWNERSHIP.md` and `GOVERNANCE.md`.
