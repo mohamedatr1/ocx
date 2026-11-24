@@ -30,7 +30,20 @@ See `docs/upstream/local-patches.md`. Current categories:
 - Windows path normalization in `script/check-greys.ts`;
 - OCX command registration and handler mapping;
 - parameterized binary name and OCX build defines;
-- the `update` command collision policy.
+- the `update` command collision policy;
+- host-builtin plugin injection for the TUI;
+- the bundled models.dev snapshot export.
+
+## Maintainer commands
+
+```sh
+bun run upstream
+bun run apply
+bun run check
+bun run build
+bun run build --all
+bun run package
+```
 
 ## Commands
 
