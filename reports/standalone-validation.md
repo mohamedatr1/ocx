@@ -4,7 +4,7 @@ This repository separates OCX from upstream OpenCode:
 
 - Upstream is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) in `upstream.lock`.
 - The repository has no remote; a downloader must add their own origin.
-- The host binary was built from the final release commit and embeds `5efa957`.
+- The host binary was built from source commit `5efa957`; later commits are documentation and package-metadata only. The binary embeds `5efa957`.
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - No remote is configured in this repository. `upstream/` is an ignored generated checkout.
