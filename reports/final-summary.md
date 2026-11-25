@@ -30,7 +30,7 @@
 - Model recommendations from live metadata and recorded benchmarks; benchmark and evaluation harnesses executed against a free model.
 - Evaluation harness with deterministic tasks and temporary workspaces (not OS-isolated).
 - Local voice pipeline: verified whisper.cpp engine/model downloads, WAV conversion, platform capture, exact English/French transcripts, an Arabic sample with expected model errors, code-aware suggestions, optional Piper output, cleanup.
-- TUI `/voice` command with a menu, direct subcommands, editable transcript preview and focused-composer insertion; `/ocx` plus `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` slash shortcuts. Verified in the built binary: `/voice` menu, live `/voice status` child command and `/ocx` help.
+- TUI `/voice` start/stop recording, microphone selection, arbitrary Whisper language selection, editable transcript preview and focused-composer insertion; `/model` searchable model list; `/ocx` plus `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` slash shortcuts. All commands were exercised in the built binary.
 - Verified updater staging, Windows activation and rollback against a local HTTPS channel with checksum verification; the packaging script now emits `update-manifest.json` when `OCX_RELEASE_BASE_URL` is set.
 - Packaging: `build:ocx`, SHA-256 sums, release manifest, CycloneDX SBOM, six cross-built target artifacts, installers/uninstallers, CI/release workflows.
 - Documentation set and threat model.
