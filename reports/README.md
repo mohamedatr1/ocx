@@ -1,6 +1,8 @@
 # Reports
 
-`session-final-report.md` is the current end-to-end report for the 0.1.0 engineering release. It covers the standalone repository, the TUI voice work, the live meter and stop button, the hardening checks and the remaining release blockers.
+`production-completion-report.md` is the current milestone and readiness report. It separates implemented, tested, partially tested, not tested, blocked and intentionally unsupported work.
+
+`session-final-report.md` is the end-to-end 0.1.0 engineering record. It covers the standalone repository, the TUI voice work, the live meter and stop button, the hardening checks and the remaining release blockers.
 
 `standalone-validation.md` records the pinned upstream, the apply/build/package steps, the signed artifact identities and the host checks for the standalone overlay build.
 
