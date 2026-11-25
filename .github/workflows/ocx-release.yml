@@ -1,6 +1,10 @@
 name: ocx-release
 run-name: "OCX release ${{ inputs.version }}"
 
+concurrency:
+  group: ocx-release-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   workflow_dispatch:
     inputs:

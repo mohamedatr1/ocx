@@ -1,6 +1,10 @@
 name: ocx-ci
 run-name: "OCX CI"
 
+concurrency:
+  group: ocx-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
