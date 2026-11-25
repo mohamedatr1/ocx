@@ -26,6 +26,7 @@ describe("model selection", () => {
 
   test("removes non-speech tags and leaves real speech", () => {
     expect(cleanTranscript("[Music]")).toBe("")
-    expect(cleanTranscript("[BLANK_AUDIO]  Hello   world. [Pause]")).toBe("Hello world.")
+    expect(cleanTranscript("(audience applauding)")).toBe("")
+    expect(cleanTranscript("[BLANK_AUDIO]  Hello   world. [Pause] (laughter)")).toBe("Hello world.")
   })
 })

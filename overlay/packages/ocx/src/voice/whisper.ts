@@ -172,6 +172,10 @@ export async function transcribe(options: {
 export function cleanTranscript(raw: string) {
   return raw
     .replace(/\[(?:BLANK_?AUDIO|MUSIC|APPLAUSE|LAUGHTER|PAUSE|NOISE|SILENCE|INAUDIBLE)\]/gi, "")
+    .replace(
+      /\((?:audience|applause|applauding|laughter|laughs|music|noise|silence|inaudible|birds|chirping|wind|rain|static)[^)]*\)/gi,
+      "",
+    )
     .replace(/\s+/g, " ")
     .trim()
 }
