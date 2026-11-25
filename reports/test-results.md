@@ -1,6 +1,6 @@
 # Test results
 
-Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `17aef38`, Bun `1.4.4`, Windows 11 x64.
+Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `5ad2fb5`, Bun `1.4.4`, Windows 11 x64.
 
 ## Passed
 

@@ -2,12 +2,12 @@
 
 | Platform | Build | Smoke | Installer | Status |
 | --- | --- | --- | --- | --- |
-| Windows x64 | built `252,199,424` B, `17aef38` | version/help/doctor/index/memory/security/verify/voice/model/eval/update/TUI | PowerShell install/uninstall with a local binary | **validated, except OS sandbox** |
-| Windows ARM64 | cross-built `229,405,184` B | not executed | not executed | **built only** |
-| macOS ARM64 | cross-built `215,047,394` B | not executed | shell installer not run | **built only** |
-| macOS x64 | cross-built `215,494,112` B | not executed | shell installer not run | **built only** |
-| Linux x64 | cross-built `248,989,872` B | not executed | shell installer not run | **built only** |
-| Linux ARM64 | cross-built `243,321,848` B | not executed | shell installer not run | **built only** |
+| Windows x64 | built `252,271,616` B, `5ad2fb5` | version/help/doctor/index/memory/security/verify/voice/model/eval/update/TUI | PowerShell install/uninstall with a local binary | **validated, except OS sandbox** |
+| Windows ARM64 | cross-built `229,484,544` B | not executed | not executed | **built only** |
+| macOS ARM64 | cross-built `215,113,442` B | not executed | shell installer not run | **built only** |
+| macOS x64 | cross-built `215,576,032` B | not executed | shell installer not run | **built only** |
+| Linux x64 | cross-built `249,067,696` B | not executed | shell installer not run | **built only** |
+| Linux ARM64 | cross-built `243,387,384` B | not executed | shell installer not run | **built only** |
 
 ## Windows x64 evidence
 

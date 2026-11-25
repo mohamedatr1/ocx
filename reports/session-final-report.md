@@ -12,7 +12,7 @@ This report covers the full OCX session: the standalone overlay repository, the 
 | OCX version | `0.1.0` |
 | Upstream | OpenCode `v2.4.1` |
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
-| Build commit | `17aef38` |
+| Build commit | `5ad2fb5` |
 | Source repository | Standalone overlay checkout (local) |
 | Source tag | `ocx-v0.1.0` |
 | License | MIT |
@@ -22,7 +22,7 @@ This report covers the full OCX session: the standalone overlay repository, the 
 | Public release key | `docs/release-signing-key.pub` |
 | Key fingerprint (SHA-256 SPKI) | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
-The build metadata inside the binary is `17aef38`. Later source commits are tests, documentation and release evidence only; the signed binaries were not rebuilt after those commits.
+The build metadata inside the binary is `5ad2fb5`. Later source commits are tests, documentation and release evidence only; the signed binaries were not rebuilt after those commits.
 
 ## What was delivered
 
@@ -189,20 +189,20 @@ This verifies manifest parsing, HTTPS transport, host matching and Ed25519 signa
 
 ## Artifacts
 
-Built from build commit `17aef38` with Bun 1.4.4.
+Built from build commit `5ad2fb5` with Bun 1.4.4.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,199,424 | `5fbaab81de525b5c727e91910a9a9d0adb91234b6d8af269c8cd67756a9f423a` |
-| win32-arm64 | 229,405,184 | `0fe008dbda66b875a1513d5e7fbb19ce4ac7ba004c6f4aafd2a1300db1bcba80` |
-| darwin-arm64 | 215,047,394 | `790fca088f96c74af4675a8e5e7d802e7459675c3edd2b372bda3c9e7a6a54d8` |
-| darwin-x64 | 215,494,112 | `e68164d3c883edefc91126cc5136a302b92c69af4a7a87b2ee512933c40837a3` |
-| linux-x64 | 248,989,872 | `4f94bb138bd1d32ce0e23825cdc7998e7ede79d8684d71cb2f96b57183c9d077` |
-| linux-arm64 | 243,321,848 | `b2da4df35e9d014684b9cb03662023e51e235b3bc94cdcbc1bd10050ff2379d9` |
+| win32-x64 | 252,271,616 | `c448440398463c609e5ec4d38fc21a0746e13be9cea4cf02acb1276e61249741` |
+| win32-arm64 | 229,484,544 | `d7213d44735c9f8d22ae7b1ac46f894960508840a673c7ff577c4ecb44050f84` |
+| darwin-arm64 | 215,113,442 | `4b45f038d2a1e158f9bb7b64b048376dccb949532e27ef4b5e2c31864c03d5d8` |
+| darwin-x64 | 215,576,032 | `0ab8a23e14f7fdb83d8cf919a9147f5e23415e4a867c6fd4c7c01c8639154d63` |
+| linux-x64 | 249,067,696 | `e66964cf81bf3b403499fb02952d59d54f953424bbbc431def3fd38b21d9cb28` |
+| linux-arm64 | 243,387,384 | `ce39c6f9a951e6bbb32dcc4df9fc170549e47bb68c9b058e0d06ec807624c13c` |
 
 `artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 
-The installed host binary is the signed `win32-x64` artifact and reports build `17aef38`.
+The installed host binary is the signed `win32-x64` artifact and reports build `5ad2fb5`.
 
 ## What remains
 
@@ -220,7 +220,8 @@ These items are still open and are not claimed as complete:
 10. **Byte-for-byte reproducibility.** A rebuild of the same source produced a different binary hash. Each artifact is hash-verified, but deterministic rebuilds are not proven.
 11. **Large-repository index completion.** The 1,050-file benchmark completes in 41 s; the full monorepo index did not complete within 30 minutes.
 12. **Plan-completeness commands.** `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`.
-13. **Publication.** The repository is clean and tagged locally, but there is no `origin` remote and nothing has been pushed or released.
+13. **Natural-speech Arabic/Algerian/mixed corpus.** The current Arabic result is from a synthetic Piper sample and remains poor with base/small. Human-verified dialect recordings are required.
+14. **Publication.** The repository is clean and tagged locally, but there is no `origin` remote and nothing has been pushed or released.
 
 ## Honest conclusion
 
