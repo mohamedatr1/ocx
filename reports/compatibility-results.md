@@ -1,6 +1,13 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+> Development-fork evidence. For the current standalone overlay build, see `reports/session-final-report.md` and `reports/standalone-validation.md`.
 
 # Compatibility results
+
+## Current standalone addendum
+
+- Windows x64 build `17aef38`: contract tests, 81 OCX tests, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- Real TUI spoken dictation and composer insertion verified; `/model` and all 11 OCX slash commands exercised.
+- Upstream CLI suite on this host remains 416 pass, 20 skip, 5 fail, 1 error; the full TUI suite has 8 environment-sensitive failures.
+- Cross-platform binaries were built but not executed; native compatibility is not claimed.
 
 ## Upstream command surface
 

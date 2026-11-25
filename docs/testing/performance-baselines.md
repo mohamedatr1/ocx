@@ -6,9 +6,12 @@ Measurements below are from the build host only (Windows x64, Bun 1.4.4, AMD64).
 | --- | --- |
 | Upstream CLI build (`--single`, no web UI) | successful; output ~252 MB |
 | OCX package typecheck | 57 files, ~0.15 s after warm start |
-| OCX tests (77 tests) | ~3.5 s |
-| CLI contract test | ~1.5 s |
+| OCX tests (81 tests) | ~2.8 s |
+| CLI contract test | ~1.1 s warm (50.7 s cold on this host) |
 | Index build, 3-file TypeScript fixture | ~0.3 s, 3 files, 3 symbols |
+| Index build, 71-file OCX package copy | 312 ms, 1,236 symbols |
+| Index build, 305-file `tui/src` copy | 5,899 ms, 8,389 symbols |
+| Index build, 1,050-file `app/src` copy | 41,333 ms, 23,280 symbols |
 | Index incremental update | sub-second for a small fixture |
 | FTS search | immediate for a small fixture |
 | Memory create/list/search | milliseconds for a small fixture |

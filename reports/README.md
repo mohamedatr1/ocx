@@ -1,7 +1,9 @@
 # Reports
 
-`standalone-validation.md` is the current report for this overlay repository. It records the pinned upstream, the apply/build/package steps and the host artifacts produced here.
+`session-final-report.md` is the current end-to-end report for the 0.1.0 engineering release. It covers the standalone repository, the TUI voice work, the live meter and stop button, the hardening checks and the remaining release blockers.
 
-The other reports are retained as development-fork evidence from before the overlay split. They refer to the development checkout and its commit ids, and some commands use the fork's monorepo paths. They are useful for audit history, but they are not a claim about a fresh standalone build. For current build commands, use `README.md` and `RELEASING.md`.
+`standalone-validation.md` records the pinned upstream, the apply/build/package steps, the signed artifact identities and the host checks for the standalone overlay build.
 
-No report is a guarantee of absence of defects. Known limitations and unverified platforms are listed in `standalone-validation.md`, `docs/compatibility.md` and the individual reports.
+The other reports are retained as development-fork evidence and audit history from before the overlay split. Some still refer to the development checkout and its commit ids. They are not a claim about a fresh standalone build. Where a current fact is needed, use `session-final-report.md` and `standalone-validation.md`.
+
+No report is a guarantee of absence of defects. Known limitations and unverified platforms are listed in the current reports, `docs/compatibility.md` and the individual audit files.

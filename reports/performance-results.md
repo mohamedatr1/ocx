@@ -1,30 +1,31 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
-
 # Performance results
 
-Build host: Windows x64, Bun 1.4.4. These are engineering observations, not a benchmark suite.
+Build host: Windows 11 x64, Bun 1.4.4. These are engineering observations, not a benchmark suite.
 
 | Scenario | Result |
 | --- | --- |
-| OCX typecheck (67 files) | ~0.1–2 s warm |
-| OCX tests (77) | ~3.2–3.9 s |
-| CLI contract tests (4) | ~1.5 s |
-| Index build, 3-file TS fixture | ~0.3 s |
-| Index incremental update | sub-second |
-| FTS search/symbol/impact | immediate |
+| OCX typecheck (71 files) | ~2.5 s warm |
+| OCX tests (81 tests, 25 files) | ~2.8 s |
+| Fuzz tests (4 tests, 2,000 cases) | ~0.3 s |
+| CLI contract/TUI tests (6) | ~1.1 s warm (50.7 s cold on this host) |
+| Index build, 71-file OCX package copy | 312 ms, 1,236 symbols |
+| Index build, 305-file `tui/src` copy | 5,899 ms, 8,389 symbols |
+| Index build, 1,050-file `app/src` copy | 41,333 ms, 23,280 symbols |
+| FTS search/symbol/impact | immediate on the tested indexes |
 | Memory CRUD/search | milliseconds |
-| Verify, one `bun test` | ~4.9 s (dominated by Bun startup) |
-| Secret scan, repository | 13,180 files scanned without an allowlist; 8,608 scanned with 4,579 explicitly allowlisted |
-| Compiled binary size | 252,143,104 bytes |
-| doctor --full | fast; SQLite quick_check |
-
-| Voice engine/model download, EN/FR/AR transcription, mic capture, Piper | ~5–15 s per short clip on CPU; model setup 77–148 MB download; base transcription ~3–5 s for 6–8 s audio |
+| Real-project `ocx verify` | typecheck + 81 tests; both checks pass |
+| Secret scan, repository | 13,180 files without an allowlist; 8,608 scanned with 4,579 explicitly allowlisted |
+| Compiled host binary | 252,199,424 bytes |
+| Doctor `--full` | fast; SQLite quick_check |
+| Voice engine/model download | ~77–148 MB per model; base transcription ~3–5 s for 6–8 s audio |
 | Model benchmark (free model) | 5,757 ms for a trivial prompt including agent startup |
 | Evaluation `typescript-add` | 114 s (agent loop + test) |
-| Update stage (5 KB local artifact) | sub-second; swap scheduled after exit |
+| Update stage (small local artifact) | sub-second; swap scheduled after exit |
 
 ## Not measured
 
-Large repository indexing, watch CPU/memory, index DB growth, voice engine memory, cross-platform startup, OSV latency, large dependency graphs, long-audio transcription. Claims of improvement require before/after measurements on the same fixture.
+- Full OpenCode monorepo index completion. It was started and was still running after more than 30 minutes, consuming CPU, when stopped. The 1,050-file result above is a scaling observation, not a completion benchmark.
+- Watch CPU/memory, index database growth, cross-platform startup, OSV latency, long-audio transcription and large dependency graphs.
+- Byte-for-byte rebuild time/hash stability. A rebuild produced a different binary hash.
 
-A full index build of this repository (about 13k tracked files) was started on the build host and was still running after more than 30 minutes, consuming CPU, when it was stopped. No completion time is claimed; the 3-file fixture result above is the only measured index build. This is a known performance limitation, not a passing benchmark.
+Claims of improvement require before/after measurements on the same fixture.

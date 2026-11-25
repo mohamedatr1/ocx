@@ -1,28 +1,31 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
-
 # Platform validation
 
 | Platform | Build | Smoke | Installer | Status |
 | --- | --- | --- | --- | --- |
-| Windows x64 | built (252,143,104 B; `0534768`) | version/help/doctor/index/memory/security/verify/profile/native/voice/model/benchmark/eval/update | PowerShell install/uninstall with a local binary | **validated (except OS sandbox)** |
-| Windows ARM64 | cross-built (229,351,424 B) | not executed | arch detection implemented; not executed | **built only** |
-| macOS ARM64 | cross-built (214,997,858 B) | not executed | shell installer not run | **built only** |
-| macOS x64 | cross-built (215,444,960 B) | not executed | shell installer not run | **built only** |
-| Linux x64 | cross-built (248,936,624 B) | not executed | shell installer not run | **built only** |
-| Linux ARM64 | cross-built (243,256,312 B) | not executed | shell installer not run | **built only** |
+| Windows x64 | built `252,199,424` B, `17aef38` | version/help/doctor/index/memory/security/verify/voice/model/eval/update/TUI | PowerShell install/uninstall with a local binary | **validated, except OS sandbox** |
+| Windows ARM64 | cross-built `229,405,184` B | not executed | not executed | **built only** |
+| macOS ARM64 | cross-built `215,047,394` B | not executed | shell installer not run | **built only** |
+| macOS x64 | cross-built `215,494,112` B | not executed | shell installer not run | **built only** |
+| Linux x64 | cross-built `248,989,872` B | not executed | shell installer not run | **built only** |
+| Linux ARM64 | cross-built `243,321,848` B | not executed | shell installer not run | **built only** |
 
 ## Windows x64 evidence
 
 - Bun 1.4.4, Windows 11 x64.
-- Symlink privilege unavailable; app typecheck passes when the one declaration link is materialized (37/37 root tasks), fails otherwise.
-- Voice: real whisper.cpp v1.9.2, `ggml-base`/`ggml-tiny`, SAPI and Piper test audio, 2 microphone devices, capture and cleanup; English/French exact, Arabic with expected base-model errors.
-- Update: local HTTPS channel (self-signed CA), redirect rejection, channel matching, verified stage, WMI-scheduled swap and rollback; generated signed manifest accepted with `signatureVerified: true`; unsigned manifest rejected when a key was configured.
-- Model/eval: live 603-model list, free-model benchmark (1/1, 4,618 ms; tokens parsed), real `typescript-add` evaluation passed once (114 s); a repeat hit the 180 s free-model timeout.
-- OS-level sandbox: no supported backend; WSL is not usable as a Windows sandbox. `security sandbox --verify` reports `misconfigured`/`wsl`, not `verified`.
-- Secret scan: 13,180 tracked files scanned with no allowlist (24 findings, all synthetic upstream test fixtures); 4,579 explicitly allowlisted files skipped and 0 findings with the reviewed local allowlist. Audit scans the full 8,608 non-allowlisted set with no truncation.
-- TUI: built `ocx.exe` PTY smoke runs verified `/voice` start/stop with a real microphone, a live REC waveform, timer and clickable Stop button, language and microphone lists, `/voice status`, `/model` searchable model list, `/ocx` help and all command-family slash shortcuts. Silent captures produced "No speech detected"; spoken transcription through the TUI is not claimed.
-- Tests: 77 OCX tests, 6 CLI tests (contract + TUI command registration), and 5 targeted TUI plugin/keymap tests pass.
+- Real whisper.cpp v1.9.2 with `ggml-base`/`ggml-tiny`; English/French transcription evidence; Arabic with expected base-model errors.
+- TUI voice: `/voice` menu, microphone and language lists, live 16-bar REC waveform, elapsed timer, microphone label and clickable `■ Stop`.
+- Real TUI spoken dictation: a six-second sample played through the speakers was captured by the Realtek microphone array and transcribed as `Hello World. This is a local transcription test for OCX.`; pressing Enter inserted the exact text into the composer.
+- `/model` opens a searchable list of about 600 models; `/ocx` and all command-family slash shortcuts were exercised.
+- 81 OCX tests across 25 files, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- Fuzz suite: 4 tests over 2,000 deterministic cases pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 81 tests pass.
+- Index benchmarks: 71 files/312 ms, 305 files/5,899 ms, 1,050 files/41,333 ms.
+- Gitleaks: 0 leaks; Semgrep `p/typescript`: 0 findings; Trivy: 35 lockfile findings (15 high, 17 medium, 3 low, 0 critical), all in triaged non-shipped or development/site-tooling entries.
+- OS-level sandbox: no supported backend; `security sandbox --verify` reports `misconfigured`/`wsl`, never `verified`.
+- Secret scan: repository and fixture scans run with redaction; synthetic upstream test fixtures were the only unreviewed findings.
+- Update: signed local HTTPS manifest accepted with `signatureVerified: true`; public channel not published.
+- Full upstream CLI suite: 416 pass, 20 skip, 5 fail, 1 error on this host; full TUI suite has 8 environment-sensitive failures.
 
 ## Cross-target validation
 
-`NativeArch.verify` checked PE/ELF/Mach-O architecture during each build. The cross-target binaries were not executed; CI on native runners is still required.
+`NativeArch.verify` checked PE/ELF/Mach-O architecture during each build. The five cross-target binaries were not executed. WSL, Docker and Podman are unavailable on this host, so Linux execution could not be performed here. Native CI on target runners is still required.

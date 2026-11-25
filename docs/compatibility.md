@@ -29,7 +29,7 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 
 | Platform | Build | Tests | Notes |
 | --- | --- | --- | --- |
-| Windows x64 | built + executed | CLI typecheck, 77 OCX tests, CLI contract tests, real voice/model/update checks | Symlink privilege was unavailable; app typecheck passes when the declaration link is materialized, otherwise only app fails. |
+| Windows x64 | built + executed | CLI typecheck, 81 OCX tests, CLI contract tests, real voice/model/update checks, TUI spoken dictation, signed artifacts | Symlink privilege was unavailable; app typecheck passes when the declaration link is materialized, otherwise only app fails. |
 | Windows ARM64 | cross-built | not executed | Requires Windows ARM64 runtime verification. |
 | macOS ARM64 | cross-built | not executed | Requires macOS runtime verification. |
 | macOS x64 | cross-built | not executed | Requires macOS runtime verification. |

@@ -1,0 +1,211 @@
+# Session final report — OCX 0.1.0 engineering release
+
+Date: 2026-11-25
+
+This report covers the full OCX session: the standalone overlay repository, the TUI voice work, the live recording meter and stop button, the release-hardening checks that could be run on this host, and the items that remain externally blocked.
+
+## Release identity
+
+| Field | Value |
+| --- | --- |
+| Product | OCX (OpenCode eXtended) |
+| OCX version | `0.1.0` |
+| Upstream | OpenCode `v2.4.1` |
+| Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
+| Build commit | `17aef38` |
+| Source repository | Standalone overlay checkout (local) |
+| Source tag | `ocx-v0.1.0` |
+| License | MIT |
+| Build host | Windows 11 x64 |
+| Runtime | Bun `1.4.4`, Node `v24.14.1` |
+| Installed binary | `install/bin/ocx.exe` |
+| Public release key | `docs/release-signing-key.pub` |
+| Key fingerprint (SHA-256 SPKI) | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
+
+The build metadata inside the binary is `17aef38`. Later source commits are tests, documentation and release evidence only; the signed binaries were not rebuilt after those commits.
+
+## What was delivered
+
+### Standalone repository
+
+- A separate standalone overlay repository, not a hand-edited copy of upstream.
+- Upstream pinned in `upstream.lock` to the immutable `v2.4.1` commit.
+- OCX implementation under `overlay/`; eight enforced upstream patches under `patches/`.
+- Ownership, governance, contribution, security, compatibility and releasing documentation.
+- CI and release workflow definitions, validation scripts and a separation check.
+- Six cross-target artifacts, checksums, release manifest, SBOM, installer/uninstaller scripts and a local install tree.
+- No telemetry, no mandatory account and no configured GitHub remote.
+
+### OCX capabilities
+
+- `ocx` identity with native OpenCode command passthrough and a `native` escape hatch.
+- Isolated OCX config, data, state, cache and temporary paths.
+- `doctor`, `version`, `update`, `upstream`, `voice`, `index`, `memory`, `security`, `verify`, `model`, `eval`, `config` and `native`.
+- Local incremental index with symbols, imports, references, impact and explain.
+- Project-scoped memory with FTS, categories, provenance, export/import and secret rejection.
+- Secret scanning, dependency inventory/OSV, policy profile, audit log, server/sandbox inspection and security reports.
+- Project-aware verification with changed/staged modes, security integration, timeouts and JSON/Markdown evidence.
+- Model recommendations from live metadata, local benchmarks and an evaluation harness.
+- Local voice input with whisper.cpp, arbitrary Whisper language codes, microphone selection, editable transcript insertion, optional Piper speech output and cleanup.
+- TUI slash commands: `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
+- `/model` opens a searchable model list rather than raw command help.
+
+### Voice recording UX added in this session
+
+- `/voice` has explicit start/stop, microphone selection, language selection, setup, status, devices, models, transcription, speech output and cleanup.
+- Recording is not fixed to ten seconds or three languages.
+- Every two- or three-letter Whisper language code is accepted, plus `auto`; common language names are mapped to codes.
+- Microphone and language preferences persist across TUI restarts.
+- While recording, the prompt footer shows:
+  - a red `● REC` indicator;
+  - a live 16-bar waveform;
+  - elapsed time such as `0m04s`;
+  - the selected microphone and language;
+  - a clickable `■ Stop` button.
+- The waveform samples the live PCM tail every 90 ms on a -60 dBFS to 0 dBFS scale with decay smoothing.
+- Clicking `■ Stop` stops recording on mouse release and opens the editable transcript dialog. `/voice stop` remains available.
+- The transcript dialog can be edited; pressing Enter inserts the text into the focused composer without submitting it.
+
+## Verification evidence
+
+### TUI spoken dictation
+
+A real end-to-end TUI test was run against the built binary:
+
+1. Started `ocx --standalone` in a PTY.
+2. Set the language to English.
+3. Started `/voice start`; the footer showed `● REC` and the live meter.
+4. Played the six-second `test-en.wav` sample through the default Realtek speakers while recording from the Realtek microphone array.
+5. Ran `/voice stop`.
+6. The editable `Voice transcript` dialog opened.
+7. Pressed Enter.
+8. The composer contained the exact text:
+
+```text
+Hello World. This is a local transcription test for OCX.
+```
+
+The toast `Transcript inserted. Nothing was submitted.` was shown. This verifies real spoken dictation through the TUI, not only silent or ambient capture. The test audio device was restored to its original default after the run.
+
+A separate real SGR mouse-click test on `■ Stop` changed the footer to `Stopping and transcribing locally…` and opened the same editable transcript dialog.
+
+### Automated tests and checks
+
+| Check | Result |
+| --- | --- |
+| OCX unit/fuzz tests | **81 pass, 0 fail**, 755 expectations, 25 files |
+| Fuzz tests | **4 pass**, 2,000 deterministic random cases across WAV, JSONC, update manifests and language codes |
+| CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
+| TUI plugin/keymap tests | **5 pass, 0 fail** |
+| `packages/ocx` typecheck | pass |
+| `packages/cli` typecheck | pass |
+| `bun run check` (`verify:separation` + `verify:repo`) | pass |
+| Full TUI suite | 8 environment-sensitive failures on this host; targeted plugin/keymap tests pass |
+
+### Real-project verification
+
+A copy of the OCX package was placed outside the git repository and verified with the built binary:
+
+```text
+ocx verify --yes --format json
+```
+
+Result: `2/2` checks passed, `0` failed. The typecheck passed and the test check ran **81 tests across 25 files** with **0 failures**. This is a real project tree, not the three-file fixture used earlier.
+
+### Index benchmarks
+
+The index was built on real OpenCode source copies, outside git so the measured file set is explicit:
+
+| Input | Files indexed | Symbols | Index duration |
+| --- | ---: | ---: | ---: |
+| OCX package copy | 71 | 1,236 | 312 ms |
+| `packages/tui/src` copy | 305 | 8,389 | 5,899 ms |
+| `packages/app/src` copy | 1,050 | 23,280 | 41,333 ms |
+
+This is useful scaling evidence, but it is not a completion benchmark for the full OpenCode monorepo. A full repository index previously ran for more than 30 minutes and was stopped.
+
+### Static analysis
+
+| Tool | Scope | Result |
+| --- | --- | --- |
+| Gitleaks `8.21.2` | `overlay/` and `scripts/`, no git | **0 leaks** |
+| Semgrep `1.187.0` | `p/typescript` on OCX source | **0 findings** |
+| Trivy `0.76.2` | upstream lockfile, vulnerability scan | **35 findings: 15 high, 17 medium, 3 low, 0 critical** |
+| OCX secret scanner | full repository and fixture | no secret values in output; synthetic fixture findings only |
+| OSV dependency scan | 2,058 packages | 59 findings: 25 high, 29 medium, 5 low, 0 critical; triaged in `vulnerability-findings.md` |
+
+The Trivy findings are in `undici` and `sharp` lockfile entries. They are the same non-shipped or development/site-tooling areas already triaged in the OSV report. The CLI uses a different `undici` line. No critical finding was returned. These scans are not proof that no vulnerabilities exist.
+
+### Signed release artifacts
+
+A project-local Ed25519 release key was generated for this session. The private key is **not** committed; it is at:
+
+```text
+%USERPROFILE%\.local\share\ocx\keys\ocx-release-private.pem
+```
+
+The public key is committed at `docs/release-signing-key.pub` and copied into the release artifacts as `release-signing-key.pub`.
+
+The package step produced and verified `SHA256SUMS.sig`. The verifier reported:
+
+```text
+verified 6 artifact(s) and the checksum signature
+```
+
+### Local HTTPS update check
+
+A signed `ocx-update-manifest` was generated for a local HTTPS test channel and checked with the built binary and the public key. The result was:
+
+```json
+{
+  "endpoint": "https://localhost:8443/ocx/update-manifest.json",
+  "current": "0.1.0",
+  "latest": "0.1.0",
+  "updateAvailable": false,
+  "channel": "stable",
+  "signatureVerified": true
+}
+```
+
+This verifies manifest parsing, HTTPS transport, host matching and Ed25519 signature verification. It does **not** establish a public update channel.
+
+## Artifacts
+
+Built from build commit `17aef38` with Bun 1.4.4.
+
+| Platform | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| win32-x64 | 252,199,424 | `5fbaab81de525b5c727e91910a9a9d0adb91234b6d8af269c8cd67756a9f423a` |
+| win32-arm64 | 229,405,184 | `0fe008dbda66b875a1513d5e7fbb19ce4ac7ba004c6f4aafd2a1300db1bcba80` |
+| darwin-arm64 | 215,047,394 | `790fca088f96c74af4675a8e5e7d802e7459675c3edd2b372bda3c9e7a6a54d8` |
+| darwin-x64 | 215,494,112 | `e68164d3c883edefc91126cc5136a302b92c69af4a7a87b2ee512933c40837a3` |
+| linux-x64 | 248,989,872 | `4f94bb138bd1d32ce0e23825cdc7998e7ede79d8684d71cb2f96b57183c9d077` |
+| linux-arm64 | 243,321,848 | `b2da4df35e9d014684b9cb03662023e51e235b3bc94cdcbc1bd10050ff2379d9` |
+
+`artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
+
+The installed host binary is the signed `win32-x64` artifact and reports build `17aef38`.
+
+## What remains
+
+These items are still open and are not claimed as complete:
+
+1. **Cross-platform execution.** The five non-Windows artifacts were built and architecture-checked, but not executed. WSL, Docker and Podman are unavailable on this host, so Linux execution could not be performed here.
+2. **GitHub Actions.** The workflows pass `actionlint`, but they have not run on GitHub. No remote or GitHub credentials are configured.
+3. **Official public signing identity.** The release key is project-local and was generated in this session; it is not an externally audited or independently trusted key.
+4. **Public update channel.** A signed local HTTPS manifest was verified, but no public channel is published.
+5. **External human security/license audit.** Not performed.
+6. **Written acceptance of OSV findings.** The remaining conditional `zod` high and `minimatch` medium findings still need maintainer acceptance before v1.0.0.
+7. **OS-level sandbox.** `ocx security sandbox` reports capability but no verified isolation backend; WSL is not usable as a Windows sandbox here.
+8. **Cross-platform voice and installers.** Microphone capture, Unix installer execution and updater rollback were not run on macOS/Linux.
+9. **Full regression suite.** Upstream CLI reports 416 pass, 20 skip, 5 fail, 1 error on this host; the full TUI suite has 8 environment-sensitive failures. These need clean-runner resolution or explicit documentation.
+10. **Byte-for-byte reproducibility.** A rebuild of the same source produced a different binary hash. Each artifact is hash-verified, but deterministic rebuilds are not proven.
+11. **Large-repository index completion.** The 1,050-file benchmark completes in 41 s; the full monorepo index did not complete within 30 minutes.
+12. **Plan-completeness commands.** `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`. `ocx voice config` is not a separate command; `ocx voice setup`, `ocx voice status` and `ocx config` cover configuration.
+13. **Publication.** The repository is clean and tagged locally, but there is no `origin` remote and nothing has been pushed or released.
+
+## Honest conclusion
+
+This is a working `0.1.0` engineering release. The Windows x64 host artifact is verified, the TUI voice path now has real spoken-dictation evidence, the release artifacts are signed with a project-local key, and the main verification and static-analysis checks pass.
+
+It is not a v1.0.0 production release. The plan's Phase 7 gate still requires native cross-platform execution, real CI, an external audit, a publicly trusted release channel, OS-level isolation evidence, full regression closure and reproducibility. No scanner, fuzz run or test suite proves the absence of defects.

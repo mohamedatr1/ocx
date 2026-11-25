@@ -1,56 +1,85 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
-
 # Test results
 
-## Executed on the build host
+Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `17aef38`, Bun `1.4.4`, Windows 11 x64.
 
-| Command | Result |
+## Passed
+
+| Check | Result |
 | --- | --- |
-| `bun install --frozen-lockfile` | success (with documented upstream patch warnings) |
-| `bun run lint` (after `script/check-greys.ts` Windows fix) | exit 0; warnings only |
-| `bun run typecheck` | with the app declaration symlink materialized: **37/37 tasks pass**; without materialization only `@opencode/app` fails on the Windows symlink limitation |
-| `cd packages/cli && bun run typecheck` | pass |
-| `cd packages/cli && bun run test` | 416 pass, 20 skip, 5 fail, 1 error (environment-sensitive; see baseline) |
-| `cd packages/ocx && bun run typecheck` | pass, 67 files |
-| `cd packages/ocx && bun test` | 72 pass, 0 fail |
-| `cd packages/cli && bun test test/ocx-contract.test.ts test/ocx-tui.test.ts` | 6 pass, 0 fail |
-| `bun run build:ocx` | success; Windows x64 artifact |
-| `bun run script/ocx-package.ts --verify` | success; SHA-256 + release manifest + SBOM + checksum signature (test Ed25519 key) |
-| `script/ocx-verify-release.ts` | 6 artifacts + checksum signature verified |
-| `cd packages/tui && bun run typecheck` | pass |
-| TUI plugin/keymap tests | 5 pass, 0 fail (custom builtin slash command + plugin keymap) |
-| TUI full suite | 1,713 pass, 16 skip, 8 fail on this host (timeouts/Node ESM reload/theme checks); failures are environment-sensitive |
-| `actionlint` 1.7.12 | workflows pass lint |
-| Git Bash installer/uninstaller | pass (Windows artifact; native Unix not run); local-binary path only |
+| OCX tests | **81 pass, 0 fail**, 755 expectations, 25 files |
+| Fuzz tests | **4 pass**, 2,000 deterministic cases, WAV/JSONC/update manifests/language codes |
+| CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
+| TUI plugin/keymap tests | **5 pass, 0 fail** |
+| `packages/ocx` typecheck | pass |
+| `packages/cli` typecheck | pass |
+| `bun run check` | pass (`verify:separation` + `verify:repo`) |
+| Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 81 tests pass |
+| TUI spoken dictation | real sample transcribed exactly and inserted into the composer |
+| Clickable Stop | real SGR mouse click stopped recording and opened the transcript dialog |
+| Index 71-file copy | 312 ms, 1,236 symbols |
+| Index 305-file copy | 5,899 ms, 8,389 symbols |
+| Index 1,050-file copy | 41,333 ms, 23,280 symbols |
+| Gitleaks `8.21.2` | 0 leaks in `overlay/` and `scripts/` |
+| Semgrep `1.187.0` `p/typescript` | 0 findings in OCX source |
+| Trivy `0.76.2` | 35 lockfile findings: 15 high, 17 medium, 3 low, 0 critical |
+| OSV | 2,058 packages, 59 findings, 0 critical, triaged |
+| Signed artifacts | 6 checksums + Ed25519 `SHA256SUMS.sig` verified |
+| Local HTTPS update check | `signatureVerified: true` |
+| PowerShell installer/uninstaller | pass |
+| Fresh clone build with local upstream mirror | pass |
+| `actionlint` | both workflows pass |
 
-## Built-binary smoke tests
+## Failed or environment-sensitive
 
-- `ocx --version` → `ocx v0.1.0 (OpenCode 2.4.1)`; `ocx version --json` → OCX `0.1.0`, upstream `2.4.1`, build `17aef38`.
-- `ocx --help` lists native + OCX commands; `ocx native update --help` shows the native upgrade surface.
-- `ocx index build/status/search/symbol/impact` on a 3-file fixture.
-- `ocx memory enable/remember/list/search/export/import/stats`.
-- `ocx security secrets` (finds the fixture `.env` AWS example, redacts the value).
-- Repository secret scan without an allowlist: 13,180 files scanned, 24 findings, all in upstream test fixtures; repository `.ocxsecretignore` was not trusted. With `OCX_SECRET_ALLOWLIST` pointing at the reviewed file: 8,608 scanned, 4,579 allowlisted, 0 findings.
-- `ocx security audit`/`report` (exit 1 on critical fixture finding); full repository audit scanned 8,608 files with no truncation and reported no secret or offline dependency findings.
-- `ocx security sandbox --verify` reported `misconfigured`/`wsl`, never `verified`; `security server --live` reported the local service and non-loopback listeners.
-- `ocx security deps --online`: 2,058 packages; 59 advisories (25 high, 29 medium, 5 low, 0 critical), triaged in `reports/vulnerability-findings.md`.
-- `ocx security profile install/status/uninstall` against a fake OpenCode config.
-- `ocx verify --dry-run`, `ocx verify --yes`, `ocx verify --yes --security`.
-- `ocx doctor --full --json` (18 ok, 15 info, 0 error on the fixture environment).
-- `ocx voice setup` real engine + tiny model download; `voice transcribe` English/French exact and Arabic via Piper sample; `voice dictate` real microphone capture; cleanup verified.
-- `ocx model benchmark` free model: 1/1 successful, 5757 ms; `ocx eval run` `typescript-add`: pass in 114 s.
-- `ocx update` against a local HTTPS channel: manifest check, verified stage, Windows scheduled swap, rollback; generated signed manifest accepted with `signatureVerified: true`; unsigned manifest rejected when a key was configured.
-- TUI command plugin: host-provided builtin slash commands load and run. In the built `ocx.exe`, PTY smoke runs verified `/voice` with Start recording, Choose microphone and Choose language; a live language list including German (de); a microphone list with three detected devices; a real start/stop recording through ffmpeg and the system microphone with a live REC waveform, elapsed timer, microphone label and clickable Stop button in the prompt footer; `/voice status`; `/model` with a searchable list of about 600 models; `/ocx` help; and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` commands.
-- `ocx upstream check` live: upstream v2.4.1 matches the lock.
-- PowerShell installer + uninstaller with a local binary.
+| Check | Result |
+| --- | --- |
+| Upstream CLI suite | 416 pass, 20 skip, 5 fail, 1 error on this host |
+| Full TUI suite | 8 environment-sensitive failures; targeted plugin/keymap tests pass |
 
-## Failed / blocked
+The upstream failures are askpass/service/PTY/path-sensitive on this host. They are not waived; they require clean-runner resolution or explicit documentation before a v1.0.0 claim.
 
-- OS-level sandbox verification and macOS/Linux runtime execution were not performed. Live OSV lookup was performed separately (2,058 packages).
-- Upstream CLI suite failures: askpass timeout, debug paths assertion, mini handler shell error, service registration timeout, upgrade help timeout, one runner error.
+## Not run
 
-`ocx model list --json` returned 603 live models after the final build, and `ocx model recommend --task tests` produced metadata-backed recommendations. The 77 OCX tests include catalog/engine manifests, update/allowlist/upstream hardening and metric parsing; live provider benchmark/evaluation evidence is recorded above.
+- Native execution of win32-arm64, darwin-arm64/x64, linux-x64/arm64.
+- GitHub Actions.
+- Native Unix installer/uninstaller execution.
+- Cross-platform microphone capture.
+- OS-level sandbox isolation.
+- External human security/license audit.
+- Full monorepo index completion (stopped after more than 30 minutes).
+- Byte-for-byte rebuild comparison (a rebuild produced a different hash).
 
-## Evidence policy
+## TUI spoken-dictation evidence
 
-A test that was skipped or timed out is recorded as such. No “all tests passed” claim is made for suites with failures, and the root test script is intentionally not treated as a suite.
+1. Started the built `ocx.exe` in a PTY.
+2. Set language to English.
+3. Started `/voice start`; the live 16-bar REC meter appeared.
+4. Played the six-second `test-en.wav` sample through the default Realtek speakers while recording from the Realtek microphone array.
+5. Ran `/voice stop`.
+6. The editable `Voice transcript` dialog opened.
+7. Pressed Enter; the composer contained:
+
+```text
+Hello World. This is a local transcription test for OCX.
+```
+
+The toast `Transcript inserted. Nothing was submitted.` was shown. This is real spoken input through the TUI, not a silent or ambient capture.
+
+## Real-project verification evidence
+
+A copy of `@opencode/ocx` was placed outside the git repository, dependencies were installed, and the built binary ran:
+
+```text
+ocx verify --yes --format json
+```
+
+The report recorded two checks (`typecheck`, `test`), both passed, with 81 tests and 0 failures. The machine-readable report was written to `.cache/verify-real-final.json`.
+
+## Static analysis evidence
+
+- Gitleaks `8.21.2`: `overlay/` and `scripts/`, no git, redacted; 0 leaks.
+- Semgrep `1.187.0`: `p/typescript`, OCX source; 0 findings.
+- Trivy `0.76.2`: upstream lockfile vulnerability scan; 35 findings in `undici` and `sharp` entries, no critical. These are the same non-shipped/development/site-tooling areas already triaged in `vulnerability-findings.md`.
+- OCX secret scanner: repository scan without an allowlist reported synthetic upstream test fixtures only; reviewed allowlist scan found 0 secrets.
+
+No scanner proves the absence of vulnerabilities.

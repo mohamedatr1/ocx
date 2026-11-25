@@ -20,7 +20,8 @@ Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
 - Packaging: `build:ocx`, six cross-built target artifacts, SHA-256 sums, release and signed update manifests, CycloneDX SBOM, installers and uninstallers.
 - Security hardening from independent review: validated upstream repository URLs and `--options` termination, trusted user-only secret allowlists, channel/host/redirect enforcement and streamed size caps in the updater, WMI-safe encoded activation scripts, private temp/database/audio permissions, temporary-directory ownership checks, and pre-extraction archive link rejection.
 - Security overrides for `fast-uri`, `hono` and `@hono/node-server`; documented accepted zod/minimatch advisories.
-- Verified on Windows x64: real whisper.cpp voice download/transcription/microphone/Piper, TUI start/stop recording and microphone/language menu, live model list/benchmark, a real evaluation task, local HTTPS update stage/activation/rollback, signed update-manifest acceptance, 77 OCX tests and 37/37 root typecheck with the app symlink materialized.
+- Hardening pass: deterministic fuzz suite (2,000 cases), Gitleaks/Semgrep/Trivy runs, a real-project `ocx verify` run, Ed25519-signed artifacts and a signed local HTTPS update-manifest check.
+- Verified on Windows x64: real whisper.cpp voice download/transcription/microphone/Piper, TUI start/stop recording with live meter and clickable stop, real TUI spoken dictation and composer insertion, live model list/benchmark, a real evaluation task, local HTTPS update stage/activation/rollback, signed update-manifest acceptance, 81 OCX tests and 37/37 root typecheck with the app symlink materialized.
 - Documentation set covering installation, CLI, configuration, voice, index, memory, security, verification, models, evaluation, compatibility, privacy and testing.
 
 ### Known limitations

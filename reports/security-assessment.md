@@ -24,12 +24,17 @@
 - Fixture scan: detected the planted environment secret in `.env`, redacted the value and exited 1.
 - Dependency inventory: parsed `bun.lock`; a live OSV query covered 2,058 packages and returned 59 findings (25 high, 29 medium, 5 low, 0 critical). After triage, the only conditional high finding is zod 3.25.76 in the optional GitLab provider; all other high findings are in dev/desktop/site tooling not shipped by the CLI. Fast-uri, hono and node-server findings were remediated with overrides. See `reports/vulnerability-findings.md`.
 - Live local HTTPS updater: manifest check, artifact SHA-256 staging, Windows scheduled swap and rollback verified against a test executable with an unsigned test manifest. The packaging script now emits a signed update manifest when `OCX_RELEASE_BASE_URL` and a signing key are provided.
-- No container/sandbox execution, no fuzzing run and no third-party penetration test.
+- Bounded fuzz suite: 4 deterministic tests, 2,000 random cases over WAV, JSONC, update manifests and language codes; all pass with only expected `OcxError` failures.
+- Gitleaks `8.21.2`: 0 leaks in `overlay/` and `scripts/`.
+- Semgrep `1.187.0` with `p/typescript`: 0 findings in the OCX source.
+- Trivy `0.76.2`: upstream lockfile vulnerability scan returned 35 findings (15 high, 17 medium, 3 low, 0 critical) in `undici` and `sharp` entries already triaged as non-shipped or development/site tooling.
+- Signed release artifacts: Ed25519 `SHA256SUMS.sig` over six artifacts verified. A signed local HTTPS update manifest was accepted with `signatureVerified: true`.
+- No container/sandbox execution and no third-party penetration test.
 
 ## Open risks
 
-See `docs/security/risk-register.md`. Key items: no OS-level sandbox on Windows; five cross-target artifacts were built but not executed; no official update channel or release key; the OpenCode policy rule vocabulary is shape-tested but not integration-tested against a real runtime; heuristic index; no proof of absence of vulnerabilities.
+See `docs/security/risk-register.md`. Key items: no OS-level sandbox on Windows; five cross-target artifacts were built but not executed; the release key is project-local and no public update channel is published; the OpenCode policy rule vocabulary is shape-tested but not integration-tested against a real runtime; heuristic index; no proof of absence of vulnerabilities.
 
 ## Conclusion
 
-No unresolved confirmed vulnerability remains from the issues raised by the independent reviews in the tested configuration. This is not a statement that OCX has no vulnerabilities. Native cross-platform execution, an external human security/license audit, an official signing key and written acceptance of the remaining OSV findings are still required before a production release.
+No unresolved confirmed vulnerability remains from the issues raised by the independent reviews in the tested configuration. This is not a statement that OCX has no vulnerabilities. Native cross-platform execution, an external human security/license audit, a publicly trusted signing identity and written acceptance of the remaining OSV findings are still required before a production release.

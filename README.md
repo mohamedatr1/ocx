@@ -107,7 +107,7 @@ To move to a newer upstream release, update `upstream.lock`, regenerate the affe
 
 Packaging scripts are in `overlay/script/` and `overlay/packaging/` and are copied into the upstream build tree by `bun run apply`. The release pipeline can produce six target artifacts, checksums, a release manifest, a signed update manifest and a CycloneDX SBOM.
 
-No official public update channel or release key is configured in this repository. Use your own HTTPS host and signing key, or publish a signed channel under community governance.
+A project-local Ed25519 release key is configured and the 0.1.0 artifacts are signed; no public update channel is published. See `docs/release-signing.md` before publishing or replacing the key.
 
 ## Publish this repository
 
