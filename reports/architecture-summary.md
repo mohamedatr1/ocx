@@ -1,3 +1,5 @@
+> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+
 # OCX architecture summary
 
 ## Shape

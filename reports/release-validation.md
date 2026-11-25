@@ -1,4 +1,4 @@
-> This report records the development-fork build. For the standalone overlay build, see eports/standalone-validation.md.
+> This report records the development-fork build. For the standalone overlay build, see `reports/standalone-validation.md`.
 
 # Release validation
 

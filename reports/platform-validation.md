@@ -1,3 +1,5 @@
+> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+
 # Platform validation
 
 | Platform | Build | Smoke | Installer | Status |

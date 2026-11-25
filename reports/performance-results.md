@@ -1,3 +1,5 @@
+> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+
 # Performance results
 
 Build host: Windows x64, Bun 1.4.4. These are engineering observations, not a benchmark suite.

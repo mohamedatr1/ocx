@@ -1,3 +1,5 @@
+> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+
 # Upstream diff review
 
 This review covers the differences between the pinned upstream v2.4.1 checkout and the OCX working tree at the 0.1.0 engineering release.

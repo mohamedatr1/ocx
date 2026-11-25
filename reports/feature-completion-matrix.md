@@ -1,3 +1,5 @@
+> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+
 # Feature completion matrix
 
 Status vocabulary: **implemented + verified**, **implemented, not fully verified**, **partial**, **not implemented**.
