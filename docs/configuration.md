@@ -37,6 +37,11 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
     "normalize": false,
     "developerVocabulary": true,
     "mixedLanguage": true,
+    "decode": "balanced",
+    "transliterations": {
+      "тайпскрипт": "TypeScript",
+      "मेरा-शब्द": "MyTerm"
+    },
     "vocabulary": ["OpenCode", "TypeScript", "PostgreSQL", "git checkout"],
     "keepAudio": false,
     "maxSeconds": 120,

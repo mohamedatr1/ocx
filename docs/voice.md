@@ -63,6 +63,16 @@ ocx voice clean --yes
 
 A 34-second repeated-speech sample produced all five segments with WER 0. With VAD enabled it took 9.2 s versus 10.4 s without. The old `-otxt -nt` path wrote only the first segment; OCX now parses whisper.cpp JSON output.
 
+## Speed and accuracy
+
+`voice.decode` supports:
+
+- `fast` — greedy decoding without temperature fallback, lowest latency.
+- `balanced` — default beam search with fallback.
+- `accurate` — wider beam search, slower.
+
+The `base` model with `fast` is the quickest interactive choice. `small` is more accurate but takes roughly 3x longer on CPU. On the tested host, `fast` reduced a 36 s base-model transcription from about 14.3 s to 7-9 s.
+
 ## Project vocabulary
 
 If the project has an OCX index, dictation uses a bounded local prompt built from project paths and symbols:
@@ -74,16 +84,19 @@ ocx voice transcribe --file sample.wav --language en
 
 The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing. Without an index, a bounded repository scan supplies file paths and symbol names. Add custom names with `voice.vocabulary` in the config; they are appended to the local prompt.
 
-## Mixed Arabic and English
+## Mixed scripts and technical terms
 
-When Arabic speech contains English technical words, Whisper may output them in Arabic script. OCX maps common technical loanwords back to Latin script before review:
+When speech contains English technical words, Whisper may output them in the surrounding script. OCX maps common technical loanwords back to Latin script before review. Built-in dictionaries cover Arabic/Persian/Urdu script, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana and Hangul.
 
 ```text
 أستخدم تايب سكريبت ورياكت مع جيت هاب
 -> أستخدم TypeScript وReact مع GitHub
+
+использую тайпскрипт и реакт
+-> использую TypeScript и React
 ```
 
-The mapping is a curated dictionary, not a translation layer. Ordinary Arabic prose is not translated, and `raw` keeps the engine output. Disable with `voice.mixedLanguage: false`. The review dialog still requires explicit approval.
+The mapping is a curated dictionary, not a translation layer. Ordinary prose is not translated, and `raw` keeps the engine output. Add any language or spelling with `voice.transliterations`. Disable the layer with `voice.mixedLanguage: false`. The review dialog still requires explicit approval.
 
 ## Developer normalisation
 

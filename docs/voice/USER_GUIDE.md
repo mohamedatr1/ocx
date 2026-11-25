@@ -39,6 +39,23 @@ ocx config set voice.developerVocabulary true
 
 `voice.normalize` is off by default. Enabling it applies a capped +6 dB gain to quiet recordings; aggressive gain can amplify room noise and cause hallucinated text.
 
+## Speed and accuracy
+
+`voice.decode` selects the decoding strategy:
+
+| Mode | Behavior | Use |
+| --- | --- | --- |
+| `fast` | greedy decoding, no temperature fallback | lowest latency |
+| `balanced` | default beam search with fallback | default |
+| `accurate` | wider beam search | maximum accuracy, slower |
+
+Use the `base` model with `fast` for the quickest interactive dictation. Use `small` with `balanced` or `accurate` when accuracy matters more than latency.
+
+```sh
+ocx config set voice.decode fast
+ocx config set voice.modelPath "C:\\path\\to\\ggml-base.bin"
+```
+
 `voice.vad: false` is the default. Set `voice.vad: true` for long or noisy recordings; `voice.vadMinSeconds` defaults to 30.
 
 ## Transcribe a file
@@ -93,16 +110,37 @@ Current evidence:
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
 - Arabic: `base`/`small` are not production-grade. Use `--model arabic-dialectal` for MSA/dialectal speech; it is larger and slower, and still needs human-verified dialect data before a production claim.
 
-## Mixed Arabic and English
+## Mixed scripts and technical terms
 
-Whisper often writes English technical words in Arabic script when the surrounding language is Arabic. OCX post-processes known loanwords into Latin script before the transcript review:
+Whisper often writes English technical words in the surrounding script. OCX post-processes known loanwords into Latin script before the transcript review:
 
 ```text
 أستخدم تايب سكريبت ورياكت مع جيت هاب
 -> أستخدم TypeScript وReact مع GitHub
+
+использую тайпскрипт и реакт
+-> использую TypeScript и React
+
+χρησιμοποιώ τάιπσκριπτ και ρίακτ
+-> χρησιμοποιώ TypeScript και React
 ```
 
-This is a conservative dictionary, not a translation layer. Ordinary Arabic words are left alone, and the raw engine text remains available in JSON output under `raw`. Disable it with:
+Built-in dictionaries cover Arabic/Persian/Urdu script, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana and Hangul. Ordinary prose is not translated, and `raw` keeps the engine output.
+
+Add your own mappings for any language or spelling:
+
+```jsonc
+{
+  "voice": {
+    "transliterations": {
+      "тайпскрипт": "TypeScript",
+      "मेरा-शब्द": "MyTerm"
+    }
+  }
+}
+```
+
+Disable the layer with:
 
 ```sh
 ocx config set voice.mixedLanguage false

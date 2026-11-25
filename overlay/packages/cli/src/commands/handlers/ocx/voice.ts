@@ -174,6 +174,8 @@ export const configHandler = ocxHandler(Ocx.voice.commands.config, async (input)
   field("Normalize gain", String(config.voice.normalize))
   field("Developer vocabulary", String(config.voice.developerVocabulary))
   field("Mixed-language terms", String(config.voice.mixedLanguage))
+  field("Decode mode", config.voice.decode)
+  field("Custom transliterations", String(Object.keys(config.voice.transliterations).length))
   field("Custom terms", config.voice.vocabulary.length ? config.voice.vocabulary.join(", ") : "none")
   field("Max recording", `${config.voice.maxSeconds}s`)
   field("Keep audio", String(config.voice.keepAudio))
@@ -274,6 +276,8 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
       prompt,
       normalize: config.voice.normalize,
       mixedLanguage: config.voice.mixedLanguage,
+      transliterations: config.voice.transliterations,
+      decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const suggestions = await codeSuggestions(transcription.raw)
@@ -323,6 +327,8 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     prompt,
     normalize: config.voice.normalize,
     mixedLanguage: config.voice.mixedLanguage,
+    transliterations: config.voice.transliterations,
+    decode: config.voice.decode,
     developerVocabulary: config.voice.developerVocabulary,
   })
   const suggestions = await codeSuggestions(transcription.raw)
@@ -365,6 +371,8 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       prompt,
       normalize: config.voice.normalize,
       mixedLanguage: config.voice.mixedLanguage,
+      transliterations: config.voice.transliterations,
+      decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const stats = transcription.stats
@@ -429,6 +437,8 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
       prompt: sample.prompt ?? promptForLanguage(sample.language, projectTerms, config.voice.vocabulary),
       normalize: config.voice.normalize,
       mixedLanguage: config.voice.mixedLanguage,
+      transliterations: config.voice.transliterations,
+      decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
     })
     results.push({

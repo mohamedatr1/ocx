@@ -18,6 +18,8 @@ export type VoiceConfig = {
   normalize: boolean
   developerVocabulary: boolean
   mixedLanguage: boolean
+  decode: "fast" | "balanced" | "accurate"
+  transliterations: Record<string, string>
   vocabulary: string[]
   keepAudio: boolean
   maxSeconds: number
@@ -68,6 +70,8 @@ export function defaultConfig(): OcxConfig {
       normalize: false,
       developerVocabulary: true,
       mixedLanguage: true,
+      decode: "balanced",
+      transliterations: {},
       vocabulary: [],
       keepAudio: false,
       maxSeconds: 120,
@@ -182,6 +186,14 @@ function voiceProfile(value: unknown, file: string) {
   return parsed as VoiceProfile
 }
 
+function voiceDecode(value: unknown, file: string) {
+  const parsed = string(value, file, "voice.decode", "balanced")
+  if (parsed !== "fast" && parsed !== "balanced" && parsed !== "accurate") {
+    fail(file, "voice.decode", 'one of "fast", "balanced", "accurate"')
+  }
+  return parsed
+}
+
 export function validateConfig(raw: unknown, file: string): OcxConfig {
   const defaults = defaultConfig()
   const root = object(raw, file, "<root>")
@@ -205,6 +217,14 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
     profiles[key] = stringArray(value, file, `models.profiles.${key}`)
   }
 
+  const transliterations: Record<string, string> = {}
+  for (const [key, value] of Object.entries(object(voice.transliterations, file, "voice.transliterations"))) {
+    if (typeof value !== "string" || !key.trim() || !value.trim()) {
+      fail(file, "voice.transliterations", "a map of non-empty source and target strings")
+    }
+    transliterations[key] = value
+  }
+
   return {
     schemaVersion: 1,
     voice: {
@@ -223,6 +243,8 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
         defaults.voice.developerVocabulary,
       ),
       mixedLanguage: boolean(voice.mixedLanguage, file, "voice.mixedLanguage", defaults.voice.mixedLanguage),
+      decode: voiceDecode(voice.decode, file),
+      transliterations,
       vocabulary: stringArray(voice.vocabulary, file, "voice.vocabulary"),
       keepAudio: boolean(voice.keepAudio, file, "voice.keepAudio", defaults.voice.keepAudio),
       maxSeconds: count(voice.maxSeconds, file, "voice.maxSeconds", defaults.voice.maxSeconds, 1),

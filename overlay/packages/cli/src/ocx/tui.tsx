@@ -450,6 +450,8 @@ function createVoice(context: Plugin.Context) {
       prompt,
       normalize: config.voice.normalize,
       mixedLanguage: config.voice.mixedLanguage,
+      transliterations: config.voice.transliterations,
+      decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const transcript = result.text.trim()

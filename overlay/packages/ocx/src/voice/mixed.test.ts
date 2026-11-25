@@ -16,6 +16,32 @@ describe("mixed Arabic/English transcription cleanup", () => {
     expect(normalizeMixedLanguage("أوبن كود")).toBe("OpenCode")
   })
 
+  test("covers Cyrillic, Greek and Devanagari technical terms", () => {
+    expect(normalizeMixedLanguage("использую тайпскрипт и реакт с гитхаб")).toBe(
+      "использую TypeScript и React с GitHub",
+    )
+    expect(normalizeMixedLanguage("χρησιμοποιώ τάιπσκριπτ και ρίακτ")).toBe(
+      "χρησιμοποιώ TypeScript και React",
+    )
+    expect(normalizeMixedLanguage("मैं टाइपस्क्रिप्ट और रिएक्ट")).toBe("मैं TypeScript और React")
+  })
+
+  test("covers Persian and Urdu technical terms", () => {
+    expect(normalizeMixedLanguage("از تایپاسکریپت و ریاکت با گیتهاب استفاده می‌کنم")).toBe(
+      "از TypeScript و React با GitHub استفاده می‌کنم",
+    )
+    expect(normalizeMixedLanguage("میں ٹائپ اسکرپٹ اور ری ایکٹ استعمال کرتا ہوں")).toBe(
+      "میں TypeScript اور React استعمال کرتا ہوں",
+    )
+    expect(normalizeMixedLanguage("راست")).toBe("راست")
+  })
+
+  test("accepts custom transliterations for any language", () => {
+    expect(normalizeMixedLanguage("я использую my-термин", { "my-термин": "MyTerm" })).toBe(
+      "я использую MyTerm",
+    )
+  })
+
   test("leaves ordinary Arabic and existing Latin text alone", () => {
     const arabic = "هذا اختبار بسيط للكلام"
     expect(normalizeMixedLanguage(arabic)).toBe(arabic)

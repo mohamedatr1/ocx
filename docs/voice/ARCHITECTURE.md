@@ -14,7 +14,7 @@ microphone
        - JSON output with all segments
        - optional project vocabulary prompt
   -> developer-term normalisation
-  -> mixed Arabic/English loanword normalisation
+  -> multi-script technical loanword normalisation (Arabic/Persian/Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana, Hangul, custom)
   -> local review dialog
   -> explicit user insertion
 ```
@@ -68,6 +68,7 @@ On a 34-second repeated-speech sample VAD preserved WER 0 and reduced latency fr
 - `-np` (quiet)
 - optional `-t <threads>`
 - optional `--prompt <project vocabulary>`
+- decode mode: `fast` (greedy, no fallback), `balanced` (default), or `accurate` (wider beam)
 - optional `--vad -vm <silero model>` only above the threshold
 
 The JSON `transcription` array is joined into the final text. This fixed a real defect where `-otxt -nt` wrote only the first segment of a long recording.

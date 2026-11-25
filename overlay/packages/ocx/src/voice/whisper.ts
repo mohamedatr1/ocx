@@ -101,6 +101,8 @@ export async function transcribe(options: {
   normalize?: boolean
   developerVocabulary?: boolean
   mixedLanguage?: boolean
+  decode?: "fast" | "balanced" | "accurate"
+  transliterations?: Record<string, string>
 }) {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
@@ -122,6 +124,8 @@ export async function transcribe(options: {
   ]
   if (options.threads && options.threads > 0) args.push("-t", String(options.threads))
   if (options.prompt) args.push("--prompt", options.prompt)
+  if (options.decode === "fast") args.push("-bo", "1", "-bs", "1", "-nf")
+  if (options.decode === "accurate") args.push("-bo", "8", "-bs", "8")
   if (options.vad && converted.durationMs >= (options.vadMinMs ?? 0)) {
     args.push("--vad", "-vm", options.vad, "-vspd", "200", "-vsd", "300", "-vp", "200", "-vo", "0.2")
   }
@@ -158,7 +162,8 @@ export async function transcribe(options: {
     const raw = (segments.map((segment) => segment.text).filter(Boolean).join(" ") || (parsed ? "" : cleanStdout(result.stdout))).trim()
     const cleaned = cleanTranscript(raw)
     const normalized = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
-    const text = options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized)
+    const text =
+      options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized, options.transliterations)
     return {
       text,
       raw,
