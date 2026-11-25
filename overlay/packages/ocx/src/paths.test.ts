@@ -1,3 +1,4 @@
+import path from "node:path"
 import { describe, expect, test } from "bun:test"
 import { opencodePaths, resolvePaths } from "./paths.js"
 
@@ -33,7 +34,7 @@ describe("path isolation", () => {
   test("does not redirect OpenCode paths globally", () => {
     const paths = opencodePaths({ OPENCODE_CONFIG_DIR: "D:\\oc-config" }, "C:\\Users\\test")
     expect(paths.config).toBe("D:\\oc-config")
-    expect(paths.cliConfig).toBe("D:\\oc-config\\cli.json")
+    expect(paths.cliConfig).toBe(path.join("D:\\oc-config", "cli.json"))
     expect(paths.db).toContain("opencode")
     expect(paths.db).not.toContain("ocx")
   })
