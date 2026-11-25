@@ -34,6 +34,7 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
     "profile": "balanced",
     "vad": true,
     "vadMinSeconds": 30,
+    "normalize": false,
     "developerVocabulary": true,
     "vocabulary": ["OpenCode", "TypeScript", "PostgreSQL", "git checkout"],
     "keepAudio": false,

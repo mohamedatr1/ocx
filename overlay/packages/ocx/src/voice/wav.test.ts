@@ -55,11 +55,15 @@ describe("WAV handling", () => {
     expect(Math.max(...offset.samples.map((sample) => Math.abs(sample)))).toBeLessThan(0.0001)
   })
 
-  test("normalises quiet speech and reports clipping", () => {
+  test("normalises quiet speech only when explicitly requested", () => {
     const quiet = Float32Array.from({ length: 1_600 }, (_, index) => Math.sin(index / 5) * 0.05)
-    const processed = preprocess(quiet)
+    const raw = preprocess(quiet)
+    expect(raw.stats.gain).toBe(1)
+    expect(raw.stats.peak).toBeLessThan(0.06)
+
+    const processed = preprocess(quiet, true)
     expect(processed.stats.gain).toBeGreaterThan(1)
-    expect(processed.stats.peak).toBeGreaterThan(0.3)
+    expect(processed.stats.peak).toBeGreaterThan(0.08)
     expect(processed.stats.silent).toBe(false)
 
     const clipped = Float32Array.from({ length: 1_600 }, (_, index) => (index % 2 === 0 ? 1 : -1))

@@ -171,6 +171,7 @@ export const configHandler = ocxHandler(Ocx.voice.commands.config, async (input)
       ? `${vad.path ?? "model not installed"} (auto at ${config.voice.vadMinSeconds}s+)`
       : "disabled",
   )
+  field("Normalize gain", String(config.voice.normalize))
   field("Developer vocabulary", String(config.voice.developerVocabulary))
   field("Custom terms", config.voice.vocabulary.length ? config.voice.vocabulary.join(", ") : "none")
   field("Max recording", `${config.voice.maxSeconds}s`)
@@ -269,6 +270,7 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
+      normalize: config.voice.normalize,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const suggestions = await codeSuggestions(transcription.raw)
@@ -315,6 +317,7 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
     vadMinMs: config.voice.vadMinSeconds * 1000,
     prompt,
+    normalize: config.voice.normalize,
     developerVocabulary: config.voice.developerVocabulary,
   })
   const suggestions = await codeSuggestions(transcription.raw)
@@ -354,6 +357,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
+      normalize: config.voice.normalize,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const stats = transcription.stats
@@ -416,6 +420,7 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
       vad,
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt: sample.prompt ?? projectPrompt,
+      normalize: config.voice.normalize,
       developerVocabulary: config.voice.developerVocabulary,
     })
     results.push({

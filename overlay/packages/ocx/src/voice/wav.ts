@@ -20,9 +20,9 @@ export type AudioStats = {
   readonly gain: number
 }
 
-// Removes DC offset, normalises quiet speech and reports clipping/silence.
-// The gain is capped so a nearly silent recording is not turned into noise.
-export function preprocess(samples: Float32Array) {
+// Removes DC offset and reports clipping/silence. Gain normalisation is opt-in
+// and capped so a quiet room is never amplified into speech-like noise.
+export function preprocess(samples: Float32Array, normalize = false) {
   const stats = (peak: number, rms: number, clipping: number, silent: boolean, gain: number): AudioStats => ({
     peak,
     rms,
@@ -46,7 +46,7 @@ export function preprocess(samples: Float32Array) {
     energy += value * value
   }
   const originalRms = Math.sqrt(energy / samples.length)
-  const gain = peak > 1e-5 ? Math.min(8, 0.89 / peak) : 1
+  const gain = normalize && peak > 1e-5 ? Math.min(2, 0.89 / peak) : 1
   let outputPeak = 0
   let outputEnergy = 0
   for (let index = 0; index < samples.length; index++) {
@@ -174,11 +174,11 @@ export function encodeWav(samples: Float32Array, sampleRate = WHISPER_RATE) {
   return new Uint8Array(buffer)
 }
 
-export async function toWhisperWav(input: string, output: string) {
+export async function toWhisperWav(input: string, output: string, normalize = false) {
   const buffer = fs.readFileSync(input)
   try {
     const wav = parseWav(buffer)
-    const processed = preprocess(wav.samples)
+    const processed = preprocess(wav.samples, normalize)
     const mono = resample(processed.samples, wav.sampleRate)
     fs.writeFileSync(output, encodeWav(mono, WHISPER_RATE))
     return {
@@ -200,7 +200,7 @@ export async function toWhisperWav(input: string, output: string) {
     })
     if (result.code !== 0) throw new OcxError("audio-convert", `ffmpeg failed: ${result.stderr.slice(0, 500)}`, 1)
     const converted = parseWav(fs.readFileSync(output))
-    const processed = preprocess(converted.samples)
+    const processed = preprocess(converted.samples, normalize)
     fs.writeFileSync(output, encodeWav(processed.samples, WHISPER_RATE))
     return {
       convertedWith: "ffmpeg" as const,

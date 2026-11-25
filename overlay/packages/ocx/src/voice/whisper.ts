@@ -97,12 +97,13 @@ export async function transcribe(options: {
   vad?: string
   vadMinMs?: number
   prompt?: string
+  normalize?: boolean
   developerVocabulary?: boolean
 }) {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
   const wav = `${base}.wav`
-  const converted = await toWhisperWav(options.audio, wav)
+  const converted = await toWhisperWav(options.audio, wav, options.normalize)
   chmodPrivate(wav)
   const outputBase = `${base}.out`
   const args = [
