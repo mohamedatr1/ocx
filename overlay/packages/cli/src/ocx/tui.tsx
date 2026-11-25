@@ -378,7 +378,14 @@ function createVoice(context: Plugin.Context) {
     await updatePreferences((draft) => {
       draft.language = code
     })
-    context.ui.toast.show({ message: `Language set to ${code}.`, variant: "success" })
+    context.ui.toast.show({
+      message:
+        code === "ar"
+          ? "Language set to Arabic. An experimental Arabic dialectal model is available from /voice."
+          : `Language set to ${code}.`,
+      variant: "success",
+      duration: code === "ar" ? 7000 : 3000,
+    })
   }
 
   async function chooseModel() {
@@ -614,6 +621,30 @@ function createVoice(context: Plugin.Context) {
     if (!insertTranscript(editor, edited.trim())) await show(context, "Transcript", edited.trim())
   }
 
+  async function diagnose() {
+    context.ui.toast.show({ message: "Recording five seconds for voice diagnosis…", variant: "info", duration: 4000 })
+    const result = await runJson<{
+      transcription: { text: string; language: string; audioMs: number; stats?: { peak: number; rms: number; clipping: number; silent: boolean } }
+      warnings: string[]
+    }>(["voice", "diagnose", "--seconds", "5", "--json"])
+    const stats = result.transcription.stats
+    await show(
+      context,
+      "Voice diagnosis",
+      [
+        `Language: ${result.transcription.language}`,
+        `Duration: ${result.transcription.audioMs}ms`,
+        stats ? `Peak: ${(stats.peak * 100).toFixed(1)}%` : "Peak: unknown",
+        stats ? `RMS: ${(stats.rms * 100).toFixed(1)}%` : "RMS: unknown",
+        stats ? `Clipping: ${(stats.clipping * 100).toFixed(2)}%` : "Clipping: unknown",
+        stats ? `Silent: ${stats.silent}` : "Silent: unknown",
+        "",
+        result.transcription.text || "(no speech detected)",
+        ...result.warnings.map((warning) => `Warning: ${warning}`),
+      ].join("\n"),
+    )
+  }
+
   async function speak(text: string) {
     const value = text || (await context.ui.dialog.prompt({ title: "Speak text", placeholder: "Text to speak" }))
     if (!value) return
@@ -662,6 +693,8 @@ function createVoice(context: Plugin.Context) {
               { title: "List microphones", value: "devices" },
               { title: "List models", value: "models" },
               { title: "Download engine and model", value: "setup" },
+              { title: "Download experimental Arabic model", value: "setup-arabic" },
+              { title: "Diagnose microphone", value: "diagnose" },
               { title: "Speak text", value: "speak" },
               { title: "Clean voice files", value: "clean" },
             ]),
@@ -680,6 +713,8 @@ function createVoice(context: Plugin.Context) {
     if (selected === "devices") return devices()
     if (selected === "models") return models()
     if (selected === "setup") return setup("base")
+    if (selected === "setup-arabic") return setup("arabic-dialectal")
+    if (selected === "diagnose") return diagnose()
     if (selected === "speak") return speak("")
     if (selected === "clean") return clean()
   }
@@ -701,6 +736,7 @@ function createVoice(context: Plugin.Context) {
     if (action === "devices" || action === "device") return devices()
     if (action === "models") return models()
     if (action === "setup") return setup(rest[0] === "tiny" || rest[0] === "small" ? rest[0] : "base")
+    if (action === "diagnose") return diagnose()
     if (action === "speak") return speak(rest.join(" "))
     if (action === "clean") return clean()
     if (action === "transcribe") {

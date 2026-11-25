@@ -1,7 +1,7 @@
 import os from "node:os"
 import { OcxError } from "../util/errors.js"
 
-export const VOICE_PROFILE_IDS = ["lightweight", "balanced", "high_accuracy", "custom"] as const
+export const VOICE_PROFILE_IDS = ["lightweight", "balanced", "high_accuracy", "arabic_dialectal", "custom"] as const
 export type VoiceProfile = (typeof VOICE_PROFILE_IDS)[number]
 
 export type VoiceProfileInfo = {
@@ -37,6 +37,14 @@ export const VOICE_PROFILES: readonly VoiceProfileInfo[] = [
     modelSize: "~488 MB",
     memory: "~800 MB estimated",
     note: "Better recognition, slower; recommended only on larger machines.",
+  },
+  {
+    id: "arabic_dialectal",
+    model: "arabic-dialectal",
+    label: "Arabic dialectal",
+    modelSize: "~574 MB",
+    memory: "~1.2 GB estimated",
+    note: "Experimental Arabic/MSA/dialectal fine-tune; evaluate on your speech; slower CPU inference.",
   },
   {
     id: "custom",

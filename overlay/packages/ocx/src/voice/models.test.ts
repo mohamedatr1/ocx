@@ -8,7 +8,7 @@ describe("voice model manifest", () => {
       expect(model.url.startsWith("https://")).toBe(true)
       expect(model.sha256).toMatch(/^[0-9a-f]{64}$/)
       expect(model.size).toBeGreaterThan(1_000_000)
-      expect(model.license).toContain("MIT")
+      expect(model.license).toMatch(/MIT|Apache-2\.0/)
     }
   })
 })

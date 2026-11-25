@@ -26,7 +26,9 @@ ocx voice profiles
 ocx voice devices
 ocx voice setup --profile balanced
 ocx voice setup --model base
+ocx voice setup --model arabic-dialectal --yes
 ocx voice vad
+ocx voice diagnose --seconds 5 --language en
 ocx voice models
 ocx voice transcribe --file sample.wav --language en
 ocx voice dictate --seconds 10 --language en
@@ -45,6 +47,7 @@ ocx voice clean --yes
 | lightweight | tiny | ~78 MB | ~150 MB | short commands, low-memory CPUs |
 | balanced | base | ~148 MB | ~300 MB | default developer dictation |
 | high_accuracy | small | ~488 MB | ~800 MB | better accuracy, slower CPU inference |
+| arabic_dialectal | arabic-dialectal | ~574 MB | ~1.2 GB | experimental Arabic/MSA/dialectal, slower |
 | custom | user-selected | user-selected | user-selected | explicit model/config |
 
 `ocx voice profiles` reports the current hardware and recommendation. Recommendation is conservative: under 8 GiB RAM suggests lightweight; 32 GiB+ with 12+ CPUs suggests high_accuracy; otherwise balanced.
@@ -109,6 +112,7 @@ The engine is MIT-licensed. Archives are verified, listed, checked for absolute/
 | tiny | 77,691,713 | `be07e048e1e599ad` | MIT (OpenAI Whisper weights via whisper.cpp) |
 | base | 147,951,465 | `60ed5bc3dd14eea8` | MIT |
 | small | 487,601,967 | `1be3a9b2063867b9` | MIT |
+| arabic-dialectal | 574,041,195 | `325b7dc691ac0417` | Apache-2.0 (oddadmix/JoaoZaokk fine-tune) |
 | silero-v6.2.0 | 885,098 | `2aa269b785eeb53a` | MIT (Silero VAD via ggml-org) |
 
 Full hashes are in `packages/ocx/src/voice/models.ts`, `vad.ts` and the generated SBOM. Downloads are rejected if the hash or final host does not match.

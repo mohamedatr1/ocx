@@ -327,6 +327,62 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
   }
 })
 
+export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) => {
+  const paths = resolvePaths()
+  const config = (await loadConfig(paths)).config
+  const engine = resolveEngine(paths, config.voice.enginePath)
+  if (!engine) throw new OcxError("voice-engine", "no local whisper.cpp engine found", 3)
+  const model = resolveModel(paths, config.voice.modelPath, optional(input.model))
+  if (!model) throw new OcxError("voice-model", "no local speech model installed", 3)
+  const audio = audioTempFile(paths.tmp)
+  try {
+    const recording = await record({
+      output: audio,
+      seconds: Math.max(1, Math.min(30, input.seconds)),
+      device: optional(input.device),
+    })
+    const prompt = vocabularyPrompt(await projectVocabulary(paths))
+    const transcription = await transcribe({
+      paths,
+      audio,
+      engine,
+      model,
+      language: selectedLanguage(input.language, config.voice.language),
+      timeoutMs: config.voice.maxSeconds * 60_000,
+      threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
+      vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
+      vadMinMs: config.voice.vadMinSeconds * 1000,
+      prompt,
+      developerVocabulary: config.voice.developerVocabulary,
+    })
+    const stats = transcription.stats
+    const warnings: string[] = []
+    if (!stats) {
+      warnings.push("No audio statistics were produced; try a different recorder.")
+    } else {
+      if (stats.silent) warnings.push("The recording is silent. Select another microphone or check the input level.")
+      if (stats.clipping > 0.01) warnings.push("The input is clipping. Lower the microphone gain.")
+      if (!stats.silent && stats.peak < 0.05) warnings.push("The input level is very low. Raise the microphone gain or select another device.")
+      if (!stats.silent && stats.rms < 0.01) warnings.push("The speech level is low relative to the noise floor. Move closer to the microphone.")
+    }
+    const result = { recording, transcription, warnings }
+    if (input.json) return printJson(result)
+    heading("Voice diagnosis")
+    field("Microphone", optional(input.device) ?? "system default")
+    field("Language", transcription.language)
+    field("Duration", `${transcription.audioMs}ms`)
+    field("Peak", stats ? `${(stats.peak * 100).toFixed(1)}%` : "unknown")
+    field("RMS", stats ? `${(stats.rms * 100).toFixed(1)}%` : "unknown")
+    field("Clipping", stats ? `${(stats.clipping * 100).toFixed(2)}%` : "unknown")
+    field("Silent", stats ? String(stats.silent) : "unknown")
+    line("")
+    line(transcription.text || "(no speech detected)")
+    for (const warning of warnings) line(color.yellow(warning))
+  } finally {
+    fs.rmSync(audio, { force: true })
+  }
+})
+
 export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) => {
   const paths = resolvePaths()
   const config = (await loadConfig(paths)).config

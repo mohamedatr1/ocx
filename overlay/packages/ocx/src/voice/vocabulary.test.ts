@@ -10,8 +10,19 @@ const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_D
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
 
 describe("project vocabulary", () => {
-  test("returns no terms without an index", async () => {
+  test("returns no terms without an index or source files", async () => {
     expect(await projectVocabulary(paths, root)).toEqual([])
+  })
+
+  test("falls back to a bounded repository scan without an index", async () => {
+    fs.mkdirSync(path.join(root, "src", "auth"), { recursive: true })
+    fs.writeFileSync(
+      path.join(root, "src", "auth", "login.ts"),
+      "export function validateUser() { return true }\n",
+    )
+    const terms = await projectVocabulary(paths, root)
+    expect(terms).toContain("src/auth/login.ts")
+    expect(terms).toContain("validateUser")
   })
 
   test("builds a bounded, unique prompt", () => {

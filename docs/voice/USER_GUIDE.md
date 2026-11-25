@@ -6,13 +6,19 @@
 ocx voice setup
 ```
 
+For Arabic or dialectal Arabic, install the fine-tuned model explicitly:
+
+```text
+ocx voice setup --model arabic-dialectal --yes
+```
+
 This downloads:
 
 - a pinned whisper.cpp engine for the current platform
 - the balanced `ggml-base` model
 - the pinned Silero VAD model
 
-All downloads are SHA-256 verified. Use `--profile lightweight`, `--profile balanced`, `--profile high_accuracy` or `--profile custom --model tiny|base|small`.
+All downloads are SHA-256 verified. Use `--profile lightweight`, `--profile balanced`, `--profile high_accuracy`, `--profile arabic_dialectal` or `--profile custom --model tiny|base|small|arabic-dialectal`.
 
 ```text
 ocx voice profiles
@@ -82,7 +88,7 @@ Current evidence:
 - English and French clean speech: exact on the tested samples.
 - English technical speech with a project prompt: exact.
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
-- Arabic: functional but not production-grade with `base`/`small`; expect errors.
+- Arabic: `base`/`small` are not production-grade. Use `--model arabic-dialectal` for MSA/dialectal speech; it is larger and slower, and still needs human-verified dialect data before a production claim.
 
 ## Project vocabulary
 
@@ -120,6 +126,14 @@ Run:
 ocx voice benchmark --manifest manifest.json --model base --json --report base.json
 ```
 
+Diagnose the microphone and input level:
+
+```text
+ocx voice diagnose --seconds 5 --language en
+```
+
+It reports peak, RMS, clipping, silence and a transcript. Use it if recognition is unexpectedly poor.
+
 The report includes WER, CER, identifier accuracy, latency and observed RSS. It is not a peak-memory or natural-speech accuracy claim.
 
 ## Privacy
@@ -142,6 +156,6 @@ The report includes WER, CER, identifier accuracy, latency and observed RSS. It 
 | no VAD model | `ocx voice vad` |
 | silent recording | check the selected microphone and input level |
 | poor technical accuracy | build the project index; try `--profile high_accuracy` |
-| Arabic errors | try a larger model; human-verified dialect data is still required |
+| Arabic errors | install/select `arabic-dialectal`; human-verified dialect data is still required |
 | transcription timeout | raise `voice.maxSeconds` or use a smaller model |
 | failed transcription | `/voice retry` or `/voice discard` in the TUI |

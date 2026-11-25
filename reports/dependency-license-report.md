@@ -28,6 +28,7 @@ No new native dependency, HTTP client, telemetry SDK or speech-recognition npm p
 
 - whisper.cpp engine: MIT, external optional binary, not redistributed.
 - whisper models (tiny/base/small): MIT (OpenAI Whisper weights via whisper.cpp), optional downloads, SHA-256 pinned.
+- Arabic dialectal fine-tune (`arabic-dialectal`): Apache-2.0 (oddadmix source model, GGML conversion by JoaoZaokk), optional download, SHA-256 pinned.
 - Piper: MIT, optional external binary.
 - Piper voices: per-voice licenses; not bundled or downloaded by OCX.
 

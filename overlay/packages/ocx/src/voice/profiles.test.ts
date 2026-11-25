@@ -6,6 +6,7 @@ describe("voice profiles", () => {
     expect(modelForProfile("lightweight")).toBe("tiny")
     expect(modelForProfile("balanced")).toBe("base")
     expect(modelForProfile("high_accuracy")).toBe("small")
+    expect(modelForProfile("arabic_dialectal")).toBe("arabic-dialectal")
     expect(modelForProfile("custom")).toBeUndefined()
   })
 

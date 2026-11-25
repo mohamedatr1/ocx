@@ -48,6 +48,16 @@ export const VOICE_MODELS: readonly VoiceModel[] = [
     languages: "multilingual (Arabic, English, French included)",
     note: "Higher accuracy, slower; better for Arabic dialects but still limited.",
   },
+  {
+    id: "arabic-dialectal",
+    file: "ggml-arabic-dialectal-q5_0.bin",
+    url: "https://huggingface.co/JoaoZaokk/whisper-large-v3-turbo-arabic-dialectal-v2-ggml/resolve/main/ggml-whisper-large-v3-turbo-arabic-dialectal-v2-q5_0.bin",
+    sha256: "325b7dc691ac04174d91abbd58af74543236a146b87ea2f2f9ecfd9b260a9b6a",
+    size: 574041195,
+    license: "Apache-2.0 (oddadmix Arabic dialectal fine-tune; GGML conversion by JoaoZaokk)",
+    languages: "Arabic (MSA and dialectal), mixed Arabic/English technical speech",
+    note: "Experimental Arabic/dialectal fine-tune; large and slower on CPU. Evaluate on your own speech.",
+  },
 ]
 
 export function modelById(id: string) {

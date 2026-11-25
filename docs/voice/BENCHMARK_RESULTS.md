@@ -89,6 +89,9 @@ It does not claim peak memory.
 | fr-technical | 0.067 | 0.667 | 0.000 | 1.000 |
 | fr-mixed | 0.071 | 0.667 | 0.071 | 1.000 |
 | ar-piper | 0.636 | 0.000 | 0.545 | 0.000 |
+| ar-piper, arabic-dialectal | 0.727 | 0.000 | — | — |
+
+The experimental Arabic dialectal fine-tune scored worse WER on the synthetic MSA sample (`0.727` vs `0.545` for base) while being much slower. It is offered for evaluation on dialectal speech, not as a measured MSA improvement.
 
 ## Long-recording test
 

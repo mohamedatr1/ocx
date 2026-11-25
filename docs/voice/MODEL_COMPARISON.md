@@ -46,6 +46,19 @@ With the project prompt:
 - The largest accuracy gain came from the project vocabulary prompt and the long-recording JSON fix, not from swapping the engine.
 - A future optional `faster-whisper` backend can be added behind a capability check without changing the default.
 
+## Arabic dialectal model
+
+OCX now offers an optional Apache-2.0 fine-tune:
+
+`oddadmix/whisper-large-v3-turbo-arabic-dialectal-v2`, converted to GGML q5_0 by `JoaoZaokk`.
+
+- Size: 574,041,195 bytes
+- SHA-256: `325b7dc691ac04174d91abbd58af74543236a146b87ea2f2f9ecfd9b260a9b6a`
+- Install: `ocx voice setup --model arabic-dialectal --yes`
+- Profile: `arabic_dialectal`
+
+It is slower on CPU than base/small. On the synthetic Piper MSA sample it corrected `للتعروف` to `للتعرف` and improved readability, but still missed `مرحبا` and `إنترنت`; its WER was `0.727` versus `0.545` for base on that sample. It is an optional experimental option for dialectal speech, not a measured improvement on MSA and not a production guarantee.
+
 ## Open work
 
 - Benchmark faster-whisper/CTranslate2 on the same corpus before considering it as an optional backend.

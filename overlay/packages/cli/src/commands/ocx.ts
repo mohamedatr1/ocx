@@ -47,8 +47,8 @@ const Voice = Spec.make("voice", {
     Spec.make("setup", {
       description: "Download verified local speech and VAD models and record engine settings",
       params: {
-        model: Flag.Literals("model", ["tiny", "base", "small"]).pipe(Flag.withDefault("base")),
-        profile: Flag.Literals("profile", ["lightweight", "balanced", "high_accuracy", "custom"]).pipe(
+        model: Flag.Literals("model", ["tiny", "base", "small", "arabic-dialectal"]).pipe(Flag.withDefault("base")),
+        profile: Flag.Literals("profile", ["lightweight", "balanced", "high_accuracy", "arabic_dialectal", "custom"]).pipe(
           Flag.withDescription("Hardware-oriented model profile; overrides --model unless custom"),
           Flag.optional,
         ),
@@ -103,6 +103,16 @@ const Voice = Spec.make("voice", {
         text: Argument.String("text").pipe(Argument.withDescription("Text to speak"), Argument.variadic({ min: 0 })),
         file: Flag.String("file").pipe(Flag.withDescription("Read text from a file"), Flag.optional),
         noPlay: Flag.Boolean("no-play").pipe(Flag.withDescription("Write the audio file without playing it"), Flag.withDefault(false)),
+        json,
+      },
+    }),
+    Spec.make("diagnose", {
+      description: "Record a short sample, report input quality and transcribe it",
+      params: {
+        seconds: Flag.Int("seconds").pipe(Flag.withDefault(5)),
+        device: Flag.String("device").pipe(Flag.withDescription("Platform-specific audio device id/name"), Flag.optional),
+        language: Flag.String("language").pipe(Flag.withDescription("Whisper language code/name, or auto"), Flag.withDefault("auto")),
+        model: Flag.String("model").pipe(Flag.optional),
         json,
       },
     }),
