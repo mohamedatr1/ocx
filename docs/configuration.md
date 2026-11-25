@@ -72,7 +72,7 @@ Unknown keys are ignored for forward compatibility. Known keys are type-checked;
 
 ### Voice audio
 
-`voice.autoGain` defaults to `true`. The local Silero VAD model first checks that the recording contains speech, then OCX raises only the speech region toward a safe peak (up to +32 dB). This is what makes a quiet laptop or headset microphone usable. A recording with no detected speech returns an empty transcript instead of amplified noise.
+`voice.autoGain` defaults to `true`. The local Silero VAD model first checks that the recording contains speech, then OCX raises only the speech region toward a safe peak (up to +32 dB) and masks everything outside it. This is what makes a quiet laptop or headset microphone usable, and it keeps pauses and room noise out of the decoder. A recording with no detected speech returns an empty transcript instead of amplified noise. A post-transcription guard rejects implausible words-per-second or repeated decoding loops.
 
 `voice.normalize` is the legacy fixed boost (capped at +6 dB); it only applies when automatic gain is disabled. Set `voice.autoGain: false` to keep the raw input level.
 

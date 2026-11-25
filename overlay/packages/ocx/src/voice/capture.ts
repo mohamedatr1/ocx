@@ -76,7 +76,7 @@ export async function record(options: RecordOptions) {
     const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
     if (result.code !== 0) throw new OcxError("voice-record", `ffmpeg failed: ${result.stderr.slice(0, 800)}`, 1)
     chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind }
+    return { file: options.output, seconds, recorder: recorder.kind, device }
   }
   if (recorder.kind === "ffmpeg") {
     const input = `:${options.device ?? "0"}`
@@ -84,14 +84,14 @@ export async function record(options: RecordOptions) {
     const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
     if (result.code !== 0) throw new OcxError("voice-record", `ffmpeg failed: ${result.stderr.slice(0, 800)}`, 1)
     chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind }
+    return { file: options.output, seconds, recorder: recorder.kind, device: options.device ?? "0" }
   }
   if (recorder.kind === "arecord") {
     const args = ["-D", options.device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", "-d", String(seconds), options.output]
     const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
     if (result.code !== 0) throw new OcxError("voice-record", `arecord failed: ${result.stderr.slice(0, 800)}`, 1)
     chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind }
+    return { file: options.output, seconds, recorder: recorder.kind, device: options.device ?? "default" }
   }
   const args = ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
   const child = Bun.spawn({ cmd: [recorder.path, ...args], stdout: "ignore", stderr: "pipe" })
@@ -100,12 +100,13 @@ export async function record(options: RecordOptions) {
   const code = await child.exited
   if (code !== 0 && code !== 130) throw new OcxError("voice-record", `parecord failed with code ${code}`, 1)
   chmodPrivate(options.output)
-  return { file: options.output, seconds, recorder: recorder.kind }
+  return { file: options.output, seconds, recorder: recorder.kind, device: "default" }
 }
 
 export type ActiveRecording = {
   readonly file: string
   readonly recorder: string
+  readonly device?: string
   readonly stop: () => Promise<void>
 }
 
@@ -170,7 +171,7 @@ export async function startRecording(options: {
     }
     chmodPrivate(options.output)
   }
-  return { file: options.output, recorder: recorder.kind, stop }
+  return { file: options.output, recorder: recorder.kind, device: device ?? "default", stop }
 }
 
 export function audioTempFile(dir: string, extension = ".wav") {

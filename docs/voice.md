@@ -75,7 +75,9 @@ A 34-second repeated-speech sample produced all five segments with WER 0. With V
 
 ## Quiet microphones
 
-Laptop and headset microphones often deliver speech far below the level Whisper expects. `voice.autoGain` is on by default: OCX runs the pinned Silero VAD, confirms that speech is present, and boosts only the speech region toward a safe peak (up to +32 dB). If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if it appears often.
+Laptop and headset microphones often deliver speech far below the level Whisper expects. `voice.autoGain` is on by default: OCX runs the pinned Silero VAD, confirms that speech is present, and boosts only the speech region toward a safe peak (up to +32 dB). Audio outside the speech regions is masked, so pauses and room noise are not decoded. If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if it appears often.
+
+A post-transcription guard rejects implausible output: text that exceeds 9 words per second of detected speech, or a 4-word phrase repeated three or more times. Rejected text is not inserted; the engine output remains available in `raw` for diagnosis.
 
 `voice.normalize` is the legacy fixed +6 dB boost and only applies when automatic gain is disabled.
 

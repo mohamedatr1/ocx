@@ -44,6 +44,15 @@ ocx config set voice.developerVocabulary true
 
 Speech-aware gain uses `whisper-vad-speech-segments`, which ships with the pinned whisper.cpp engine. If that tool or the Silero model is missing, OCX falls back to a near-silence check and does not boost the recording. Build whisper.cpp with its examples or point `OCX_WHISPER_VAD_BIN` at the tool to enable it.
 
+### Noise and hallucination protection
+
+OCX masks audio outside the detected speech regions, so pauses, fan noise and room rumble are not decoded. It also rejects transcripts that are not plausible:
+
+- more than 9 words per second of detected speech (at least 12 words), or
+- a 4-word phrase repeated three or more times.
+
+A rejected transcript is not inserted. The TUI shows the reason and the CLI keeps the engine text in `raw` for diagnosis. The live recording toast names the actual microphone and warns when the selected device looks like a webcam or virtual input; choose the headset or built-in microphone array for better results.
+
 ## Speed and accuracy
 
 `voice.decode` selects the decoding strategy:

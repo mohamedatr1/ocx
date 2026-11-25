@@ -29,11 +29,14 @@ export type PreprocessOptions = {
   readonly normalize?: boolean
   readonly autoGain?: boolean
   readonly speechRanges?: readonly SpeechRange[]
+  readonly maskNonSpeech?: boolean
   readonly sampleRate?: number
 }
 
 const AUTO_GAIN_TARGET = 0.7
 const AUTO_GAIN_LIMIT = 40
+const SPEECH_PAD_MS = 120
+const SPEECH_MERGE_MS = 250
 
 // Removes DC offset, reports clipping, and can normalise speech to a safe peak.
 // Automatic gain is speech-region aware; the legacy normalize flag applies the
@@ -52,14 +55,36 @@ export function preprocess(samples: Float32Array, options: boolean | PreprocessO
   let sum = 0
   for (const sample of samples) sum += sample
   const mean = sum / samples.length
-  for (let index = 0; index < samples.length; index++) samples[index] = (samples[index] ?? 0) - mean
+  let clipped = 0
+  for (let index = 0; index < samples.length; index++) {
+    const value = (samples[index] ?? 0) - mean
+    if (Math.abs(value) >= 0.999) clipped++
+    samples[index] = value
+  }
+  if (sampleRate > 0) {
+    const alpha = 1 / (1 + (2 * Math.PI * 80) / sampleRate)
+    let previousInput = 0
+    let previousOutput = 0
+    for (let index = 0; index < samples.length; index++) {
+      const input = samples[index] ?? 0
+      const output = alpha * (previousOutput + input - previousInput)
+      samples[index] = output
+      previousInput = input
+      previousOutput = output
+    }
+  }
 
   const ranges = settings.speechRanges?.length
-    ? settings.speechRanges.map((range) => ({
-        from: Math.max(0, Math.min(samples.length, Math.round((range.fromMs / 1000) * sampleRate))),
-        to: Math.max(0, Math.min(samples.length, Math.round((range.toMs / 1000) * sampleRate))),
-      }))
+    ? mergeRanges(
+        settings.speechRanges.map((range) => ({
+          from: Math.max(0, Math.min(samples.length, Math.round(((range.fromMs - SPEECH_PAD_MS) / 1000) * sampleRate))),
+          to: Math.max(0, Math.min(samples.length, Math.round(((range.toMs + SPEECH_PAD_MS) / 1000) * sampleRate))),
+        })),
+        Math.round((SPEECH_MERGE_MS / 1000) * sampleRate),
+      )
     : [{ from: 0, to: samples.length }]
+  const mask = new Uint8Array(samples.length)
+  for (const range of ranges) mask.fill(1, range.from, range.to)
   let peak = 0
   let energy = 0
   let count = 0
@@ -83,13 +108,12 @@ export function preprocess(samples: Float32Array, options: boolean | PreprocessO
 
   let outputPeak = 0
   let outputEnergy = 0
-  let clipped = 0
+  const keepNonSpeech = settings.maskNonSpeech === false || !settings.speechRanges?.length
   for (let index = 0; index < samples.length; index++) {
-    const value = Math.max(-1, Math.min(1, (samples[index] ?? 0) * gain))
+    const value = keepNonSpeech || mask[index] ? Math.max(-1, Math.min(1, (samples[index] ?? 0) * gain)) : 0
     samples[index] = value
     const absolute = Math.abs(value)
     if (absolute > outputPeak) outputPeak = absolute
-    if (absolute >= 0.999) clipped++
     outputEnergy += value * value
   }
   const rms = Math.sqrt(outputEnergy / samples.length)
@@ -244,6 +268,20 @@ export async function toWhisperWav(input: string, output: string, normalize = fa
       stats: processed.stats,
     }
   }
+}
+
+function mergeRanges(ranges: { from: number; to: number }[], gapSamples: number) {
+  const sorted = [...ranges].sort((a, b) => a.from - b.from)
+  const merged: { from: number; to: number }[] = []
+  for (const range of sorted) {
+    const last = merged[merged.length - 1]
+    if (last && range.from <= last.to + gapSamples) {
+      last.to = Math.max(last.to, range.to)
+    } else {
+      merged.push({ ...range })
+    }
+  }
+  return merged
 }
 
 export function applyWavGain(file: string, options: PreprocessOptions) {

@@ -336,10 +336,11 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     decode: config.voice.decode,
     developerVocabulary: config.voice.developerVocabulary,
   })
-  const suggestions = await codeSuggestions(transcription.raw)
+  const suggestions = transcription.warning ? [] : await codeSuggestions(transcription.raw)
   if (input.json) return printJson({ ...transcription, suggestions })
   heading("Transcript")
-  line(transcription.text || "(no speech detected)")
+  line(transcription.text || (transcription.warning ? "(transcript discarded)" : "(no speech detected)"))
+  if (transcription.warning) errorLine(transcription.warning)
   if (suggestions.length > 0) {
     line("")
     line("Suggested code-aware corrections (not applied automatically):")
@@ -399,7 +400,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
     const result = { recording, transcription, warnings, keptAudio }
     if (input.json) return printJson(result)
     heading("Voice diagnosis")
-    field("Microphone", optional(input.device) ?? "system default")
+    field("Microphone", recording.device ?? optional(input.device) ?? "system default")
     field("Language", transcription.language)
     field("Duration", `${transcription.audioMs}ms`)
     field("Peak", stats ? `${(stats.peak * 100).toFixed(1)}%` : "unknown")

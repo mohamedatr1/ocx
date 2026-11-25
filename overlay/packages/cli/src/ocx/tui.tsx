@@ -421,12 +421,16 @@ function createVoice(context: Plugin.Context) {
     const output = audioTempFile(paths.tmp)
     const recording = await startRecording({ output, device: preferences.device || undefined })
     const language = languageCode(preferences.language) ?? languageCode(config.voice.language) ?? "auto"
+    const device = recording.device ?? microphone()
+    const risky = /webcam|virtual|iriun|stereo mix|loopback/i.test(device)
     active = { recording, language, editor: context.renderer.currentFocusedEditor }
-    startMeter(recording.file, `${microphone()} · ${language}`)
+    startMeter(recording.file, `${device} · ${language}`)
     context.ui.toast.show({
-      message: `Recording with ${microphone()} (${language}). Run /voice stop when finished.`,
-      variant: "info",
-      duration: 6000,
+      message:
+        `Recording with ${device} (${language}). Run /voice stop when finished.` +
+        (risky ? " This looks like a webcam or virtual microphone; choose the headset or built-in array for better accuracy." : ""),
+      variant: risky ? "warning" : "info",
+      duration: 8000,
     })
   }
 
@@ -456,15 +460,20 @@ function createVoice(context: Plugin.Context) {
       decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
     })
+    if (result.warning) {
+      context.ui.toast.show({ message: result.warning, variant: "warning", duration: 9000 })
+      return false
+    }
     const transcript = result.text.trim()
     if (!transcript) {
       context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
       return false
     }
     const boost = (result.stats?.gain ?? 1) >= 4 ? ` Quiet input boosted ${Math.round(20 * Math.log10(result.stats?.gain ?? 1))} dB; raise the microphone level if results are poor.` : ""
+    const detected = language === "auto" && result.language !== "auto" ? ` (auto-detected ${result.language})` : ""
     const edited = await context.ui.dialog.prompt({
       title: "Voice transcript",
-      description: `Language: ${language}.${boost} Review and edit, then press Enter to insert into the prompt.`,
+      description: `Language: ${result.language}${detected}.${boost} Review and edit, then press Enter to insert into the prompt.`,
       value: transcript,
     })
     if (edited === undefined || !edited.trim()) return false

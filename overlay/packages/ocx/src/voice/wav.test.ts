@@ -79,11 +79,27 @@ describe("WAV handling", () => {
   })
 
   test("auto gain is based on speech ranges, not a loud click elsewhere", () => {
-    const samples = Float32Array.from({ length: 3_200 }, (_, index) => (index < 1_600 ? Math.sin(index / 5) * 0.01 : 0))
-    samples[2_400] = 0.5
+    const samples = Float32Array.from({ length: 16_000 }, (_, index) => (index < 1_600 ? Math.sin(index / 5) * 0.02 : 0))
+    samples[8_000] = 0.5
     const processed = preprocess(samples, { autoGain: true, speechRanges: [{ fromMs: 0, toMs: 100 }] })
     expect(processed.stats.gain).toBeGreaterThan(20)
-    expect(processed.stats.peak).toBe(1)
+    expect(processed.stats.peak).toBeCloseTo(0.7, 1)
+    expect(processed.samples[8_000]).toBe(0)
+  })
+
+  test("masks non-speech noise instead of amplifying it", () => {
+    const samples = Float32Array.from({ length: 16_000 }, (_, index) =>
+      index < 1_600 ? Math.sin(index / 5) * 0.02 : Math.sin(index / 3) * 0.1,
+    )
+    const processed = preprocess(samples, { autoGain: true, speechRanges: [{ fromMs: 0, toMs: 90 }] })
+    expect(processed.samples[8_000]).toBe(0)
+    expect(processed.stats.peak).toBeCloseTo(0.7, 1)
+  })
+
+  test("attenuates low-frequency rumble", () => {
+    const rumble = sine(40, 0.5, 16_000, 1)
+    const processed = preprocess(rumble)
+    expect(processed.stats.peak).toBeLessThan(0.35)
   })
 
   test("treats near-digital-silence as silent but not quiet speech", () => {

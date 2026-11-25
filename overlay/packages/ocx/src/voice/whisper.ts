@@ -86,6 +86,7 @@ export type Transcription = {
   audioMs: number
   stats?: AudioStats
   segments?: readonly TranscriptionSegment[]
+  warning?: string
 }
 
 export async function transcribe(options: {
@@ -179,6 +180,7 @@ export async function transcribe(options: {
     const jsonFile = `${outputBase}.json`
     chmodPrivate(jsonFile)
     const parsed = readWhisperJson(jsonFile)
+    const detectedLanguage = parsed?.result?.language
     const segments =
       parsed?.transcription?.map((segment) => ({
         fromMs: segment.offsets?.from ?? 0,
@@ -190,20 +192,61 @@ export async function transcribe(options: {
     const normalized = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
     const text =
       options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized, options.transliterations)
+    const speechMs = speech?.speech
+      ? Math.min(
+          converted.durationMs,
+          speech.segments.reduce(
+            (total, segment) =>
+              total + Math.max(0, Math.min(segment.toMs, converted.durationMs) - Math.max(0, segment.fromMs)),
+            0,
+          ) + speech.segments.length * 240,
+        )
+      : converted.durationMs
+    const warning = transcriptWarning(text, speechMs)
     return {
-      text,
+      text: warning ? "" : text,
       raw,
       engine: options.engine.path,
       model: options.model.id,
-      language: options.language,
+      language: detectedLanguage && detectedLanguage !== "auto" ? detectedLanguage : options.language,
       durationMs: result.durationMs,
       audioMs: converted.durationMs,
       stats: finalStats,
       segments,
+      warning,
     } satisfies Transcription
   } finally {
     for (const file of [wav, `${outputBase}.json`]) fs.rmSync(file, { force: true })
   }
+}
+
+export function transcriptWarning(text: string, speechMs: number) {
+  const words = countWords(text)
+  if (words < 12) return undefined
+  if (repeatedPhrase(text)) {
+    return "Transcript discarded: repeated text was detected, which usually means the microphone captured noise instead of speech."
+  }
+  if (words / Math.max(0.25, speechMs / 1000) > 9) {
+    return `Transcript discarded: ${words} words for ${(speechMs / 1000).toFixed(1)} s of detected speech is not plausible. Check the input device and microphone level.`
+  }
+  return undefined
+}
+
+function countWords(text: string) {
+  return text.match(/[\p{L}\p{M}\p{N}]+/gu)?.length ?? 0
+}
+
+function repeatedPhrase(text: string) {
+  const tokens = text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+  if (tokens.length < 12) return false
+  const counts = new Map<string, number>()
+  for (let index = 0; index + 4 <= tokens.length; index++) {
+    const key = tokens.slice(index, index + 4).join(" ")
+    const count = (counts.get(key) ?? 0) + 1
+    if (count >= 3) return true
+    counts.set(key, count)
+  }
+  return false
 }
 
 export function cleanTranscript(raw: string) {
@@ -221,6 +264,7 @@ function readWhisperJson(file: string) {
   if (!fs.existsSync(file)) return undefined
   try {
     return JSON.parse(fs.readFileSync(file, "utf8")) as {
+      result?: { language?: string }
       transcription?: { offsets?: { from?: number; to?: number }; text?: string }[]
     }
   } catch {

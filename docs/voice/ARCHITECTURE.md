@@ -11,10 +11,12 @@ microphone
   -> Silero speech-presence check (whisper-vad-speech-segments)
        - no speech -> empty transcript, no gain
        - speech ranges -> speech-region auto gain (up to +32 dB)
+       - non-speech audio is masked so pauses and room noise are not decoded
   -> optional Silero VAD segmentation for long clips
   -> whisper.cpp
        - JSON output with all segments
        - optional project vocabulary prompt
+  -> sanity guard: reject implausible words-per-second or repeated loops
   -> developer-term normalisation
   -> multi-script technical loanword normalisation (Arabic/Persian/Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana, Hangul, custom)
   -> local review dialog
@@ -37,12 +39,23 @@ Nothing is submitted automatically.
 
 `voice/wav.ts`:
 
-- Removes the DC mean.
+- Removes the DC mean and applies an 80 Hz high-pass filter to remove rumble.
 - Uses the pinned Silero model through `whisper-vad-speech-segments` to confirm speech before inference.
 - Boosts only the detected speech region toward a -3 dBFS peak, with a maximum gain of 40x (+32 dB).
+- Masks audio outside padded speech ranges (120 ms pad, 250 ms merge), so silence and room noise are not amplified or decoded.
 - Leaves loud input untouched and never attenuates.
-- Falls back to a near-digital-silence check when the VAD tool or model is unavailable; automatic gain is skipped in that case.
+- Falls back to a near-digital-silence check when the VAD tool or model is unavailable; automatic gain and masking are skipped in that case.
 - Reports peak, RMS, clipping ratio, linear gain and a silence flag. The review dialog reports a large boost so the user can correct the operating-system input level.
+
+## Anti-hallucination guard
+
+Whisper can invent text when it is fed noise or when its decoder loops. OCX combines three deterministic guards:
+
+- VAD-confirmed speech only; non-speech regions are zeroed before inference.
+- A words-per-second check rejects transcripts that are too long for the detected speech (more than 9 words per second, at least 12 words).
+- A repeated 4-gram check rejects decoding loops that repeat the same phrase three or more times.
+
+A rejected transcript keeps the engine output in `raw`, returns empty `text`, and carries a `warning` for the TUI/CLI. Nothing is inserted into the prompt.
 - Skips inference entirely for a silent recording.
 - Resamples to 16 kHz with linear interpolation.
 - Uses ffmpeg as a fallback for non-PCM formats, then applies the same preprocessing.

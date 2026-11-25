@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths } from "../paths.js"
-import { cleanTranscript, resolveModel } from "./whisper.js"
+import { cleanTranscript, resolveModel, transcriptWarning } from "./whisper.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-whisper-"))
 const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
@@ -28,5 +28,18 @@ describe("model selection", () => {
     expect(cleanTranscript("[Music]")).toBe("")
     expect(cleanTranscript("(audience applauding)")).toBe("")
     expect(cleanTranscript("[BLANK_AUDIO]  Hello   world. [Pause] (laughter)")).toBe("Hello world.")
+  })
+
+  test("rejects transcripts that are too long for the detected speech", () => {
+    const rambling = Array.from({ length: 30 }, (_, index) => `word${index}`).join(" ")
+    expect(transcriptWarning(rambling, 1_000)).toContain("not plausible")
+    expect(
+      transcriptWarning("Open the file src/auth/login.ts and call validateUser before running git checkout.", 6_400),
+    ).toBeUndefined()
+  })
+
+  test("rejects repeated decoding loops", () => {
+    const loop = "please subscribe to the channel ".repeat(3)
+    expect(transcriptWarning(loop, 5_000)).toContain("repeated")
   })
 })
