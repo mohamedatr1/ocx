@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `c610d6e`
+Build commit: `557df4a`
 Source tag: `ocx-v0.1.0` (final reporting commit)
 Host: Windows 11 x64, Bun `1.4.4`
 
@@ -36,6 +36,7 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 - Hardware profiles: lightweight, balanced, high_accuracy, custom.
 - Project-index vocabulary prompt, local-only; falls back to a bounded repository scan when no index exists, and is scoped to English/French technical speech.
 - Custom terminology via `voice.vocabulary`.
+- Mixed Arabic/English technical loanword normalisation before review.
 - Experimental Apache-2.0 Arabic dialectal fine-tune, optional and clearly labelled.
 - Developer-term normalisation with URL/path/function protection.
 - `ocx voice config`, `profiles`, `vad`, `diagnose`, `benchmark`.
@@ -47,19 +48,20 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 105 pass, 0 fail, 32 files |
+| OCX tests | 109 pass, 0 fail, 33 files |
 | CLI contract/TUI tests | 6 pass |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks, 105 tests |
+| Real-project `ocx verify` | 2/2 checks, 109 tests |
 | Long recording | 34 s, 5 segments, WER 0 |
 | VAD long sample | 9.2 s vs 10.4 s without, WER 0 |
 | Base + project prompt | WER 0.153, CER 0.061, identifiers 0.722 |
 | Small + project prompt | WER 0.103, CER 0.046, identifiers 0.833 |
 | Project-index prompt | exact English technical transcript with `src/auth/login.ts` and `validateUser` |
 | Fallback vocabulary without index | exact English technical transcript |
+| Mixed Arabic/English terms | 4 tests; known loanwords -> Latin script; ordinary Arabic unchanged |
 | Arabic dialectal model | WER 0.727 vs 0.545 for base on synthetic MSA; experimental, slower |
 | TUI spoken dictation | exact transcript inserted into the composer |
 | Clickable Stop | real SGR mouse click stopped and opened the dialog |
@@ -122,14 +124,14 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,294,656 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
-| win32-arm64 | 229,506,048 | `d4854b2587ff85791b35693fc3b54b30374cb33c0292a3a38ed3d1d1665cc9f9` |
-| darwin-arm64 | 215,146,466 | `cf01a9c986491cff6c3e04f7557787ecf79223979fac697545ecddad41584318` |
-| darwin-x64 | 215,592,416 | `b25dfdc5369f9d50bfd664c9a47ff3b345e4fa303d987562ba6fdd08f44c7cb3` |
-| linux-x64 | 249,088,176 | `6a06c482acd1791868ec2737755ae559d12408cfc6fa6e975a74b446d2eaf67c` |
-| linux-arm64 | 243,452,920 | `f2e1dd84f3179d13042e2313b781c1f9a14601504fe4a47988a2064e84e861ae` |
+| win32-x64 | 252,311,040 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
+| win32-arm64 | 229,522,944 | `ff9763c5ea740dd1382095f0d96b8c025da3169493fee57126de249d7028eb1f` |
+| darwin-arm64 | 215,162,978 | `b91dd125714edbb60c2cb7127e77e7567d56ea0b0147f13f3e923bc382e9b237` |
+| darwin-x64 | 215,608,800 | `ce2f050d35480ae8cbcec65722172974a269257647f669ab5fc2665a8d23327d` |
+| linux-x64 | 249,104,560 | `eb0b64bae402ef5ea758c4d133771a1ce6bd434f8e3d755e1ec178369ab4ab6a` |
+| linux-arm64 | 243,452,920 | `eb1ef960bae45b6edfeec3c1a01b8de7fa4905bdbba4c892d5ccafd9c366ea39` |
 
-The checksum signature is verified. The installed host binary reports build `c610d6e`.
+The checksum signature is verified. The installed host binary reports build `557df4a`.
 
 ## Blocked by environment
 

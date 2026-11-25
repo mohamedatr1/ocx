@@ -2,11 +2,11 @@
 
 | Platform | Build | Smoke | Installer | Status |
 | --- | --- | --- | --- | --- |
-| Windows x64 | built `252,294,656` B, `c610d6e` | version/help/doctor/index/memory/security/verify/voice/model/eval/update/TUI | PowerShell install/uninstall with a local binary | **validated, except OS sandbox** |
-| Windows ARM64 | cross-built `229,506,048` B | not executed | not executed | **built only** |
-| macOS ARM64 | cross-built `215,146,466` B | not executed | shell installer not run | **built only** |
-| macOS x64 | cross-built `215,592,416` B | not executed | shell installer not run | **built only** |
-| Linux x64 | cross-built `249,088,176` B | not executed | shell installer not run | **built only** |
+| Windows x64 | built `252,311,040` B, `557df4a` | version/help/doctor/index/memory/security/verify/voice/model/eval/update/TUI | PowerShell install/uninstall with a local binary | **validated, except OS sandbox** |
+| Windows ARM64 | cross-built `229,522,944` B | not executed | not executed | **built only** |
+| macOS ARM64 | cross-built `215,162,978` B | not executed | shell installer not run | **built only** |
+| macOS x64 | cross-built `215,608,800` B | not executed | shell installer not run | **built only** |
+| Linux x64 | cross-built `249,104,560` B | not executed | shell installer not run | **built only** |
 | Linux ARM64 | cross-built `243,452,920` B | not executed | shell installer not run | **built only** |
 
 ## Windows x64 evidence
@@ -20,9 +20,9 @@
 - Project-index prompt: exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - Arabic remains poor with base/small and is not claimed as production-grade.
 - `/model` opens a searchable list of about 600 models; `/ocx` and all command-family slash shortcuts were exercised.
-- 105 OCX tests across 32 files, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- 109 OCX tests across 33 files, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
 - Fuzz suite: 4 tests over 2,000 deterministic cases pass.
-- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 105 tests pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 109 tests pass.
 - Index benchmarks: 71 files/312 ms, 305 files/5,899 ms, 1,050 files/41,333 ms.
 - Gitleaks: 0 leaks; Semgrep `p/typescript`: 0 findings; Trivy: 35 lockfile findings (15 high, 17 medium, 3 low, 0 critical), all in triaged non-shipped or development/site-tooling entries.
 - OS-level sandbox: no supported backend; `security sandbox --verify` reports `misconfigured`/`wsl`, never `verified`.

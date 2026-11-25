@@ -16,6 +16,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | VAD | implemented + verified | pinned Silero v6.2.0, auto at 30 s+, long sample WER 0 |
 | Voice profiles | implemented + verified | lightweight/balanced/high_accuracy/custom, hardware recommendation, CLI + tests |
 | Project vocabulary prompt | implemented + verified | index-derived local prompt; exact English technical transcript in end-to-end test |
+| Mixed Arabic/English normalization | implemented + verified | known technical loanwords rewritten to Latin script; ordinary Arabic untouched |
 | Voice benchmark | implemented + verified | WER/CER/identifier/latency, base vs small results recorded |
 | Long recordings | implemented + verified | JSON multi-segment parsing; 34 s sample, all five segments, WER 0 |
 | Mic capture/transcription | implemented + verified | real microphone capture; English/French exact; Arabic via sample with expected model errors |
@@ -34,7 +35,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Audit log | implemented + verified | unit test + CLI |
 | Server/sandbox inspection | implemented, not fully verified | static run; no OS isolation backend on this host |
 | Security audit/report | implemented + verified | fixture audit/report |
-| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 105 tests |
+| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 109 tests |
 | Auto-fix | implemented, not fully verified | not run against a fixable fixture |
 | Model list/recommend | implemented + verified | live 603-model list, metadata-backed recommendation |
 | Model benchmark | implemented + verified | free model, 1/1 success, tokens/cost parsing |

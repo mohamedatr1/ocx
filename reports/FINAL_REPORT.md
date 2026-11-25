@@ -3,9 +3,9 @@
 Date: 2026-11-25
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `c610d6e`
+Build commit: `557df4a`
 Source tag: `ocx-v0.1.0`
-Installed host build: `c610d6e`
+Installed host build: `557df4a`
 Host: Windows 11 x64, Bun `1.4.4`, Node `v24.14.1`
 
 ## Executive summary
@@ -15,8 +15,8 @@ This session took OCX from a development fork to a standalone, signed `0.1.0` en
 What is real today:
 
 - The standalone overlay repository builds, packages, signs and installs on Windows x64.
-- 105 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
-- Real-project `ocx verify` passes 2/2 checks with 105 tests.
+- 109 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
+- Real-project `ocx verify` passes 2/2 checks with 109 tests.
 - Real spoken dictation through the TUI inserts the exact transcript into the composer.
 - Long recordings keep all segments; a 34-second sample produced WER 0.
 - Technical English with a project prompt is exact in the tested sentence.
@@ -77,6 +77,7 @@ This is a working `0.1.0` engineering release. It is **not** v1.0.0 and not a cl
 - Project-index vocabulary prompt, with a bounded repository fallback when no index exists.
 - Prompt scope: project terms for English/French, custom terms only for Arabic.
 - Custom terminology via `voice.vocabulary`.
+- Mixed Arabic/English technical loanword normalisation: known English terms spoken in Arabic and returned in Arabic script are rewritten to Latin script before review.
 - Developer-term normalisation with URL/path/function protection.
 - Non-speech tags and parenthesised sound labels removed before review.
 - Continuous speech earlier than the 30-second no-speech threshold is no longer truncated.
@@ -140,18 +141,19 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 105 pass, 0 fail, 32 files, 833 expectations |
+| OCX tests | 109 pass, 0 fail, 33 files, 843 expectations |
 | CLI contract/TUI tests | 6 pass, 0 fail, 56 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks pass, 105 tests |
+| Real-project `ocx verify` | 2/2 checks pass, 109 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened dialog |
 | Long recording | 34 s, 5 segments, WER 0 |
 | Fast/noisy English | WER 0.017, all words present |
+| Mixed Arabic/English terms | 4 tests; `تايب سكريبت` -> `TypeScript`, `جيت هاب` -> `GitHub`; ordinary Arabic unchanged |
 | Ambient noise | empty transcript, no insertion |
 | Gitleaks `8.21.2` | 0 leaks in `overlay/` and `scripts/` |
 | Semgrep `1.187.0` | 0 findings with `p/typescript` |
@@ -171,16 +173,16 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 ## Artifacts
 
-Built from build commit `c610d6e` with Bun `1.4.4`.
+Built from build commit `557df4a` with Bun `1.4.4`.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,294,656 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
-| win32-arm64 | 229,506,048 | `d4854b2587ff85791b35693fc3b54b30374cb33c0292a3a38ed3d1d1665cc9f9` |
-| darwin-arm64 | 215,146,466 | `cf01a9c986491cff6c3e04f7557787ecf79223979fac697545ecddad41584318` |
-| darwin-x64 | 215,592,416 | `b25dfdc5369f9d50bfd664c9a47ff3b345e4fa303d987562ba6fdd08f44c7cb3` |
-| linux-x64 | 249,088,176 | `6a06c482acd1791868ec2737755ae559d12408cfc6fa6e975a74b446d2eaf67c` |
-| linux-arm64 | 243,452,920 | `f2e1dd84f3179d13042e2313b781c1f9a14601504fe4a47988a2064e84e861ae` |
+| win32-x64 | 252,311,040 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
+| win32-arm64 | 229,522,944 | `ff9763c5ea740dd1382095f0d96b8c025da3169493fee57126de249d7028eb1f` |
+| darwin-arm64 | 215,162,978 | `b91dd125714edbb60c2cb7127e77e7567d56ea0b0147f13f3e923bc382e9b237` |
+| darwin-x64 | 215,608,800 | `ce2f050d35480ae8cbcec65722172974a269257647f669ab5fc2665a8d23327d` |
+| linux-x64 | 249,104,560 | `eb0b64bae402ef5ea758c4d133771a1ce6bd434f8e3d755e1ec178369ab4ab6a` |
+| linux-arm64 | 243,452,920 | `eb1ef960bae45b6edfeec3c1a01b8de7fa4905bdbba4c892d5ccafd9c366ea39` |
 
 `artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 

@@ -11,10 +11,10 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
 | Build host | Windows 11 x64, Bun `1.4.4`, Node `v24.14.1` |
-| Build commit | `c610d6e` |
+| Build commit | `557df4a` |
 | Host artifact | `ocx-windows-x64/bin/ocx.exe` |
-| Host artifact size | `252,294,656` bytes |
-| Host artifact SHA-256 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
+| Host artifact size | `252,311,040` bytes |
+| Host artifact SHA-256 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
 | Release signature | Ed25519 `SHA256SUMS.sig`, verified |
 | Public key fingerprint | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
@@ -28,7 +28,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Security tooling: secret scanning with redaction/allowlist, dependency inventory and OSV, policy profile, audit log, server/sandbox inspection and audit reports.
 - Verification gate with ecosystem detection, argv execution, timeouts, changed/staged modes, security integration and JSON/Markdown evidence.
 - Model recommendations from live metadata, local benchmarks and an evaluation harness.
-- Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, developer-term normalisation, optional Piper output and cleanup.
+- Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, custom terminology, mixed Arabic/English loanword normalisation, developer-term normalisation, optional Piper output and cleanup.
 - TUI `/voice` start/stop, microphone/model/language selection, editable transcript insertion, persisted preferences and retry/discard for failed transcriptions.
 - A live 16-bar microphone waveform, elapsed timer, microphone/language label and clickable `■ Stop` button in the prompt footer while recording.
 - `/model` searchable model list; `/ocx` and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` slash commands.
@@ -37,13 +37,13 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## What was tested
 
-- 105 OCX tests across 32 files: pass.
+- 109 OCX tests across 33 files: pass.
 - 6 CLI tests (contract + TUI command registration): pass.
 - 5 targeted TUI plugin/keymap tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.
 - Fuzz suite: 4 tests, 2,000 deterministic cases, pass.
-- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 105 tests pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 109 tests pass.
 - TUI spoken dictation: real microphone capture of a six-second sample produced `Hello World. This is a local transcription test for OCX.`, opened the editable dialog and inserted the exact text into the composer without submitting.
 - Clickable `■ Stop`: real SGR mouse click stopped recording and opened the transcript dialog.
 - Voice benchmark with project prompt: base WER `0.153`, CER `0.061`, identifiers `0.722`; small WER `0.103`, CER `0.046`, identifiers `0.833`.
@@ -85,12 +85,12 @@ This is the current standalone summary. The full session record is `reports/sess
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,294,656 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
-| win32-arm64 | 229,506,048 | `d4854b2587ff85791b35693fc3b54b30374cb33c0292a3a38ed3d1d1665cc9f9` |
-| darwin-arm64 | 215,146,466 | `cf01a9c986491cff6c3e04f7557787ecf79223979fac697545ecddad41584318` |
-| darwin-x64 | 215,592,416 | `b25dfdc5369f9d50bfd664c9a47ff3b345e4fa303d987562ba6fdd08f44c7cb3` |
-| linux-x64 | 249,088,176 | `6a06c482acd1791868ec2737755ae559d12408cfc6fa6e975a74b446d2eaf67c` |
-| linux-arm64 | 243,452,920 | `f2e1dd84f3179d13042e2313b781c1f9a14601504fe4a47988a2064e84e861ae` |
+| win32-x64 | 252,311,040 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
+| win32-arm64 | 229,522,944 | `ff9763c5ea740dd1382095f0d96b8c025da3169493fee57126de249d7028eb1f` |
+| darwin-arm64 | 215,162,978 | `b91dd125714edbb60c2cb7127e77e7567d56ea0b0147f13f3e923bc382e9b237` |
+| darwin-x64 | 215,608,800 | `ce2f050d35480ae8cbcec65722172974a269257647f669ab5fc2665a8d23327d` |
+| linux-x64 | 249,104,560 | `eb0b64bae402ef5ea758c4d133771a1ce6bd434f8e3d755e1ec178369ab4ab6a` |
+| linux-arm64 | 243,452,920 | `eb1ef960bae45b6edfeec3c1a01b8de7fa4905bdbba4c892d5ccafd9c366ea39` |
 
 ## Honest conclusion
 
