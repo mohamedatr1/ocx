@@ -11,10 +11,10 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
 | Build host | Windows 11 x64, Bun `1.4.4`, Node `v24.14.1` |
-| Build commit | `5ad2fb5` |
+| Build commit | `597f421` |
 | Host artifact | `ocx-windows-x64/bin/ocx.exe` |
-| Host artifact size | `252,271,616` bytes |
-| Host artifact SHA-256 | `c448440398463c609e5ec4d38fc21a0746e13be9cea4cf02acb1276e61249741` |
+| Host artifact size | `252,290,048` bytes |
+| Host artifact SHA-256 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
 | Release signature | Ed25519 `SHA256SUMS.sig`, verified |
 | Public key fingerprint | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
@@ -37,13 +37,13 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## What was tested
 
-- 102 OCX tests across 32 files: pass.
+- 104 OCX tests across 32 files: pass.
 - 6 CLI tests (contract + TUI command registration): pass.
 - 5 targeted TUI plugin/keymap tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.
 - Fuzz suite: 4 tests, 2,000 deterministic cases, pass.
-- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 102 tests pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 104 tests pass.
 - TUI spoken dictation: real microphone capture of a six-second sample produced `Hello World. This is a local transcription test for OCX.`, opened the editable dialog and inserted the exact text into the composer without submitting.
 - Clickable `■ Stop`: real SGR mouse click stopped recording and opened the transcript dialog.
 - Voice benchmark with project prompt: base WER `0.129`, CER `0.077`, identifiers `0.722`; small WER `0.103`, CER `0.042`, identifiers `0.833`.
@@ -85,12 +85,12 @@ This is the current standalone summary. The full session record is `reports/sess
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,271,616 | `c448440398463c609e5ec4d38fc21a0746e13be9cea4cf02acb1276e61249741` |
-| win32-arm64 | 229,484,544 | `d7213d44735c9f8d22ae7b1ac46f894960508840a673c7ff577c4ecb44050f84` |
-| darwin-arm64 | 215,113,442 | `4b45f038d2a1e158f9bb7b64b048376dccb949532e27ef4b5e2c31864c03d5d8` |
-| darwin-x64 | 215,576,032 | `0ab8a23e14f7fdb83d8cf919a9147f5e23415e4a867c6fd4c7c01c8639154d63` |
-| linux-x64 | 249,067,696 | `e66964cf81bf3b403499fb02952d59d54f953424bbbc431def3fd38b21d9cb28` |
-| linux-arm64 | 243,387,384 | `ce39c6f9a951e6bbb32dcc4df9fc170549e47bb68c9b058e0d06ec807624c13c` |
+| win32-x64 | 252,290,048 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
+| win32-arm64 | 229,501,952 | `4bc2139058ef50c324f36fb24d73f66c75a64b842d41798f4ff3077968b21d83` |
+| darwin-arm64 | 215,129,954 | `3e0fd530415a1a4982e93244a45dcb3219ca0e9cebd770d1fce6a2fdddc26f9f` |
+| darwin-x64 | 215,592,416 | `9bc25a2ddd5722f18d22e24c5e670eb1969c170cfcd721c3eb16fac666c89bc9` |
+| linux-x64 | 249,084,080 | `f95b9b11dae3c479159053dd3efa254a1d82ed7845520f120f5a9031856996f3` |
+| linux-arm64 | 243,452,920 | `11d0aee22029807ddaa5758c07f35541682d9c8ff3bbfadc4eb322885275f09e` |
 
 ## Honest conclusion
 

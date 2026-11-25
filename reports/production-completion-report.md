@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `5ad2fb5`
+Build commit: `597f421`
 Source tag: `ocx-v0.1.0` (final reporting commit)
 Host: Windows 11 x64, Bun `1.4.4`
 
@@ -34,28 +34,32 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 - Whisper.cpp JSON output parsing for all long-recording segments.
 - Explicit model selection precedence.
 - Hardware profiles: lightweight, balanced, high_accuracy, custom.
-- Project-index vocabulary prompt, local-only.
+- Project-index vocabulary prompt, local-only; falls back to a bounded repository scan when no index exists.
+- Experimental Apache-2.0 Arabic dialectal fine-tune, optional and clearly labelled.
 - Developer-term normalisation with URL/path/function protection.
-- `ocx voice config`, `profiles`, `vad`, `benchmark`.
-- TUI model picker and retry/discard on transcription failure.
+- `ocx voice config`, `profiles`, `vad`, `diagnose`, `benchmark`.
+- Microphone diagnosis reporting peak, RMS, clipping and silence.
+- TUI model picker, microphone diagnosis and retry/discard on transcription failure.
 - Voice docs: `docs/voice/ARCHITECTURE.md`, `MODEL_COMPARISON.md`, `BENCHMARK_RESULTS.md`, `USER_GUIDE.md`.
 
 ### Tested successfully
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 102 pass, 0 fail, 32 files |
+| OCX tests | 104 pass, 0 fail, 32 files |
 | CLI contract/TUI tests | 6 pass |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks, 102 tests |
+| Real-project `ocx verify` | 2/2 checks, 104 tests |
 | Long recording | 34 s, 5 segments, WER 0 |
 | VAD long sample | 9.2 s vs 10.4 s without, WER 0 |
 | Base + project prompt | WER 0.129, CER 0.077, identifiers 0.722 |
 | Small + project prompt | WER 0.103, CER 0.042, identifiers 0.833 |
 | Project-index prompt | exact English technical transcript with `src/auth/login.ts` and `validateUser` |
+| Fallback vocabulary without index | exact English technical transcript |
+| Arabic dialectal model | WER 0.727 vs 0.545 for base on synthetic MSA; experimental, slower |
 | TUI spoken dictation | exact transcript inserted into the composer |
 | Clickable Stop | real SGR mouse click stopped and opened the dialog |
 
@@ -63,7 +67,7 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 
 ### Partially tested
 
-- Arabic: functional but WER 0.545–0.636 with base/small on a synthetic Piper sample. Not production-grade.
+- Arabic: functional but WER 0.545–0.636 with base/small on a synthetic Piper sample. The experimental Arabic dialectal fine-tune scored WER 0.727 on the same MSA sample. Not production-grade.
 - French technical: exact with small + prompt; one path token wrong with base + prompt.
 - TUI retry: typechecked and wired, but not exercised through a forced engine failure in this pass.
 - VAD on noisy real speech: tested on a clean repeated sample only.
@@ -117,14 +121,14 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,271,616 | `c448440398463c609e5ec4d38fc21a0746e13be9cea4cf02acb1276e61249741` |
-| win32-arm64 | 229,484,544 | `d7213d44735c9f8d22ae7b1ac46f894960508840a673c7ff577c4ecb44050f84` |
-| darwin-arm64 | 215,113,442 | `4b45f038d2a1e158f9bb7b64b048376dccb949532e27ef4b5e2c31864c03d5d8` |
-| darwin-x64 | 215,576,032 | `0ab8a23e14f7fdb83d8cf919a9147f5e23415e4a867c6fd4c7c01c8639154d63` |
-| linux-x64 | 249,067,696 | `e66964cf81bf3b403499fb02952d59d54f953424bbbc431def3fd38b21d9cb28` |
-| linux-arm64 | 243,387,384 | `ce39c6f9a951e6bbb32dcc4df9fc170549e47bb68c9b058e0d06ec807624c13c` |
+| win32-x64 | 252,290,048 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
+| win32-arm64 | 229,501,952 | `4bc2139058ef50c324f36fb24d73f66c75a64b842d41798f4ff3077968b21d83` |
+| darwin-arm64 | 215,129,954 | `3e0fd530415a1a4982e93244a45dcb3219ca0e9cebd770d1fce6a2fdddc26f9f` |
+| darwin-x64 | 215,592,416 | `9bc25a2ddd5722f18d22e24c5e670eb1969c170cfcd721c3eb16fac666c89bc9` |
+| linux-x64 | 249,084,080 | `f95b9b11dae3c479159053dd3efa254a1d82ed7845520f120f5a9031856996f3` |
+| linux-arm64 | 243,452,920 | `11d0aee22029807ddaa5758c07f35541682d9c8ff3bbfadc4eb322885275f09e` |
 
-The checksum signature is verified. The installed host binary reports build `5ad2fb5`.
+The checksum signature is verified. The installed host binary reports build `597f421`.
 
 ## Blocked by environment
 

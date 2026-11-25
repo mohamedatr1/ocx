@@ -1,19 +1,19 @@
 # Test results
 
-Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `5ad2fb5`, Bun `1.4.4`, Windows 11 x64.
+Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `597f421`, Bun `1.4.4`, Windows 11 x64.
 
 ## Passed
 
 | Check | Result |
 | --- | --- |
-| OCX tests | **102 pass, 0 fail**, 814 expectations, 32 files |
+| OCX tests | **104 pass, 0 fail**, 814 expectations, 32 files |
 | Fuzz tests | **4 pass**, 2,000 deterministic cases, WAV/JSONC/update manifests/language codes |
 | CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
 | TUI plugin/keymap tests | **5 pass, 0 fail** |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass (`verify:separation` + `verify:repo`) |
-| Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 102 tests pass |
+| Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 104 tests pass |
 | TUI spoken dictation | real sample transcribed exactly and inserted into the composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened the transcript dialog |
 | Voice benchmark, base + prompt | WER 0.129, CER 0.077, identifiers 0.722 |
@@ -78,7 +78,7 @@ A copy of `@opencode/ocx` was placed outside the git repository, dependencies we
 ocx verify --yes --format json
 ```
 
-The report recorded two checks (`typecheck`, `test`), both passed, with 102 tests and 0 failures. The machine-readable report was written to `.cache/verify-real-final.json`.
+The report recorded two checks (`typecheck`, `test`), both passed, with 104 tests and 0 failures. The machine-readable report was written to `.cache/verify-real-final.json`.
 
 ## Static analysis evidence
 

@@ -6,7 +6,7 @@ This repository separates OCX from upstream OpenCode:
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - No remote is configured in this repository. `upstream/` is an ignored generated checkout.
-- The host binary was built from source commit `5ad2fb5`; later commits are tests, documentation and release evidence only.
+- The host binary was built from source commit `597f421`; later commits are tests, documentation and release evidence only.
 
 ## Build performed
 
@@ -19,16 +19,16 @@ bun run package        # manifests, checksums, SBOM, signature
 
 ## Artifacts
 
-Built from this repository's `5ad2fb5` overlay tree with build commit `5ad2fb5` and Bun 1.4.4.
+Built from this repository's `597f421` overlay tree with build commit `597f421` and Bun 1.4.4.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,271,616 | `c448440398463c609e5ec4d38fc21a0746e13be9cea4cf02acb1276e61249741` |
-| win32-arm64 | 229,484,544 | `d7213d44735c9f8d22ae7b1ac46f894960508840a673c7ff577c4ecb44050f84` |
-| darwin-arm64 | 215,113,442 | `4b45f038d2a1e158f9bb7b64b048376dccb949532e27ef4b5e2c31864c03d5d8` |
-| darwin-x64 | 215,576,032 | `0ab8a23e14f7fdb83d8cf919a9147f5e23415e4a867c6fd4c7c01c8639154d63` |
-| linux-x64 | 249,067,696 | `e66964cf81bf3b403499fb02952d59d54f953424bbbc431def3fd38b21d9cb28` |
-| linux-arm64 | 243,387,384 | `ce39c6f9a951e6bbb32dcc4df9fc170549e47bb68c9b058e0d06ec807624c13c` |
+| win32-x64 | 252,290,048 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
+| win32-arm64 | 229,501,952 | `4bc2139058ef50c324f36fb24d73f66c75a64b842d41798f4ff3077968b21d83` |
+| darwin-arm64 | 215,129,954 | `3e0fd530415a1a4982e93244a45dcb3219ca0e9cebd770d1fce6a2fdddc26f9f` |
+| darwin-x64 | 215,592,416 | `9bc25a2ddd5722f18d22e24c5e670eb1969c170cfcd721c3eb16fac666c89bc9` |
+| linux-x64 | 249,084,080 | `f95b9b11dae3c479159053dd3efa254a1d82ed7845520f120f5a9031856996f3` |
+| linux-arm64 | 243,452,920 | `11d0aee22029807ddaa5758c07f35541682d9c8ff3bbfadc4eb322885275f09e` |
 
 `artifacts/` contains the six target directories plus `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 
@@ -48,7 +48,7 @@ The private key is not committed. See `docs/release-signing.md`.
 
 ## Host checks
 
-- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `5ad2fb5`.
+- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `597f421`.
 - TUI PTY smoke against the standalone artifact:
   - `/voice` appears in slash completion and opens the full menu with Start recording, Choose microphone and Choose language;
   - language selection opens a scrollable list including German (de) and an "Other language code" option; microphone selection lists the detected devices;
@@ -59,9 +59,9 @@ The private key is not committed. See `docs/release-signing.md`.
   - a 34-second recording transcribed all five segments with WER 0; VAD auto took 9.2 s versus 10.4 s without.
   - an index-derived project prompt produced the exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.
-- 102 OCX tests across 32 files, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
+- 104 OCX tests across 32 files, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
 - The fuzz suite runs 4 tests over 2,000 deterministic random cases covering WAV, JSONC, update manifests and language codes; all pass.
-- `ocx verify --yes --format json` on a real OCX package copy outside git: 2/2 checks passed, 0 failed; typecheck passed and 102 tests passed across 32 files.
+- `ocx verify --yes --format json` on a real OCX package copy outside git: 2/2 checks passed, 0 failed; typecheck passed and 104 tests passed across 32 files.
 - Index benchmarks on real source copies: 71 files in 312 ms, 305 files in 5,899 ms, 1,050 files in 41,333 ms.
 - Gitleaks `8.21.2` found 0 leaks in `overlay/` and `scripts/`; Semgrep `1.187.0` with `p/typescript` found 0 findings in the OCX source; Trivy `0.76.2` reported 35 lockfile findings (15 high, 17 medium, 3 low, 0 critical), all in `undici`/`sharp` entries already triaged as non-shipped or development/site tooling.
 - A signed local HTTPS update manifest was accepted by `ocx update --check --json` with `signatureVerified: true`.

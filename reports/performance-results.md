@@ -5,7 +5,7 @@ Build host: Windows 11 x64, Bun 1.4.4. These are engineering observations, not a
 | Scenario | Result |
 | --- | --- |
 | OCX typecheck (71 files) | ~2.5 s warm |
-| OCX tests (102 tests, 32 files) | ~2.8 s |
+| OCX tests (104 tests, 32 files) | ~2.8 s |
 | Fuzz tests (4 tests, 2,000 cases) | ~0.3 s |
 | CLI contract/TUI tests (6) | ~1.1 s warm (50.7 s cold on this host) |
 | Index build, 71-file OCX package copy | 312 ms, 1,236 symbols |
@@ -13,7 +13,7 @@ Build host: Windows 11 x64, Bun 1.4.4. These are engineering observations, not a
 | Index build, 1,050-file `app/src` copy | 41,333 ms, 23,280 symbols |
 | FTS search/symbol/impact | immediate on the tested indexes |
 | Memory CRUD/search | milliseconds |
-| Real-project `ocx verify` | typecheck + 102 tests; both checks pass |
+| Real-project `ocx verify` | typecheck + 104 tests; both checks pass |
 | Secret scan, repository | 13,180 files without an allowlist; 8,608 scanned with 4,579 explicitly allowlisted |
 | Compiled host binary | 252,199,424 bytes |
 | Doctor `--full` | fast; SQLite quick_check |

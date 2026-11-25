@@ -61,7 +61,7 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 
 ## Current verification
 
-- 102 OCX tests across 32 files: pass.
+- 104 OCX tests across 32 files: pass.
 - 6 CLI/TUI command tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check`: pass.

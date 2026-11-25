@@ -113,7 +113,7 @@ Before the index prompt, the same audio produced `validate user` and `get checko
 
 ```text
 bun test --cwd upstream/packages/ocx
-  102 pass, 0 fail, 32 files
+  104 pass, 0 fail, 32 files
 
 bun test --cwd upstream/packages/cli test/ocx-tui.test.ts test/ocx-contract.test.ts
   6 pass, 0 fail
