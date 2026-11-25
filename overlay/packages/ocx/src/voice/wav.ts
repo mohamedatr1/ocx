@@ -20,9 +20,27 @@ export type AudioStats = {
   readonly gain: number
 }
 
-// Removes DC offset and reports clipping/silence. Gain normalisation is opt-in
-// and capped so a quiet room is never amplified into speech-like noise.
-export function preprocess(samples: Float32Array, normalize = false) {
+export type SpeechRange = {
+  readonly fromMs: number
+  readonly toMs: number
+}
+
+export type PreprocessOptions = {
+  readonly normalize?: boolean
+  readonly autoGain?: boolean
+  readonly speechRanges?: readonly SpeechRange[]
+  readonly sampleRate?: number
+}
+
+const AUTO_GAIN_TARGET = 0.7
+const AUTO_GAIN_LIMIT = 40
+
+// Removes DC offset, reports clipping, and can normalise speech to a safe peak.
+// Automatic gain is speech-region aware; the legacy normalize flag applies the
+// old capped +6 dB boost when automatic gain is disabled.
+export function preprocess(samples: Float32Array, options: boolean | PreprocessOptions = false) {
+  const settings = typeof options === "boolean" ? { normalize: options } : options
+  const sampleRate = settings.sampleRate ?? 16_000
   const stats = (peak: number, rms: number, clipping: number, silent: boolean, gain: number): AudioStats => ({
     peak,
     rms,
@@ -34,32 +52,50 @@ export function preprocess(samples: Float32Array, normalize = false) {
   let sum = 0
   for (const sample of samples) sum += sample
   const mean = sum / samples.length
+  for (let index = 0; index < samples.length; index++) samples[index] = (samples[index] ?? 0) - mean
+
+  const ranges = settings.speechRanges?.length
+    ? settings.speechRanges.map((range) => ({
+        from: Math.max(0, Math.min(samples.length, Math.round((range.fromMs / 1000) * sampleRate))),
+        to: Math.max(0, Math.min(samples.length, Math.round((range.toMs / 1000) * sampleRate))),
+      }))
+    : [{ from: 0, to: samples.length }]
   let peak = 0
   let energy = 0
-  let clipped = 0
-  for (let index = 0; index < samples.length; index++) {
-    const value = (samples[index] ?? 0) - mean
-    samples[index] = value
-    const absolute = Math.abs(value)
-    if (absolute > peak) peak = absolute
-    if (absolute >= 0.999) clipped++
-    energy += value * value
+  let count = 0
+  for (const range of ranges) {
+    for (let index = range.from; index < range.to; index++) {
+      const value = samples[index] ?? 0
+      const absolute = Math.abs(value)
+      if (absolute > peak) peak = absolute
+      energy += value * value
+      count++
+    }
   }
-  const originalRms = Math.sqrt(energy / samples.length)
-  const gain = normalize && peak > 1e-5 ? Math.min(2, 0.89 / peak) : 1
+  const originalRms = count > 0 ? Math.sqrt(energy / count) : 0
+  const gain = settings.autoGain
+    ? peak > 1e-5
+      ? Math.min(AUTO_GAIN_LIMIT, Math.max(1, AUTO_GAIN_TARGET / peak))
+      : 1
+    : settings.normalize && peak > 1e-5
+      ? Math.min(2, 0.89 / peak)
+      : 1
+
   let outputPeak = 0
   let outputEnergy = 0
+  let clipped = 0
   for (let index = 0; index < samples.length; index++) {
     const value = Math.max(-1, Math.min(1, (samples[index] ?? 0) * gain))
     samples[index] = value
     const absolute = Math.abs(value)
     if (absolute > outputPeak) outputPeak = absolute
+    if (absolute >= 0.999) clipped++
     outputEnergy += value * value
   }
   const rms = Math.sqrt(outputEnergy / samples.length)
   return {
     samples,
-    stats: stats(outputPeak, rms, clipped / samples.length, peak < 0.2 && originalRms < 0.02, gain),
+    stats: stats(outputPeak, rms, clipped / samples.length, peak < 0.003 && originalRms < 0.0008, gain),
   }
 }
 
@@ -178,9 +214,9 @@ export async function toWhisperWav(input: string, output: string, normalize = fa
   const buffer = fs.readFileSync(input)
   try {
     const wav = parseWav(buffer)
-    const processed = preprocess(wav.samples, normalize)
-    const mono = resample(processed.samples, wav.sampleRate)
-    fs.writeFileSync(output, encodeWav(mono, WHISPER_RATE))
+    const mono = resample(wav.samples, wav.sampleRate)
+    const processed = preprocess(mono, { normalize, sampleRate: WHISPER_RATE })
+    fs.writeFileSync(output, encodeWav(processed.samples, WHISPER_RATE))
     return {
       convertedWith: "builtin" as const,
       durationMs: Math.round((mono.length / WHISPER_RATE) * 1000),
@@ -200,7 +236,7 @@ export async function toWhisperWav(input: string, output: string, normalize = fa
     })
     if (result.code !== 0) throw new OcxError("audio-convert", `ffmpeg failed: ${result.stderr.slice(0, 500)}`, 1)
     const converted = parseWav(fs.readFileSync(output))
-    const processed = preprocess(converted.samples, normalize)
+    const processed = preprocess(converted.samples, { normalize, sampleRate: WHISPER_RATE })
     fs.writeFileSync(output, encodeWav(processed.samples, WHISPER_RATE))
     return {
       convertedWith: "ffmpeg" as const,
@@ -208,6 +244,13 @@ export async function toWhisperWav(input: string, output: string, normalize = fa
       stats: processed.stats,
     }
   }
+}
+
+export function applyWavGain(file: string, options: PreprocessOptions) {
+  const wav = parseWav(fs.readFileSync(file))
+  const processed = preprocess(wav.samples, { ...options, sampleRate: wav.sampleRate })
+  fs.writeFileSync(file, encodeWav(processed.samples, wav.sampleRate))
+  return processed.stats
 }
 
 export function wavDuration(file: string) {

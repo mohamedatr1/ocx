@@ -71,7 +71,13 @@ A 34-second repeated-speech sample produced all five segments with WER 0. With V
 - `balanced` — default beam search with fallback.
 - `accurate` — wider beam search, slower.
 
-The `base` model with `fast` is the quickest interactive choice. `small` is more accurate but takes roughly 3x longer on CPU. On the tested host, `fast` reduced a 36 s base-model transcription from about 14.3 s to 7-9 s.
+`base` with `balanced` is the recommended default. `fast` is the lowest-latency choice but can lose identifiers on difficult audio. `small` is more accurate but takes roughly 3x longer on CPU. On the tested host, `fast` reduced a 36 s base-model transcription from about 14.3 s to 7-9 s.
+
+## Quiet microphones
+
+Laptop and headset microphones often deliver speech far below the level Whisper expects. `voice.autoGain` is on by default: OCX runs the pinned Silero VAD, confirms that speech is present, and boosts only the speech region toward a safe peak (up to +32 dB). If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if it appears often.
+
+`voice.normalize` is the legacy fixed +6 dB boost and only applies when automatic gain is disabled.
 
 ## Project vocabulary
 

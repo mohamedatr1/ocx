@@ -69,4 +69,27 @@ describe("WAV handling", () => {
     const clipped = Float32Array.from({ length: 1_600 }, (_, index) => (index % 2 === 0 ? 1 : -1))
     expect(preprocess(clipped).stats.clipping).toBeGreaterThan(0.9)
   })
+
+  test("auto gain lifts quiet speech to a safe peak", () => {
+    const quiet = Float32Array.from({ length: 1_600 }, (_, index) => Math.sin(index / 5) * 0.02)
+    const processed = preprocess(quiet, { autoGain: true, speechRanges: [{ fromMs: 0, toMs: 100 }] })
+    expect(processed.stats.gain).toBeGreaterThan(20)
+    expect(processed.stats.peak).toBeCloseTo(0.7, 1)
+    expect(processed.stats.silent).toBe(false)
+  })
+
+  test("auto gain is based on speech ranges, not a loud click elsewhere", () => {
+    const samples = Float32Array.from({ length: 3_200 }, (_, index) => (index < 1_600 ? Math.sin(index / 5) * 0.01 : 0))
+    samples[2_400] = 0.5
+    const processed = preprocess(samples, { autoGain: true, speechRanges: [{ fromMs: 0, toMs: 100 }] })
+    expect(processed.stats.gain).toBeGreaterThan(20)
+    expect(processed.stats.peak).toBe(1)
+  })
+
+  test("treats near-digital-silence as silent but not quiet speech", () => {
+    const noise = Float32Array.from({ length: 1_600 }, (_, index) => Math.sin(index / 7) * 0.0005)
+    expect(preprocess(noise).stats.silent).toBe(true)
+    const speech = Float32Array.from({ length: 1_600 }, (_, index) => Math.sin(index / 5) * 0.02)
+    expect(preprocess(speech).stats.silent).toBe(false)
+  })
 })

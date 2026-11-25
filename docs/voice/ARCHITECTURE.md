@@ -7,9 +7,11 @@ microphone
   -> ffmpeg/arecord/parecord (16 kHz mono PCM16 WAV)
   -> built-in WAV parse + preprocessing
        - DC offset removal
-       - capped peak normalisation
-       - clipping and silence statistics
-  -> optional Silero VAD (conservative, on by default)
+       - clipping and level statistics
+  -> Silero speech-presence check (whisper-vad-speech-segments)
+       - no speech -> empty transcript, no gain
+       - speech ranges -> speech-region auto gain (up to +32 dB)
+  -> optional Silero VAD segmentation for long clips
   -> whisper.cpp
        - JSON output with all segments
        - optional project vocabulary prompt
@@ -36,8 +38,11 @@ Nothing is submitted automatically.
 `voice/wav.ts`:
 
 - Removes the DC mean.
-- Normalises the peak toward -1 dBFS with a maximum gain of 8x.
-- Reports peak, RMS, clipping ratio, gain and a conservative silence flag.
+- Uses the pinned Silero model through `whisper-vad-speech-segments` to confirm speech before inference.
+- Boosts only the detected speech region toward a -3 dBFS peak, with a maximum gain of 40x (+32 dB).
+- Leaves loud input untouched and never attenuates.
+- Falls back to a near-digital-silence check when the VAD tool or model is unavailable; automatic gain is skipped in that case.
+- Reports peak, RMS, clipping ratio, linear gain and a silence flag. The review dialog reports a large boost so the user can correct the operating-system input level.
 - Skips inference entirely for a silent recording.
 - Resamples to 16 kHz with linear interpolation.
 - Uses ffmpeg as a fallback for non-PCM formats, then applies the same preprocessing.

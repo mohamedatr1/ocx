@@ -8,7 +8,8 @@ import { run, which } from "../util/process.js"
 import { installedModels, modelPath, VOICE_MODELS } from "./models.js"
 import { normalizeDeveloperTerms } from "./developer.js"
 import { normalizeMixedLanguage } from "./mixed.js"
-import { toWhisperWav, type AudioStats } from "./wav.js"
+import { detectSpeech, resolveVadTool } from "./vad.js"
+import { applyWavGain, toWhisperWav, type AudioStats } from "./wav.js"
 
 export type Engine = { path: string; source: string }
 export type WhisperModel = { path: string; id: string; source: string }
@@ -96,9 +97,12 @@ export async function transcribe(options: {
   timeoutMs?: number
   threads?: number
   vad?: string
+  vadModel?: string
+  vadTool?: string
   vadMinMs?: number
   prompt?: string
   normalize?: boolean
+  autoGain?: boolean
   developerVocabulary?: boolean
   mixedLanguage?: boolean
   decode?: "fast" | "balanced" | "accurate"
@@ -107,8 +111,42 @@ export async function transcribe(options: {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
   const wav = `${base}.wav`
-  const converted = await toWhisperWav(options.audio, wav, options.normalize)
+  const converted = await toWhisperWav(options.audio, wav, false)
   chmodPrivate(wav)
+  const vadTool = options.vadModel ? resolveVadTool(options.paths, options.engine.path, options.vadTool) : undefined
+  const speech =
+    vadTool && options.vadModel ? await detectSpeech({ tool: vadTool, model: options.vadModel, audio: wav }) : undefined
+  if (speech && !speech.speech) {
+    return {
+      text: "",
+      raw: "",
+      engine: options.engine.path,
+      model: options.model.id,
+      language: options.language,
+      durationMs: 0,
+      audioMs: converted.durationMs,
+      stats: { ...converted.stats, silent: true, gain: 0 },
+    } satisfies Transcription
+  }
+  if (!speech && converted.stats.silent) {
+    return {
+      text: "",
+      raw: "",
+      engine: options.engine.path,
+      model: options.model.id,
+      language: options.language,
+      durationMs: 0,
+      audioMs: converted.durationMs,
+      stats: converted.stats,
+    } satisfies Transcription
+  }
+  const stats =
+    speech && options.autoGain !== false
+      ? applyWavGain(wav, { autoGain: true, speechRanges: speech.segments })
+      : options.normalize
+        ? applyWavGain(wav, { normalize: true })
+        : converted.stats
+  const finalStats = speech?.speech ? { ...stats, silent: false } : stats
   const outputBase = `${base}.out`
   const args = [
     "-m",
@@ -130,18 +168,6 @@ export async function transcribe(options: {
     args.push("--vad", "-vm", options.vad, "-vspd", "200", "-vsd", "300", "-vp", "200", "-vo", "0.2")
   }
   try {
-    if (converted.stats?.silent) {
-      return {
-        text: "",
-        raw: "",
-        engine: options.engine.path,
-        model: options.model.id,
-        language: options.language,
-        durationMs: 0,
-        audioMs: converted.durationMs,
-        stats: converted.stats,
-      } satisfies Transcription
-    }
     const result = await run(options.engine.path, args, {
       timeoutMs: options.timeoutMs ?? 15 * 60_000,
       maxOutputBytes: 4 * 1024 * 1024,
@@ -172,7 +198,7 @@ export async function transcribe(options: {
       language: options.language,
       durationMs: result.durationMs,
       audioMs: converted.durationMs,
-      stats: converted.stats,
+      stats: finalStats,
       segments,
     } satisfies Transcription
   } finally {

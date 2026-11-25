@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths } from "../paths.js"
-import { VAD_MODEL, resolveVadModel, vadModelPath, vadStatus } from "./vad.js"
+import { VAD_MODEL, parseSpeechSegments, resolveVadModel, resolveVadTool, vadModelPath, vadStatus } from "./vad.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-vad-"))
 const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
@@ -32,5 +32,31 @@ describe("VAD model", () => {
     const custom = path.join(root, "custom.bin")
     fs.writeFileSync(custom, "vad")
     expect(resolveVadModel(paths, custom)).toBe(custom)
+  })
+
+  test("parses speech segments reported in centiseconds", () => {
+    const output = [
+      "Detected 2 speech segments:",
+      "Speech segment 0: start = 7.00, end = 646.00",
+      "Speech segment 1: start = 700.00, end = 1200.50",
+    ].join("\n")
+    expect(parseSpeechSegments(output)).toEqual({
+      speech: true,
+      segments: [
+        { fromMs: 70, toMs: 6460 },
+        { fromMs: 7000, toMs: 12005 },
+      ],
+    })
+    expect(parseSpeechSegments("Detected 0 speech segments:")).toEqual({ speech: false, segments: [] })
+    expect(parseSpeechSegments("unexpected output")).toBeUndefined()
+  })
+
+  test("resolves the speech-segment tool next to the engine", () => {
+    const engineDir = path.join(root, "engine")
+    fs.mkdirSync(engineDir, { recursive: true })
+    const name = process.platform === "win32" ? "whisper-vad-speech-segments.exe" : "whisper-vad-speech-segments"
+    const tool = path.join(engineDir, name)
+    fs.writeFileSync(tool, "tool")
+    expect(resolveVadTool(paths, path.join(engineDir, "whisper-cli.exe"))).toBe(tool)
   })
 })

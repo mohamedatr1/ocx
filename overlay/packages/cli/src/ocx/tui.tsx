@@ -446,9 +446,11 @@ function createVoice(context: Plugin.Context) {
       timeoutMs: config.voice.maxSeconds * 60_000,
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
+      vadModel: resolveVadModel(paths, config.voice.vadModelPath),
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
       normalize: config.voice.normalize,
+      autoGain: config.voice.autoGain,
       mixedLanguage: config.voice.mixedLanguage,
       transliterations: config.voice.transliterations,
       decode: config.voice.decode,
@@ -459,9 +461,10 @@ function createVoice(context: Plugin.Context) {
       context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
       return false
     }
+    const boost = (result.stats?.gain ?? 1) >= 4 ? ` Quiet input boosted ${Math.round(20 * Math.log10(result.stats?.gain ?? 1))} dB; raise the microphone level if results are poor.` : ""
     const edited = await context.ui.dialog.prompt({
       title: "Voice transcript",
-      description: `Language: ${language}. Review and edit, then press Enter to insert into the prompt.`,
+      description: `Language: ${language}.${boost} Review and edit, then press Enter to insert into the prompt.`,
       value: transcript,
     })
     if (edited === undefined || !edited.trim()) return false

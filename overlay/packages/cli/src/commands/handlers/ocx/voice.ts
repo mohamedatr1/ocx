@@ -171,7 +171,8 @@ export const configHandler = ocxHandler(Ocx.voice.commands.config, async (input)
       ? `${vad.path ?? "model not installed"} (auto at ${config.voice.vadMinSeconds}s+)`
       : "disabled",
   )
-  field("Normalize gain", String(config.voice.normalize))
+  field("Speech auto gain", String(config.voice.autoGain))
+  field("Legacy normalize gain", String(config.voice.normalize))
   field("Developer vocabulary", String(config.voice.developerVocabulary))
   field("Mixed-language terms", String(config.voice.mixedLanguage))
   field("Decode mode", config.voice.decode)
@@ -275,7 +276,9 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
       normalize: config.voice.normalize,
+      autoGain: config.voice.autoGain,
       mixedLanguage: config.voice.mixedLanguage,
+      vadModel: resolveVadModel(paths, config.voice.vadModelPath),
       transliterations: config.voice.transliterations,
       decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
@@ -326,7 +329,9 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     vadMinMs: config.voice.vadMinSeconds * 1000,
     prompt,
     normalize: config.voice.normalize,
+    autoGain: config.voice.autoGain,
     mixedLanguage: config.voice.mixedLanguage,
+    vadModel: resolveVadModel(paths, config.voice.vadModelPath),
     transliterations: config.voice.transliterations,
     decode: config.voice.decode,
     developerVocabulary: config.voice.developerVocabulary,
@@ -370,7 +375,9 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
       normalize: config.voice.normalize,
+      autoGain: config.voice.autoGain,
       mixedLanguage: config.voice.mixedLanguage,
+      vadModel: resolveVadModel(paths, config.voice.vadModelPath),
       transliterations: config.voice.transliterations,
       decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,
@@ -382,8 +389,11 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
     } else {
       if (stats.silent) warnings.push("The recording is silent. Select another microphone or check the input level.")
       if (stats.clipping > 0.01) warnings.push("The input is clipping. Lower the microphone gain.")
-      if (!stats.silent && stats.peak < 0.05) warnings.push("The input level is very low. Raise the microphone gain or select another device.")
-      if (!stats.silent && stats.rms < 0.01) warnings.push("The speech level is low relative to the noise floor. Move closer to the microphone.")
+      if (!stats.silent && stats.gain >= 4) {
+        warnings.push(
+          `The input was very quiet; speech auto gain added ${Math.round(20 * Math.log10(stats.gain))} dB. Raise the microphone level for a cleaner signal.`,
+        )
+      }
     }
     const keptAudio = input.keepAudio ? retain(paths, audio) : null
     const result = { recording, transcription, warnings, keptAudio }
@@ -395,6 +405,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
     field("Peak", stats ? `${(stats.peak * 100).toFixed(1)}%` : "unknown")
     field("RMS", stats ? `${(stats.rms * 100).toFixed(1)}%` : "unknown")
     field("Clipping", stats ? `${(stats.clipping * 100).toFixed(2)}%` : "unknown")
+    field("Auto gain", stats ? (stats.gain > 0 ? `${(20 * Math.log10(stats.gain)).toFixed(1)} dB` : "not applied") : "unknown")
     field("Silent", stats ? String(stats.silent) : "unknown")
     if (keptAudio) field("Audio retained", keptAudio)
     line("")
@@ -436,7 +447,9 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt: sample.prompt ?? promptForLanguage(sample.language, projectTerms, config.voice.vocabulary),
       normalize: config.voice.normalize,
+      autoGain: config.voice.autoGain,
       mixedLanguage: config.voice.mixedLanguage,
+      vadModel: resolveVadModel(paths, config.voice.vadModelPath),
       transliterations: config.voice.transliterations,
       decode: config.voice.decode,
       developerVocabulary: config.voice.developerVocabulary,

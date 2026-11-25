@@ -35,6 +35,7 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
     "vad": true,
     "vadMinSeconds": 30,
     "normalize": false,
+    "autoGain": true,
     "developerVocabulary": true,
     "mixedLanguage": true,
     "decode": "balanced",
@@ -68,6 +69,12 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
 ```
 
 Unknown keys are ignored for forward compatibility. Known keys are type-checked; an invalid value produces a configuration error with the key name. Saving preserves comments outside changed top-level keys where JSONC editing allows it.
+
+### Voice audio
+
+`voice.autoGain` defaults to `true`. The local Silero VAD model first checks that the recording contains speech, then OCX raises only the speech region toward a safe peak (up to +32 dB). This is what makes a quiet laptop or headset microphone usable. A recording with no detected speech returns an empty transcript instead of amplified noise.
+
+`voice.normalize` is the legacy fixed boost (capped at +6 dB); it only applies when automatic gain is disabled. Set `voice.autoGain: false` to keep the raw input level.
 
 ## Commands
 

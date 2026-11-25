@@ -33,11 +33,16 @@ ocx voice config
 ocx config set voice.profile balanced
 ocx config set voice.vad true
 ocx config set voice.vadMinSeconds 0
+ocx config set voice.autoGain true
 ocx config set voice.normalize false
 ocx config set voice.developerVocabulary true
 ```
 
-`voice.normalize` is off by default. Enabling it applies a capped +6 dB gain to quiet recordings; aggressive gain can amplify room noise and cause hallucinated text.
+`voice.autoGain` is on by default. OCX runs the pinned Silero VAD to confirm that speech is present, then boosts only the speech region toward a safe peak (up to +32 dB). This makes quiet laptop and headset microphones usable. If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if that happens often.
+
+`voice.normalize` is the legacy fixed +6 dB boost and only applies when automatic gain is disabled.
+
+Speech-aware gain uses `whisper-vad-speech-segments`, which ships with the pinned whisper.cpp engine. If that tool or the Silero model is missing, OCX falls back to a near-silence check and does not boost the recording. Build whisper.cpp with its examples or point `OCX_WHISPER_VAD_BIN` at the tool to enable it.
 
 ## Speed and accuracy
 
@@ -49,10 +54,10 @@ ocx config set voice.developerVocabulary true
 | `balanced` | default beam search with fallback | default |
 | `accurate` | wider beam search | maximum accuracy, slower |
 
-Use the `base` model with `fast` for the quickest interactive dictation. Use `small` with `balanced` or `accurate` when accuracy matters more than latency.
+`base` with `balanced` is the recommended default. `fast` is the lowest-latency option but can lose identifiers on difficult audio. `small` with `balanced` or `accurate` is the maximum-accuracy option and is roughly 3x slower on CPU.
 
 ```sh
-ocx config set voice.decode fast
+ocx config set voice.decode balanced
 ocx config set voice.modelPath "C:\\path\\to\\ggml-base.bin"
 ```
 

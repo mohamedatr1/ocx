@@ -16,6 +16,7 @@ export type VoiceConfig = {
   vadMinSeconds: number
   vadModelPath?: string
   normalize: boolean
+  autoGain: boolean
   developerVocabulary: boolean
   mixedLanguage: boolean
   decode: "fast" | "balanced" | "accurate"
@@ -68,6 +69,7 @@ export function defaultConfig(): OcxConfig {
       vad: false,
       vadMinSeconds: 30,
       normalize: false,
+      autoGain: true,
       developerVocabulary: true,
       mixedLanguage: true,
       decode: "balanced",
@@ -236,6 +238,7 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
       vadMinSeconds: count(voice.vadMinSeconds, file, "voice.vadMinSeconds", defaults.voice.vadMinSeconds),
       vadModelPath: voice.vadModelPath === undefined ? undefined : string(voice.vadModelPath, file, "voice.vadModelPath"),
       normalize: boolean(voice.normalize, file, "voice.normalize", defaults.voice.normalize),
+      autoGain: boolean(voice.autoGain, file, "voice.autoGain", defaults.voice.autoGain),
       developerVocabulary: boolean(
         voice.developerVocabulary,
         file,
