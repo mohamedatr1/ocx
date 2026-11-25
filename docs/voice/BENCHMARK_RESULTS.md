@@ -61,23 +61,23 @@ It does not claim peak memory.
 
 | Metric | Value |
 | --- | ---: |
-| WER | 0.129 |
-| CER | 0.077 |
+| WER | 0.153 |
+| CER | 0.061 |
 | Identifier accuracy | 0.722 |
-| Latency | 19.2 s |
+| Latency | 17.0 s |
 | Audio | 45.5 s |
-| RTF | 0.42 |
+| RTF | 0.37 |
 
 ### Small model, project prompt
 
 | Metric | Value |
 | --- | ---: |
 | WER | 0.103 |
-| CER | 0.042 |
+| CER | 0.046 |
 | Identifier accuracy | 0.833 |
-| Latency | 63.5 s |
+| Latency | 62.1 s |
 | Audio | 45.5 s |
-| RTF | 1.40 |
+| RTF | 1.36 |
 
 ### Per-sample with prompt
 

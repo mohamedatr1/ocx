@@ -104,7 +104,7 @@ Example prompt:
 Technical software dictation. Preserve these names exactly: src/auth/login.ts, validateUser, git checkout.
 ```
 
-This produced an exact English technical transcript in the end-to-end test and reduced WER from 0.336 to 0.129 on the synthetic suite with the base model.
+This produced an exact English technical transcript in the end-to-end test and reduced WER from 0.336 to 0.153 on the synthetic suite with the base model.
 
 ## Developer normalisation
 

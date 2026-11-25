@@ -12,7 +12,7 @@ This report covers the full OCX session: the standalone overlay repository, the 
 | OCX version | `0.1.0` |
 | Upstream | OpenCode `v2.4.1` |
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
-| Build commit | `597f421` |
+| Build commit | `c610d6e` |
 | Source repository | Standalone overlay checkout (local) |
 | Source tag | `ocx-v0.1.0` |
 | License | MIT |
@@ -22,7 +22,7 @@ This report covers the full OCX session: the standalone overlay repository, the 
 | Public release key | `docs/release-signing-key.pub` |
 | Key fingerprint (SHA-256 SPKI) | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
-The build metadata inside the binary is `597f421`. Later source commits are tests, documentation and release evidence only; the signed binaries were not rebuilt after those commits.
+The build metadata inside the binary is `c610d6e`. Later source commits are tests, documentation and release evidence only; the signed binaries were not rebuilt after those commits.
 
 ## What was delivered
 
@@ -78,9 +78,9 @@ The build metadata inside the binary is `597f421`. Later source commits are test
 - Developer-term normalisation protects URLs, paths and function calls.
 - `ocx voice config`, `profiles`, `vad` and `benchmark` are implemented.
 - TUI model picker and retry/discard for failed transcriptions are implemented.
-- Base + prompt: WER `0.129`, CER `0.077`, identifier accuracy `0.722`.
-- Small + prompt: WER `0.103`, CER `0.042`, identifier accuracy `0.833` (about 3.3x slower).
-- Long 34 s sample: WER 0, all five segments; VAD auto 9.2 s vs 10.4 s without.
+- Base + prompt: WER `0.153`, CER `0.061`, identifier accuracy `0.722`.
+- Small + prompt: WER `0.103`, CER `0.046`, identifier accuracy `0.833` (about 3.3x slower).
+- Long 34 s sample: WER 0, all five segments; VAD enabled 9.2 s vs 10.4 s without.
 - Project-index prompt produced an exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - Arabic remains poor with base/small and is explicitly not claimed as production-grade.
 
@@ -111,7 +111,7 @@ A separate real SGR mouse-click test on `■ Stop` changed the footer to `Stoppi
 
 | Check | Result |
 | --- | --- |
-| OCX unit/fuzz tests | **104 pass, 0 fail**, 814 expectations, 32 files |
+| OCX unit/fuzz tests | **105 pass, 0 fail**, 833 expectations, 32 files |
 | Fuzz tests | **4 pass**, 2,000 deterministic random cases across WAV, JSONC, update manifests and language codes |
 | CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
 | TUI plugin/keymap tests | **5 pass, 0 fail** |
@@ -128,7 +128,7 @@ A copy of the OCX package was placed outside the git repository and verified wit
 ocx verify --yes --format json
 ```
 
-Result: `2/2` checks passed, `0` failed. The typecheck passed and the test check ran **104 tests across 32 files** with **0 failures**. This is a real project tree, not the three-file fixture used earlier.
+Result: `2/2` checks passed, `0` failed. The typecheck passed and the test check ran **105 tests across 32 files** with **0 failures**. This is a real project tree, not the three-file fixture used earlier.
 
 ### Index benchmarks
 
@@ -189,20 +189,20 @@ This verifies manifest parsing, HTTPS transport, host matching and Ed25519 signa
 
 ## Artifacts
 
-Built from build commit `597f421` with Bun 1.4.4.
+Built from build commit `c610d6e` with Bun 1.4.4.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,290,048 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
-| win32-arm64 | 229,501,952 | `4bc2139058ef50c324f36fb24d73f66c75a64b842d41798f4ff3077968b21d83` |
-| darwin-arm64 | 215,129,954 | `3e0fd530415a1a4982e93244a45dcb3219ca0e9cebd770d1fce6a2fdddc26f9f` |
-| darwin-x64 | 215,592,416 | `9bc25a2ddd5722f18d22e24c5e670eb1969c170cfcd721c3eb16fac666c89bc9` |
-| linux-x64 | 249,084,080 | `f95b9b11dae3c479159053dd3efa254a1d82ed7845520f120f5a9031856996f3` |
-| linux-arm64 | 243,452,920 | `11d0aee22029807ddaa5758c07f35541682d9c8ff3bbfadc4eb322885275f09e` |
+| win32-x64 | 252,294,656 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
+| win32-arm64 | 229,506,048 | `d4854b2587ff85791b35693fc3b54b30374cb33c0292a3a38ed3d1d1665cc9f9` |
+| darwin-arm64 | 215,146,466 | `cf01a9c986491cff6c3e04f7557787ecf79223979fac697545ecddad41584318` |
+| darwin-x64 | 215,592,416 | `b25dfdc5369f9d50bfd664c9a47ff3b345e4fa303d987562ba6fdd08f44c7cb3` |
+| linux-x64 | 249,088,176 | `6a06c482acd1791868ec2737755ae559d12408cfc6fa6e975a74b446d2eaf67c` |
+| linux-arm64 | 243,452,920 | `f2e1dd84f3179d13042e2313b781c1f9a14601504fe4a47988a2064e84e861ae` |
 
 `artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 
-The installed host binary is the signed `win32-x64` artifact and reports build `597f421`.
+The installed host binary is the signed `win32-x64` artifact and reports build `c610d6e`.
 
 ## What remains
 

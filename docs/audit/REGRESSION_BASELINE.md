@@ -76,8 +76,8 @@ Six-sample synthetic suite: English clean, French clean, English technical, Fren
 | --- | ---: | ---: | ---: | ---: | ---: |
 | base, no prompt | 0.336 | 0.175 | 0.444 | 18.3 s / 45.5 s | 0.40 |
 | small, no prompt | 0.277 | 0.129 | 0.500 | 61.0 s / 45.5 s | 1.34 |
-| base, project prompt | 0.129 | 0.077 | 0.722 | 19.2 s / 45.5 s | 0.42 |
-| small, project prompt | 0.103 | 0.042 | 0.833 | 63.5 s / 45.5 s | 1.40 |
+| base, project prompt | 0.153 | 0.061 | 0.722 | 19.2 s / 45.5 s | 0.42 |
+| small, project prompt | 0.103 | 0.046 | 0.833 | 63.5 s / 45.5 s | 1.40 |
 
 The corpus is synthetic (Windows SAPI English/French, Piper Arabic) and small. It is not a substitute for a human-verified natural-speech corpus.
 
@@ -113,7 +113,7 @@ Before the index prompt, the same audio produced `validate user` and `get checko
 
 ```text
 bun test --cwd upstream/packages/ocx
-  104 pass, 0 fail, 32 files
+  105 pass, 0 fail, 32 files
 
 bun test --cwd upstream/packages/cli test/ocx-tui.test.ts test/ocx-contract.test.ts
   6 pass, 0 fail

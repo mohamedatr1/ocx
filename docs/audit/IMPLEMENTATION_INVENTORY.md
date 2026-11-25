@@ -61,12 +61,12 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 
 ## Current verification
 
-- 104 OCX tests across 32 files: pass.
+- 105 OCX tests across 32 files: pass.
 - 6 CLI/TUI command tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check`: pass.
-- `voice benchmark` base + prompt: WER `0.129`, CER `0.077`, identifiers `0.722`.
-- `voice benchmark` small + prompt: WER `0.103`, CER `0.042`, identifiers `0.833`, about 3.3x slower.
+- `voice benchmark` base + prompt: WER `0.153`, CER `0.061`, identifiers `0.722`.
+- `voice benchmark` small + prompt: WER `0.103`, CER `0.046`, identifiers `0.833`, about 3.3x slower.
 - Long sample with VAD: WER 0, all five segments, 9.2 s for 34 s audio.
 - Project-index prompt end-to-end: exact English technical sentence.
 

@@ -23,8 +23,8 @@ Six-sample synthetic suite (English/French clean and technical, French mixed, Ar
 
 | Model | WER | CER | Identifier accuracy | Total latency | Audio | RTF |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| base | 0.129 | 0.077 | 0.722 | 19.2 s | 45.5 s | 0.42 |
-| small | 0.103 | 0.042 | 0.833 | 63.5 s | 45.5 s | 1.40 |
+| base | 0.153 | 0.061 | 0.722 | 19.2 s | 45.5 s | 0.42 |
+| small | 0.103 | 0.046 | 0.833 | 63.5 s | 45.5 s | 1.40 |
 
 The small model improves relative WER by about 20% and identifier accuracy by about 15%, but is roughly 3.3x slower on this 8-core CPU-only host. That is why `balanced` (base) remains the default and `high_accuracy` (small) is opt-in.
 

@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `597f421`
+Build commit: `c610d6e`
 Source tag: `ocx-v0.1.0` (final reporting commit)
 Host: Windows 11 x64, Bun `1.4.4`
 
@@ -27,14 +27,15 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 ### Implemented
 
-- DC-offset removal, capped gain normalisation, clipping/RMS/silence reporting.
-- Silent recordings skip the engine.
+- DC-offset removal, opt-in capped gain normalisation, clipping/RMS/silence reporting.
+- Silent recordings and low-level room noise skip the engine, preventing hallucinated text.
 - Pinned Silero VAD `ggml-silero-v6.2.0.bin` with SHA-256 verification.
-- VAD auto-use at 30 seconds by default; configurable via `voice.vad` and `voice.vadMinSeconds`.
+- VAD is opt-in (`voice.vad: false` by default) for maximum word completeness; when enabled it uses conservative segmentation.
 - Whisper.cpp JSON output parsing for all long-recording segments.
 - Explicit model selection precedence.
 - Hardware profiles: lightweight, balanced, high_accuracy, custom.
-- Project-index vocabulary prompt, local-only; falls back to a bounded repository scan when no index exists.
+- Project-index vocabulary prompt, local-only; falls back to a bounded repository scan when no index exists, and is scoped to English/French technical speech.
+- Custom terminology via `voice.vocabulary`.
 - Experimental Apache-2.0 Arabic dialectal fine-tune, optional and clearly labelled.
 - Developer-term normalisation with URL/path/function protection.
 - `ocx voice config`, `profiles`, `vad`, `diagnose`, `benchmark`.
@@ -46,17 +47,17 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 104 pass, 0 fail, 32 files |
+| OCX tests | 105 pass, 0 fail, 32 files |
 | CLI contract/TUI tests | 6 pass |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks, 104 tests |
+| Real-project `ocx verify` | 2/2 checks, 105 tests |
 | Long recording | 34 s, 5 segments, WER 0 |
 | VAD long sample | 9.2 s vs 10.4 s without, WER 0 |
-| Base + project prompt | WER 0.129, CER 0.077, identifiers 0.722 |
-| Small + project prompt | WER 0.103, CER 0.042, identifiers 0.833 |
+| Base + project prompt | WER 0.153, CER 0.061, identifiers 0.722 |
+| Small + project prompt | WER 0.103, CER 0.046, identifiers 0.833 |
 | Project-index prompt | exact English technical transcript with `src/auth/login.ts` and `validateUser` |
 | Fallback vocabulary without index | exact English technical transcript |
 | Arabic dialectal model | WER 0.727 vs 0.545 for base on synthetic MSA; experimental, slower |
@@ -70,7 +71,7 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 - Arabic: functional but WER 0.545–0.636 with base/small on a synthetic Piper sample. The experimental Arabic dialectal fine-tune scored WER 0.727 on the same MSA sample. Not production-grade.
 - French technical: exact with small + prompt; one path token wrong with base + prompt.
 - TUI retry: typechecked and wired, but not exercised through a forced engine failure in this pass.
-- VAD on noisy real speech: tested on a clean repeated sample only.
+- VAD on noisy real speech: tested on a clean repeated sample; VAD is opt-in because it can drop words on short clean audio.
 - Peak memory: benchmark reports observed RSS, not peak RSS.
 
 ### Not tested
@@ -121,14 +122,14 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,290,048 | `066f01488a74cb417d216ed9031a23e4e660f2d800570b9dae7c173c966f7c12` |
-| win32-arm64 | 229,501,952 | `4bc2139058ef50c324f36fb24d73f66c75a64b842d41798f4ff3077968b21d83` |
-| darwin-arm64 | 215,129,954 | `3e0fd530415a1a4982e93244a45dcb3219ca0e9cebd770d1fce6a2fdddc26f9f` |
-| darwin-x64 | 215,592,416 | `9bc25a2ddd5722f18d22e24c5e670eb1969c170cfcd721c3eb16fac666c89bc9` |
-| linux-x64 | 249,084,080 | `f95b9b11dae3c479159053dd3efa254a1d82ed7845520f120f5a9031856996f3` |
-| linux-arm64 | 243,452,920 | `11d0aee22029807ddaa5758c07f35541682d9c8ff3bbfadc4eb322885275f09e` |
+| win32-x64 | 252,294,656 | `5e3516fa10351846a291ff0af5eecf70cce046c5b5f19177a94893f5dcd7a7bd` |
+| win32-arm64 | 229,506,048 | `d4854b2587ff85791b35693fc3b54b30374cb33c0292a3a38ed3d1d1665cc9f9` |
+| darwin-arm64 | 215,146,466 | `cf01a9c986491cff6c3e04f7557787ecf79223979fac697545ecddad41584318` |
+| darwin-x64 | 215,592,416 | `b25dfdc5369f9d50bfd664c9a47ff3b345e4fa303d987562ba6fdd08f44c7cb3` |
+| linux-x64 | 249,088,176 | `6a06c482acd1791868ec2737755ae559d12408cfc6fa6e975a74b446d2eaf67c` |
+| linux-arm64 | 243,452,920 | `f2e1dd84f3179d13042e2313b781c1f9a14601504fe4a47988a2064e84e861ae` |
 
-The checksum signature is verified. The installed host binary reports build `597f421`.
+The checksum signature is verified. The installed host binary reports build `c610d6e`.
 
 ## Blocked by environment
 
