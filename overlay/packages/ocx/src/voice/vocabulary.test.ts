@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths } from "../paths.js"
-import { projectVocabulary, vocabularyPrompt } from "./vocabulary.js"
+import { projectVocabulary, promptForLanguage, vocabularyPrompt } from "./vocabulary.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-vocabulary-"))
 const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
@@ -15,6 +15,7 @@ describe("project vocabulary", () => {
   })
 
   test("falls back to a bounded repository scan without an index", async () => {
+    fs.writeFileSync(path.join(root, "package.json"), '{"name":"fixture"}\n')
     fs.mkdirSync(path.join(root, "src", "auth"), { recursive: true })
     fs.writeFileSync(
       path.join(root, "src", "auth", "login.ts"),
@@ -23,6 +24,15 @@ describe("project vocabulary", () => {
     const terms = await projectVocabulary(paths, root)
     expect(terms).toContain("src/auth/login.ts")
     expect(terms).toContain("validateUser")
+  })
+
+  test("uses project terms for English and only custom terms for Arabic", () => {
+    const project = ["src/auth/login.ts", "validateUser"]
+    const custom = ["OpenCode"]
+    expect(promptForLanguage("en", project, custom)).toContain("src/auth/login.ts")
+    const arabic = promptForLanguage("ar", project, custom)
+    expect(arabic).toContain("OpenCode")
+    expect(arabic).not.toContain("src/auth/login.ts")
   })
 
   test("builds a bounded, unique prompt", () => {

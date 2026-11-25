@@ -8,7 +8,7 @@ import { languageCode } from "@opencode/ocx/voice/language"
 import { readAudioLevel } from "@opencode/ocx/voice/level"
 import { installedModels } from "@opencode/ocx/voice/models"
 import { resolveVadModel } from "@opencode/ocx/voice/vad"
-import { projectVocabulary, vocabularyPrompt } from "@opencode/ocx/voice/vocabulary"
+import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whisper"
 import { createSignal, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
@@ -436,7 +436,7 @@ function createVoice(context: Plugin.Context) {
     if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
     const model = resolveModel(paths, config.voice.modelPath)
     if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
-    const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
+    const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
     const result = await transcribe({
       paths,
       audio: file,

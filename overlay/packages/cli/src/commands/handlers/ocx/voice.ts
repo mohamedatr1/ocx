@@ -19,7 +19,7 @@ import {
 } from "@opencode/ocx/voice/benchmark"
 import { hardwareProfile, profileById, VOICE_PROFILES } from "@opencode/ocx/voice/profiles"
 import { installVadModel, resolveVadModel, vadStatus } from "@opencode/ocx/voice/vad"
-import { projectVocabulary, vocabularyPrompt } from "@opencode/ocx/voice/vocabulary"
+import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe, voiceStatus } from "@opencode/ocx/voice/whisper"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { parseJsonc } from "@opencode/ocx/util/json"
@@ -257,14 +257,15 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
   const audio = audioTempFile(paths.tmp)
   const recording = await record({ output: audio, seconds: input.seconds, device: optional(input.device) })
   const keepAudio = input.keepAudio || config.voice.keepAudio
-  const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
+  const language = selectedLanguage(input.language, config.voice.language)
+  const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
   try {
     const transcription = await transcribe({
       paths,
       audio,
       engine,
       model,
-      language: selectedLanguage(input.language, config.voice.language),
+      language,
       timeoutMs: config.voice.maxSeconds * 60_000,
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
@@ -306,13 +307,14 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
   if (!model) throw new OcxError("voice-model", "no local speech model installed", 3)
   const file = path.resolve(fileInput)
   if (!fs.existsSync(file)) throw new OcxError("voice-file", `audio file not found: ${file}`, 2)
-  const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
+  const language = selectedLanguage(input.language, config.voice.language)
+  const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
   const transcription = await transcribe({
     paths,
     audio: file,
     engine,
     model,
-    language: selectedLanguage(input.language, config.voice.language),
+    language,
     timeoutMs: config.voice.maxSeconds * 60_000,
     vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
     vadMinMs: config.voice.vadMinSeconds * 1000,
@@ -345,13 +347,14 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       seconds: Math.max(1, Math.min(30, input.seconds)),
       device: optional(input.device),
     })
-    const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
+    const language = selectedLanguage(input.language, config.voice.language)
+    const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
     const transcription = await transcribe({
       paths,
       audio,
       engine,
       model,
-      language: selectedLanguage(input.language, config.voice.language),
+      language,
       timeoutMs: config.voice.maxSeconds * 60_000,
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
@@ -404,7 +407,7 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
   const model = resolveModel(paths, config.voice.modelPath, optional(input.model))
   if (!model) throw new OcxError("voice-model", "no local speech model installed", 3)
   const vad = config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined
-  const projectPrompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
+  const projectTerms = await projectVocabulary(paths)
   const rssBefore = process.memoryUsage().rss
   const results: BenchmarkSampleResult[] = []
   for (const sample of selected) {
@@ -419,7 +422,7 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad,
       vadMinMs: config.voice.vadMinSeconds * 1000,
-      prompt: sample.prompt ?? projectPrompt,
+      prompt: sample.prompt ?? promptForLanguage(sample.language, projectTerms, config.voice.vocabulary),
       normalize: config.voice.normalize,
       developerVocabulary: config.voice.developerVocabulary,
     })

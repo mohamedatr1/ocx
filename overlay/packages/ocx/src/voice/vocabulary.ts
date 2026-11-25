@@ -6,6 +6,19 @@ import { resolveProject } from "../index/query.js"
 import { topLevel, trackedFiles } from "../util/git.js"
 
 const SOURCE = /\.(?:ts|tsx|js|jsx|py|go|rs|java|cs|rb|php)$/i
+const MARKERS = [
+  "package.json",
+  "pyproject.toml",
+  "Cargo.toml",
+  "go.mod",
+  "pom.xml",
+  "build.gradle",
+  "build.gradle.kts",
+  "deno.json",
+  "bun.lock",
+  "composer.json",
+  "Gemfile",
+]
 
 // Builds a short, local-only vocabulary prompt from the project index.
 // It never sends source text anywhere: the prompt is passed to the local engine.
@@ -32,6 +45,7 @@ export async function projectVocabulary(paths: OcxPaths, cwd = process.cwd()) {
 }
 
 async function fallbackVocabulary(root: string) {
+  if (!MARKERS.some((file) => fs.existsSync(path.join(root, file)))) return []
   const tracked = await trackedFiles(root)
   const files = (tracked.length > 0 ? tracked : walkSources(root)).filter((file) => SOURCE.test(file)).slice(0, 20)
   const identifiers = new Set<string>()
@@ -64,6 +78,11 @@ function walkSources(root: string, limit = 200) {
     }
   }
   return result
+}
+
+export function promptForLanguage(language: string, projectTerms: readonly string[], customTerms: readonly string[]) {
+  const terms = language === "en" || language === "fr" ? [...projectTerms, ...customTerms] : customTerms
+  return vocabularyPrompt(terms, 600)
 }
 
 export function vocabularyPrompt(terms: readonly string[], maxChars = 800) {
