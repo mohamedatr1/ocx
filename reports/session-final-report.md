@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 
-> Historical record for build `557df4a`. Current release evidence is in `FINAL_REPORT.md` and `standalone-validation.md` for build `b7f9413`.
+> Historical record for build `557df4a`. Current release evidence is in `FINAL_REPORT.md` and `standalone-validation.md` for build `52855ba`.
 
 This report covers the full OCX session: the standalone overlay repository, the TUI voice work, the live recording meter and stop button, the release-hardening checks that could be run on this host, and the items that remain externally blocked.
 

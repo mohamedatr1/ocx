@@ -93,26 +93,28 @@ It does not claim peak memory.
 
 ### Final build with speech-aware auto gain
 
-Measured at build `b7f9413` on the same corpus with `base` + `balanced` and `voice.autoGain: true`:
+Measured at build `52855ba` on the same corpus with `base` + `balanced` and `voice.autoGain: true`:
 
 | Metric | Value |
 | --- | ---: |
-| WER | 0.141 |
-| CER | 0.059 |
+| WER | 0.126 |
+| CER | 0.056 |
 | Identifier accuracy | 0.722 |
-| Latency | 32.5 s |
+| Latency | 32.7 s |
 | Audio | 45.5 s |
-| RTF | 0.71 |
+| RTF | 0.72 |
 
-English clean, French clean and English technical were exact. French technical scored 0.067, French mixed 0.143 and Arabic Piper 0.636. The 36.7 s technical sample scored WER 0.037, identifier accuracy 0.9 and 12.8 s (RTF 0.35).
+English clean and English technical were exact. French clean scored 0.071, French technical 0.067, French mixed 0.071 and Arabic Piper 0.545. The 36.7 s technical sample scored WER 0.037, identifier accuracy 0.9 and 13.9 s (RTF 0.38).
 
-The speech-presence check and auto gain add processing time, so latency is higher than the earlier raw-audio runs.
+The speech-presence check, non-speech masking and auto gain add processing time, so latency is higher than the earlier raw-audio runs.
 
-Quiet-input check:
+Quiet and noisy input checks:
 
-- An English technical sample attenuated to −30 dB (peak −32.8 dBFS) was detected by Silero, boosted by +29.9 dB, and transcribed exactly in 5.5 s.
+- An English technical sample attenuated to −30 dB (peak −32.8 dBFS) was detected by Silero, boosted 36.7x (+31.3 dB), and transcribed exactly in 5.2 s.
 - The loud original received 1x gain and was also exact.
 - A noise-only recording returned empty text with gain 0.
+- A 30.1 s clip with 7 s of speech and a 23 s noise tail returned only the expected 11-word sentence, exactly; non-speech masking removed the tail.
+- The words-per-second and repeated-4-gram guards are unit-tested; no real looping hallucination was reproduced with this model and corpus.
 
 ### Base model, project prompt, fast decode
 

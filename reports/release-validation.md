@@ -2,16 +2,16 @@
 
 ## Artifacts
 
-Built from commit `b7f9413` with Bun 1.4.4 and embedded build commit `b7f9413`.
+Built from commit `52855ba` with Bun 1.4.4 and embedded build commit `52855ba`.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,349,952 | `56b77bb4f4388a9da2615ca3966d5678d55a6920c15f2018313e54ceb1a005b0` |
-| win32-arm64 | 229,563,904 | `9638fa580f5093e00b191c389301387c89268f04cb978b3350d035f08cdb9934` |
-| darwin-arm64 | 215,196,002 | `ff4ca45c9a6431f884494422bad821960abaad07d50c5a7ac9533d495baff75a` |
-| darwin-x64 | 215,657,952 | `a484246ffe20dfa7846db5a70a75a1fc220d214a1548ce74329f92abf4436a59` |
-| linux-x64 | 249,145,520 | `cada954d701d080c32d19953b51abac4a78f8494d3b39958e34f97d2c8720044` |
-| linux-arm64 | 243,518,456 | `c9665c22bcef0503dbf6a34edcf3c2666bc5d310c2815a4b925924061b7b5b5f` |
+| win32-x64 | 252,357,120 | `ba5ee983abd8eb39b313cf4fc68de2b8e106f1ce1499a981996a668cb77503d3` |
+| win32-arm64 | 229,571,072 | `fc73f6b9efafd900f60696f6859aa18cb4ad18a370b6ecdfc4fb0ee79408c00c` |
+| darwin-arm64 | 215,196,002 | `9e742398e400fdf04775ea21e0fc841bd1016e7fa9abcddfb6377a83791383c9` |
+| darwin-x64 | 215,657,952 | `ab70ebf74f0137374f860629eeaf243dcd27bc9036f43968887d31482f2148f9` |
+| linux-x64 | 249,153,712 | `89bf19083bd1a782d6c1df6e558c8cdc133a7c904b8803e49d1ee7faaa38486a` |
+| linux-arm64 | 243,518,456 | `f02e7f1d2a6c538ce68ce7929c19685b8648520bf1afc0096dd4a2e7d5b50775` |
 
 `artifacts/` contains the six target directories, `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 

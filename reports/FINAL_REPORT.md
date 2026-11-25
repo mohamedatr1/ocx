@@ -3,9 +3,9 @@
 Date: 2026-11-25
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `b7f9413`
+Build commit: `52855ba`
 Source tag: `ocx-v0.1.0`
-Installed host build: `b7f9413`
+Installed host build: `52855ba`
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`, Node `v24.14.1`
 
 ## Executive summary
@@ -15,13 +15,15 @@ This session took OCX from a development fork to a standalone, signed `0.1.0` en
 What is real today:
 
 - The standalone overlay repository builds, packages, signs and installs on Windows x64.
-- 117 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
-- Real-project `ocx verify` passes 2/2 checks with 117 tests.
+- 121 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
+- Real-project `ocx verify` passes 2/2 checks with 121 tests.
 - Real spoken dictation through the TUI inserts the exact transcript into the composer.
 - Long recordings keep all segments; a 34-second sample produced WER 0.
-- A 36.7-second technical sample transcribes in 12.8 s with `base` + `balanced` and auto gain (WER 0.037, RTF 0.35).
-- Quiet microphones are recovered: speech attenuated to −30 dB was boosted +29.9 dB and transcribed exactly.
+- A 36.7-second technical sample transcribes in 13.9 s with `base` + `balanced` and auto gain (WER 0.037, RTF 0.38).
+- Quiet microphones are recovered: speech attenuated to −30 dB was boosted 36.7x (+31.3 dB) and transcribed exactly.
 - Noise-only recordings return empty text instead of amplified hallucinations.
+- Speech-only masking removes pauses and noise tails; a 30.1-second clip with 23 seconds of noise produced only the spoken sentence.
+- Implausible words-per-second output and repeated decoding loops are discarded before insertion.
 - Technical English with a project prompt is exact in the tested sentence.
 - Technical terms spoken in Arabic, Persian, Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana or Hangul are rewritten to Latin script, with custom maps for anything else.
 - Ambient/room noise no longer becomes inserted hallucinated text.
@@ -75,9 +77,14 @@ This is a working `0.1.0` engineering release. It is **not** v1.0.0 and not a cl
 - Model picker and experimental Arabic model option.
 - Microphone diagnosis with peak/RMS/clipping/silence and optional retained audio.
 - WAV preprocessing with DC-offset removal and clipping/silence reporting.
+- 80 Hz high-pass filtering to remove rumble and handling noise.
 - Speech-aware auto gain: the pinned Silero model confirms speech, then only the speech region is boosted toward a safe peak (up to +32 dB); loud audio is untouched.
+- Non-speech masking: audio outside padded VAD speech ranges is zeroed, so pauses and room noise are not amplified or decoded.
 - Near-silence fallback and noise rejection: a clip with no detected speech returns an empty transcript instead of amplified noise.
+- Anti-hallucination guard: rejects transcripts above 9 words per second of detected speech and repeated 4-word decoding loops. Rejected text is not inserted; `raw` keeps the engine output.
 - Quiet-microphone reporting in the review dialog and `voice diagnose`.
+- The live recording toast names the actual device and warns for webcam/virtual microphones.
+- Auto-detected language is reported back instead of showing `auto`.
 - Pinned Silero VAD with SHA-256 verification; speech-presence detection is always available, while long-recording segmentation remains opt-in.
 - whisper.cpp JSON output parsing for all long-recording segments.
 - Project-index vocabulary prompt, with a bounded repository fallback when no index exists.
@@ -112,12 +119,12 @@ Six-sample synthetic suite: English/French clean and technical, French mixed, Ar
 | small, no prompt | 0.277 | 0.129 | 0.500 | 61.0 s | 45.5 s | 1.34 |
 | base, project prompt | **0.153** | **0.061** | **0.722** | 17.0 s | 45.5 s | 0.37 |
 | base, project prompt, fast | **0.158** | **0.071** | **0.722** | 20.0 s | 45.5 s | 0.44 |
-| base, project prompt, auto gain (final) | **0.141** | **0.059** | **0.722** | 32.5 s | 45.5 s | 0.71 |
+| base, project prompt, auto gain (final) | **0.126** | **0.056** | **0.722** | 32.7 s | 45.5 s | 0.72 |
 | small, project prompt | **0.103** | **0.046** | **0.833** | 62.1 s | 45.5 s | 1.36 |
 
 `fast` was within run-to-run noise on the six short samples, where model load dominates. On the 36.7-second technical sample it reduced latency from 14.3 s at `balanced` to 7.4 s, with WER `0.062`, CER `0.005` and RTF `0.20`.
 
-The final build with speech-aware gain improved the six-sample WER to `0.141`; English clean, French clean and English technical were all exact, while Arabic was unchanged. The 36.7-second sample scored WER `0.037`, identifier accuracy `0.9` and 12.8 s (RTF `0.35`). Speech detection and gain add processing time, which is why the six-sample latency is higher than the earlier raw runs.
+The final build improved the six-sample WER to `0.126`. English clean and English technical were exact; French clean scored `0.071`, French technical `0.067`, French mixed `0.071` and Arabic `0.545`. The 36.7-second sample scored WER `0.037`, identifier accuracy `0.9` and 13.9 s (RTF `0.38`). Speech detection, masking and gain add processing time, which is why the six-sample latency is higher than the earlier raw runs.
 
 Per-sample with prompt:
 
@@ -134,10 +141,13 @@ Per-sample with prompt:
 
 - VAD always on caused real word loss on a clean short sample: base WER `0.300` with VAD versus `0.000` without. VAD is now **off by default**; it remains opt-in with conservative segmentation.
 - Aggressive fixed gain turned room noise into hallucinated text such as `[Music]`, `(audience applauding)` and `Thank you for watching!`. The fixed +6 dB boost is now legacy; the default is VAD-gated auto gain, and pure noise returns an empty transcript.
-- Quiet-microphone recovery: an English technical sample attenuated by 30 dB (peak −32.8 dBFS) was detected by Silero, boosted by +29.9 dB, and transcribed exactly with `base` + `balanced` in 5.5 s. The loud original received 1x gain and was also exact.
+- Quiet-microphone recovery: an English technical sample attenuated by 30 dB (peak −32.8 dBFS) was detected by Silero, boosted 36.7x (+31.3 dB), and transcribed exactly with `base` + `balanced` in 5.2 s. The loud original received 1x gain and was also exact.
 - Silero detected the same speech down to −55 dB mean / −39 dB peak, covering very quiet laptop and headset microphones.
 - The two retained recordings from earlier sessions (mean −44.3 and −51.2 dB) contained no speech. Silero returned zero segments and OCX returned empty text with gain 0, instead of amplifying noise into a hallucination.
 - Low-level room noise is skipped before inference; a two-second ambient recording returns an empty transcript.
+- A 30.1-second clip containing 7 seconds of speech and a 23-second noise tail produced only the expected 11-word sentence, exactly. Non-speech masking removed the tail instead of decoding it.
+- The final build added an 80 Hz high-pass and speech-only masking; the −30 dB quiet sample remained exact with 36.7x gain and a 0.7 peak.
+- Anti-hallucination tests cover implausible words-per-second output and repeated 4-word decoding loops; rejected text is not inserted.
 - A 34-second repeated-speech sample produced all five segments with WER 0.
 - With VAD enabled it took 9.2 s; without VAD it took 10.4 s.
 - A 36.7-second technical sample at `base` + `fast` took 7.4 s (WER 0.062, RTF 0.20) versus 14.3 s at `balanced`.
@@ -159,20 +169,23 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 117 pass, 0 fail, 33 files, 867 expectations |
+| OCX tests | 121 pass, 0 fail, 33 files, 874 expectations |
 | CLI contract/TUI tests | 6 pass, 0 fail, 56 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks pass, 117 tests |
+| Real-project `ocx verify` | 2/2 checks pass, 121 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened dialog |
 | Long recording | 34 s, 5 segments, WER 0 |
 | Fast/noisy English | WER 0.017, all words present |
 | Mixed-script terms | 7 tests; Arabic, Persian, Urdu, Cyrillic, Greek, Devanagari and custom maps; ordinary prose unchanged |
-| Quiet-speech auto gain | 3 unit tests; −30 dB sample recovered exactly with +29.9 dB; noise returned empty; loud input gain 1x |
+| Quiet-speech auto gain | 3 unit tests; −30 dB sample recovered exactly with +36.7x gain; noise returned empty; loud input gain 1x |
+| Non-speech masking | 30.1 s clip with a 23 s noise tail produced only the 11-word sentence |
+| Hallucination guard | 2 unit tests; implausible words-per-second and repeated 4-gram loops rejected |
+| Device and language reporting | live toast names the actual microphone and warns for webcam/virtual devices; auto-detected language is returned |
 | Ambient noise | empty transcript, no insertion |
 | Gitleaks `8.21.2` | 0 leaks in `overlay/` and `scripts/` |
 | Semgrep `1.187.0` | 0 findings with `p/typescript` |
@@ -192,16 +205,16 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 ## Artifacts
 
-Built from build commit `b7f9413` with Bun `1.4.4`.
+Built from build commit `52855ba` with Bun `1.4.4`.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,349,952 | `56b77bb4f4388a9da2615ca3966d5678d55a6920c15f2018313e54ceb1a005b0` |
-| win32-arm64 | 229,563,904 | `9638fa580f5093e00b191c389301387c89268f04cb978b3350d035f08cdb9934` |
-| darwin-arm64 | 215,196,002 | `ff4ca45c9a6431f884494422bad821960abaad07d50c5a7ac9533d495baff75a` |
-| darwin-x64 | 215,657,952 | `a484246ffe20dfa7846db5a70a75a1fc220d214a1548ce74329f92abf4436a59` |
-| linux-x64 | 249,145,520 | `cada954d701d080c32d19953b51abac4a78f8494d3b39958e34f97d2c8720044` |
-| linux-arm64 | 243,518,456 | `c9665c22bcef0503dbf6a34edcf3c2666bc5d310c2815a4b925924061b7b5b5f` |
+| win32-x64 | 252,357,120 | `ba5ee983abd8eb39b313cf4fc68de2b8e106f1ce1499a981996a668cb77503d3` |
+| win32-arm64 | 229,571,072 | `fc73f6b9efafd900f60696f6859aa18cb4ad18a370b6ecdfc4fb0ee79408c00c` |
+| darwin-arm64 | 215,196,002 | `9e742398e400fdf04775ea21e0fc841bd1016e7fa9abcddfb6377a83791383c9` |
+| darwin-x64 | 215,657,952 | `ab70ebf74f0137374f860629eeaf243dcd27bc9036f43968887d31482f2148f9` |
+| linux-x64 | 249,153,712 | `89bf19083bd1a782d6c1df6e558c8cdc133a7c904b8803e49d1ee7faaa38486a` |
+| linux-arm64 | 243,518,456 | `f02e7f1d2a6c538ce68ce7929c19685b8648520bf1afc0096dd4a2e7d5b50775` |
 
 `artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 
