@@ -5,7 +5,7 @@ Build host: Windows 11 x64, Bun 1.4.4. These are engineering observations, not a
 | Scenario | Result |
 | --- | --- |
 | OCX typecheck (71 files) | ~2.5 s warm |
-| OCX tests (81 tests, 25 files) | ~2.8 s |
+| OCX tests (102 tests, 32 files) | ~2.8 s |
 | Fuzz tests (4 tests, 2,000 cases) | ~0.3 s |
 | CLI contract/TUI tests (6) | ~1.1 s warm (50.7 s cold on this host) |
 | Index build, 71-file OCX package copy | 312 ms, 1,236 symbols |
@@ -13,11 +13,15 @@ Build host: Windows 11 x64, Bun 1.4.4. These are engineering observations, not a
 | Index build, 1,050-file `app/src` copy | 41,333 ms, 23,280 symbols |
 | FTS search/symbol/impact | immediate on the tested indexes |
 | Memory CRUD/search | milliseconds |
-| Real-project `ocx verify` | typecheck + 81 tests; both checks pass |
+| Real-project `ocx verify` | typecheck + 102 tests; both checks pass |
 | Secret scan, repository | 13,180 files without an allowlist; 8,608 scanned with 4,579 explicitly allowlisted |
 | Compiled host binary | 252,199,424 bytes |
 | Doctor `--full` | fast; SQLite quick_check |
-| Voice engine/model download | ~77–148 MB per model; base transcription ~3–5 s for 6–8 s audio |
+| Voice engine/model download | ~78 MB tiny, ~148 MB base, ~488 MB small; VAD 885 KB |
+| Base voice benchmark (6 samples, prompt) | WER 0.129, CER 0.077, identifiers 0.722, 19.2 s for 45.5 s audio (RTF 0.42) |
+| Small voice benchmark (6 samples, prompt) | WER 0.103, CER 0.042, identifiers 0.833, 63.5 s for 45.5 s audio (RTF 1.40) |
+| Long recording, VAD auto | 34 s audio, 9.2 s, WER 0 |
+| Long recording, VAD off | 34 s audio, 10.4 s, WER 0 |
 | Model benchmark (free model) | 5,757 ms for a trivial prompt including agent startup |
 | Evaluation `typescript-add` | 114 s (agent loop + test) |
 | Update stage (small local artifact) | sub-second; swap scheduled after exit |

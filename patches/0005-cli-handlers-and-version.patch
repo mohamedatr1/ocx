@@ -41,7 +41,7 @@ index e5a47e6..acba369 100755
  import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION } from "./version"
  import { LayerNode } from "@opencode/util/effect/layer-node"
  import { Global } from "@opencode/util/global"
-@@ -109,6 +110,91 @@ const Handlers = Runtime.handlers(Commands, {
+@@ -109,6 +110,95 @@ const Handlers = Runtime.handlers(Commands, {
      unset: () => import("./commands/handlers/service/unset"),
    },
    serve: () => import("./commands/handlers/serve"),
@@ -57,8 +57,12 @@ index e5a47e6..acba369 100755
 +  voice: {
 +    setup: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.setup })),
 +    status: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.status })),
++    config: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.configHandler })),
++    profiles: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.profiles })),
 +    devices: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.devices })),
 +    models: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.models })),
++    vad: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.vad })),
++    benchmark: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.benchmark })),
 +    "remove-model": () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.removeModelHandler })),
 +    dictate: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.dictate })),
 +    transcribe: () => import("./commands/handlers/ocx/voice").then((module) => ({ default: module.transcribeHandler })),

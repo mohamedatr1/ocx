@@ -45,17 +45,27 @@ const Voice = Spec.make("voice", {
   description: "Local voice input and optional speech output",
   commands: [
     Spec.make("setup", {
-      description: "Download a verified local speech model and record engine settings",
+      description: "Download verified local speech and VAD models and record engine settings",
       params: {
         model: Flag.Literals("model", ["tiny", "base", "small"]).pipe(Flag.withDefault("base")),
+        profile: Flag.Literals("profile", ["lightweight", "balanced", "high_accuracy", "custom"]).pipe(
+          Flag.withDescription("Hardware-oriented model profile; overrides --model unless custom"),
+          Flag.optional,
+        ),
         engine: Flag.String("engine").pipe(Flag.withDescription("Path to an existing whisper.cpp CLI"), Flag.optional),
         yes,
         json,
       },
     }),
     Spec.make("status", { description: "Show voice engine, model, recorder and readiness", params: { json } }),
+    Spec.make("config", { description: "Show effective voice configuration and hardware recommendation", params: { json } }),
+    Spec.make("profiles", { description: "List hardware-oriented voice profiles", params: { json } }),
     Spec.make("devices", { description: "List available audio input devices", params: { json } }),
     Spec.make("models", { description: "List known and installed local speech models", params: { json } }),
+    Spec.make("vad", {
+      description: "Download or verify the pinned local VAD model",
+      params: { yes, json },
+    }),
     Spec.make("remove-model", {
       description: "Delete a downloaded local speech model",
       params: { id: Flag.String("id").pipe(Flag.withDescription("tiny, base or small")), yes, json },
@@ -93,6 +103,16 @@ const Voice = Spec.make("voice", {
         text: Argument.String("text").pipe(Argument.withDescription("Text to speak"), Argument.variadic({ min: 0 })),
         file: Flag.String("file").pipe(Flag.withDescription("Read text from a file"), Flag.optional),
         noPlay: Flag.Boolean("no-play").pipe(Flag.withDescription("Write the audio file without playing it"), Flag.withDefault(false)),
+        json,
+      },
+    }),
+    Spec.make("benchmark", {
+      description: "Measure local transcription WER, CER, identifier accuracy and latency",
+      params: {
+        manifest: Flag.String("manifest").pipe(Flag.withDescription("JSON manifest of audio files and reference transcripts")),
+        limit: Flag.Int("limit").pipe(Flag.withDescription("Limit the number of samples"), Flag.optional),
+        model: Flag.String("model").pipe(Flag.withDescription("Installed model id"), Flag.optional),
+        report: Flag.String("report").pipe(Flag.withDescription("Write the JSON report to a file"), Flag.optional),
         json,
       },
     }),

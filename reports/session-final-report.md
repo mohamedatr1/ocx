@@ -66,6 +66,24 @@ The build metadata inside the binary is `17aef38`. Later source commits are test
 - Clicking `■ Stop` stops recording on mouse release and opens the editable transcript dialog. `/voice stop` remains available.
 - The transcript dialog can be edited; pressing Enter inserts the text into the focused composer without submitting it.
 
+### Voice intelligence overhaul (production-completion pass)
+
+- Audio preprocessing removes DC offset, applies capped gain normalisation and reports clipping, RMS and silence.
+- Silent recordings skip inference.
+- A pinned Silero VAD model (`ggml-silero-v6.2.0.bin`) is downloaded and hash-verified; VAD is used automatically at 30 s+ and skipped for short dictation.
+- Long recordings now parse whisper.cpp JSON output and preserve all segments. The old `-otxt -nt` path truncated a 34 s sample to the first segment.
+- Hardware profiles: lightweight (tiny), balanced (base), high_accuracy (small), custom.
+- Explicit `--model` now overrides the configured model instead of being silently ignored.
+- Project vocabulary prompts are built from the local index (paths + symbols) and passed only to the local engine.
+- Developer-term normalisation protects URLs, paths and function calls.
+- `ocx voice config`, `profiles`, `vad` and `benchmark` are implemented.
+- TUI model picker and retry/discard for failed transcriptions are implemented.
+- Base + prompt: WER `0.129`, CER `0.077`, identifier accuracy `0.722`.
+- Small + prompt: WER `0.103`, CER `0.042`, identifier accuracy `0.833` (about 3.3x slower).
+- Long 34 s sample: WER 0, all five segments; VAD auto 9.2 s vs 10.4 s without.
+- Project-index prompt produced an exact English technical transcript with `src/auth/login.ts` and `validateUser`.
+- Arabic remains poor with base/small and is explicitly not claimed as production-grade.
+
 ## Verification evidence
 
 ### TUI spoken dictation
@@ -93,7 +111,7 @@ A separate real SGR mouse-click test on `■ Stop` changed the footer to `Stoppi
 
 | Check | Result |
 | --- | --- |
-| OCX unit/fuzz tests | **81 pass, 0 fail**, 755 expectations, 25 files |
+| OCX unit/fuzz tests | **102 pass, 0 fail**, 814 expectations, 32 files |
 | Fuzz tests | **4 pass**, 2,000 deterministic random cases across WAV, JSONC, update manifests and language codes |
 | CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
 | TUI plugin/keymap tests | **5 pass, 0 fail** |
@@ -110,7 +128,7 @@ A copy of the OCX package was placed outside the git repository and verified wit
 ocx verify --yes --format json
 ```
 
-Result: `2/2` checks passed, `0` failed. The typecheck passed and the test check ran **81 tests across 25 files** with **0 failures**. This is a real project tree, not the three-file fixture used earlier.
+Result: `2/2` checks passed, `0` failed. The typecheck passed and the test check ran **102 tests across 32 files** with **0 failures**. This is a real project tree, not the three-file fixture used earlier.
 
 ### Index benchmarks
 
@@ -201,11 +219,11 @@ These items are still open and are not claimed as complete:
 9. **Full regression suite.** Upstream CLI reports 416 pass, 20 skip, 5 fail, 1 error on this host; the full TUI suite has 8 environment-sensitive failures. These need clean-runner resolution or explicit documentation.
 10. **Byte-for-byte reproducibility.** A rebuild of the same source produced a different binary hash. Each artifact is hash-verified, but deterministic rebuilds are not proven.
 11. **Large-repository index completion.** The 1,050-file benchmark completes in 41 s; the full monorepo index did not complete within 30 minutes.
-12. **Plan-completeness commands.** `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`. `ocx voice config` is not a separate command; `ocx voice setup`, `ocx voice status` and `ocx config` cover configuration.
+12. **Plan-completeness commands.** `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`.
 13. **Publication.** The repository is clean and tagged locally, but there is no `origin` remote and nothing has been pushed or released.
 
 ## Honest conclusion
 
-This is a working `0.1.0` engineering release. The Windows x64 host artifact is verified, the TUI voice path now has real spoken-dictation evidence, the release artifacts are signed with a project-local key, and the main verification and static-analysis checks pass.
+This is a working `0.1.0` engineering release. The Windows x64 host artifact is verified, the TUI voice path has real spoken-dictation evidence, project-prompt technical transcription is exact on the tested English sentence, long recordings preserve all segments, the release artifacts are signed with a project-local key, and the main verification and static-analysis checks pass. Arabic accuracy is not production-grade with the tested base/small models.
 
 It is not a v1.0.0 production release. The plan's Phase 7 gate still requires native cross-platform execution, real CI, an external audit, a publicly trusted release channel, OS-level isolation evidence, full regression closure and reproducibility. No scanner, fuzz run or test suite proves the absence of defects.

@@ -11,9 +11,15 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Diagnostics (`doctor`) | implemented + verified | unit test + full CLI run |
 | Upstream status/check/changelog | implemented, not fully verified | status + live `ls-remote` check; changelog not exercised end to end |
 | Voice WAV/convert/model manifest | implemented + verified | unit tests |
-| Voice setup download | implemented + verified | real engine + model download, SHA-256, extraction, idempotency |
+| Voice setup download | implemented + verified | real engine + speech model + Silero VAD download, SHA-256, extraction, idempotency |
+| Audio preprocessing | implemented + verified | DC offset, capped gain, clipping/silence stats, unit tests |
+| VAD | implemented + verified | pinned Silero v6.2.0, auto at 30 s+, long sample WER 0 |
+| Voice profiles | implemented + verified | lightweight/balanced/high_accuracy/custom, hardware recommendation, CLI + tests |
+| Project vocabulary prompt | implemented + verified | index-derived local prompt; exact English technical transcript in end-to-end test |
+| Voice benchmark | implemented + verified | WER/CER/identifier/latency, base vs small results recorded |
+| Long recordings | implemented + verified | JSON multi-segment parsing; 34 s sample, all five segments, WER 0 |
 | Mic capture/transcription | implemented + verified | real microphone capture; English/French exact; Arabic via sample with expected model errors |
-| TUI `/voice` | implemented + verified | start/stop, microphone/language lists, live meter, clickable Stop, editable insertion, real spoken dictation |
+| TUI `/voice` | implemented + verified | start/stop, microphone/model/language lists, live meter, clickable Stop, retry/discard, real spoken dictation |
 | Code-aware suggestions | implemented + verified | unit test |
 | Piper TTS | implemented + verified | local Piper Arabic voice produced WAV in the development fork; not re-run in the standalone build |
 | Project index | implemented + verified | fixture + 71/305/1,050-file real-source benchmarks |
@@ -28,7 +34,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Audit log | implemented + verified | unit test + CLI |
 | Server/sandbox inspection | implemented, not fully verified | static run; no OS isolation backend on this host |
 | Security audit/report | implemented + verified | fixture audit/report |
-| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 81 tests |
+| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 102 tests |
 | Auto-fix | implemented, not fully verified | not run against a fixable fixture |
 | Model list/recommend | implemented + verified | live 603-model list, metadata-backed recommendation |
 | Model benchmark | implemented + verified | free model, 1/1 success, tokens/cost parsing |
@@ -44,5 +50,5 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Cross-platform execution | partial | six artifacts built and architecture-verified; only Windows x64 executed |
 | OS-level sandbox | not implemented | capability reporting only; no verified isolation backend |
 | `ocx integrate` | not implemented | deferred; standalone architecture does not modify an existing OpenCode config |
-| `ocx voice config` | not implemented | `voice setup`, `voice status` and `ocx config` cover configuration |
+| `ocx voice config` | implemented + verified | effective voice config, hardware recommendation, VAD/profile/model state |
 | Byte-for-byte reproducibility | not verified | rebuild produced a different hash |

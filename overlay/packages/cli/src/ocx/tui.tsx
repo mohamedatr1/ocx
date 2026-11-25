@@ -1,11 +1,14 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { loadConfig } from "@opencode/ocx/config"
+import { loadConfig, updateConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
 import { readAudioLevel } from "@opencode/ocx/voice/level"
+import { installedModels } from "@opencode/ocx/voice/models"
+import { resolveVadModel } from "@opencode/ocx/voice/vad"
+import { projectVocabulary, vocabularyPrompt } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whisper"
 import { createSignal, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
@@ -247,6 +250,7 @@ function createVoice(context: Plugin.Context) {
   const preferences = stored[0]
   const updatePreferences = stored[1]
   let active: ActiveVoiceRecording | undefined
+  let last: { file: string; language: string; editor: PromptEditor | null } | undefined
   const [recording, setRecording] = createSignal(false)
   const [wave, setWave] = createSignal<number[]>(Array(WAVE_BARS).fill(0))
   const [elapsed, setElapsed] = createSignal(0)
@@ -377,6 +381,26 @@ function createVoice(context: Plugin.Context) {
     context.ui.toast.show({ message: `Language set to ${code}.`, variant: "success" })
   }
 
+  async function chooseModel() {
+    const models = installedModels(paths).filter((model) => model.installed)
+    if (models.length === 0) {
+      context.ui.toast.show({ message: "No speech model installed. Run /voice setup first.", variant: "warning" })
+      return
+    }
+    const config = (await loadConfig(paths)).config
+    const selected = await context.ui.dialog.select({
+      title: "Speech model",
+      options: models.map((model) => ({
+        title: `${model.id} (${Math.round(model.size / 1024 / 1024)} MB)`,
+        value: model.path,
+      })),
+      current: config.voice.modelPath ?? models.find((model) => model.id === "base")?.path ?? models[0]?.path,
+    })
+    if (selected === undefined) return
+    await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, modelPath: selected } }))
+    context.ui.toast.show({ message: `Speech model set to ${path.basename(selected)}.`, variant: "success" })
+  }
+
   async function start() {
     if (active) {
       context.ui.toast.show({ message: "Already recording. Run /voice stop to transcribe.", variant: "warning" })
@@ -399,6 +423,46 @@ function createVoice(context: Plugin.Context) {
     })
   }
 
+  async function finish(file: string, language: string, editor: PromptEditor | null) {
+    const config = (await loadConfig(paths)).config
+    const engine = resolveEngine(paths, config.voice.enginePath)
+    if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
+    const model = resolveModel(paths, config.voice.modelPath)
+    if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
+    const prompt = vocabularyPrompt(await projectVocabulary(paths))
+    const result = await transcribe({
+      paths,
+      audio: file,
+      engine,
+      model,
+      language,
+      timeoutMs: config.voice.maxSeconds * 60_000,
+      threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
+      vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
+      vadMinMs: config.voice.vadMinSeconds * 1000,
+      prompt,
+      developerVocabulary: config.voice.developerVocabulary,
+    })
+    const transcript = result.text.trim()
+    if (!transcript) {
+      context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
+      return false
+    }
+    const edited = await context.ui.dialog.prompt({
+      title: "Voice transcript",
+      description: `Language: ${language}. Review and edit, then press Enter to insert into the prompt.`,
+      value: transcript,
+    })
+    if (edited === undefined || !edited.trim()) return false
+    if (!insertTranscript(editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
+      await show(context, "Voice transcript", edited.trim())
+      context.ui.toast.show({ message: "No composer was focused; copy the transcript from the dialog.", variant: "warning" })
+      return false
+    }
+    context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
+    return true
+  }
+
   async function stop() {
     const current = active
     if (!current) {
@@ -410,40 +474,49 @@ function createVoice(context: Plugin.Context) {
     context.ui.toast.show({ message: "Stopping and transcribing locally…", variant: "info", duration: 3000 })
     try {
       await current.recording.stop()
-      const config = (await loadConfig(paths)).config
-      const engine = resolveEngine(paths, config.voice.enginePath)
-      if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
-      const model = resolveModel(paths, config.voice.modelPath)
-      if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
-      const result = await transcribe({
-        paths,
-        audio: current.recording.file,
-        engine,
-        model,
-        language: current.language,
-        timeoutMs: config.voice.maxSeconds * 60_000,
-        threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
-      })
-      const transcript = result.text.trim()
-      if (!transcript) {
-        context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
-        return
-      }
-      const edited = await context.ui.dialog.prompt({
-        title: "Voice transcript",
-        description: `Language: ${current.language}. Review and edit, then press Enter to insert into the prompt.`,
-        value: transcript,
-      })
-      if (edited === undefined || !edited.trim()) return
-      if (!insertTranscript(current.editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
-        await show(context, "Voice transcript", edited.trim())
-        context.ui.toast.show({ message: "No composer was focused; copy the transcript from the dialog.", variant: "warning" })
-        return
-      }
-      context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
-    } finally {
+      const ok = await finish(current.recording.file, current.language, current.editor)
       fs.rmSync(current.recording.file, { force: true })
+      if (ok) last = undefined
+    } catch (cause) {
+      last = { file: current.recording.file, language: current.language, editor: current.editor }
+      context.ui.toast.show({
+        message: `Transcription failed: ${cause instanceof Error ? cause.message : String(cause)}. Run /voice retry or /voice discard.`,
+        variant: "error",
+        duration: 9000,
+      })
     }
+  }
+
+  async function retry() {
+    if (!last) {
+      context.ui.toast.show({ message: "No failed recording to retry.", variant: "warning" })
+      return
+    }
+    const current = last
+    context.ui.toast.show({ message: "Retrying local transcription…", variant: "info", duration: 3000 })
+    try {
+      const ok = await finish(current.file, current.language, current.editor)
+      if (ok) {
+        fs.rmSync(current.file, { force: true })
+        last = undefined
+      }
+    } catch (cause) {
+      context.ui.toast.show({
+        message: `Transcription failed: ${cause instanceof Error ? cause.message : String(cause)}. The recording was kept.`,
+        variant: "error",
+        duration: 9000,
+      })
+    }
+  }
+
+  async function discardLast() {
+    if (!last) {
+      context.ui.toast.show({ message: "No failed recording to discard.", variant: "warning" })
+      return
+    }
+    fs.rmSync(last.file, { force: true })
+    last = undefined
+    context.ui.toast.show({ message: "Failed recording discarded.", variant: "info" })
   }
 
   async function cancel() {
@@ -561,36 +634,48 @@ function createVoice(context: Plugin.Context) {
   async function menu() {
     const selected = await context.ui.dialog.select({
       title: "Voice",
-      options: active
-        ? [
-            { title: "Stop recording and transcribe", value: "stop", description: `Language: ${active.language}` },
-            { title: "Cancel recording", value: "cancel" },
-            { title: "Choose microphone", value: "mic", description: microphone() },
-            { title: "Choose language", value: "language", description: preferences.language || "auto" },
-            { title: "Voice status", value: "status" },
-            { title: "List microphones", value: "devices" },
-            { title: "List models", value: "models" },
-            { title: "Speak text", value: "speak" },
-            { title: "Clean voice files", value: "clean" },
-          ]
-        : [
-            { title: "Start recording", value: "start", description: `Microphone: ${microphone()} · Language: ${preferences.language || "auto"}` },
-            { title: "Choose microphone", value: "mic", description: microphone() },
-            { title: "Choose language", value: "language", description: preferences.language || "auto" },
-            { title: "Voice status", value: "status" },
-            { title: "List microphones", value: "devices" },
-            { title: "List models", value: "models" },
-            { title: "Download engine and model", value: "setup" },
-            { title: "Speak text", value: "speak" },
-            { title: "Clean voice files", value: "clean" },
-          ],
+      options: [
+        ...(last
+          ? [
+              { title: "Retry failed transcription", value: "retry" },
+              { title: "Discard failed recording", value: "discard" },
+            ]
+          : []),
+        ...(active
+          ? [
+              { title: "Stop recording and transcribe", value: "stop", description: `Language: ${active.language}` },
+              { title: "Cancel recording", value: "cancel" },
+              { title: "Choose microphone", value: "mic", description: microphone() },
+              { title: "Choose language", value: "language", description: preferences.language || "auto" },
+              { title: "Voice status", value: "status" },
+              { title: "List microphones", value: "devices" },
+              { title: "List models", value: "models" },
+              { title: "Speak text", value: "speak" },
+              { title: "Clean voice files", value: "clean" },
+            ]
+          : [
+              { title: "Start recording", value: "start", description: `Microphone: ${microphone()} · Language: ${preferences.language || "auto"}` },
+              { title: "Choose microphone", value: "mic", description: microphone() },
+              { title: "Choose language", value: "language", description: preferences.language || "auto" },
+              { title: "Voice status", value: "status" },
+              { title: "Choose model", value: "model" },
+              { title: "List microphones", value: "devices" },
+              { title: "List models", value: "models" },
+              { title: "Download engine and model", value: "setup" },
+              { title: "Speak text", value: "speak" },
+              { title: "Clean voice files", value: "clean" },
+            ]),
+      ],
     })
     if (!selected) return
+    if (selected === "retry") return retry()
+    if (selected === "discard") return discardLast()
     if (selected === "start") return start()
     if (selected === "stop") return stop()
     if (selected === "cancel") return cancel()
     if (selected === "mic") return chooseMicrophone()
     if (selected === "language") return chooseLanguage()
+    if (selected === "model") return chooseModel()
     if (selected === "status") return status()
     if (selected === "devices") return devices()
     if (selected === "models") return models()
@@ -606,9 +691,12 @@ function createVoice(context: Plugin.Context) {
     if (!action) return menu()
     if (action === "start" || action === "record" || action === "dictate") return start()
     if (action === "stop" || action === "finish") return stop()
-    if (action === "cancel" || action === "discard") return cancel()
+    if (action === "retry") return retry()
+    if (action === "discard") return active ? cancel() : discardLast()
+    if (action === "cancel") return cancel()
     if (action === "mic" || action === "microphone") return chooseMicrophone()
     if (action === "language" || action === "lang") return chooseLanguage(rest[0])
+    if (action === "model") return chooseModel()
     if (action === "status") return status()
     if (action === "devices" || action === "device") return devices()
     if (action === "models") return models()
@@ -639,6 +727,10 @@ function createVoice(context: Plugin.Context) {
     const current = active
     active = undefined
     stopMeter()
+    if (last) {
+      fs.rmSync(last.file, { force: true })
+      last = undefined
+    }
     if (!current) return
     try {
       await current.recording.stop()

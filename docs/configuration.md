@@ -31,6 +31,10 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
   "schemaVersion": 1,
   "voice": {
     "language": "auto",
+    "profile": "balanced",
+    "vad": true,
+    "vadMinSeconds": 30,
+    "developerVocabulary": true,
     "keepAudio": false,
     "maxSeconds": 120,
     "enginePath": "C:\\Tools\\whisper.cpp\\whisper-cli.exe",

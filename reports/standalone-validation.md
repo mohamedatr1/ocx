@@ -55,10 +55,13 @@ The private key is not committed. See `docs/release-signing.md`.
   - `/voice start` records with the real system microphone, shows a live 16-bar REC waveform, elapsed timer, microphone label and clickable **■ Stop** button;
   - a real SGR mouse click on **■ Stop** changed the footer to "Stopping and transcribing locally…" and opened the editable Voice transcript dialog;
   - a real spoken-dictation run played the six-second `test-en.wav` sample through the speakers, recorded it with the Realtek microphone array, transcribed it, opened the editable dialog and inserted the exact text into the composer: `Hello World. This is a local transcription test for OCX.`
+  - the voice benchmark with a project prompt scored base WER `0.129`, CER `0.077`, identifier accuracy `0.722`; small scored WER `0.103`, CER `0.042`, identifier accuracy `0.833`.
+  - a 34-second recording transcribed all five segments with WER 0; VAD auto took 9.2 s versus 10.4 s without.
+  - an index-derived project prompt produced the exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.
-- 81 OCX tests across 25 files, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
+- 102 OCX tests across 32 files, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
 - The fuzz suite runs 4 tests over 2,000 deterministic random cases covering WAV, JSONC, update manifests and language codes; all pass.
-- `ocx verify --yes --format json` on a real OCX package copy outside git: 2/2 checks passed, 0 failed; typecheck passed and 81 tests passed across 25 files.
+- `ocx verify --yes --format json` on a real OCX package copy outside git: 2/2 checks passed, 0 failed; typecheck passed and 102 tests passed across 32 files.
 - Index benchmarks on real source copies: 71 files in 312 ms, 305 files in 5,899 ms, 1,050 files in 41,333 ms.
 - Gitleaks `8.21.2` found 0 leaks in `overlay/` and `scripts/`; Semgrep `1.187.0` with `p/typescript` found 0 findings in the OCX source; Trivy `0.76.2` reported 35 lockfile findings (15 high, 17 medium, 3 low, 0 critical), all in `undici`/`sharp` entries already triaged as non-shipped or development/site tooling.
 - A signed local HTTPS update manifest was accepted by `ocx update --check --json` with `signatureVerified: true`.

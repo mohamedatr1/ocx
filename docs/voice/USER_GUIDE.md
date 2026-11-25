@@ -1,0 +1,147 @@
+# Voice user guide
+
+## Setup
+
+```text
+ocx voice setup
+```
+
+This downloads:
+
+- a pinned whisper.cpp engine for the current platform
+- the balanced `ggml-base` model
+- the pinned Silero VAD model
+
+All downloads are SHA-256 verified. Use `--profile lightweight`, `--profile balanced`, `--profile high_accuracy` or `--profile custom --model tiny|base|small`.
+
+```text
+ocx voice profiles
+ocx voice models
+ocx voice vad
+```
+
+## Configuration
+
+```text
+ocx voice config
+ocx config set voice.profile balanced
+ocx config set voice.vad true
+ocx config set voice.vadMinSeconds 30
+ocx config set voice.developerVocabulary true
+```
+
+`voice.vadMinSeconds: 0` forces VAD on every recording. `voice.vad: false` disables it.
+
+## Transcribe a file
+
+```text
+ocx voice transcribe --file path/to/audio.wav --language en
+ocx voice transcribe --file path/to/audio.wav --language auto --json
+```
+
+The result is checked locally. Nothing is submitted.
+
+## Dictate
+
+```text
+ocx voice dictate --seconds 15 --language en
+```
+
+The CLI records for the requested duration, previews the transcript and never submits it.
+
+## TUI
+
+```text
+/voice
+```
+
+The menu includes:
+
+- Start recording
+- Stop and transcribe
+- Choose microphone
+- Choose language
+- Choose model
+- Voice status
+- List microphones
+- List models
+- Download engine and model
+- Speak text
+- Clean voice files
+
+While recording, the footer shows `● REC`, a live 16-bar meter, elapsed time, microphone/language and a clickable `■ Stop` button.
+
+The transcript opens in an editable dialog. Press Enter to insert it into the focused composer. Nothing is submitted. Failed transcription keeps the recording and exposes `/voice retry` and `/voice discard`.
+
+## Languages
+
+`--language` accepts `auto` or any two- or three-letter Whisper code. Common names such as `english`, `french` and `arabic` are mapped to codes.
+
+Current evidence:
+
+- English and French clean speech: exact on the tested samples.
+- English technical speech with a project prompt: exact.
+- French technical speech with `small` and a project prompt: exact on the tested sentence.
+- Arabic: functional but not production-grade with `base`/`small`; expect errors.
+
+## Project vocabulary
+
+If the project has an OCX index, dictation uses a bounded local prompt built from project paths and symbols:
+
+```text
+ocx index build
+ocx voice transcribe --file audio.wav --language en
+```
+
+The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It never leaves the machine.
+
+## Benchmark
+
+Create a JSON manifest:
+
+```json
+{
+  "samples": [
+    {
+      "id": "en-clean",
+      "audio": "audio/en-clean.wav",
+      "text": "Reference transcript.",
+      "language": "en",
+      "category": "clean",
+      "prompt": "Optional per-sample technical prompt."
+    }
+  ]
+}
+```
+
+Run:
+
+```text
+ocx voice benchmark --manifest manifest.json --model base --json --report base.json
+```
+
+The report includes WER, CER, identifier accuracy, latency and observed RSS. It is not a peak-memory or natural-speech accuracy claim.
+
+## Privacy
+
+- Audio stays local.
+- Transcripts stay local unless the user copies them.
+- The project prompt contains paths and symbols only and stays local.
+- Temporary audio is deleted after success, cancellation, retry/discard or cleanup.
+- A failed transcription keeps the recording only until retry/discard/cleanup.
+- No cloud transcription fallback exists.
+- No transcript is submitted automatically.
+
+## Troubleshooting
+
+| Symptom | Action |
+| --- | --- |
+| no recorder | install ffmpeg (Windows/macOS) or alsa-utils/pipewire (Linux) |
+| no engine | `ocx voice setup` or set `voice.enginePath` |
+| no model | `ocx voice setup` or set `voice.modelPath` |
+| no VAD model | `ocx voice vad` |
+| silent recording | check the selected microphone and input level |
+| poor technical accuracy | build the project index; try `--profile high_accuracy` |
+| Arabic errors | try a larger model; human-verified dialect data is still required |
+| transcription timeout | raise `voice.maxSeconds` or use a smaller model |
+| failed transcription | `/voice retry` or `/voice discard` in the TUI |

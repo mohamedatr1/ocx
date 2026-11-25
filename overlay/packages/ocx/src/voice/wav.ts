@@ -12,6 +12,57 @@ export type WavData = {
   readonly samples: Float32Array
 }
 
+export type AudioStats = {
+  readonly peak: number
+  readonly rms: number
+  readonly clipping: number
+  readonly silent: boolean
+  readonly gain: number
+}
+
+// Removes DC offset, normalises quiet speech and reports clipping/silence.
+// The gain is capped so a nearly silent recording is not turned into noise.
+export function preprocess(samples: Float32Array) {
+  const stats = (peak: number, rms: number, clipping: number, silent: boolean, gain: number): AudioStats => ({
+    peak,
+    rms,
+    clipping,
+    silent,
+    gain,
+  })
+  if (samples.length === 0) return { samples, stats: stats(0, 0, 0, true, 1) }
+  let sum = 0
+  for (const sample of samples) sum += sample
+  const mean = sum / samples.length
+  let peak = 0
+  let energy = 0
+  let clipped = 0
+  for (let index = 0; index < samples.length; index++) {
+    const value = (samples[index] ?? 0) - mean
+    samples[index] = value
+    const absolute = Math.abs(value)
+    if (absolute > peak) peak = absolute
+    if (absolute >= 0.999) clipped++
+    energy += value * value
+  }
+  const originalRms = Math.sqrt(energy / samples.length)
+  const gain = peak > 1e-5 ? Math.min(8, 0.89 / peak) : 1
+  let outputPeak = 0
+  let outputEnergy = 0
+  for (let index = 0; index < samples.length; index++) {
+    const value = Math.max(-1, Math.min(1, (samples[index] ?? 0) * gain))
+    samples[index] = value
+    const absolute = Math.abs(value)
+    if (absolute > outputPeak) outputPeak = absolute
+    outputEnergy += value * value
+  }
+  const rms = Math.sqrt(outputEnergy / samples.length)
+  return {
+    samples,
+    stats: stats(outputPeak, rms, clipped / samples.length, peak < 0.01 && originalRms < 0.003, gain),
+  }
+}
+
 export function parseWav(buffer: Uint8Array): WavData {
   if (buffer.byteLength < 44) throw new OcxError("wav-invalid", "audio file is too small to be a WAV", 2)
   const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength)
@@ -127,9 +178,14 @@ export async function toWhisperWav(input: string, output: string) {
   const buffer = fs.readFileSync(input)
   try {
     const wav = parseWav(buffer)
-    const mono = resample(wav.samples, wav.sampleRate)
+    const processed = preprocess(wav.samples)
+    const mono = resample(processed.samples, wav.sampleRate)
     fs.writeFileSync(output, encodeWav(mono, WHISPER_RATE))
-    return { convertedWith: "builtin" as const, durationMs: Math.round((mono.length / WHISPER_RATE) * 1000) }
+    return {
+      convertedWith: "builtin" as const,
+      durationMs: Math.round((mono.length / WHISPER_RATE) * 1000),
+      stats: processed.stats,
+    }
   } catch (cause) {
     const ffmpeg = which("ffmpeg")
     if (!ffmpeg) {
@@ -143,7 +199,14 @@ export async function toWhisperWav(input: string, output: string) {
       timeoutMs: 120_000,
     })
     if (result.code !== 0) throw new OcxError("audio-convert", `ffmpeg failed: ${result.stderr.slice(0, 500)}`, 1)
-    return { convertedWith: "ffmpeg" as const, durationMs: wavDuration(output) }
+    const converted = parseWav(fs.readFileSync(output))
+    const processed = preprocess(converted.samples)
+    fs.writeFileSync(output, encodeWav(processed.samples, WHISPER_RATE))
+    return {
+      convertedWith: "ffmpeg" as const,
+      durationMs: Math.round((processed.samples.length / WHISPER_RATE) * 1000),
+      stats: processed.stats,
+    }
   }
 }
 

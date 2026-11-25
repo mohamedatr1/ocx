@@ -1,0 +1,55 @@
+# Speech engine comparison
+
+## Decision
+
+OCX keeps whisper.cpp as the default local engine.
+
+The decision is based on deployment and dependency properties, plus measured base/small results. It is not a claim that whisper.cpp is the most accurate engine available.
+
+## Candidates reviewed
+
+| Engine | Runtime | Model format | Cross-platform | License | Assessment |
+| --- | --- | --- | --- | --- | --- |
+| whisper.cpp | native C/C++ binary | GGML | Windows, macOS, Linux, ARM | MIT | **Selected**: single local binary, no Python, existing integration, VAD support |
+| faster-whisper | Python + CTranslate2 | CTranslate2 | Windows/macOS/Linux | MIT | Strong candidate; requires a Python runtime and a separate packaging/update path |
+| OpenAI Whisper | Python + PyTorch | PyTorch | Windows/macOS/Linux | MIT | Heavy dependency; not suitable as the default CLI dependency |
+| Hosted APIs | network | proprietary | any | proprietary | Rejected as a required path; privacy and paid dependency |
+
+`faster-whisper` was not installed or benchmarked on this host. It remains a documented candidate for a future optional backend; claiming measured parity without running it would be false.
+
+## Measured model comparison
+
+Six-sample synthetic suite (English/French clean and technical, French mixed, Arabic Piper), base and small with the same project prompt:
+
+| Model | WER | CER | Identifier accuracy | Total latency | Audio | RTF |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| base | 0.129 | 0.077 | 0.722 | 19.2 s | 45.5 s | 0.42 |
+| small | 0.103 | 0.042 | 0.833 | 63.5 s | 45.5 s | 1.40 |
+
+The small model improves relative WER by about 20% and identifier accuracy by about 15%, but is roughly 3.3x slower on this 8-core CPU-only host. That is why `balanced` (base) remains the default and `high_accuracy` (small) is opt-in.
+
+## Per-sample observations
+
+With the project prompt:
+
+- English clean: base exact, small exact.
+- French clean: base exact, small exact.
+- English technical: base exact, small exact.
+- French technical: base had one path token wrong; small exact.
+- French mixed: base had one path token wrong; small exact path, minor separator error.
+- Arabic Piper: base WER 0.636, small WER 0.545; neither is production-grade for Arabic.
+
+## Why not replace whisper.cpp now
+
+- Replacing the engine would add a Python runtime, package installation, virtual environments and a second update/security surface.
+- The current binary already works on the six target builds and supports VAD, JSON output and prompts.
+- The largest accuracy gain came from the project vocabulary prompt and the long-recording JSON fix, not from swapping the engine.
+- A future optional `faster-whisper` backend can be added behind a capability check without changing the default.
+
+## Open work
+
+- Benchmark faster-whisper/CTranslate2 on the same corpus before considering it as an optional backend.
+- Evaluate a larger Whisper model for Arabic and dialectal speech.
+- Build a natural-speech corpus with human-verified references.
+- Measure peak memory rather than only observed RSS.
+- Test on native macOS and Linux runners.

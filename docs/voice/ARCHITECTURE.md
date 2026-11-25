@@ -1,0 +1,138 @@
+# Voice architecture
+
+## Pipeline
+
+```text
+microphone
+  -> ffmpeg/arecord/parecord (16 kHz mono PCM16 WAV)
+  -> built-in WAV parse + preprocessing
+       - DC offset removal
+       - capped peak normalisation
+       - clipping and silence statistics
+  -> optional Silero VAD (auto at 30 s+ by default)
+  -> whisper.cpp
+       - JSON output with all segments
+       - optional project vocabulary prompt
+  -> developer-term normalisation
+  -> local review dialog
+  -> explicit user insertion
+```
+
+Nothing is submitted automatically.
+
+## Capture
+
+`voice/capture.ts` uses:
+
+- Windows/macOS: ffmpeg DirectShow or AVFoundation.
+- Linux: arecord or parecord.
+- 16 kHz, mono, PCM16 WAV.
+- A stop request via ffmpeg `q` or SIGINT.
+- A five-second stop timeout before force-kill.
+
+## Preprocessing
+
+`voice/wav.ts`:
+
+- Removes the DC mean.
+- Normalises the peak toward -1 dBFS with a maximum gain of 8x.
+- Reports peak, RMS, clipping ratio, gain and a conservative silence flag.
+- Skips inference entirely for a silent recording.
+- Resamples to 16 kHz with linear interpolation.
+- Uses ffmpeg as a fallback for non-PCM formats, then applies the same preprocessing.
+
+## VAD
+
+`voice/vad.ts` pins `ggml-silero-v6.2.0.bin` from `ggml-org/whisper-vad`:
+
+- SHA-256: `2aa269b785eeb53a82983a20501ddf7c1d9c48e33ab63a41391ac6c9f7fb6987`
+- Size: 885,098 bytes
+- License: MIT (Silero VAD, ggml-org conversion)
+- Download is explicit (`ocx voice vad` or `voice setup`) and hash-verified.
+- `voice.vad` defaults to true; `voice.vadMinSeconds` defaults to 30.
+- Short dictation skips VAD to keep latency low.
+- Set `voice.vadMinSeconds` to `0` to force VAD on every recording.
+- Set `voice.vad` to false to disable it.
+
+On a 34-second repeated-speech sample VAD preserved WER 0 and reduced latency from 10.4 s to 9.2 s. On short technical samples applying VAD to everything previously tripled latency, which is why the auto threshold exists.
+
+## Engine invocation
+
+`voice/whisper.ts` calls the local `whisper-cli` with:
+
+- `-m <model>`
+- `-f <preprocessed wav>`
+- `-l <language|auto>`
+- `-oj -of <base>` (all segments in JSON)
+- `-np` (quiet)
+- optional `-t <threads>`
+- optional `--prompt <project vocabulary>`
+- optional `--vad -vm <silero model>` only above the threshold
+
+The JSON `transcription` array is joined into the final text. This fixed a real defect where `-otxt -nt` wrote only the first segment of a long recording.
+
+## Model profiles
+
+`voice/profiles.ts`:
+
+| Profile | Model | Approximate model file | Estimated memory |
+| --- | --- | ---: | ---: |
+| lightweight | tiny | 78 MB | ~150 MB |
+| balanced | base | 148 MB | ~300 MB |
+| high_accuracy | small | 488 MB | ~800 MB |
+| custom | user | user | user |
+
+Recommendation is conservative:
+
+- under 8 GiB RAM: lightweight
+- 32 GiB+ and 12+ CPUs: high_accuracy
+- otherwise: balanced
+
+The recommendation is informational; the default remains balanced.
+
+## Project vocabulary
+
+`voice/vocabulary.ts` reads the local index for the current project:
+
+- up to 20 file paths and 60 symbols
+- builds a bounded prompt (800 characters)
+- passes it only to the local engine
+
+Example prompt:
+
+```text
+Technical software dictation. Preserve these names exactly: src/auth/login.ts, validateUser, git checkout.
+```
+
+This produced an exact English technical transcript in the end-to-end test and reduced WER from 0.336 to 0.129 on the synthetic suite with the base model.
+
+## Developer normalisation
+
+`voice/developer.ts` applies deterministic, conservative mappings for common split terms:
+
+- `type script` -> `TypeScript`
+- `get hub` -> `GitHub`
+- `post gress` -> `PostgreSQL`
+- `get checkout` -> `git checkout`
+- `api` -> `API`
+
+URLs, paths and `functionCall()` tokens are masked before replacement and restored afterwards. The raw engine text is retained in `raw`.
+
+## Review and retry
+
+The TUI:
+
+- shows a live 16-bar meter, timer, microphone/language and clickable Stop while recording
+- opens an editable transcript dialog
+- inserts only after explicit Enter
+- shows a clear error and keeps the recording if transcription fails
+- exposes `/voice retry` and `/voice discard`
+- deletes retained audio on cleanup or successful insertion
+
+## Privacy
+
+- Audio and transcripts stay local.
+- The project prompt contains paths/symbols only and stays local.
+- No cloud transcription fallback exists.
+- Model and VAD downloads contact Hugging Face only and are hash-verified.
+- No automatic prompt submission occurs.

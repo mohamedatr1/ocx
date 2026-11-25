@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { OcxError } from "./util/errors.js"
 import { languageCode as code } from "./voice/language.js"
+import { VOICE_PROFILE_IDS, type VoiceProfile } from "./voice/profiles.js"
 import { ensureDir, readTextIfExists, writeFileAtomic } from "./util/fs.js"
 import { editJsonc, parseJsonc } from "./util/json.js"
 import type { OcxPaths } from "./paths.js"
@@ -10,6 +11,11 @@ export type VoiceConfig = {
   enginePath?: string
   modelPath?: string
   language: string
+  profile: VoiceProfile
+  vad: boolean
+  vadMinSeconds: number
+  vadModelPath?: string
+  developerVocabulary: boolean
   keepAudio: boolean
   maxSeconds: number
   tts: {
@@ -53,6 +59,10 @@ export function defaultConfig(): OcxConfig {
     schemaVersion: 1,
     voice: {
       language: "auto",
+      profile: "balanced",
+      vad: true,
+      vadMinSeconds: 30,
+      developerVocabulary: true,
       keepAudio: false,
       maxSeconds: 120,
       tts: {},
@@ -158,6 +168,14 @@ function language(value: unknown, file: string) {
   return code(parsed) ?? "auto"
 }
 
+function voiceProfile(value: unknown, file: string) {
+  const parsed = string(value, file, "voice.profile", "balanced")
+  if (!VOICE_PROFILE_IDS.includes(parsed as VoiceProfile)) {
+    fail(file, "voice.profile", `one of ${VOICE_PROFILE_IDS.join(", ")}`)
+  }
+  return parsed as VoiceProfile
+}
+
 export function validateConfig(raw: unknown, file: string): OcxConfig {
   const defaults = defaultConfig()
   const root = object(raw, file, "<root>")
@@ -187,6 +205,16 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
       enginePath: voice.enginePath === undefined ? undefined : string(voice.enginePath, file, "voice.enginePath"),
       modelPath: voice.modelPath === undefined ? undefined : string(voice.modelPath, file, "voice.modelPath"),
       language: language(voice.language, file),
+      profile: voiceProfile(voice.profile, file),
+      vad: boolean(voice.vad, file, "voice.vad", defaults.voice.vad),
+      vadMinSeconds: count(voice.vadMinSeconds, file, "voice.vadMinSeconds", defaults.voice.vadMinSeconds),
+      vadModelPath: voice.vadModelPath === undefined ? undefined : string(voice.vadModelPath, file, "voice.vadModelPath"),
+      developerVocabulary: boolean(
+        voice.developerVocabulary,
+        file,
+        "voice.developerVocabulary",
+        defaults.voice.developerVocabulary,
+      ),
       keepAudio: boolean(voice.keepAudio, file, "voice.keepAudio", defaults.voice.keepAudio),
       maxSeconds: count(voice.maxSeconds, file, "voice.maxSeconds", defaults.voice.maxSeconds, 1),
       tts: {

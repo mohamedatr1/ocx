@@ -16,6 +16,10 @@ describe("OCX config", () => {
     expect(loaded.exists).toBe(false)
     expect(loaded.config.memory.enabled).toBe(false)
     expect(loaded.config.voice.language).toBe("auto")
+    expect(loaded.config.voice.profile).toBe("balanced")
+    expect(loaded.config.voice.vad).toBe(true)
+    expect(loaded.config.voice.vadMinSeconds).toBe(30)
+    expect(loaded.config.voice.developerVocabulary).toBe(true)
   })
 
   test("validates partial config and preserves defaults", () => {
@@ -28,6 +32,8 @@ describe("OCX config", () => {
   test("rejects invalid values with a clear error", () => {
     expect(validateConfig({ voice: { language: "de" } }, "test").voice.language).toBe("de")
     expect(() => validateConfig({ voice: { language: "not-a-language" } }, "test")).toThrow(/voice\.language/)
+    expect(() => validateConfig({ voice: { profile: "turbo" } }, "test")).toThrow(/voice\.profile/)
+    expect(() => validateConfig({ voice: { vad: "yes" } }, "test")).toThrow(/voice\.vad/)
     expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
     expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
   })

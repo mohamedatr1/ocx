@@ -6,16 +6,21 @@ Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `17aef38`, Bun `1
 
 | Check | Result |
 | --- | --- |
-| OCX tests | **81 pass, 0 fail**, 755 expectations, 25 files |
+| OCX tests | **102 pass, 0 fail**, 814 expectations, 32 files |
 | Fuzz tests | **4 pass**, 2,000 deterministic cases, WAV/JSONC/update manifests/language codes |
 | CLI contract + TUI command tests | **6 pass, 0 fail**, 56 expectations |
 | TUI plugin/keymap tests | **5 pass, 0 fail** |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass (`verify:separation` + `verify:repo`) |
-| Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 81 tests pass |
+| Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 102 tests pass |
 | TUI spoken dictation | real sample transcribed exactly and inserted into the composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened the transcript dialog |
+| Voice benchmark, base + prompt | WER 0.129, CER 0.077, identifiers 0.722 |
+| Voice benchmark, small + prompt | WER 0.103, CER 0.042, identifiers 0.833 |
+| Long recording, VAD auto | 34 s sample, 5 segments, WER 0, 9.2 s |
+| Long recording, VAD off | 34 s sample, 5 segments, WER 0, 10.4 s |
+| Project-index prompt | exact English technical transcript with `src/auth/login.ts` and `validateUser` |
 | Index 71-file copy | 312 ms, 1,236 symbols |
 | Index 305-file copy | 5,899 ms, 8,389 symbols |
 | Index 1,050-file copy | 41,333 ms, 23,280 symbols |
@@ -73,7 +78,7 @@ A copy of `@opencode/ocx` was placed outside the git repository, dependencies we
 ocx verify --yes --format json
 ```
 
-The report recorded two checks (`typecheck`, `test`), both passed, with 81 tests and 0 failures. The machine-readable report was written to `.cache/verify-real-final.json`.
+The report recorded two checks (`typecheck`, `test`), both passed, with 102 tests and 0 failures. The machine-readable report was written to `.cache/verify-real-final.json`.
 
 ## Static analysis evidence
 

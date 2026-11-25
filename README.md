@@ -75,21 +75,26 @@ Inside the TUI, `/voice` opens local dictation and `/ocx` exposes the OCX comman
 Voice is local after setup:
 
 ```powershell
-ocx voice setup --model base --yes
+ocx voice setup --profile balanced --yes
 ocx voice status
+ocx voice profiles
+ocx voice benchmark --manifest manifest.json --model base --json
 ```
 
 In the TUI:
 
 ```text
-/voice                 start/stop, choose microphone, choose language, status and setup
+/voice                 start/stop, choose microphone/model/language, status and setup
 /voice start           begin recording with no fixed duration
 /voice stop            stop, transcribe locally, review and insert
+/voice retry           retry a failed transcription
+/voice discard         delete a failed recording
 /voice mic             choose a detected microphone
+/voice model           choose an installed model
 /voice language de     set any two- or three-letter Whisper code
 ```
 
-`/voice start` records until `/voice stop`. A live microphone waveform, elapsed timer, selected microphone and language appear in the prompt footer while recording, with a clickable **■ Stop** button. Every Whisper language code is accepted, and the selected microphone and language persist across TUI restarts. Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux) and a local whisper.cpp engine/model.
+`/voice start` records until `/voice stop`. A live microphone waveform, elapsed timer, selected microphone and language appear in the prompt footer while recording, with a clickable **■ Stop** button. Every Whisper language code is accepted, and the selected microphone and language persist across TUI restarts. Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux), a local whisper.cpp engine and a downloaded speech model. `voice setup` also downloads a pinned Silero VAD model; VAD is used automatically for recordings of 30 seconds or more. If the project has an OCX index, dictation uses an index-derived local vocabulary prompt to preserve paths and identifiers.
 
 ## Upstream sync
 

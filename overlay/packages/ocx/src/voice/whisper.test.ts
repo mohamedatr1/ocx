@@ -1,0 +1,26 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterAll, describe, expect, test } from "bun:test"
+import { resolvePaths } from "../paths.js"
+import { resolveModel } from "./whisper.js"
+
+const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-whisper-"))
+const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
+afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
+
+describe("model selection", () => {
+  test("an explicit model overrides the configured path", () => {
+    fs.mkdirSync(paths.models, { recursive: true })
+    const base = path.join(paths.models, "ggml-base.bin")
+    const small = path.join(paths.models, "ggml-small.bin")
+    fs.writeFileSync(base, "base")
+    fs.writeFileSync(small, "small")
+    expect(resolveModel(paths, base, "small")?.id).toBe("small")
+    expect(resolveModel(paths, base)?.path).toBe(base)
+  })
+
+  test("an explicit missing model does not silently fall back", () => {
+    expect(resolveModel(paths, undefined, "tiny")).toBeUndefined()
+  })
+})

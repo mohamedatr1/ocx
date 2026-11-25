@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { encodeWav, parseWav, resample, wavDuration } from "./wav.js"
+import { encodeWav, parseWav, preprocess, resample, wavDuration } from "./wav.js"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -43,5 +43,26 @@ describe("WAV handling", () => {
 
   test("rejects non-WAV input", () => {
     expect(() => parseWav(new Uint8Array(64))).toThrow(/RIFF/)
+  })
+
+  test("detects silence and removes DC offset", () => {
+    const silent = preprocess(new Float32Array(1_600))
+    expect(silent.stats.silent).toBe(true)
+    expect(silent.stats.gain).toBe(1)
+
+    const offset = preprocess(new Float32Array(1_600).fill(0.5))
+    expect(offset.stats.silent).toBe(true)
+    expect(Math.max(...offset.samples.map((sample) => Math.abs(sample)))).toBeLessThan(0.0001)
+  })
+
+  test("normalises quiet speech and reports clipping", () => {
+    const quiet = Float32Array.from({ length: 1_600 }, (_, index) => Math.sin(index / 5) * 0.05)
+    const processed = preprocess(quiet)
+    expect(processed.stats.gain).toBeGreaterThan(1)
+    expect(processed.stats.peak).toBeGreaterThan(0.3)
+    expect(processed.stats.silent).toBe(false)
+
+    const clipped = Float32Array.from({ length: 1_600 }, (_, index) => (index % 2 === 0 ? 1 : -1))
+    expect(preprocess(clipped).stats.clipping).toBeGreaterThan(0.9)
   })
 })

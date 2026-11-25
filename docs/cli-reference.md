@@ -35,18 +35,22 @@ ocx native <args...>
 ## Voice
 
 ```text
-ocx voice setup [--model tiny|base|small] [--engine <path>] [--yes] [--json]
+ocx voice setup [--model tiny|base|small] [--profile lightweight|balanced|high_accuracy|custom] [--engine <path>] [--yes] [--json]
 ocx voice status [--json]
+ocx voice config [--json]
+ocx voice profiles [--json]
 ocx voice devices [--json]
 ocx voice models [--json]
+ocx voice vad [--yes] [--json]
 ocx voice remove-model --id <id> [--yes] [--json]
 ocx voice dictate [--seconds 10] [--device <id>] [--language <whisper-code>] [--model <id>] [--keep-audio] [--yes] [--json]
 ocx voice transcribe --file <audio> [--language <whisper-code>] [--model <id>] [--json]
+ocx voice benchmark --manifest <json> [--limit <n>] [--model <id>] [--report <file>] [--json]
 ocx voice speak [text...] [--file <path>] [--no-play] [--json]
 ocx voice clean [--yes] [--json]
 ```
 
-`setup` downloads a checksum-verified model from Hugging Face and, where a pinned release exists, the whisper.cpp engine, then records both paths. Set `voice.enginePath` or `OCX_WHISPER_BIN` to use an existing engine. `dictate` records, transcribes locally, shows a preview and suggestions, and never submits. In the TUI, `/voice` provides start/stop recording, microphone and language selection, and inserts a reviewed transcript into the composer.
+`setup` downloads checksum-verified speech and VAD models from Hugging Face and, where a pinned release exists, the whisper.cpp engine, then records the paths. Set `voice.enginePath` or `OCX_WHISPER_BIN` to use an existing engine. `dictate` records, transcribes locally, shows a preview and suggestions, and never submits. `benchmark` scores WER, CER, technical identifier accuracy and latency from a JSON manifest. VAD is used automatically at `voice.vadMinSeconds` (default 30 s) and can be disabled with `voice.vad: false`. In the TUI, `/voice` provides start/stop recording, microphone/language/model selection, retry/discard on failure, and inserts a reviewed transcript into the composer.
 
 ## Project index
 

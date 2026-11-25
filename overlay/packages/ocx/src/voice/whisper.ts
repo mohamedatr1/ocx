@@ -6,7 +6,8 @@ import { OcxError } from "../util/errors.js"
 import { chmodPrivate, ensurePrivateTempDir } from "../util/fs.js"
 import { run, which } from "../util/process.js"
 import { installedModels, modelPath, VOICE_MODELS } from "./models.js"
-import { toWhisperWav } from "./wav.js"
+import { normalizeDeveloperTerms } from "./developer.js"
+import { toWhisperWav, type AudioStats } from "./wav.js"
 
 export type Engine = { path: string; source: string }
 export type WhisperModel = { path: string; id: string; source: string }
@@ -45,19 +46,32 @@ function findEngineInModels(paths: OcxPaths) {
 }
 
 export function resolveModel(paths: OcxPaths, configured?: string, preferred?: string): WhisperModel | undefined {
+  if (preferred) {
+    const known = VOICE_MODELS.find((model) => model.id === preferred)
+    if (known && fs.existsSync(modelPath(paths, known))) {
+      return { path: modelPath(paths, known), id: known.id, source: "OCX models directory" }
+    }
+    return undefined
+  }
   const candidates = [
     { path: configured, source: "config voice.modelPath" },
     { path: process.env.OCX_WHISPER_MODEL, source: "OCX_WHISPER_MODEL" },
   ]
   for (const candidate of candidates) {
-    if (candidate.path && fs.existsSync(candidate.path)) return { path: candidate.path, id: path.basename(candidate.path), source: candidate.source ?? "unknown" }
+    if (candidate.path && fs.existsSync(candidate.path)) {
+      return { path: candidate.path, id: path.basename(candidate.path), source: candidate.source ?? "unknown" }
+    }
   }
   const installed = installedModels(paths).filter((model) => model.installed)
-  const selected = preferred ? installed.find((model) => model.id === preferred) : installed.find((model) => model.id === "base") ?? installed[0]
+  const selected = installed.find((model) => model.id === "base") ?? installed[0]
   if (selected) return { path: selected.path, id: selected.id, source: "OCX models directory" }
-  const known = VOICE_MODELS.find((model) => model.id === preferred)
-  if (known && fs.existsSync(modelPath(paths, known))) return { path: modelPath(paths, known), id: known.id, source: "OCX models directory" }
   return undefined
+}
+
+export type TranscriptionSegment = {
+  readonly fromMs: number
+  readonly toMs: number
+  readonly text: string
 }
 
 export type Transcription = {
@@ -68,6 +82,8 @@ export type Transcription = {
   language: string
   durationMs: number
   audioMs: number
+  stats?: AudioStats
+  segments?: readonly TranscriptionSegment[]
 }
 
 export async function transcribe(options: {
@@ -78,6 +94,10 @@ export async function transcribe(options: {
   language: string
   timeoutMs?: number
   threads?: number
+  vad?: string
+  vadMinMs?: number
+  prompt?: string
+  developerVocabulary?: boolean
 }) {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
@@ -92,26 +112,47 @@ export async function transcribe(options: {
     wav,
     "-l",
     options.language === "auto" ? "auto" : options.language,
-    "-otxt",
+    "-oj",
     "-of",
     outputBase,
     "-np",
-    "-nt",
   ]
   if (options.threads && options.threads > 0) args.push("-t", String(options.threads))
-  const result = await run(options.engine.path, args, {
-    timeoutMs: options.timeoutMs ?? 15 * 60_000,
-    maxOutputBytes: 4 * 1024 * 1024,
-  })
+  if (options.prompt) args.push("--prompt", options.prompt)
+  if (options.vad && converted.durationMs >= (options.vadMinMs ?? 30_000)) args.push("--vad", "-vm", options.vad)
   try {
+    if (converted.stats?.silent) {
+      return {
+        text: "",
+        raw: "",
+        engine: options.engine.path,
+        model: options.model.id,
+        language: options.language,
+        durationMs: 0,
+        audioMs: converted.durationMs,
+        stats: converted.stats,
+      } satisfies Transcription
+    }
+    const result = await run(options.engine.path, args, {
+      timeoutMs: options.timeoutMs ?? 15 * 60_000,
+      maxOutputBytes: 4 * 1024 * 1024,
+    })
     if (result.timedOut) throw new OcxError("voice-timeout", "local transcription timed out", 1)
     if (result.code !== 0) {
       throw new OcxError("voice-transcribe", `whisper engine exited with code ${result.code}: ${result.stderr.slice(0, 1_000)}`, 1)
     }
-    const textFile = `${outputBase}.txt`
-    chmodPrivate(textFile)
-    const raw = (fs.existsSync(textFile) ? fs.readFileSync(textFile, "utf8") : cleanStdout(result.stdout)).trim()
-    const text = raw.replace(/\[BLANK_?AUDIO\]/gi, "").trim()
+    const jsonFile = `${outputBase}.json`
+    chmodPrivate(jsonFile)
+    const parsed = readWhisperJson(jsonFile)
+    const segments =
+      parsed?.transcription?.map((segment) => ({
+        fromMs: segment.offsets?.from ?? 0,
+        toMs: segment.offsets?.to ?? 0,
+        text: segment.text?.trim() ?? "",
+      })) ?? []
+    const raw = (segments.map((segment) => segment.text).filter(Boolean).join(" ") || (parsed ? "" : cleanStdout(result.stdout))).trim()
+    const cleaned = raw.replace(/\[BLANK_?AUDIO\]/gi, "").trim()
+    const text = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
     return {
       text,
       raw,
@@ -120,9 +161,22 @@ export async function transcribe(options: {
       language: options.language,
       durationMs: result.durationMs,
       audioMs: converted.durationMs,
+      stats: converted.stats,
+      segments,
     } satisfies Transcription
   } finally {
-    for (const file of [wav, `${outputBase}.txt`]) fs.rmSync(file, { force: true })
+    for (const file of [wav, `${outputBase}.json`]) fs.rmSync(file, { force: true })
+  }
+}
+
+function readWhisperJson(file: string) {
+  if (!fs.existsSync(file)) return undefined
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8")) as {
+      transcription?: { offsets?: { from?: number; to?: number }; text?: string }[]
+    }
+  } catch {
+    return undefined
   }
 }
 

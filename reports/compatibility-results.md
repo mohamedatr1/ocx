@@ -4,7 +4,7 @@
 
 ## Current standalone addendum
 
-- Windows x64 build `17aef38`: contract tests, 81 OCX tests, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- Windows x64 build `17aef38`: contract tests, 102 OCX tests, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
 - Real TUI spoken dictation and composer insertion verified; `/model` and all 11 OCX slash commands exercised.
 - Upstream CLI suite on this host remains 416 pass, 20 skip, 5 fail, 1 error; the full TUI suite has 8 environment-sensitive failures.
 - Cross-platform binaries were built but not executed; native compatibility is not claimed.

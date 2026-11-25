@@ -1,18 +1,19 @@
 # Voice input and output
 
-OCX provides local voice input for coding tasks. Audio and transcripts stay on the machine in the default path. There is no cloud transcription fallback.
+OCX provides local voice input for coding tasks. Audio and transcripts stay on the machine in the default path. There is no cloud transcription fallback and no automatic prompt submission.
 
 ## What works without extra setup
 
-- WAV parsing and conversion to 16 kHz mono.
+- WAV parsing, preprocessing and conversion to 16 kHz mono.
 - Audio-file transcription when a whisper.cpp engine and model are present.
-- Transcript preview, code-aware suggestions, manual paste and cleanup; nothing is submitted automatically.
-- Platform diagnostics for missing tools and verified engine/model downloads.
+- Transcript preview, code-aware suggestions, manual review and cleanup.
+- Platform diagnostics for missing tools and verified engine/model/VAD downloads.
 
 ## What requires local installation
 
 - **Recognition engine**: `ocx voice setup` downloads a pinned whisper.cpp CLI release for Windows x64 and Linux x64, verifies SHA-256, validates archive entries and extracts it under the OCX data root. macOS has no pinned CLI asset in this release; install whisper.cpp and set `voice.enginePath` (or `OCX_WHISPER_BIN`).
-- **Recognition model**: `ocx voice setup --model tiny|base|small` downloads a checksum-pinned model from `ggerganov/whisper.cpp` on Hugging Face.
+- **Recognition model**: `ocx voice setup --model tiny|base|small` or `--profile lightweight|balanced|high_accuracy` downloads a checksum-pinned model from `ggerganov/whisper.cpp` on Hugging Face.
+- **VAD model**: `voice setup` and `voice vad` download `ggml-silero-v6.2.0.bin` from `ggml-org/whisper-vad`, with SHA-256 verification.
 - **Microphone capture**: `ffmpeg` (Windows DirectShow or macOS AVFoundation) or `arecord`/`parecord` (Linux). `ocx voice devices` lists what was found. This is an external runtime dependency, not bundled.
 - **Speech output (optional)**: a Piper binary and `.onnx` voice configured under `voice.tts`.
 
@@ -20,17 +21,77 @@ OCX provides local voice input for coding tasks. Audio and transcripts stay on t
 
 ```sh
 ocx voice status
+ocx voice config
+ocx voice profiles
 ocx voice devices
+ocx voice setup --profile balanced
 ocx voice setup --model base
+ocx voice vad
 ocx voice models
 ocx voice transcribe --file sample.wav --language en
 ocx voice dictate --seconds 10 --language en
+ocx voice benchmark --manifest manifest.json --model base --json
 ocx voice speak "Verification completed"
 ocx voice remove-model --id base
 ocx voice clean --yes
 ```
 
 `dictate` requires `--yes` in a non-interactive session. It records, transcribes, prints the raw transcript and suggestions, and never submits a prompt.
+
+## Profiles
+
+| Profile | Model | Model file | Estimated memory | Use |
+| --- | --- | ---: | ---: | --- |
+| lightweight | tiny | ~78 MB | ~150 MB | short commands, low-memory CPUs |
+| balanced | base | ~148 MB | ~300 MB | default developer dictation |
+| high_accuracy | small | ~488 MB | ~800 MB | better accuracy, slower CPU inference |
+| custom | user-selected | user-selected | user-selected | explicit model/config |
+
+`ocx voice profiles` reports the current hardware and recommendation. Recommendation is conservative: under 8 GiB RAM suggests lightweight; 32 GiB+ with 12+ CPUs suggests high_accuracy; otherwise balanced.
+
+## VAD and long recordings
+
+- `voice.vad` defaults to true.
+- `voice.vadMinSeconds` defaults to 30, so short dictation skips VAD and stays fast.
+- Set `voice.vadMinSeconds` to `0` to force VAD on every recording.
+- Set `voice.vad` to false to disable it.
+- VAD uses the pinned Silero model and is applied by whisper.cpp.
+
+A 34-second repeated-speech sample produced all five segments with WER 0. VAD auto reduced latency from 10.4 s to 9.2 s on that sample. The old `-otxt -nt` path wrote only the first segment; OCX now parses whisper.cpp JSON output.
+
+## Project vocabulary
+
+If the project has an OCX index, dictation uses a bounded local prompt built from project paths and symbols:
+
+```sh
+ocx index build
+ocx voice transcribe --file sample.wav --language en
+```
+
+The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing.
+
+## Developer normalisation
+
+Common split terms are normalised deterministically:
+
+- `type script` -> `TypeScript`
+- `get hub` -> `GitHub`
+- `post gress` -> `PostgreSQL`
+- `get checkout` -> `git checkout`
+- `api` -> `API`
+
+URLs, paths and `functionCall()` tokens are protected. The raw engine text remains available in JSON output.
+
+## Language support
+
+`--language` accepts `auto` or any two- or three-letter Whisper language code (`en`, `fr`, `ar`, `de`, `es`, `ja`, `zh`, ...). Common names are mapped to codes.
+
+Current evidence:
+
+- English and French clean speech: exact on the tested samples.
+- English technical speech with a project prompt: exact.
+- French technical speech with `small` and a project prompt: exact on the tested sentence.
+- Arabic: functional but not production-grade with `base`/`small`; errors remain. Arabic dialects are not claimed as supported.
 
 ## Engine manifest
 
@@ -41,38 +102,37 @@ ocx voice clean --yes
 
 The engine is MIT-licensed. Archives are verified, listed, checked for absolute/traversal paths and link entries before extraction, extracted into a private staging directory, and checked again for symlinks. Full hashes are in `packages/ocx/src/voice/engine.ts`.
 
-## Model manifest
+## Model and VAD manifests
 
 | ID | Size | SHA-256 (first 16) | License |
 | --- | --- | --- | --- |
 | tiny | 77,691,713 | `be07e048e1e599ad` | MIT (OpenAI Whisper weights via whisper.cpp) |
 | base | 147,951,465 | `60ed5bc3dd14eea8` | MIT |
 | small | 487,601,967 | `1be3a9b2063867b9` | MIT |
+| silero-v6.2.0 | 885,098 | `2aa269b785eeb53a` | MIT (Silero VAD via ggml-org) |
 
-Full hashes are in `packages/ocx/src/voice/models.ts` and the generated SBOM. Downloads are rejected if the hash or the final host does not match.
-
-## Language support
-
-`--language` accepts `auto` or any two- or three-letter Whisper language code (`en`, `fr`, `ar`, `de`, `es`, `ja`, `zh`, ...). The multilingual models support many languages, but accuracy varies by model, dialect and domain. Arabic dialects are not claimed as fully supported; test with your own corpus. `auto` may misdetect short utterances.
+Full hashes are in `packages/ocx/src/voice/models.ts`, `vad.ts` and the generated SBOM. Downloads are rejected if the hash or final host does not match.
 
 ## Privacy
 
-- No network request is made by `transcribe` or `dictate`.
+- No network request is made by `transcribe`, `dictate` or `benchmark`.
 - Temporary audio is deleted after transcription unless `--keep-audio` or `voice.keepAudio` is set.
+- A failed TUI transcription keeps the recording only for `/voice retry` or `/voice discard`; cleanup also removes it.
 - Retained audio goes to `<data>/voice` and can be removed with `ocx voice clean`.
 - Transcripts are not written to logs.
-- `voice setup` is the only voice command that uses the network; it verifies SHA-256 and prints progress to stderr.
+- `voice setup` and `voice vad` are the only voice commands that use the network; they verify SHA-256 and print progress to stderr.
 
 ## TUI commands
 
-The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other OCX features:
-
 ```text
-/voice                         menu: start/stop, microphone, language, status, models, setup, speech, cleanup
+/voice                         menu: start/stop, microphone, language, model, status, models, setup, speech, cleanup
 /voice start                   start recording with the selected microphone and language
 /voice stop                    stop, transcribe locally, review and insert
+/voice retry                   retry a failed transcription
+/voice discard                 delete a failed recording
 /voice cancel                  discard the current recording
 /voice mic                     choose one of the detected microphones
+/voice model                   choose an installed model
 /voice language de             set any two- or three-letter Whisper language code
 /voice language Spanish        common language names are mapped to codes
 /voice status
@@ -85,7 +145,7 @@ The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other 
 /index /memory /security /verify /doctor /eval /model /config /upstream
 ```
 
-`/voice start` begins recording with no fixed duration. While recording, the prompt footer shows a live 16-bar microphone waveform, elapsed time, the selected microphone and the language. Speak for as long as you need, then run `/voice stop` or click the **■ Stop** button in the footer: the recording is transcribed locally and an editable transcript preview opens. Confirming inserts the text into the focused composer; nothing is submitted. `/voice` also opens a menu with the same actions, including microphone and language selection. The selected microphone and language persist in TUI plugin storage. Every two- or three-letter Whisper language code is accepted, plus `auto`; common language names are mapped to codes. The insertion uses the renderer's focused editor and does not patch the TUI composer. Update activation is intentionally blocked from `/ocx`; run `ocx update` from a terminal.
+`/voice start` begins recording with no fixed duration. While recording, the prompt footer shows a live 16-bar microphone waveform, elapsed time, the selected microphone and the language. Run `/voice stop` or click the **■ Stop** button in the footer: the recording is transcribed locally and an editable transcript preview opens. Confirming inserts the text into the focused composer; nothing is submitted. `/voice` also opens a menu with the same actions, including microphone, language and model selection. The selected microphone and language persist in TUI plugin storage. Every two- or three-letter Whisper language code is accepted, plus `auto`; common language names are mapped to codes. The insertion uses the renderer's focused editor and does not patch the TUI composer. Update activation is intentionally blocked from `/ocx`; run `ocx update` from a terminal.
 
 ## Limitations
 
@@ -94,3 +154,4 @@ The OCX TUI registers a dedicated `/voice` command plus shortcuts for the other 
 - Microphone capture was exercised on Windows with a real input device (including cleanup); other OS capture paths require platform testing.
 - Piper playback requires an OS player (`ffplay`, `afplay`, `aplay`, or `paplay`). If none is found, the WAV is kept and the path is printed.
 - The TUI uses explicit start/stop recording. The terminal one-shot `ocx voice dictate` still accepts `--seconds` for scripted use.
+- The benchmark corpus is synthetic and small; see `docs/voice/BENCHMARK_RESULTS.md` for exact results and limits.

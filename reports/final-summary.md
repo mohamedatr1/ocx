@@ -28,8 +28,8 @@ This is the current standalone summary. The full session record is `reports/sess
 - Security tooling: secret scanning with redaction/allowlist, dependency inventory and OSV, policy profile, audit log, server/sandbox inspection and audit reports.
 - Verification gate with ecosystem detection, argv execution, timeouts, changed/staged modes, security integration and JSON/Markdown evidence.
 - Model recommendations from live metadata, local benchmarks and an evaluation harness.
-- Local voice pipeline: whisper.cpp engine/model downloads, WAV conversion, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, optional Piper output and cleanup.
-- TUI `/voice` start/stop, microphone selection, language selection, editable transcript insertion and persisted preferences.
+- Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, developer-term normalisation, optional Piper output and cleanup.
+- TUI `/voice` start/stop, microphone/model/language selection, editable transcript insertion, persisted preferences and retry/discard for failed transcriptions.
 - A live 16-bar microphone waveform, elapsed timer, microphone/language label and clickable `■ Stop` button in the prompt footer while recording.
 - `/model` searchable model list; `/ocx` and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` slash commands.
 - Six cross-target artifacts, checksums, signed release manifest, SBOM, installers/uninstallers, CI/release workflows and documentation.
@@ -37,15 +37,18 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## What was tested
 
-- 81 OCX tests across 25 files: pass.
+- 102 OCX tests across 32 files: pass.
 - 6 CLI tests (contract + TUI command registration): pass.
 - 5 targeted TUI plugin/keymap tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.
 - Fuzz suite: 4 tests, 2,000 deterministic cases, pass.
-- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 81 tests pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 102 tests pass.
 - TUI spoken dictation: real microphone capture of a six-second sample produced `Hello World. This is a local transcription test for OCX.`, opened the editable dialog and inserted the exact text into the composer without submitting.
 - Clickable `■ Stop`: real SGR mouse click stopped recording and opened the transcript dialog.
+- Voice benchmark with project prompt: base WER `0.129`, CER `0.077`, identifiers `0.722`; small WER `0.103`, CER `0.042`, identifiers `0.833`.
+- Long recording: 34 s sample, all five segments, WER 0; VAD auto 9.2 s vs 10.4 s without.
+- Project-index prompt: exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - Index benchmarks: 71 files/312 ms, 305 files/5,899 ms, 1,050 files/41,333 ms.
 - Gitleaks: 0 leaks in `overlay/` and `scripts/`.
 - Semgrep `p/typescript`: 0 findings in OCX source.
@@ -75,7 +78,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Upstream CLI suite on this host: 416 pass, 20 skip, 5 fail, 1 error; failures are environment-sensitive and need clean-runner resolution or explicit documentation.
 - Full TUI suite: 8 environment-sensitive failures on this host; targeted plugin/keymap tests pass.
 - `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`.
-- `ocx voice config` is not a separate command; `voice setup`, `voice status` and `ocx config` cover configuration.
+- Arabic accuracy remains poor with `base`/`small`; a larger model and human-verified dialect corpus are required.
 - No GitHub remote is configured and nothing has been pushed or released.
 
 ## Artifacts
