@@ -16,7 +16,7 @@ This is a project-local engineering key generated on 2026-11-25. It is not an ex
 ## Sign and package
 
 ```powershell
-$env:OCX_RELEASE_SIGNING_KEY = "%USERPROFILE%\.local\share\ocx\keys\ocx-release-private.pem"
+$env:OCX_RELEASE_SIGNING_KEY = "$env:USERPROFILE\.local\share\ocx\keys\ocx-release-private.pem"
 $env:OCX_RELEASE_PUBLIC_KEY = "docs\release-signing-key.pub"
 bun run package
 ```
@@ -40,7 +40,7 @@ A signed release verifies the six artifact checksums and the checksum signature.
 ```powershell
 $env:OCX_RELEASE_BASE_URL = "https://downloads.example.invalid/ocx"
 $env:OCX_RELEASE_CHANNEL = "stable"
-$env:OCX_RELEASE_SIGNING_KEY = "%USERPROFILE%\.local\share\ocx\keys\ocx-release-private.pem"
+$env:OCX_RELEASE_SIGNING_KEY = "$env:USERPROFILE\.local\share\ocx\keys\ocx-release-private.pem"
 bun run package
 ```
 
