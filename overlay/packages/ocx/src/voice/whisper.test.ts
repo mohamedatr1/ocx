@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths } from "../paths.js"
-import { resolveModel } from "./whisper.js"
+import { cleanTranscript, resolveModel } from "./whisper.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-whisper-"))
 const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
@@ -22,5 +22,10 @@ describe("model selection", () => {
 
   test("an explicit missing model does not silently fall back", () => {
     expect(resolveModel(paths, undefined, "tiny")).toBeUndefined()
+  })
+
+  test("removes non-speech tags and leaves real speech", () => {
+    expect(cleanTranscript("[Music]")).toBe("")
+    expect(cleanTranscript("[BLANK_AUDIO]  Hello   world. [Pause]")).toBe("Hello world.")
   })
 })

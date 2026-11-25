@@ -151,7 +151,7 @@ export async function transcribe(options: {
         text: segment.text?.trim() ?? "",
       })) ?? []
     const raw = (segments.map((segment) => segment.text).filter(Boolean).join(" ") || (parsed ? "" : cleanStdout(result.stdout))).trim()
-    const cleaned = raw.replace(/\[BLANK_?AUDIO\]/gi, "").trim()
+    const cleaned = cleanTranscript(raw)
     const text = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
     return {
       text,
@@ -167,6 +167,13 @@ export async function transcribe(options: {
   } finally {
     for (const file of [wav, `${outputBase}.json`]) fs.rmSync(file, { force: true })
   }
+}
+
+export function cleanTranscript(raw: string) {
+  return raw
+    .replace(/\[(?:BLANK_?AUDIO|MUSIC|APPLAUSE|LAUGHTER|PAUSE|NOISE|SILENCE|INAUDIBLE)\]/gi, "")
+    .replace(/\s+/g, " ")
+    .trim()
 }
 
 function readWhisperJson(file: string) {
