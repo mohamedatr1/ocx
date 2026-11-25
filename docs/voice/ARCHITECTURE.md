@@ -9,7 +9,7 @@ microphone
        - DC offset removal
        - capped peak normalisation
        - clipping and silence statistics
-  -> optional Silero VAD (auto at 30 s+ by default)
+  -> optional Silero VAD (conservative, on by default)
   -> whisper.cpp
        - JSON output with all segments
        - optional project vocabulary prompt
@@ -49,9 +49,9 @@ Nothing is submitted automatically.
 - Size: 885,098 bytes
 - License: MIT (Silero VAD, ggml-org conversion)
 - Download is explicit (`ocx voice vad` or `voice setup`) and hash-verified.
-- `voice.vad` defaults to true; `voice.vadMinSeconds` defaults to 30.
-- Short dictation skips VAD to keep latency low.
-- Set `voice.vadMinSeconds` to `0` to force VAD on every recording.
+- `voice.vad` defaults to true; `voice.vadMinSeconds` defaults to 0.
+- VAD uses conservative segmentation: 200 ms minimum speech, 300 ms minimum silence, 200 ms padding and 0.2 s overlap.
+- Set `voice.vadMinSeconds` to `30` to skip VAD for short dictation.
 - Set `voice.vad` to false to disable it.
 
 On a 34-second repeated-speech sample VAD preserved WER 0 and reduced latency from 10.4 s to 9.2 s. On short technical samples applying VAD to everything previously tripled latency, which is why the auto threshold exists.

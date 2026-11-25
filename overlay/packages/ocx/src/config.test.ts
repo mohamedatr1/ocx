@@ -18,7 +18,7 @@ describe("OCX config", () => {
     expect(loaded.config.voice.language).toBe("auto")
     expect(loaded.config.voice.profile).toBe("balanced")
     expect(loaded.config.voice.vad).toBe(true)
-    expect(loaded.config.voice.vadMinSeconds).toBe(30)
+    expect(loaded.config.voice.vadMinSeconds).toBe(0)
     expect(loaded.config.voice.normalize).toBe(false)
     expect(loaded.config.voice.developerVocabulary).toBe(true)
     expect(loaded.config.voice.vocabulary).toEqual([])

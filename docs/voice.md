@@ -56,8 +56,8 @@ ocx voice clean --yes
 ## VAD and long recordings
 
 - `voice.vad` defaults to true.
-- `voice.vadMinSeconds` defaults to 30, so short dictation skips VAD and stays fast.
-- Set `voice.vadMinSeconds` to `0` to force VAD on every recording.
+- `voice.vadMinSeconds` defaults to 0, so VAD runs on every recording. Set it to 30 to skip VAD for short dictation.
+- Set `voice.vadMinSeconds` to `30` to skip VAD for short dictation.
 - Set `voice.vad` to false to disable it.
 - `voice.normalize` is off by default; enabling it applies a capped +6 dB gain. Aggressive gain can turn room noise into hallucinated speech.
 - VAD uses the pinned Silero model and is applied by whisper.cpp.

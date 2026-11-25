@@ -63,7 +63,7 @@ export function defaultConfig(): OcxConfig {
       language: "auto",
       profile: "balanced",
       vad: true,
-      vadMinSeconds: 30,
+      vadMinSeconds: 0,
       normalize: false,
       developerVocabulary: true,
       vocabulary: [],

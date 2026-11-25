@@ -120,7 +120,9 @@ export async function transcribe(options: {
   ]
   if (options.threads && options.threads > 0) args.push("-t", String(options.threads))
   if (options.prompt) args.push("--prompt", options.prompt)
-  if (options.vad && converted.durationMs >= (options.vadMinMs ?? 30_000)) args.push("--vad", "-vm", options.vad)
+  if (options.vad && converted.durationMs >= (options.vadMinMs ?? 0)) {
+    args.push("--vad", "-vm", options.vad, "-vspd", "200", "-vsd", "300", "-vp", "200", "-vo", "0.2")
+  }
   try {
     if (converted.stats?.silent) {
       return {

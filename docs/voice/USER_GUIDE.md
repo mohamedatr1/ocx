@@ -32,14 +32,14 @@ ocx voice vad
 ocx voice config
 ocx config set voice.profile balanced
 ocx config set voice.vad true
-ocx config set voice.vadMinSeconds 30
+ocx config set voice.vadMinSeconds 0
 ocx config set voice.normalize false
 ocx config set voice.developerVocabulary true
 ```
 
 `voice.normalize` is off by default. Enabling it applies a capped +6 dB gain to quiet recordings; aggressive gain can amplify room noise and cause hallucinated text.
 
-`voice.vadMinSeconds: 0` forces VAD on every recording. `voice.vad: false` disables it.
+`voice.vadMinSeconds: 0` (the default) runs VAD on every recording. Set it to `30` to skip VAD for short dictation. `voice.vad: false` disables it.
 
 ## Transcribe a file
 
