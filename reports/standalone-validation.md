@@ -41,8 +41,9 @@ A rebuild of the same host source and commit produced a different binary hash, s
 - TUI PTY smoke against the standalone artifact:
   - `/voice` appears in slash completion and opens the full menu with Start recording, Choose microphone and Choose language;
   - language selection opens a scrollable list including German (de) and an "Other language code" option; microphone selection lists the detected devices;
-  - `/voice start` records with the real system microphone and `/voice stop` stops, transcribes and reports no speech for a silent capture;
-- `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.\n- 75 OCX tests, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
+  - `/voice start` records with the real system microphone, shows a live 16-bar REC waveform, elapsed timer and microphone label, and `/voice stop` stops, transcribes and reports no speech for a silent capture;
+- `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.
+- 77 OCX tests, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
 - `bun run verify:separation` and `bun run verify:repo`: pass.
 - A fresh clone of this repository was built with `OCX_UPSTREAM_SOURCE` pointing at a local mirror; the clone contained no ignored OCX source and produced a working host binary.
 - `actionlint` on both workflows: pass.

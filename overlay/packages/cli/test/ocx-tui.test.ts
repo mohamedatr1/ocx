@@ -14,7 +14,7 @@ describe("OCX TUI commands", () => {
     const commands: KeymapCommand[] = []
     const context = {
       ui: {
-        slot: (claim: { render: () => unknown }) => claim.render(),
+        slot: () => {},
       },
       keymap: {
         layer: (factory: () => { commands?: readonly KeymapCommand[] }) => {

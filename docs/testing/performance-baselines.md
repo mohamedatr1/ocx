@@ -6,7 +6,7 @@ Measurements below are from the build host only (Windows x64, Bun 1.4.4, AMD64).
 | --- | --- |
 | Upstream CLI build (`--single`, no web UI) | successful; output ~252 MB |
 | OCX package typecheck | 57 files, ~0.15 s after warm start |
-| OCX tests (75 tests) | ~3.5 s |
+| OCX tests (77 tests) | ~3.5 s |
 | CLI contract test | ~1.5 s |
 | Index build, 3-file TypeScript fixture | ~0.3 s, 3 files, 3 symbols |
 | Index incremental update | sub-second for a small fixture |

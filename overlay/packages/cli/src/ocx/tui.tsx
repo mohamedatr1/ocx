@@ -5,7 +5,9 @@ import { loadConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
+import { readAudioLevel } from "@opencode/ocx/voice/level"
 import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whisper"
+import { createSignal, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
 
@@ -150,6 +152,17 @@ function insertTranscript(editor: PromptEditor | null, transcript: string) {
 
 type VoicePreferences = { language: string; device: string }
 
+const WAVE_BARS = 16
+const WAVE_GLYPHS = ["·", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+
+function waveGlyph(level: number) {
+  return WAVE_GLYPHS[Math.min(WAVE_GLYPHS.length - 1, Math.max(0, Math.round(level * (WAVE_GLYPHS.length - 1))))]
+}
+
+function clock(seconds: number) {
+  return `${Math.floor(seconds / 60)}m${String(seconds % 60).padStart(2, "0")}s`
+}
+
 const VOICE_LANGUAGES = [
   ["auto", "Auto detect"],
   ["en", "English"],
@@ -234,6 +247,57 @@ function createVoice(context: Plugin.Context) {
   const preferences = stored[0]
   const updatePreferences = stored[1]
   let active: ActiveVoiceRecording | undefined
+  const [recording, setRecording] = createSignal(false)
+  const [wave, setWave] = createSignal<number[]>(Array(WAVE_BARS).fill(0))
+  const [elapsed, setElapsed] = createSignal(0)
+  const [meterLabel, setMeterLabel] = createSignal("")
+  let meter: ReturnType<typeof setInterval> | undefined
+  let meterStarted = 0
+  let meterPeak = 0
+
+  function startMeter(file: string, label: string) {
+    stopMeter()
+    meterStarted = Date.now()
+    meterPeak = 0
+    setMeterLabel(label)
+    setRecording(true)
+    setWave(Array(WAVE_BARS).fill(0))
+    meter = setInterval(() => {
+      meterPeak = Math.max(readAudioLevel(file), meterPeak * 0.72)
+      setWave((current) => [...current.slice(1), meterPeak])
+      setElapsed(Math.floor((Date.now() - meterStarted) / 1_000))
+    }, 90)
+  }
+
+  function stopMeter() {
+    if (meter) clearInterval(meter)
+    meter = undefined
+    setRecording(false)
+    setElapsed(0)
+    setWave(Array(WAVE_BARS).fill(0))
+    setMeterLabel("")
+  }
+
+  function Meter() {
+    const theme = context.theme
+    return (
+      <Show when={recording()}>
+        <box flexDirection="row" gap={1} flexShrink={0}>
+          <text fg={theme.text.feedback.error.base}>●</text>
+          <text fg={theme.text.base}>REC</text>
+          <box flexDirection="row">
+            {wave().map((level) => (
+              <text fg={level > 0.02 ? theme.text.base : theme.text.muted}>{waveGlyph(level)}</text>
+            ))}
+          </box>
+          <text fg={theme.text.muted}>{clock(elapsed())}</text>
+          <text fg={theme.text.muted}>
+            {meterLabel().length > 12 ? `${meterLabel().slice(0, 11)}…` : meterLabel()}
+          </text>
+        </box>
+      </Show>
+    )
+  }
 
   void loadConfig(paths)
     .then(({ config }) => {
@@ -315,6 +379,7 @@ function createVoice(context: Plugin.Context) {
     const recording = await startRecording({ output, device: preferences.device || undefined })
     const language = languageCode(preferences.language) ?? languageCode(config.voice.language) ?? "auto"
     active = { recording, language, editor: context.renderer.currentFocusedEditor }
+    startMeter(recording.file, `${microphone()} · ${language}`)
     context.ui.toast.show({
       message: `Recording with ${microphone()} (${language}). Run /voice stop when finished.`,
       variant: "info",
@@ -329,6 +394,7 @@ function createVoice(context: Plugin.Context) {
       return
     }
     active = undefined
+    stopMeter()
     context.ui.toast.show({ message: "Stopping and transcribing locally…", variant: "info", duration: 3000 })
     try {
       await current.recording.stop()
@@ -375,6 +441,7 @@ function createVoice(context: Plugin.Context) {
       return
     }
     active = undefined
+    stopMeter()
     try {
       await current.recording.stop()
     } catch {}
@@ -559,6 +626,7 @@ function createVoice(context: Plugin.Context) {
   async function cleanup() {
     const current = active
     active = undefined
+    stopMeter()
     if (!current) return
     try {
       await current.recording.stop()
@@ -566,7 +634,7 @@ function createVoice(context: Plugin.Context) {
     fs.rmSync(current.recording.file, { force: true })
   }
 
-  return { handle, cleanup }
+  return { handle, cleanup, Meter }
 }
 
 async function modelList(context: Plugin.Context) {
@@ -655,6 +723,10 @@ export const ocxTuiPlugins = [
     id: "opencode.ocx",
     setup(context) {
       const voice = createVoice(context)
+      context.ui.slot({
+        append: "prompt.footer.status",
+        render: () => voice.Meter(),
+      })
       context.keymap.layer(() => ({
         mode: "global",
         commands: [
