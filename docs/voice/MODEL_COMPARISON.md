@@ -24,9 +24,10 @@ Six-sample synthetic suite (English/French clean and technical, French mixed, Ar
 | Model | WER | CER | Identifier accuracy | Total latency | Audio | RTF |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | base | 0.153 | 0.061 | 0.722 | 19.2 s | 45.5 s | 0.42 |
+| base + auto gain (final) | 0.141 | 0.059 | 0.722 | 32.5 s | 45.5 s | 0.71 |
 | small | 0.103 | 0.046 | 0.833 | 63.5 s | 45.5 s | 1.40 |
 
-The small model improves relative WER by about 20% and identifier accuracy by about 15%, but is roughly 3.3x slower on this 4-core/8-thread CPU-only host. That is why `balanced` (base) remains the default and `high_accuracy` (small) is opt-in.
+The small model improves relative WER by about 20% and identifier accuracy by about 15%, but is roughly 3.3x slower on this 4-core/8-thread CPU-only host. That is why `balanced` (base) remains the default and `high_accuracy` (small) is opt-in. The final build's speech-aware auto gain improved base WER to 0.141; small was not rerun with the new front end, so its row is the earlier raw-audio result.
 
 Decode mode changes latency more than accuracy on this corpus. `base` with `fast` scored WER 0.158 and identifier accuracy 0.722 at 20.0 s (RTF 0.44) on the six-sample suite, within run-to-run noise of base with `balanced`, but completed a 36.7 s technical sample in 7.4 s versus 14.3 s. Short clips are dominated by model load; long or difficult audio benefits most from skipping fallback retries.
 

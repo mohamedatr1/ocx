@@ -2,7 +2,7 @@
 
 Date: 2026-11-25
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `9ea613f`
+Build commit: `b7f9413`
 Source tag: `ocx-v0.1.0` (build commit)
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`
 
@@ -27,10 +27,10 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 ### Implemented
 
-- DC-offset removal, opt-in capped gain normalisation, clipping/RMS/silence reporting.
-- Silent recordings and low-level room noise skip the engine, preventing hallucinated text.
+- DC-offset removal, speech-region automatic gain (up to +32 dB), clipping/RMS/silence reporting.
+- Silent and noise-only recordings skip the engine, preventing hallucinated text.
 - Pinned Silero VAD `ggml-silero-v6.2.0.bin` with SHA-256 verification.
-- VAD is opt-in (`voice.vad: false` by default) for maximum word completeness; when enabled it uses conservative segmentation.
+- Speech-presence detection is always available through `whisper-vad-speech-segments`; long-recording segmentation remains opt-in (`voice.vad: false` by default).
 - Whisper.cpp JSON output parsing for all long-recording segments.
 - Explicit model selection precedence.
 - Hardware profiles: lightweight, balanced, high_accuracy, custom.
@@ -42,7 +42,7 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 - Experimental Apache-2.0 Arabic dialectal fine-tune, optional and clearly labelled.
 - Developer-term normalisation with URL/path/function protection.
 - `ocx voice config`, `profiles`, `vad`, `diagnose`, `benchmark`.
-- Microphone diagnosis reporting peak, RMS, clipping and silence.
+- Microphone diagnosis reporting peak, RMS, clipping, auto gain and silence, with a quiet-input warning.
 - TUI model picker, microphone diagnosis and retry/discard on transcription failure.
 - Voice docs: `docs/voice/ARCHITECTURE.md`, `MODEL_COMPARISON.md`, `BENCHMARK_RESULTS.md`, `USER_GUIDE.md`.
 
@@ -50,18 +50,23 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 112 pass, 0 fail, 33 files, 854 expectations |
+| OCX tests | 117 pass, 0 fail, 33 files, 867 expectations |
 | CLI contract/TUI tests | 6 pass |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks, 112 tests |
+| Real-project `ocx verify` | 2/2 checks, 117 tests |
 | Long recording | 34 s, 5 segments, WER 0 |
 | VAD long sample | 9.2 s vs 10.4 s without, WER 0 |
 | Base + project prompt | WER 0.153, CER 0.061, identifiers 0.722 |
 | Base + project prompt + fast | WER 0.158, CER 0.071, identifiers 0.722, RTF 0.44 |
 | Base + fast, 36.7 s technical sample | 7.4 s, WER 0.062, RTF 0.20 (14.3 s at balanced) |
+| Base + auto gain, six samples (final) | WER 0.141, CER 0.059, identifiers 0.722, RTF 0.71 |
+| Base + auto gain, 36.7 s technical sample (final) | 12.8 s, WER 0.037, identifiers 0.9, RTF 0.35 |
+| Quiet speech at −30 dB | +29.9 dB gain, exact transcript, 5.5 s |
+| Noise-only recording | empty transcript, gain 0, no hallucination |
+| Loud speech | gain 1x, exact transcript |
 | Small + project prompt | WER 0.103, CER 0.046, identifiers 0.833 |
 | Project-index prompt | exact English technical transcript with `src/auth/login.ts` and `validateUser` |
 | Fallback vocabulary without index | exact English technical transcript |
@@ -77,7 +82,7 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 - Arabic: functional but WER 0.545–0.636 with base/small on a synthetic Piper sample. The experimental Arabic dialectal fine-tune scored WER 0.727 on the same MSA sample. Not production-grade.
 - French technical: exact with small + prompt; one path token wrong with base + prompt.
 - TUI retry: typechecked and wired, but not exercised through a forced engine failure in this pass.
-- VAD on noisy real speech: tested on a clean repeated sample; VAD is opt-in because it can drop words on short clean audio.
+- Long-recording VAD segmentation is opt-in because it can drop words on short clean audio; speech-presence detection itself is always on and was tested on clean, quiet and noise-only audio.
 - Peak memory: benchmark reports observed RSS, not peak RSS.
 
 ### Not tested
@@ -128,14 +133,14 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,339,712 | `ee073abb17e25ad760131b51cd1957db687f010d2151a6c852dc2faf0bfe4f3d` |
-| win32-arm64 | 229,552,128 | `f2c2fffa34ba8bbbf3c8cf90ad836d86971eeeabc00467187c9baafae692afa5` |
-| darwin-arm64 | 215,196,002 | `20984c6c0d4a885c132649c350ada05cf27cc1709a3dcba20a47c2eac772a92a` |
-| darwin-x64 | 215,641,568 | `c7ec214d7959bdb7925eccd311521e2e3a08ecad6aa8ccd2abdd0a3b0368c21e` |
-| linux-x64 | 249,137,328 | `8d976c7c2ec0001fa5677ce2417cd3a168d9c0cd97b7e55cba6c848e015bcb1f` |
-| linux-arm64 | 243,518,456 | `1c4c813f9b27471cde3b740e46ef1fe5c0778a76ca7c4b0a3394e5ec51eae6db` |
+| win32-x64 | 252,349,952 | `56b77bb4f4388a9da2615ca3966d5678d55a6920c15f2018313e54ceb1a005b0` |
+| win32-arm64 | 229,563,904 | `9638fa580f5093e00b191c389301387c89268f04cb978b3350d035f08cdb9934` |
+| darwin-arm64 | 215,196,002 | `ff4ca45c9a6431f884494422bad821960abaad07d50c5a7ac9533d495baff75a` |
+| darwin-x64 | 215,657,952 | `a484246ffe20dfa7846db5a70a75a1fc220d214a1548ce74329f92abf4436a59` |
+| linux-x64 | 249,145,520 | `cada954d701d080c32d19953b51abac4a78f8494d3b39958e34f97d2c8720044` |
+| linux-arm64 | 243,518,456 | `c9665c22bcef0503dbf6a34edcf3c2666bc5d310c2815a4b925924061b7b5b5f` |
 
-The checksum signature is verified. The installed host binary reports build `9ea613f`.
+The checksum signature is verified. The installed host binary reports build `b7f9413`.
 
 ## Blocked by environment
 

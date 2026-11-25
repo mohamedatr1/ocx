@@ -91,9 +91,32 @@ It does not claim peak memory.
 | ar-piper | 0.636 | 0.000 | 0.545 | 0.000 |
 | ar-piper, arabic-dialectal | 0.727 | 0.000 | — | — |
 
+### Final build with speech-aware auto gain
+
+Measured at build `b7f9413` on the same corpus with `base` + `balanced` and `voice.autoGain: true`:
+
+| Metric | Value |
+| --- | ---: |
+| WER | 0.141 |
+| CER | 0.059 |
+| Identifier accuracy | 0.722 |
+| Latency | 32.5 s |
+| Audio | 45.5 s |
+| RTF | 0.71 |
+
+English clean, French clean and English technical were exact. French technical scored 0.067, French mixed 0.143 and Arabic Piper 0.636. The 36.7 s technical sample scored WER 0.037, identifier accuracy 0.9 and 12.8 s (RTF 0.35).
+
+The speech-presence check and auto gain add processing time, so latency is higher than the earlier raw-audio runs.
+
+Quiet-input check:
+
+- An English technical sample attenuated to −30 dB (peak −32.8 dBFS) was detected by Silero, boosted by +29.9 dB, and transcribed exactly in 5.5 s.
+- The loud original received 1x gain and was also exact.
+- A noise-only recording returned empty text with gain 0.
+
 ### Base model, project prompt, fast decode
 
-Measured at build `9ea613f` on the same host and corpus with `voice.decode: fast`:
+Measured at the previous build (`9ea613f`) on the same host and corpus with `voice.decode: fast`:
 
 | Metric | Value |
 | --- | ---: |
@@ -144,6 +167,7 @@ Without the index prompt, the same audio produced `validate user` and `get check
 - The small model improves WER and identifier accuracy but is about 3.3x slower on this CPU.
 - The base model is the right default for interactive latency.
 - `fast` decode roughly halves latency on long or difficult audio without losing identifiers on this corpus; short clips remain model-load bound.
+- Speech-aware auto gain is the largest robustness gain for real microphones: it recovered −30 dB speech exactly and left noise-only clips empty.
 - Arabic is not production-grade with these models. A larger model, dialect data and human-verified references are required.
 - The corpus is synthetic and small; these numbers are not a general accuracy claim.
 
