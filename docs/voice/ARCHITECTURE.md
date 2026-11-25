@@ -14,6 +14,7 @@ microphone
        - JSON output with all segments
        - optional project vocabulary prompt
   -> developer-term normalisation
+  -> mixed Arabic/English loanword normalisation
   -> local review dialog
   -> explicit user insertion
 ```

@@ -21,6 +21,7 @@ describe("OCX config", () => {
     expect(loaded.config.voice.vadMinSeconds).toBe(30)
     expect(loaded.config.voice.normalize).toBe(false)
     expect(loaded.config.voice.developerVocabulary).toBe(true)
+    expect(loaded.config.voice.mixedLanguage).toBe(true)
     expect(loaded.config.voice.vocabulary).toEqual([])
   })
 
@@ -38,6 +39,7 @@ describe("OCX config", () => {
     expect(() => validateConfig({ voice: { vad: "yes" } }, "test")).toThrow(/voice\.vad/)
     expect(() => validateConfig({ voice: { vocabulary: "TypeScript" } }, "test")).toThrow(/voice\.vocabulary/)
     expect(() => validateConfig({ voice: { normalize: "yes" } }, "test")).toThrow(/voice\.normalize/)
+    expect(() => validateConfig({ voice: { mixedLanguage: "yes" } }, "test")).toThrow(/voice\.mixedLanguage/)
     expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
     expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
   })

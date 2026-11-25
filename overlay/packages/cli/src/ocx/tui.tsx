@@ -449,6 +449,7 @@ function createVoice(context: Plugin.Context) {
       vadMinMs: config.voice.vadMinSeconds * 1000,
       prompt,
       normalize: config.voice.normalize,
+      mixedLanguage: config.voice.mixedLanguage,
       developerVocabulary: config.voice.developerVocabulary,
     })
     const transcript = result.text.trim()

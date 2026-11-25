@@ -74,6 +74,17 @@ ocx voice transcribe --file sample.wav --language en
 
 The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing. Without an index, a bounded repository scan supplies file paths and symbol names. Add custom names with `voice.vocabulary` in the config; they are appended to the local prompt.
 
+## Mixed Arabic and English
+
+When Arabic speech contains English technical words, Whisper may output them in Arabic script. OCX maps common technical loanwords back to Latin script before review:
+
+```text
+أستخدم تايب سكريبت ورياكت مع جيت هاب
+-> أستخدم TypeScript وReact مع GitHub
+```
+
+The mapping is a curated dictionary, not a translation layer. Ordinary Arabic prose is not translated, and `raw` keeps the engine output. Disable with `voice.mixedLanguage: false`. The review dialog still requires explicit approval.
+
 ## Developer normalisation
 
 Common split terms are normalised deterministically:

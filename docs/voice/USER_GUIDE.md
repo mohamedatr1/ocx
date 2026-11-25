@@ -93,6 +93,23 @@ Current evidence:
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
 - Arabic: `base`/`small` are not production-grade. Use `--model arabic-dialectal` for MSA/dialectal speech; it is larger and slower, and still needs human-verified dialect data before a production claim.
 
+## Mixed Arabic and English
+
+Whisper often writes English technical words in Arabic script when the surrounding language is Arabic. OCX post-processes known loanwords into Latin script before the transcript review:
+
+```text
+أستخدم تايب سكريبت ورياكت مع جيت هاب
+-> أستخدم TypeScript وReact مع GitHub
+```
+
+This is a conservative dictionary, not a translation layer. Ordinary Arabic words are left alone, and the raw engine text remains available in JSON output under `raw`. Disable it with:
+
+```sh
+ocx config set voice.mixedLanguage false
+```
+
+The review dialog remains the final authority. Nothing is submitted automatically.
+
 ## Custom terminology
 
 Add names that Whisper should preserve but that are not in the project source:

@@ -7,6 +7,7 @@ import { chmodPrivate, ensurePrivateTempDir } from "../util/fs.js"
 import { run, which } from "../util/process.js"
 import { installedModels, modelPath, VOICE_MODELS } from "./models.js"
 import { normalizeDeveloperTerms } from "./developer.js"
+import { normalizeMixedLanguage } from "./mixed.js"
 import { toWhisperWav, type AudioStats } from "./wav.js"
 
 export type Engine = { path: string; source: string }
@@ -99,6 +100,7 @@ export async function transcribe(options: {
   prompt?: string
   normalize?: boolean
   developerVocabulary?: boolean
+  mixedLanguage?: boolean
 }) {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
@@ -155,7 +157,8 @@ export async function transcribe(options: {
       })) ?? []
     const raw = (segments.map((segment) => segment.text).filter(Boolean).join(" ") || (parsed ? "" : cleanStdout(result.stdout))).trim()
     const cleaned = cleanTranscript(raw)
-    const text = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
+    const normalized = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
+    const text = options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized)
     return {
       text,
       raw,
