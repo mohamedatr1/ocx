@@ -3,10 +3,10 @@
 Date: 2026-11-25
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `557df4a`
+Build commit: `9ea613f`
 Source tag: `ocx-v0.1.0`
-Installed host build: `557df4a`
-Host: Windows 11 x64, Bun `1.4.4`, Node `v24.14.1`
+Installed host build: `9ea613f`
+Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`, Node `v24.14.1`
 
 ## Executive summary
 
@@ -15,11 +15,13 @@ This session took OCX from a development fork to a standalone, signed `0.1.0` en
 What is real today:
 
 - The standalone overlay repository builds, packages, signs and installs on Windows x64.
-- 109 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
-- Real-project `ocx verify` passes 2/2 checks with 109 tests.
+- 112 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
+- Real-project `ocx verify` passes 2/2 checks with 112 tests.
 - Real spoken dictation through the TUI inserts the exact transcript into the composer.
 - Long recordings keep all segments; a 34-second sample produced WER 0.
+- A 36.7-second technical sample transcribes in 7.4 s with `base` + `fast` (WER 0.062, RTF 0.20).
 - Technical English with a project prompt is exact in the tested sentence.
+- Technical terms spoken in Arabic, Persian, Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana or Hangul are rewritten to Latin script, with custom maps for anything else.
 - Ambient/room noise no longer becomes inserted hallucinated text.
 - Six target artifacts are built and signed with an Ed25519 checksum signature.
 
@@ -77,7 +79,9 @@ This is a working `0.1.0` engineering release. It is **not** v1.0.0 and not a cl
 - Project-index vocabulary prompt, with a bounded repository fallback when no index exists.
 - Prompt scope: project terms for English/French, custom terms only for Arabic.
 - Custom terminology via `voice.vocabulary`.
-- Mixed Arabic/English technical loanword normalisation: known English terms spoken in Arabic and returned in Arabic script are rewritten to Latin script before review.
+- Multi-script technical loanword normalisation: English terms returned in Arabic/Persian/Urdu script, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana or Hangul are rewritten to Latin script before review.
+- `voice.transliterations` custom map for any other language or spelling.
+- `voice.decode` fast/balanced/accurate profiles; `fast` skips temperature-fallback retries on difficult audio.
 - Developer-term normalisation with URL/path/function protection.
 - Non-speech tags and parenthesised sound labels removed before review.
 - Continuous speech earlier than the 30-second no-speech threshold is no longer truncated.
@@ -103,7 +107,10 @@ Six-sample synthetic suite: English/French clean and technical, French mixed, Ar
 | base, no prompt | 0.336 | 0.175 | 0.444 | 18.3 s | 45.5 s | 0.40 |
 | small, no prompt | 0.277 | 0.129 | 0.500 | 61.0 s | 45.5 s | 1.34 |
 | base, project prompt | **0.153** | **0.061** | **0.722** | 17.0 s | 45.5 s | 0.37 |
+| base, project prompt, fast | **0.158** | **0.071** | **0.722** | 20.0 s | 45.5 s | 0.44 |
 | small, project prompt | **0.103** | **0.046** | **0.833** | 62.1 s | 45.5 s | 1.36 |
+
+`fast` was within run-to-run noise on the six short samples, where model load dominates. On the 36.7-second technical sample it reduced latency from 14.3 s at `balanced` to 7.4 s, with WER `0.062`, CER `0.005` and RTF `0.20`.
 
 Per-sample with prompt:
 
@@ -123,6 +130,7 @@ Per-sample with prompt:
 - Low-level room noise is skipped before inference; a two-second ambient recording returns an empty transcript.
 - A 34-second repeated-speech sample produced all five segments with WER 0.
 - With VAD enabled it took 9.2 s; without VAD it took 10.4 s.
+- A 36.7-second technical sample at `base` + `fast` took 7.4 s (WER 0.062, RTF 0.20) versus 14.3 s at `balanced`.
 - A fast 18-second technical sample produced 57/57 words; the noisy version produced 56/56, WER 0.017.
 - A French-accented English sample lost technical terms without a prompt. With a prompt containing the project terms, it recovered `src/auth/login.ts`, `validateUser`, `git checkout`, `PostgreSQL` and `TypeScript`; it misheard `file` as `filter` on that accented sample. The non-accented English technical sample with the project prompt was exact:
 
@@ -141,19 +149,19 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 109 pass, 0 fail, 33 files, 843 expectations |
+| OCX tests | 112 pass, 0 fail, 33 files, 854 expectations |
 | CLI contract/TUI tests | 6 pass, 0 fail, 56 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| Real-project `ocx verify` | 2/2 checks pass, 109 tests |
+| Real-project `ocx verify` | 2/2 checks pass, 112 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened dialog |
 | Long recording | 34 s, 5 segments, WER 0 |
 | Fast/noisy English | WER 0.017, all words present |
-| Mixed Arabic/English terms | 4 tests; `تايب سكريبت` -> `TypeScript`, `جيت هاب` -> `GitHub`; ordinary Arabic unchanged |
+| Mixed-script terms | 7 tests; Arabic, Persian, Urdu, Cyrillic, Greek, Devanagari and custom maps; ordinary prose unchanged |
 | Ambient noise | empty transcript, no insertion |
 | Gitleaks `8.21.2` | 0 leaks in `overlay/` and `scripts/` |
 | Semgrep `1.187.0` | 0 findings with `p/typescript` |
@@ -173,16 +181,16 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 ## Artifacts
 
-Built from build commit `557df4a` with Bun `1.4.4`.
+Built from build commit `9ea613f` with Bun `1.4.4`.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,311,040 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
-| win32-arm64 | 229,522,944 | `ff9763c5ea740dd1382095f0d96b8c025da3169493fee57126de249d7028eb1f` |
-| darwin-arm64 | 215,162,978 | `b91dd125714edbb60c2cb7127e77e7567d56ea0b0147f13f3e923bc382e9b237` |
-| darwin-x64 | 215,608,800 | `ce2f050d35480ae8cbcec65722172974a269257647f669ab5fc2665a8d23327d` |
-| linux-x64 | 249,104,560 | `eb0b64bae402ef5ea758c4d133771a1ce6bd434f8e3d755e1ec178369ab4ab6a` |
-| linux-arm64 | 243,452,920 | `eb1ef960bae45b6edfeec3c1a01b8de7fa4905bdbba4c892d5ccafd9c366ea39` |
+| win32-x64 | 252,339,712 | `ee073abb17e25ad760131b51cd1957db687f010d2151a6c852dc2faf0bfe4f3d` |
+| win32-arm64 | 229,552,128 | `f2c2fffa34ba8bbbf3c8cf90ad836d86971eeeabc00467187c9baafae692afa5` |
+| darwin-arm64 | 215,196,002 | `20984c6c0d4a885c132649c350ada05cf27cc1709a3dcba20a47c2eac772a92a` |
+| darwin-x64 | 215,641,568 | `c7ec214d7959bdb7925eccd311521e2e3a08ecad6aa8ccd2abdd0a3b0368c21e` |
+| linux-x64 | 249,137,328 | `8d976c7c2ec0001fa5677ce2417cd3a168d9c0cd97b7e55cba6c848e015bcb1f` |
+| linux-arm64 | 243,518,456 | `1c4c813f9b27471cde3b740e46ef1fe5c0778a76ca7c4b0a3394e5ec51eae6db` |
 
 `artifacts/` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`.
 

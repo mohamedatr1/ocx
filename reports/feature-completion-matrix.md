@@ -35,7 +35,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Audit log | implemented + verified | unit test + CLI |
 | Server/sandbox inspection | implemented, not fully verified | static run; no OS isolation backend on this host |
 | Security audit/report | implemented + verified | fixture audit/report |
-| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 109 tests |
+| Verification gate | implemented + verified | fixture and real-project copy; 2/2 checks, 112 tests |
 | Auto-fix | implemented, not fully verified | not run against a fixable fixture |
 | Model list/recommend | implemented + verified | live 603-model list, metadata-backed recommendation |
 | Model benchmark | implemented + verified | free model, 1/1 success, tokens/cost parsing |

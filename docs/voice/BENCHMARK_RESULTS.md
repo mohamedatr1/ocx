@@ -91,6 +91,23 @@ It does not claim peak memory.
 | ar-piper | 0.636 | 0.000 | 0.545 | 0.000 |
 | ar-piper, arabic-dialectal | 0.727 | 0.000 | — | — |
 
+### Base model, project prompt, fast decode
+
+Measured at build `9ea613f` on the same host and corpus with `voice.decode: fast`:
+
+| Metric | Value |
+| --- | ---: |
+| WER | 0.158 |
+| CER | 0.071 |
+| Identifier accuracy | 0.722 |
+| Latency | 20.0 s |
+| Audio | 45.5 s |
+| RTF | 0.44 |
+
+WER by language: English 0.05, French 0.07, Arabic 0.636. Identifier accuracy matched the balanced profile on this corpus.
+
+Short clips are dominated by model load, so the latency gain there is small. On a 36.7 s technical sample, `fast` completed in 7.4 s (WER 0.062, RTF 0.20) versus 14.3 s at `balanced`. The gain comes mainly from skipping temperature-fallback retries on difficult or long audio.
+
 The experimental Arabic dialectal fine-tune scored worse WER on the synthetic MSA sample (`0.727` vs `0.545` for base) while being much slower. It is offered for evaluation on dialectal speech, not as a measured MSA improvement.
 
 ## Long-recording test
@@ -126,6 +143,7 @@ Without the index prompt, the same audio produced `validate user` and `get check
 - The project prompt is the largest measured accuracy gain for developer dictation.
 - The small model improves WER and identifier accuracy but is about 3.3x slower on this CPU.
 - The base model is the right default for interactive latency.
+- `fast` decode roughly halves latency on long or difficult audio without losing identifiers on this corpus; short clips remain model-load bound.
 - Arabic is not production-grade with these models. A larger model, dialect data and human-verified references are required.
 - The corpus is synthetic and small; these numbers are not a general accuracy claim.
 

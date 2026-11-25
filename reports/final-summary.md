@@ -11,10 +11,10 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
 | Build host | Windows 11 x64, Bun `1.4.4`, Node `v24.14.1` |
-| Build commit | `557df4a` |
+| Build commit | `9ea613f` |
 | Host artifact | `ocx-windows-x64/bin/ocx.exe` |
-| Host artifact size | `252,311,040` bytes |
-| Host artifact SHA-256 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
+| Host artifact size | `252,339,712` bytes |
+| Host artifact SHA-256 | `ee073abb17e25ad760131b51cd1957db687f010d2151a6c852dc2faf0bfe4f3d` |
 | Release signature | Ed25519 `SHA256SUMS.sig`, verified |
 | Public key fingerprint | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
@@ -28,7 +28,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Security tooling: secret scanning with redaction/allowlist, dependency inventory and OSV, policy profile, audit log, server/sandbox inspection and audit reports.
 - Verification gate with ecosystem detection, argv execution, timeouts, changed/staged modes, security integration and JSON/Markdown evidence.
 - Model recommendations from live metadata, local benchmarks and an evaluation harness.
-- Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, custom terminology, mixed Arabic/English loanword normalisation, developer-term normalisation, optional Piper output and cleanup.
+- Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, custom terminology, multi-script technical loanword normalisation (Arabic/Persian/Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana, Hangul and custom maps), fast/balanced/accurate decode profiles, developer-term normalisation, optional Piper output and cleanup.
 - TUI `/voice` start/stop, microphone/model/language selection, editable transcript insertion, persisted preferences and retry/discard for failed transcriptions.
 - A live 16-bar microphone waveform, elapsed timer, microphone/language label and clickable `■ Stop` button in the prompt footer while recording.
 - `/model` searchable model list; `/ocx` and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` slash commands.
@@ -37,17 +37,17 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## What was tested
 
-- 109 OCX tests across 33 files: pass.
+- 112 OCX tests across 33 files, 854 expectations: pass.
 - 6 CLI tests (contract + TUI command registration): pass.
 - 5 targeted TUI plugin/keymap tests: pass.
 - `packages/ocx` and `packages/cli` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.
 - Fuzz suite: 4 tests, 2,000 deterministic cases, pass.
-- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 109 tests pass.
+- Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 112 tests pass.
 - TUI spoken dictation: real microphone capture of a six-second sample produced `Hello World. This is a local transcription test for OCX.`, opened the editable dialog and inserted the exact text into the composer without submitting.
 - Clickable `■ Stop`: real SGR mouse click stopped recording and opened the transcript dialog.
-- Voice benchmark with project prompt: base WER `0.153`, CER `0.061`, identifiers `0.722`; small WER `0.103`, CER `0.046`, identifiers `0.833`.
-- Long recording: 34 s sample, all five segments, WER 0; VAD enabled 9.2 s vs 10.4 s without.
+- Voice benchmark with project prompt: base WER `0.153`, CER `0.061`, identifiers `0.722`; base + fast WER `0.158`, identifiers `0.722`, RTF `0.44`; small WER `0.103`, CER `0.046`, identifiers `0.833`.
+- Long recording: 34 s sample, all five segments, WER 0; VAD enabled 9.2 s vs 10.4 s without. A 36.7 s technical sample at base + fast took 7.4 s (WER `0.062`, RTF `0.20`) versus 14.3 s at balanced.
 - Project-index prompt: exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - Index benchmarks: 71 files/312 ms, 305 files/5,899 ms, 1,050 files/41,333 ms.
 - Gitleaks: 0 leaks in `overlay/` and `scripts/`.
@@ -85,12 +85,12 @@ This is the current standalone summary. The full session record is `reports/sess
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,311,040 | `c42c39f40255ad5a3867d5b59de679dfa1142539de6972410f74f5a104712e36` |
-| win32-arm64 | 229,522,944 | `ff9763c5ea740dd1382095f0d96b8c025da3169493fee57126de249d7028eb1f` |
-| darwin-arm64 | 215,162,978 | `b91dd125714edbb60c2cb7127e77e7567d56ea0b0147f13f3e923bc382e9b237` |
-| darwin-x64 | 215,608,800 | `ce2f050d35480ae8cbcec65722172974a269257647f669ab5fc2665a8d23327d` |
-| linux-x64 | 249,104,560 | `eb0b64bae402ef5ea758c4d133771a1ce6bd434f8e3d755e1ec178369ab4ab6a` |
-| linux-arm64 | 243,452,920 | `eb1ef960bae45b6edfeec3c1a01b8de7fa4905bdbba4c892d5ccafd9c366ea39` |
+| win32-x64 | 252,339,712 | `ee073abb17e25ad760131b51cd1957db687f010d2151a6c852dc2faf0bfe4f3d` |
+| win32-arm64 | 229,552,128 | `f2c2fffa34ba8bbbf3c8cf90ad836d86971eeeabc00467187c9baafae692afa5` |
+| darwin-arm64 | 215,196,002 | `20984c6c0d4a885c132649c350ada05cf27cc1709a3dcba20a47c2eac772a92a` |
+| darwin-x64 | 215,641,568 | `c7ec214d7959bdb7925eccd311521e2e3a08ecad6aa8ccd2abdd0a3b0368c21e` |
+| linux-x64 | 249,137,328 | `8d976c7c2ec0001fa5677ce2417cd3a168d9c0cd97b7e55cba6c848e015bcb1f` |
+| linux-arm64 | 243,518,456 | `1c4c813f9b27471cde3b740e46ef1fe5c0778a76ca7c4b0a3394e5ec51eae6db` |
 
 ## Honest conclusion
 
