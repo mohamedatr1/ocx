@@ -59,7 +59,7 @@ export function preprocess(samples: Float32Array, normalize = false) {
   const rms = Math.sqrt(outputEnergy / samples.length)
   return {
     samples,
-    stats: stats(outputPeak, rms, clipped / samples.length, peak < 0.01 && originalRms < 0.003, gain),
+    stats: stats(outputPeak, rms, clipped / samples.length, peak < 0.2 && originalRms < 0.02, gain),
   }
 }
 

@@ -49,8 +49,8 @@ Nothing is submitted automatically.
 - Size: 885,098 bytes
 - License: MIT (Silero VAD, ggml-org conversion)
 - Download is explicit (`ocx voice vad` or `voice setup`) and hash-verified.
-- `voice.vad` defaults to true; `voice.vadMinSeconds` defaults to 0.
-- VAD uses conservative segmentation: 200 ms minimum speech, 300 ms minimum silence, 200 ms padding and 0.2 s overlap.
+- `voice.vad` defaults to false for maximum word completeness; `voice.vadMinSeconds` defaults to 30.
+- When enabled, VAD uses conservative segmentation: 200 ms minimum speech, 300 ms minimum silence, 200 ms padding and 0.2 s overlap.
 - Set `voice.vadMinSeconds` to `30` to skip VAD for short dictation.
 - Set `voice.vad` to false to disable it.
 

@@ -55,14 +55,13 @@ ocx voice clean --yes
 
 ## VAD and long recordings
 
-- `voice.vad` defaults to true.
-- `voice.vadMinSeconds` defaults to 0, so VAD runs on every recording. Set it to 30 to skip VAD for short dictation.
-- Set `voice.vadMinSeconds` to `30` to skip VAD for short dictation.
-- Set `voice.vad` to false to disable it.
+- `voice.vad` defaults to false for maximum word completeness.
+- Enable it with `voice.vad: true` for long or noisy recordings.
+- `voice.vadMinSeconds` defaults to 30 when VAD is enabled.
 - `voice.normalize` is off by default; enabling it applies a capped +6 dB gain. Aggressive gain can turn room noise into hallucinated speech.
-- VAD uses the pinned Silero model and is applied by whisper.cpp.
+- When enabled, VAD uses the pinned Silero model with conservative segmentation.
 
-A 34-second repeated-speech sample produced all five segments with WER 0. VAD auto reduced latency from 10.4 s to 9.2 s on that sample. The old `-otxt -nt` path wrote only the first segment; OCX now parses whisper.cpp JSON output.
+A 34-second repeated-speech sample produced all five segments with WER 0. With VAD enabled it took 9.2 s versus 10.4 s without. The old `-otxt -nt` path wrote only the first segment; OCX now parses whisper.cpp JSON output.
 
 ## Project vocabulary
 

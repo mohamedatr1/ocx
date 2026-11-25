@@ -62,8 +62,8 @@ export function defaultConfig(): OcxConfig {
     voice: {
       language: "auto",
       profile: "balanced",
-      vad: true,
-      vadMinSeconds: 0,
+      vad: false,
+      vadMinSeconds: 30,
       normalize: false,
       developerVocabulary: true,
       vocabulary: [],

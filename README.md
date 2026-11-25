@@ -94,7 +94,7 @@ In the TUI:
 /voice language de     set any two- or three-letter Whisper code
 ```
 
-`/voice start` records until `/voice stop`. A live microphone waveform, elapsed timer, selected microphone and language appear in the prompt footer while recording, with a clickable **■ Stop** button. Every Whisper language code is accepted, and the selected microphone and language persist across TUI restarts. Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux), a local whisper.cpp engine and a downloaded speech model. `voice setup` also downloads a pinned Silero VAD model; VAD runs by default with conservative segmentation. If the project has an OCX index, dictation uses an index-derived local vocabulary prompt to preserve paths and identifiers.
+`/voice start` records until `/voice stop`. A live microphone waveform, elapsed timer, selected microphone and language appear in the prompt footer while recording, with a clickable **■ Stop** button. Every Whisper language code is accepted, and the selected microphone and language persist across TUI restarts. Voice needs a microphone recorder (`ffmpeg` on Windows/macOS, `arecord`/`parecord` on Linux), a local whisper.cpp engine and a downloaded speech model. `voice setup` also downloads a pinned Silero VAD model; VAD is opt-in with conservative segmentation. If the project has an OCX index, dictation uses an index-derived local vocabulary prompt to preserve paths and identifiers.
 
 ## Upstream sync
 
