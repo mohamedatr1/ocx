@@ -1,6 +1,8 @@
 # Reports
 
-`production-completion-report.md` is the current milestone and readiness report. It separates implemented, tested, partially tested, not tested, blocked and intentionally unsupported work.
+`FINAL_REPORT.md` is the definitive end-of-session report: deliverables, measured voice results, verification evidence, artifacts, remaining gaps and the honest release verdict.
+
+`production-completion-report.md` is the milestone and readiness report. It separates implemented, tested, partially tested, not tested, blocked and intentionally unsupported work.
 
 `session-final-report.md` is the end-to-end 0.1.0 engineering record. It covers the standalone repository, the TUI voice work, the live meter and stop button, the hardening checks and the remaining release blockers.
 
