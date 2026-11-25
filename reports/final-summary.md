@@ -37,7 +37,7 @@
 
 ## What was tested
 
-- 72 OCX tests across 22 files: pass on the build host.
+- 75 OCX tests across 22 files: pass on the build host.
 - 6 CLI tests (contract + OCX TUI command registration): pass.
 - `packages/ocx` typecheck: pass.
 - `packages/cli` and `packages/tui` typechecks: pass.

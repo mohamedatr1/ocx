@@ -69,7 +69,7 @@ ocx voice setup --model base
 ocx voice transcribe --file sample.wav --language en
 ```
 
-`dictate` needs a working microphone and a whisper.cpp engine. The transcript is previewed and never submitted automatically. In the TUI, use `/voice` or `/voice dictate 15 en` to review and insert a transcript directly into the composer. See `docs/voice.md`.
+`dictate` needs a working microphone and a whisper.cpp engine. The transcript is previewed and never submitted automatically. In the TUI, use `/voice start` and `/voice stop`; `/voice` also opens a menu to choose the microphone and any Whisper language code. See `docs/voice.md`.
 
 ## 7. Security profile (optional)
 

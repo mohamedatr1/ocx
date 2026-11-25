@@ -38,7 +38,7 @@
 - `ocx voice setup` real engine + tiny model download; `voice transcribe` English/French exact and Arabic via Piper sample; `voice dictate` real microphone capture; cleanup verified.
 - `ocx model benchmark` free model: 1/1 successful, 5757 ms; `ocx eval run` `typescript-add`: pass in 114 s.
 - `ocx update` against a local HTTPS channel: manifest check, verified stage, Windows scheduled swap, rollback; generated signed manifest accepted with `signatureVerified: true`; unsigned manifest rejected when a key was configured.
-- TUI command plugin: host-provided builtin slash commands load and run; `/voice` and the OCX command families are registered. In the built `ocx.exe`, a PTY smoke run showed the `/voice` slash item, the full voice menu, a live `/voice status` dialog from the child process, and the `/ocx` help/slash item. A real audio-dictation run through the TUI was not performed on this host.
+- TUI command plugin: host-provided builtin slash commands load and run. In the built `ocx.exe`, PTY smoke runs verified `/voice` with Start recording, Choose microphone and Choose language; a live language list including German (de); a microphone list with three detected devices; a real start/stop recording through ffmpeg and the system microphone; `/voice status`; `/model` with a searchable list of about 600 models; `/ocx` help; and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` commands.
 - `ocx upstream check` live: upstream v2.4.1 matches the lock.
 - PowerShell installer + uninstaller with a local binary.
 
@@ -47,7 +47,7 @@
 - OS-level sandbox verification and macOS/Linux runtime execution were not performed. Live OSV lookup was performed separately (2,058 packages).
 - Upstream CLI suite failures: askpass timeout, debug paths assertion, mini handler shell error, service registration timeout, upgrade help timeout, one runner error.
 
-`ocx model list --json` returned 603 live models after the final build, and `ocx model recommend --task tests` produced metadata-backed recommendations. The 72 OCX tests include catalog/engine manifests, update/allowlist/upstream hardening and metric parsing; live provider benchmark/evaluation evidence is recorded above.
+`ocx model list --json` returned 603 live models after the final build, and `ocx model recommend --task tests` produced metadata-backed recommendations. The 75 OCX tests include catalog/engine manifests, update/allowlist/upstream hardening and metric parsing; live provider benchmark/evaluation evidence is recorded above.
 
 ## Evidence policy
 

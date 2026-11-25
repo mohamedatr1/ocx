@@ -5,7 +5,7 @@ Build host: Windows x64, Bun 1.4.4. These are engineering observations, not a be
 | Scenario | Result |
 | --- | --- |
 | OCX typecheck (67 files) | ~0.1–2 s warm |
-| OCX tests (72) | ~3.2–3.9 s |
+| OCX tests (75) | ~3.2–3.9 s |
 | CLI contract tests (4) | ~1.5 s |
 | Index build, 3-file TS fixture | ~0.3 s |
 | Index incremental update | sub-second |

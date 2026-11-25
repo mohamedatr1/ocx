@@ -14,7 +14,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Voice setup download | implemented + verified | real engine + tiny model download, SHA-256, extraction, idempotency |
 | Mic capture/transcription | implemented + verified | real microphone captured; EN/FR exact, AR via Piper sample with expected errors |
 | Code-aware suggestions | implemented + verified | unit test |
-| TUI `/voice` and OCX slash commands | implemented + plugin-tested | focused-editor insertion, editable preview, child command runner; real TUI audio run still pending |
+| TUI `/voice` and OCX slash commands | implemented + verified | start/stop recording, microphone and language lists, focused-editor insertion, scrollable model picker, all slash commands smoke-tested |
 | Piper TTS | implemented + verified | local Piper Arabic voice produced WAV |
 | Project index | implemented + verified | fixture build/query/update tests + CLI |
 | Index large-repo performance | implemented, not fully verified | no large benchmark |

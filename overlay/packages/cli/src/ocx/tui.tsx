@@ -21,6 +21,14 @@ type VoiceStatus = {
 }
 
 type VoiceModel = { id: string; installed: boolean; size: number; license: string; path: string }
+type ModelEntry = {
+  providerID: string
+  id: string
+  name: string
+  limit?: { context?: number }
+  cost?: readonly { input?: number }[]
+  capabilities?: { tools?: boolean }
+}
 type VoiceResult = {
   text: string
   raw?: string
@@ -118,7 +126,7 @@ async function runJson<T>(args: string[], timeoutMs = DEFAULT_TIMEOUT): Promise<
 }
 
 function output(value: string) {
-  return value.length > 12_000 ? `${value.slice(0, 12_000)}\n\n… output truncated` : value
+  return value.length > 8_000 ? `${value.slice(0, 8_000)}\n\n… truncated; run the command in a terminal for the full output` : value
 }
 
 async function show(context: Plugin.Context, title: string, value: string) {
@@ -142,6 +150,78 @@ function insertTranscript(editor: PromptEditor | null, transcript: string) {
 
 type VoicePreferences = { language: string; device: string }
 
+const VOICE_LANGUAGES = [
+  ["auto", "Auto detect"],
+  ["en", "English"],
+  ["fr", "French"],
+  ["ar", "Arabic"],
+  ["es", "Spanish"],
+  ["de", "German"],
+  ["it", "Italian"],
+  ["pt", "Portuguese"],
+  ["nl", "Dutch"],
+  ["ru", "Russian"],
+  ["uk", "Ukrainian"],
+  ["pl", "Polish"],
+  ["tr", "Turkish"],
+  ["fa", "Persian"],
+  ["ur", "Urdu"],
+  ["hi", "Hindi"],
+  ["bn", "Bengali"],
+  ["pa", "Punjabi"],
+  ["gu", "Gujarati"],
+  ["mr", "Marathi"],
+  ["ta", "Tamil"],
+  ["te", "Telugu"],
+  ["kn", "Kannada"],
+  ["ml", "Malayalam"],
+  ["zh", "Chinese"],
+  ["ja", "Japanese"],
+  ["ko", "Korean"],
+  ["vi", "Vietnamese"],
+  ["th", "Thai"],
+  ["id", "Indonesian"],
+  ["ms", "Malay"],
+  ["tl", "Tagalog"],
+  ["sv", "Swedish"],
+  ["da", "Danish"],
+  ["no", "Norwegian"],
+  ["fi", "Finnish"],
+  ["cs", "Czech"],
+  ["sk", "Slovak"],
+  ["hu", "Hungarian"],
+  ["ro", "Romanian"],
+  ["bg", "Bulgarian"],
+  ["el", "Greek"],
+  ["he", "Hebrew"],
+  ["sw", "Swahili"],
+  ["af", "Afrikaans"],
+  ["ca", "Catalan"],
+  ["hr", "Croatian"],
+  ["sr", "Serbian"],
+  ["sl", "Slovenian"],
+  ["et", "Estonian"],
+  ["lv", "Latvian"],
+  ["lt", "Lithuanian"],
+  ["is", "Icelandic"],
+  ["cy", "Welsh"],
+  ["be", "Belarusian"],
+  ["kk", "Kazakh"],
+  ["uz", "Uzbek"],
+  ["az", "Azerbaijani"],
+  ["ka", "Georgian"],
+  ["hy", "Armenian"],
+  ["km", "Khmer"],
+  ["lo", "Lao"],
+  ["my", "Burmese"],
+  ["ne", "Nepali"],
+  ["si", "Sinhala"],
+  ["am", "Amharic"],
+  ["yo", "Yoruba"],
+  ["zu", "Zulu"],
+  ["custom", "Other language code…"],
+] as const
+
 type ActiveVoiceRecording = {
   readonly recording: ActiveRecording
   readonly language: string
@@ -154,6 +234,15 @@ function createVoice(context: Plugin.Context) {
   const preferences = stored[0]
   const updatePreferences = stored[1]
   let active: ActiveVoiceRecording | undefined
+
+  void loadConfig(paths)
+    .then(({ config }) => {
+      if (preferences.language || config.voice.language === "auto") return
+      return updatePreferences((draft) => {
+        draft.language = config.voice.language
+      })
+    })
+    .catch(() => {})
 
   const microphone = () => preferences.device || "system default"
 
@@ -180,14 +269,26 @@ function createVoice(context: Plugin.Context) {
   }
 
   async function chooseLanguage(value?: string) {
-    const input =
+    const selected =
       value ??
-      (await context.ui.dialog.prompt({
+      (await context.ui.dialog.select({
         title: "Language",
-        description: "Use a Whisper language code or name. Every Whisper language is accepted; auto detects it.",
-        placeholder: "en, fr, ar, es, de, auto",
-        value: preferences.language,
+        options: VOICE_LANGUAGES.map(([code, name]) => ({
+          title: `${name}${code === "auto" ? "" : ` (${code})`}`,
+          value: code,
+        })),
+        current: preferences.language || "auto",
       }))
+    if (selected === undefined) return
+    const input =
+      selected === "custom"
+        ? await context.ui.dialog.prompt({
+            title: "Other language",
+            description: "Every two- or three-letter Whisper language code is accepted.",
+            placeholder: "de, es, ja, zh, ...",
+            value: preferences.language,
+          })
+        : selected
     if (input === undefined) return
     const code = languageCode(input)
     if (!code) {
@@ -468,6 +569,37 @@ function createVoice(context: Plugin.Context) {
   return { handle, cleanup }
 }
 
+async function modelList(context: Plugin.Context) {
+  context.ui.toast.show({ message: "Loading models…", variant: "info", duration: 3000 })
+  const result = await runJson<{ models: ModelEntry[] }>(["model", "list"], 120_000)
+  const selected = await context.ui.dialog.select({
+    title: `Models (${result.models.length})`,
+    placeholder: "Search by provider or model",
+    options: result.models.map((model) => {
+      const contextWindow = model.limit?.context ? `${Math.round(model.limit.context / 1000)}k context` : "context unknown"
+      const cost = model.cost?.[0]?.input !== undefined ? `$${model.cost[0].input}/M input` : "cost unknown"
+      return {
+        title: `${model.providerID}/${model.id}`,
+        value: `${model.providerID}/${model.id}`,
+        description: `${contextWindow} · ${cost}${model.capabilities?.tools ? " · tools" : ""}`,
+      }
+    }),
+  })
+  if (!selected) return
+  const model = result.models.find((item) => `${item.providerID}/${item.id}` === selected)
+  if (!model) return
+  await show(
+    context,
+    `${model.providerID}/${model.id}`,
+    [
+      `Name: ${model.name}`,
+      `Context: ${model.limit?.context ?? "unknown"}`,
+      `Input cost: ${model.cost?.[0]?.input ?? "unknown"}`,
+      `Tools: ${model.capabilities?.tools ? "yes" : "no"}`,
+    ].join("\n"),
+  )
+}
+
 async function handleOcx(context: Plugin.Context, input: string | undefined) {
   const args = splitArgs(input ?? "")
   if (args.length === 0) {
@@ -499,13 +631,14 @@ async function handleOcx(context: Plugin.Context, input: string | undefined) {
     await show(context, "OCX native", "Run `ocx native ...` from a terminal; launching another TUI from the TUI is not supported.")
     return
   }
+  if (args[0] === "model" && args[1] === "list" && args.length === 2) return modelList(context)
   const result = await runOcx(args, { allowFailure: true })
   const text = [result.stdout, result.stderr].filter(Boolean).join("\n\n") || `(exit ${result.code})`
   await show(context, `ocx ${args.join(" ")}`, text)
   if (result.code !== 0) context.ui.toast.show({ message: `Command exited with code ${result.code}`, variant: "warning" })
 }
 
-function forward(context: Plugin.Context, name: string, title: string, description: string): KeymapCommand {
+function forward(context: Plugin.Context, name: string, title: string, description: string, defaultArgs = ""): KeymapCommand {
   return {
     id: `ocx.${name}`,
     title,
@@ -513,7 +646,7 @@ function forward(context: Plugin.Context, name: string, title: string, descripti
     group: "OCX",
     palette: true,
     slash: { name, arguments: true },
-    run: (input) => handleOcx(context, [name, input].filter(Boolean).join(" ")),
+    run: (input) => handleOcx(context, [name, input?.trim() || defaultArgs].filter(Boolean).join(" ")),
   }
 }
 
@@ -543,15 +676,15 @@ export const ocxTuiPlugins = [
             slash: { name: "ocx", arguments: true },
             run: (input) => handleOcx(context, input),
           },
-          forward(context, "index", "OCX index", "Build, search and explain the local project index"),
-          forward(context, "memory", "OCX memory", "Project-scoped persistent memory"),
-          forward(context, "security", "OCX security", "Secret scanning, dependencies, audits and sandbox status"),
-          forward(context, "verify", "OCX verify", "Run project verification and show evidence"),
+          forward(context, "index", "OCX index", "Build, search and explain the local project index", "status"),
+          forward(context, "memory", "OCX memory", "Project-scoped persistent memory", "list"),
+          forward(context, "security", "OCX security", "Secret scanning, dependencies, audits and sandbox status", "audit"),
+          forward(context, "verify", "OCX verify", "Run project verification and show evidence", "--dry-run"),
           forward(context, "doctor", "OCX doctor", "Diagnose the OCX installation"),
-          forward(context, "eval", "OCX eval", "Run and compare the evaluation lab"),
-          forward(context, "model", "OCX models", "List and recommend models, run benchmarks"),
-          forward(context, "config", "OCX config", "Inspect and edit OCX configuration"),
-          forward(context, "upstream", "OCX upstream", "Inspect the pinned upstream baseline"),
+          forward(context, "eval", "OCX eval", "Run and compare the evaluation lab", "list"),
+          forward(context, "model", "OCX models", "List and recommend models, run benchmarks", "list"),
+          forward(context, "config", "OCX config", "Inspect and edit OCX configuration", "show"),
+          forward(context, "upstream", "OCX upstream", "Inspect the pinned upstream baseline", "status"),
         ],
       }))
       return () => voice.cleanup()
