@@ -56,6 +56,6 @@ A rebuild of the same host source and commit produced a different binary hash, s
 - Running GitHub Actions.
 - An external human security/license audit.
 - An official signed update channel.
-- Real TUI microphone dictation with a local engine; the development fork has that evidence in `reports/`.
+- Real spoken dictation through the TUI with a local engine; the development fork has CLI `voice dictate` transcription evidence, and the standalone TUI was checked for recording, the live meter/stop button and empty-capture handling only.
 
 The inherited `reports/` files describe the development fork's host evidence. This file describes the standalone overlay build.
