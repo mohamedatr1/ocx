@@ -436,7 +436,7 @@ function createVoice(context: Plugin.Context) {
     if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
     const model = resolveModel(paths, config.voice.modelPath)
     if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
-    const prompt = vocabularyPrompt(await projectVocabulary(paths))
+    const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
     const result = await transcribe({
       paths,
       audio: file,

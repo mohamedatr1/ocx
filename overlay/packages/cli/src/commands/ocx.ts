@@ -113,6 +113,7 @@ const Voice = Spec.make("voice", {
         device: Flag.String("device").pipe(Flag.withDescription("Platform-specific audio device id/name"), Flag.optional),
         language: Flag.String("language").pipe(Flag.withDescription("Whisper language code/name, or auto"), Flag.withDefault("auto")),
         model: Flag.String("model").pipe(Flag.optional),
+        keepAudio: Flag.Boolean("keep-audio").pipe(Flag.withDescription("Retain the diagnostic recording"), Flag.withDefault(false)),
         json,
       },
     }),

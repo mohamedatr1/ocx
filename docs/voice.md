@@ -29,6 +29,7 @@ ocx voice setup --model base
 ocx voice setup --model arabic-dialectal --yes
 ocx voice vad
 ocx voice diagnose --seconds 5 --language en
+ocx voice diagnose --seconds 20 --language en --keep-audio
 ocx voice models
 ocx voice transcribe --file sample.wav --language en
 ocx voice dictate --seconds 10 --language en
@@ -71,7 +72,7 @@ ocx index build
 ocx voice transcribe --file sample.wav --language en
 ```
 
-The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing.
+The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing. Without an index, a bounded repository scan supplies file paths and symbol names. Add custom names with `voice.vocabulary` in the config; they are appended to the local prompt.
 
 ## Developer normalisation
 

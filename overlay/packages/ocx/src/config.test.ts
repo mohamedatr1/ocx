@@ -20,6 +20,7 @@ describe("OCX config", () => {
     expect(loaded.config.voice.vad).toBe(true)
     expect(loaded.config.voice.vadMinSeconds).toBe(30)
     expect(loaded.config.voice.developerVocabulary).toBe(true)
+    expect(loaded.config.voice.vocabulary).toEqual([])
   })
 
   test("validates partial config and preserves defaults", () => {
@@ -34,6 +35,7 @@ describe("OCX config", () => {
     expect(() => validateConfig({ voice: { language: "not-a-language" } }, "test")).toThrow(/voice\.language/)
     expect(() => validateConfig({ voice: { profile: "turbo" } }, "test")).toThrow(/voice\.profile/)
     expect(() => validateConfig({ voice: { vad: "yes" } }, "test")).toThrow(/voice\.vad/)
+    expect(() => validateConfig({ voice: { vocabulary: "TypeScript" } }, "test")).toThrow(/voice\.vocabulary/)
     expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
     expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
   })

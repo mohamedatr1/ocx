@@ -90,6 +90,16 @@ Current evidence:
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
 - Arabic: `base`/`small` are not production-grade. Use `--model arabic-dialectal` for MSA/dialectal speech; it is larger and slower, and still needs human-verified dialect data before a production claim.
 
+## Custom terminology
+
+Add names that Whisper should preserve but that are not in the project source:
+
+```sh
+ocx config set voice.vocabulary '["OpenCode","TypeScript","PostgreSQL","git checkout"]'
+```
+
+These terms are appended to the local vocabulary prompt. They are never sent anywhere except the local engine. The prompt works with an index or with the bounded repository fallback.
+
 ## Project vocabulary
 
 If the project has an OCX index, dictation uses a bounded local prompt built from project paths and symbols:
@@ -132,7 +142,7 @@ Diagnose the microphone and input level:
 ocx voice diagnose --seconds 5 --language en
 ```
 
-It reports peak, RMS, clipping, silence and a transcript. Use it if recognition is unexpectedly poor.
+It reports peak, RMS, clipping, silence and a transcript. Add `--keep-audio` to retain the WAV for inspection. Use it if recognition is unexpectedly poor.
 
 The report includes WER, CER, identifier accuracy, latency and observed RSS. It is not a peak-memory or natural-speech accuracy claim.
 

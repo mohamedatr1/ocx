@@ -16,6 +16,7 @@ export type VoiceConfig = {
   vadMinSeconds: number
   vadModelPath?: string
   developerVocabulary: boolean
+  vocabulary: string[]
   keepAudio: boolean
   maxSeconds: number
   tts: {
@@ -63,6 +64,7 @@ export function defaultConfig(): OcxConfig {
       vad: true,
       vadMinSeconds: 30,
       developerVocabulary: true,
+      vocabulary: [],
       keepAudio: false,
       maxSeconds: 120,
       tts: {},
@@ -215,6 +217,7 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
         "voice.developerVocabulary",
         defaults.voice.developerVocabulary,
       ),
+      vocabulary: stringArray(voice.vocabulary, file, "voice.vocabulary"),
       keepAudio: boolean(voice.keepAudio, file, "voice.keepAudio", defaults.voice.keepAudio),
       maxSeconds: count(voice.maxSeconds, file, "voice.maxSeconds", defaults.voice.maxSeconds, 1),
       tts: {

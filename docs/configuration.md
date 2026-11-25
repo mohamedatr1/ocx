@@ -35,6 +35,7 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
     "vad": true,
     "vadMinSeconds": 30,
     "developerVocabulary": true,
+    "vocabulary": ["OpenCode", "TypeScript", "PostgreSQL", "git checkout"],
     "keepAudio": false,
     "maxSeconds": 120,
     "enginePath": "C:\\Tools\\whisper.cpp\\whisper-cli.exe",

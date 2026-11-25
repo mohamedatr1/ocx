@@ -172,6 +172,7 @@ export const configHandler = ocxHandler(Ocx.voice.commands.config, async (input)
       : "disabled",
   )
   field("Developer vocabulary", String(config.voice.developerVocabulary))
+  field("Custom terms", config.voice.vocabulary.length ? config.voice.vocabulary.join(", ") : "none")
   field("Max recording", `${config.voice.maxSeconds}s`)
   field("Keep audio", String(config.voice.keepAudio))
   field("Hardware", `${hardware.cpus} CPU, ${hardware.totalMemoryGiB} GiB RAM, ${hardware.platform}-${hardware.arch}`)
@@ -255,7 +256,7 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
   const audio = audioTempFile(paths.tmp)
   const recording = await record({ output: audio, seconds: input.seconds, device: optional(input.device) })
   const keepAudio = input.keepAudio || config.voice.keepAudio
-  const prompt = vocabularyPrompt(await projectVocabulary(paths))
+  const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
   try {
     const transcription = await transcribe({
       paths,
@@ -303,7 +304,7 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
   if (!model) throw new OcxError("voice-model", "no local speech model installed", 3)
   const file = path.resolve(fileInput)
   if (!fs.existsSync(file)) throw new OcxError("voice-file", `audio file not found: ${file}`, 2)
-  const prompt = vocabularyPrompt(await projectVocabulary(paths))
+  const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
   const transcription = await transcribe({
     paths,
     audio: file,
@@ -341,7 +342,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       seconds: Math.max(1, Math.min(30, input.seconds)),
       device: optional(input.device),
     })
-    const prompt = vocabularyPrompt(await projectVocabulary(paths))
+    const prompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
     const transcription = await transcribe({
       paths,
       audio,
@@ -365,7 +366,8 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       if (!stats.silent && stats.peak < 0.05) warnings.push("The input level is very low. Raise the microphone gain or select another device.")
       if (!stats.silent && stats.rms < 0.01) warnings.push("The speech level is low relative to the noise floor. Move closer to the microphone.")
     }
-    const result = { recording, transcription, warnings }
+    const keptAudio = input.keepAudio ? retain(paths, audio) : null
+    const result = { recording, transcription, warnings, keptAudio }
     if (input.json) return printJson(result)
     heading("Voice diagnosis")
     field("Microphone", optional(input.device) ?? "system default")
@@ -375,6 +377,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
     field("RMS", stats ? `${(stats.rms * 100).toFixed(1)}%` : "unknown")
     field("Clipping", stats ? `${(stats.clipping * 100).toFixed(2)}%` : "unknown")
     field("Silent", stats ? String(stats.silent) : "unknown")
+    if (keptAudio) field("Audio retained", keptAudio)
     line("")
     line(transcription.text || "(no speech detected)")
     for (const warning of warnings) line(color.yellow(warning))
@@ -397,7 +400,7 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
   const model = resolveModel(paths, config.voice.modelPath, optional(input.model))
   if (!model) throw new OcxError("voice-model", "no local speech model installed", 3)
   const vad = config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined
-  const projectPrompt = vocabularyPrompt(await projectVocabulary(paths))
+  const projectPrompt = vocabularyPrompt([...(await projectVocabulary(paths)), ...config.voice.vocabulary])
   const rssBefore = process.memoryUsage().rss
   const results: BenchmarkSampleResult[] = []
   for (const sample of selected) {
