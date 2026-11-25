@@ -300,7 +300,8 @@ function createVoice(context: Plugin.Context) {
             paddingRight={1}
             backgroundColor={theme.background.action.destructive.base}
             onMouseUp={(event) => {
-              if (event.button === 0) void stop()
+              event.stopPropagation()
+              void stop()
             }}
           >
             <text fg={theme.text.action.destructive.base}>■ Stop</text>
