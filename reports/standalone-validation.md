@@ -4,7 +4,7 @@ This repository separates OCX from upstream OpenCode:
 
 - Upstream is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) in `upstream.lock`.
 - The repository has no remote; a downloader must add their own origin.
-- The host binary was built from source commit `45abf10`; later commits are documentation only.
+- The host binary was built from source commit `bb5fbd5`; later commits are documentation only.
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - No remote is configured in this repository. `upstream/` is an ignored generated checkout.
@@ -20,16 +20,16 @@ bun run package        # manifests, checksums, SBOM, signature when configured
 
 ## Artifacts
 
-Built from this repository's `45abf10` overlay tree with build commit `45abf10` and Bun 1.4.4.
+Built from this repository's `bb5fbd5` overlay tree with build commit `bb5fbd5` and Bun 1.4.4.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | --- | --- |
-| win32-x64 | 252,187,648 | `101bd3d10cf4eb824ba3fdc2624bfb9b9ac9fac067ff1e29026fee6b214abb6d` |
-| win32-arm64 | 229,391,872 | `9b87f2016195d95024cfc4431f718468eb5085fc698a377695d31318ae2a9bd5` |
-| darwin-arm64 | 215,030,882 | `1560f177d58b0f9027200eb57ec184edb32fcc59d8979f6609d5e259436a3149` |
-| darwin-x64 | 215,494,112 | `5267f00279daaad665bd2e9e6bdf5ff3561f477b7bf325cc55db34d68aa87dcf` |
-| linux-x64 | 248,973,488 | `2e4178410ad47b60e4cfff0743c1673d1d31d5711ca59355aba50a1b9600ce10` |
-| linux-arm64 | 243,321,848 | `0bf1fff5dac2814d7605a1e4a6d8e5d261148d016875f9577629b67c0b1b34dc` |
+| win32-x64 | 252,198,400 | `e7457c4d2530ff03de310daf5fdb6a2e5174d14ff3980a71907ff714d04c41ba` |
+| win32-arm64 | 229,404,160 | `8ce6cc06d953aab61d16e989356d17cd302705328af2bdf548009f785d71d7bc` |
+| darwin-arm64 | 215,047,394 | `034e06ce842e9c325b96f8de85fddef272ecc4983d7f5c971024a8abc143c4f7` |
+| darwin-x64 | 215,494,112 | `9b75f56d4c41f547c3efc9c862f00a82f1ea76a5fd8f2b09a603d2da6e3e65ad` |
+| linux-x64 | 248,985,776 | `d3735153a4db9f18bf202b4fd19b30029205d928a165ea7c4a738e3af004dd0e` |
+| linux-arm64 | 243,321,848 | `43da31a47f0cb20d7dd0cf02a7f92395ac7d1402635b7661f338d82ada0945a2` |
 
 `artifacts/` contains the six target directories plus `SHA256SUMS`, `release-manifest.json` and `sbom.cdx.json`. The unsigned package verification passed; no official signing key is configured.
 
@@ -37,7 +37,7 @@ A rebuild of the same host source and commit produced a different binary hash, s
 
 ## Host checks
 
-- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `45abf10`.
+- `ocx-windows-x64/bin/ocx.exe version --json`: OCX `0.1.0`, upstream `2.4.1`, build `bb5fbd5`.
 - TUI PTY smoke against the standalone artifact:
   - `/voice` appears in slash completion and opens the full menu with Start recording, Choose microphone and Choose language;
   - language selection opens a scrollable list including German (de) and an "Other language code" option; microphone selection lists the detected devices;

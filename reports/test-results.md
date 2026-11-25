@@ -25,7 +25,7 @@
 
 ## Built-binary smoke tests
 
-- `ocx --version` → `ocx v0.1.0 (OpenCode 2.4.1)`; `ocx version --json` → OCX `0.1.0`, upstream `2.4.1`, build `45abf10`.
+- `ocx --version` → `ocx v0.1.0 (OpenCode 2.4.1)`; `ocx version --json` → OCX `0.1.0`, upstream `2.4.1`, build `bb5fbd5`.
 - `ocx --help` lists native + OCX commands; `ocx native update --help` shows the native upgrade surface.
 - `ocx index build/status/search/symbol/impact` on a 3-file fixture.
 - `ocx memory enable/remember/list/search/export/import/stats`.
