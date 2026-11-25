@@ -2,7 +2,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release, and it does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 0.1.0 engineering release.** The Windows x64 host artifact is built, installed and exercised. The other five targets are built but not executed on their native operating systems. There is no official signing key or public update channel. See `reports/standalone-validation.md` before treating this as production software.
+> **Status: 0.1.0 engineering release.** The Windows x64 host artifact is built, installed and exercised. The other five targets are built but not executed on their native operating systems. The 0.1.0 artifacts are signed with a project-local key; no public update channel or externally audited identity is configured. See `reports/session-final-report.md` and `reports/standalone-validation.md` before treating this as production software.
 
 This repository is the **OCX-owned overlay**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and kept in `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
