@@ -20,7 +20,7 @@
 - Model/eval: live 603-model list, free-model benchmark (1/1, 4,618 ms; tokens parsed), real `typescript-add` evaluation passed once (114 s); a repeat hit the 180 s free-model timeout.
 - OS-level sandbox: no supported backend; WSL is not usable as a Windows sandbox. `security sandbox --verify` reports `misconfigured`/`wsl`, not `verified`.
 - Secret scan: 13,180 tracked files scanned with no allowlist (24 findings, all synthetic upstream test fixtures); 4,579 explicitly allowlisted files skipped and 0 findings with the reviewed local allowlist. Audit scans the full 8,608 non-allowlisted set with no truncation.
-- TUI: built `ocx.exe` PTY smoke runs verified `/voice` start/stop with a real microphone, a live REC waveform and timer, language and microphone lists, `/voice status`, `/model` searchable model list, `/ocx` help and all command-family slash shortcuts. Silent captures produced "No speech detected"; spoken transcription through the TUI is not claimed.
+- TUI: built `ocx.exe` PTY smoke runs verified `/voice` start/stop with a real microphone, a live REC waveform, timer and clickable Stop button, language and microphone lists, `/voice status`, `/model` searchable model list, `/ocx` help and all command-family slash shortcuts. Silent captures produced "No speech detected"; spoken transcription through the TUI is not claimed.
 - Tests: 77 OCX tests, 6 CLI tests (contract + TUI command registration), and 5 targeted TUI plugin/keymap tests pass.
 
 ## Cross-target validation

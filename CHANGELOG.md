@@ -16,7 +16,7 @@ Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
 - Model recommendations from live model metadata and recorded benchmarks; dry-run by default with no automatic switching.
 - Evaluation lab with deterministic built-in tasks, isolated temporary workspaces and recorded metrics.
 - Local voice pipeline: WAV parsing/resampling, platform capture adapters, verified whisper.cpp model manifest/download, local transcription, code-aware suggestions, optional Piper output, audio cleanup.
-- TUI voice recording with explicit start/stop, microphone selection, arbitrary Whisper language code selection, persisted choices, an editable transcript and a live microphone waveform with elapsed time.
+- TUI voice recording with explicit start/stop, microphone selection, arbitrary Whisper language code selection, persisted choices, an editable transcript, a live microphone waveform with elapsed time and a clickable stop button.
 - Packaging: `build:ocx`, six cross-built target artifacts, SHA-256 sums, release and signed update manifests, CycloneDX SBOM, installers and uninstallers.
 - Security hardening from independent review: validated upstream repository URLs and `--options` termination, trusted user-only secret allowlists, channel/host/redirect enforcement and streamed size caps in the updater, WMI-safe encoded activation scripts, private temp/database/audio permissions, temporary-directory ownership checks, and pre-extraction archive link rejection.
 - Security overrides for `fast-uri`, `hono` and `@hono/node-server`; documented accepted zod/minimatch advisories.

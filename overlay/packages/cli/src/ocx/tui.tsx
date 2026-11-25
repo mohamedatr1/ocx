@@ -294,6 +294,17 @@ function createVoice(context: Plugin.Context) {
           <text fg={theme.text.muted}>
             {meterLabel().length > 12 ? `${meterLabel().slice(0, 11)}…` : meterLabel()}
           </text>
+          <box
+            flexShrink={0}
+            paddingLeft={1}
+            paddingRight={1}
+            backgroundColor={theme.background.action.destructive.base}
+            onMouseUp={(event) => {
+              if (event.button === 0) void stop()
+            }}
+          >
+            <text fg={theme.text.action.destructive.base}>■ Stop</text>
+          </box>
         </box>
       </Show>
     )
