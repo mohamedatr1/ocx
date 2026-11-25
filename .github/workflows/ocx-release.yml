@@ -34,7 +34,10 @@ jobs:
             target: win32-x64
           - os: windows-11-arm
             target: win32-arm64
-          - os: macos-14
+          # Build both macOS targets on the standard Intel runner. The arm64
+          # binary is cross-compiled; native arm64 runners require a public
+          # repository or a paid larger-runner configuration.
+          - os: macos-15-intel
             target: darwin-arm64
           - os: macos-15-intel
             target: darwin-x64
