@@ -46,6 +46,8 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
     "vocabulary": ["OpenCode", "TypeScript", "PostgreSQL", "git checkout"],
     "keepAudio": false,
     "maxSeconds": 120,
+    "polish": "off",
+    "polishModel": { "providerID": "opencode-go", "id": "deepseek-v4.1-flash" },
     "enginePath": "C:\\Tools\\whisper.cpp\\whisper-cli.exe",
     "modelPath": "C:\\Users\\me\\.local\\share\\ocx\\models\\ggml-base.bin",
     "tts": {
@@ -77,6 +79,8 @@ Unknown keys are ignored for forward compatibility. Known keys are type-checked;
 `voice.autoGain` defaults to `true`. The local Silero VAD model first checks that the recording contains speech, then OCX raises only the speech region toward a safe peak (up to +32 dB) and masks everything outside it. This is what makes a quiet laptop or headset microphone usable, and it keeps pauses and room noise out of the decoder. A recording with no detected speech returns an empty transcript instead of amplified noise. A post-transcription guard rejects implausible words-per-second or repeated decoding loops.
 
 `voice.normalize` is the legacy fixed boost (capped at +6 dB); it only applies when automatic gain is disabled. Set `voice.autoGain: false` to keep the raw input level.
+
+`voice.polish` is `"off"` by default. In the TUI, set it to `"ai"` (or run `/voice polish on`) to send only the transcript to the selected model for a conservative spelling, grammar and punctuation cleanup. Audio stays local. `voice.polishModel` optionally pins the cleanup model as `{ "providerID", "id", "variant"? }`; otherwise the active TUI model is used. The review dialog still opens with the corrected text, and the locally cleaned transcript is used if the model refuses, translates, times out, or loses a required technical token.
 
 ## Commands
 

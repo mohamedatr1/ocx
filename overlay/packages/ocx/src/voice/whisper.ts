@@ -6,6 +6,8 @@ import { OcxError } from "../util/errors.js"
 import { chmodPrivate, ensurePrivateTempDir } from "../util/fs.js"
 import { run, which } from "../util/process.js"
 import { installedModels, modelPath, VOICE_MODELS } from "./models.js"
+import { polishTranscript } from "./arabic.js"
+import { isKnownHallucination } from "./hallucination.js"
 import { normalizeDeveloperTerms } from "./developer.js"
 import { normalizeMixedLanguage } from "./mixed.js"
 import { detectSpeech, resolveVadTool } from "./vad.js"
@@ -108,15 +110,19 @@ export async function transcribe(options: {
   mixedLanguage?: boolean
   decode?: "fast" | "balanced" | "accurate"
   transliterations?: Record<string, string>
+  suppressNonSpeech?: boolean
+  onStage?: (stage: "preparing" | "detecting-speech" | "transcribing" | "cleaning") => void
 }) {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
   const wav = `${base}.wav`
   const outputBase = `${base}.out`
   try {
+    options.onStage?.("preparing")
     const converted = await toWhisperWav(options.audio, wav, false)
   chmodPrivate(wav)
   const vadTool = options.vadModel ? resolveVadTool(options.paths, options.engine.path, options.vadTool) : undefined
+  if (vadTool && options.vadModel) options.onStage?.("detecting-speech")
   const speech =
     vadTool && options.vadModel ? await detectSpeech({ tool: vadTool, model: options.vadModel, audio: wav }) : undefined
   if (speech && !speech.speech) {
@@ -162,6 +168,7 @@ export async function transcribe(options: {
     outputBase,
     "-np",
   ]
+  if (options.suppressNonSpeech !== false) args.push("-sns")
   if (options.threads && options.threads > 0) args.push("-t", String(options.threads))
   if (options.prompt) args.push("--prompt", options.prompt)
   if (options.decode === "fast") args.push("-bo", "1", "-bs", "1", "-nf")
@@ -169,6 +176,7 @@ export async function transcribe(options: {
   if (options.vad && converted.durationMs >= (options.vadMinMs ?? 0)) {
     args.push("--vad", "-vm", options.vad, "-vspd", "200", "-vsd", "300", "-vp", "200", "-vo", "0.2")
   }
+  options.onStage?.("transcribing")
   const result = await run(options.engine.path, args, {
       timeoutMs: options.timeoutMs ?? 15 * 60_000,
       maxOutputBytes: 4 * 1024 * 1024,
@@ -179,19 +187,25 @@ export async function transcribe(options: {
     }
     const jsonFile = `${outputBase}.json`
     chmodPrivate(jsonFile)
+    options.onStage?.("cleaning")
     const parsed = readWhisperJson(jsonFile)
     const detectedLanguage = parsed?.result?.language
-    const segments =
+    const effectiveLanguage = detectedLanguage && detectedLanguage !== "auto" ? detectedLanguage : options.language
+    const allSegments =
       parsed?.transcription?.map((segment) => ({
         fromMs: segment.offsets?.from ?? 0,
         toMs: segment.offsets?.to ?? 0,
         text: segment.text?.trim() ?? "",
       })) ?? []
-    const raw = (segments.map((segment) => segment.text).filter(Boolean).join(" ") || (parsed ? "" : cleanStdout(result.stdout))).trim()
-    const cleaned = cleanTranscript(raw)
+    const segments = allSegments.filter((segment) => !isKnownHallucination(segment.text))
+    const raw = (
+      allSegments.map((segment) => segment.text).filter(Boolean).join(" ") ||
+      (parsed ? "" : cleanStdout(result.stdout))
+    ).trim()
+    const cleaned = cleanTranscript(segments.map((segment) => segment.text).filter(Boolean).join(" "))
     const normalized = options.developerVocabulary === false ? cleaned : normalizeDeveloperTerms(cleaned)
-    const text =
-      options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized, options.transliterations)
+    const mixed = options.mixedLanguage === false ? normalized : normalizeMixedLanguage(normalized, options.transliterations)
+    const text = polishTranscript(mixed, effectiveLanguage)
     const speechMs = speech?.speech
       ? Math.min(
           converted.durationMs,
@@ -202,13 +216,18 @@ export async function transcribe(options: {
           ) + speech.segments.length * 240,
         )
       : converted.durationMs
-    const warning = transcriptWarning(text, speechMs)
+    const boilerplate =
+      (allSegments.length > 0 && segments.length === 0 && allSegments.some((segment) => isKnownHallucination(segment.text))) ||
+      (!parsed && isKnownHallucination(text))
+    const warning = boilerplate
+      ? "Transcript discarded: known speech-to-text boilerplate was detected, which usually means the microphone captured noise instead of speech."
+      : transcriptWarning(text, speechMs)
     return {
       text: warning ? "" : text,
       raw,
       engine: options.engine.path,
       model: options.model.id,
-      language: detectedLanguage && detectedLanguage !== "auto" ? detectedLanguage : options.language,
+      language: effectiveLanguage,
       durationMs: result.durationMs,
       audioMs: converted.durationMs,
       stats: finalStats,
@@ -225,6 +244,9 @@ export function transcriptionTimeout(recordingSeconds: number) {
 }
 
 export function transcriptWarning(text: string, speechMs: number) {
+  if (isKnownHallucination(text)) {
+    return "Transcript discarded: known speech-to-text boilerplate was detected, which usually means the microphone captured noise instead of speech."
+  }
   const words = countWords(text)
   if (words < 12) return undefined
   if (repeatedPhrase(text)) {

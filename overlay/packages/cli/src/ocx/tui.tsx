@@ -1,16 +1,17 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { loadConfig, updateConfig } from "@opencode/ocx/config"
+import { loadConfig, updateConfig, type OcxConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
 import { readAudioLevel } from "@opencode/ocx/voice/level"
 import { installedModels } from "@opencode/ocx/voice/models"
 import { resolveVadModel } from "@opencode/ocx/voice/vad"
+import { buildPolishPrompt, technicalTokens, validatePolish } from "@opencode/ocx/voice/polish"
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe, transcriptionTimeout } from "@opencode/ocx/voice/whisper"
-import { createSignal, Show } from "solid-js"
+import { createMemo, createSignal, onCleanup, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
 import { completionPlugin } from "./complete/plugin"
@@ -39,14 +40,20 @@ type VoiceResult = {
   text: string
   raw?: string
   warning?: string
+  language?: string
+  model?: string
   suggestions?: { from: string; to: string; confidence: string; distance: number }[]
   keptAudio?: string | null
 }
 
+type ProcessingState = { stage: string; detail: string; started: number }
+type PolishOutcome = { text: string; model?: string; warning?: string }
 type FinishOutcome = "inserted" | "keep" | "discard"
 
 const DEFAULT_TIMEOUT = 30 * 60_000
+const POLISH_TIMEOUT = 30_000
 const ANSI = /\x1b\[[0-?]*[ -/]*[@-~]/g
+const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
 function cliInvocation(): Invocation {
   if (!/(?:^|[\\/])bun(?:\.exe)?$/i.test(process.execPath)) return { command: process.execPath, prefix: [] }
@@ -259,10 +266,13 @@ function createVoice(context: Plugin.Context) {
   const [wave, setWave] = createSignal<number[]>(Array(WAVE_BARS).fill(0))
   const [elapsed, setElapsed] = createSignal(0)
   const [meterLabel, setMeterLabel] = createSignal("")
+  const [processing, setProcessing] = createSignal<ProcessingState>()
+  const [polish, setPolish] = createSignal<"off" | "ai">("off")
   let meter: ReturnType<typeof setInterval> | undefined
   let autoStop: ReturnType<typeof setTimeout> | undefined
   let meterStarted = 0
   let meterPeak = 0
+  let processingVisible = false
 
   function clearAutoStop() {
     if (autoStop) clearTimeout(autoStop)
@@ -292,41 +302,98 @@ function createVoice(context: Plugin.Context) {
     setMeterLabel("")
   }
 
+  function updateProcessing(stage: string, detail: string) {
+    setProcessing((current) => (current ? { ...current, stage, detail } : { stage, detail, started: Date.now() }))
+  }
+
+  function showProcessing(stage: string, detail: string) {
+    updateProcessing(stage, detail)
+    if (processingVisible) return
+    processingVisible = true
+    context.ui.dialog.set({ size: "medium", centered: true })
+    context.ui.dialog.show(
+      () => <ProcessingView />,
+      () => {
+        processingVisible = false
+      },
+    )
+  }
+
+  function hideProcessing() {
+    setProcessing(undefined)
+    if (!processingVisible) return
+    processingVisible = false
+    context.ui.dialog.clear()
+  }
+
+  function ProcessingView() {
+    const [tick, setTick] = createSignal(0)
+    const timer = setInterval(() => setTick((value) => value + 1), 120)
+    onCleanup(() => clearInterval(timer))
+    const elapsed = createMemo(() => {
+      tick()
+      const current = processing()
+      return current ? Math.max(0, (Date.now() - current.started) / 1_000) : 0
+    })
+    return (
+      <box flexDirection="column" gap={1} padding={1}>
+        <box flexDirection="row" gap={1}>
+          <text fg={context.theme.text.feedback.info.base}>{SPINNER[tick() % SPINNER.length]}</text>
+          <text fg={context.theme.text.base}>{processing()?.stage ?? "Working"}</text>
+        </box>
+        <Show when={processing()?.detail}>
+          <text fg={context.theme.text.muted}>{processing()?.detail}</text>
+        </Show>
+        <text fg={context.theme.text.muted}>{elapsed().toFixed(1)}s elapsed</text>
+        <text fg={context.theme.text.muted}>Transcription continues if this panel is closed.</text>
+      </box>
+    )
+  }
+
   function Meter() {
     const theme = context.theme
     return (
-      <Show when={recording()}>
-        <box flexDirection="row" gap={1} flexShrink={0}>
-          <text fg={theme.text.feedback.error.base}>●</text>
-          <text fg={theme.text.base}>REC</text>
-          <box flexDirection="row">
-            {wave().map((level) => (
-              <text fg={level > 0.02 ? theme.text.base : theme.text.muted}>{waveGlyph(level)}</text>
-            ))}
+      <>
+        <Show when={recording()}>
+          <box flexDirection="row" gap={1} flexShrink={0}>
+            <text fg={theme.text.feedback.error.base}>●</text>
+            <text fg={theme.text.base}>REC</text>
+            <box flexDirection="row">
+              {wave().map((level) => (
+                <text fg={level > 0.02 ? theme.text.base : theme.text.muted}>{waveGlyph(level)}</text>
+              ))}
+            </box>
+            <text fg={theme.text.muted}>{clock(elapsed())}</text>
+            <text fg={theme.text.muted}>
+              {meterLabel().length > 12 ? `${meterLabel().slice(0, 11)}…` : meterLabel()}
+            </text>
+            <box
+              flexShrink={0}
+              paddingLeft={1}
+              paddingRight={1}
+              backgroundColor={theme.background.action.destructive.base}
+              onMouseUp={(event) => {
+                event.stopPropagation()
+                void stop()
+              }}
+            >
+              <text fg={theme.text.action.destructive.base}>■ Stop</text>
+            </box>
           </box>
-          <text fg={theme.text.muted}>{clock(elapsed())}</text>
-          <text fg={theme.text.muted}>
-            {meterLabel().length > 12 ? `${meterLabel().slice(0, 11)}…` : meterLabel()}
-          </text>
-          <box
-            flexShrink={0}
-            paddingLeft={1}
-            paddingRight={1}
-            backgroundColor={theme.background.action.destructive.base}
-            onMouseUp={(event) => {
-              event.stopPropagation()
-              void stop()
-            }}
-          >
-            <text fg={theme.text.action.destructive.base}>■ Stop</text>
+        </Show>
+        <Show when={processing()}>
+          <box flexDirection="row" gap={1} flexShrink={0}>
+            <text fg={theme.text.feedback.info.base}>{SPINNER[0]}</text>
+            <text fg={theme.text.base}>{processing()?.stage}</text>
           </box>
-        </box>
-      </Show>
+        </Show>
+      </>
     )
   }
 
   void loadConfig(paths)
     .then(({ config }) => {
+      setPolish(config.voice.polish)
       if (preferences.language || config.voice.language === "auto") return
       return updatePreferences((draft) => {
         draft.language = config.voice.language
@@ -418,6 +485,97 @@ function createVoice(context: Plugin.Context) {
     context.ui.toast.show({ message: `Speech model set to ${path.basename(selected)}.`, variant: "success" })
   }
 
+  function selectedPolishModel(config: OcxConfig) {
+    if (config.voice.polishModel) return config.voice.polishModel
+    const active = context.ui.model.current()
+    if (!active) return undefined
+    return {
+      providerID: active.providerID,
+      id: active.modelID,
+      ...(active.variant ? { variant: active.variant } : {}),
+    }
+  }
+
+  function polishModelLabel(config: OcxConfig) {
+    const selected = selectedPolishModel(config)
+    return selected ? `${selected.providerID}/${selected.id}` : "no active model"
+  }
+
+  async function polishWithAi(transcript: string, language: string, config: OcxConfig): Promise<PolishOutcome> {
+    if (config.voice.polish !== "ai") return { text: transcript }
+    const selected = selectedPolishModel(config)
+    if (!selected) {
+      return { text: transcript, warning: "AI polish is on, but no model is selected. Open /model or set voice.polishModel." }
+    }
+    const required = technicalTokens(transcript, config.voice.vocabulary)
+    updateProcessing("Polishing transcript", `${selected.providerID}/${selected.id} · transcript sent to the model provider`)
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), POLISH_TIMEOUT)
+    try {
+      const generated = await context.client.experimental.generate.text(
+        { prompt: buildPolishPrompt(transcript, language, required), model: selected },
+        { signal: controller.signal },
+      )
+      return {
+        text: validatePolish(transcript, generated.text, required),
+        model: `${selected.providerID}/${selected.id}`,
+      }
+    } catch (cause) {
+      const reason = cause instanceof Error ? cause.message : String(cause)
+      return {
+        text: transcript,
+        warning: `AI polish unavailable (${reason.slice(0, 240)}); using the locally cleaned transcript.`,
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  async function configurePolish(action?: string) {
+    const config = (await loadConfig(paths)).config
+    const next = action === "on" ? "ai" : action === "off" ? "off" : config.voice.polish === "ai" ? "off" : "ai"
+    if (action === "status" || next === config.voice.polish) {
+      await show(
+        context,
+        "AI transcript polish",
+        [
+          `State: ${config.voice.polish === "ai" ? "on" : "off"}`,
+          `Model: ${polishModelLabel(config)}`,
+          "When on, only the transcript is sent to the configured model provider for cleanup; audio remains local.",
+          "Disable with /voice polish off.",
+        ].join("\n"),
+      )
+      return
+    }
+    if (next === "ai") {
+      const selected = selectedPolishModel(config)
+      if (!selected) {
+        context.ui.toast.show({
+          message: "AI polish needs a model. Choose one with /model or set voice.polishModel.",
+          variant: "warning",
+          duration: 7000,
+        })
+        return
+      }
+      const model = `${selected.providerID}/${selected.id}`
+      const confirmed = await context.ui.dialog.confirm({
+        title: "Enable AI transcript polish",
+        message: `Send voice transcripts to ${model} for spelling, grammar and punctuation cleanup? Audio stays on this machine. The original transcript remains available for review.`,
+      })
+      if (!confirmed) return
+    }
+    await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, polish: next } }))
+    setPolish(next)
+    context.ui.toast.show({
+      message:
+        next === "ai"
+          ? `AI polish enabled with ${polishModelLabel((await loadConfig(paths)).config)}. Review still happens before insertion.`
+          : "AI polish disabled; transcripts stay local.",
+      variant: "success",
+      duration: next === "ai" ? 7000 : 3000,
+    })
+  }
+
   async function start() {
     if (active) {
       context.ui.toast.show({ message: "Already recording. Run /voice stop to transcribe.", variant: "warning" })
@@ -450,56 +608,83 @@ function createVoice(context: Plugin.Context) {
     })
   }
 
+  function stageLabel(stage: "preparing" | "detecting-speech" | "transcribing" | "cleaning") {
+    if (stage === "preparing") return "Preparing audio"
+    if (stage === "detecting-speech") return "Checking speech"
+    if (stage === "transcribing") return "Transcribing locally"
+    return "Cleaning transcript"
+  }
+
   async function finish(file: string, language: string, editor: PromptEditor | null): Promise<FinishOutcome> {
-    const config = (await loadConfig(paths)).config
-    const engine = resolveEngine(paths, config.voice.enginePath)
-    if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
-    const model = resolveModel(paths, config.voice.modelPath)
-    if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
-    const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
-    const result = await transcribe({
-      paths,
-      audio: file,
-      engine,
-      model,
-      language,
-      timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
-      threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
-      vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
-      vadModel: resolveVadModel(paths, config.voice.vadModelPath),
-      vadMinMs: config.voice.vadMinSeconds * 1000,
-      prompt,
-      normalize: config.voice.normalize,
-      autoGain: config.voice.autoGain,
-      mixedLanguage: config.voice.mixedLanguage,
-      transliterations: config.voice.transliterations,
-      decode: config.voice.decode,
-      developerVocabulary: config.voice.developerVocabulary,
-    })
-    if (result.warning) {
-      context.ui.toast.show({ message: `${result.warning} The recording was kept; run /voice retry or /voice discard.`, variant: "warning", duration: 9000 })
-      return "keep"
+    showProcessing("Transcribing locally", "Preparing the local speech engine…")
+    try {
+      const config = (await loadConfig(paths)).config
+      const engine = resolveEngine(paths, config.voice.enginePath)
+      if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
+      const model = resolveModel(paths, config.voice.modelPath)
+      if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
+      const prompt = promptForLanguage(language, await projectVocabulary(paths), config.voice.vocabulary)
+      const detail = `${model.id} · ${language}${config.voice.polish === "ai" ? " · AI polish on" : ""}`
+      updateProcessing("Transcribing locally", detail)
+      const result = await transcribe({
+        paths,
+        audio: file,
+        engine,
+        model,
+        language,
+        timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
+        threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
+        vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
+        vadModel: resolveVadModel(paths, config.voice.vadModelPath),
+        vadMinMs: config.voice.vadMinSeconds * 1000,
+        prompt,
+        normalize: config.voice.normalize,
+        autoGain: config.voice.autoGain,
+        mixedLanguage: config.voice.mixedLanguage,
+        transliterations: config.voice.transliterations,
+        decode: config.voice.decode,
+        developerVocabulary: config.voice.developerVocabulary,
+        onStage: (stage) => updateProcessing(stageLabel(stage), detail),
+      })
+      if (result.warning) {
+        hideProcessing()
+        context.ui.toast.show({ message: `${result.warning} The recording was kept; run /voice retry or /voice discard.`, variant: "warning", duration: 9000 })
+        return "keep"
+      }
+      const transcript = result.text.trim()
+      if (!transcript) {
+        hideProcessing()
+        context.ui.toast.show({ message: "No speech was detected. The recording was kept; run /voice retry or /voice discard.", variant: "warning" })
+        return "keep"
+      }
+      const polished = await polishWithAi(transcript, result.language, config)
+      hideProcessing()
+      if (polished.warning) context.ui.toast.show({ message: polished.warning, variant: "warning", duration: 9000 })
+      const boost = (result.stats?.gain ?? 1) >= 4 ? ` Quiet input boosted ${Math.round(20 * Math.log10(result.stats?.gain ?? 1))} dB; raise the microphone level if results are poor.` : ""
+      const detected = language === "auto" && result.language !== "auto" ? ` (auto-detected ${result.language})` : ""
+      const polishNote = polished.model ? ` AI-polished with ${polished.model}; review the result before inserting.` : ""
+      const arabicNote =
+        result.language.startsWith("ar") && result.model === "base"
+          ? config.voice.polish === "ai"
+            ? " Arabic base model with AI polish."
+            : " Arabic base model is weak; enable /voice polish or choose small."
+          : ""
+      const edited = await context.ui.dialog.prompt({
+        title: "Voice transcript",
+        description: `Language: ${result.language}${detected}.${boost}${polishNote}${arabicNote} Review and edit, then press Enter to insert into the prompt.`,
+        value: polished.text,
+      })
+      if (edited === undefined || !edited.trim()) return "discard"
+      if (!insertTranscript(editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
+        await show(context, "Voice transcript", edited.trim())
+        context.ui.toast.show({ message: "No composer was focused; the recording was kept. Copy the transcript from the dialog or retry.", variant: "warning" })
+        return "keep"
+      }
+      context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
+      return "inserted"
+    } finally {
+      hideProcessing()
     }
-    const transcript = result.text.trim()
-    if (!transcript) {
-      context.ui.toast.show({ message: "No speech was detected. The recording was kept; run /voice retry or /voice discard.", variant: "warning" })
-      return "keep"
-    }
-    const boost = (result.stats?.gain ?? 1) >= 4 ? ` Quiet input boosted ${Math.round(20 * Math.log10(result.stats?.gain ?? 1))} dB; raise the microphone level if results are poor.` : ""
-    const detected = language === "auto" && result.language !== "auto" ? ` (auto-detected ${result.language})` : ""
-    const edited = await context.ui.dialog.prompt({
-      title: "Voice transcript",
-      description: `Language: ${result.language}${detected}.${boost} Review and edit, then press Enter to insert into the prompt.`,
-      value: transcript,
-    })
-    if (edited === undefined || !edited.trim()) return "discard"
-    if (!insertTranscript(editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
-      await show(context, "Voice transcript", edited.trim())
-      context.ui.toast.show({ message: "No composer was focused; the recording was kept. Copy the transcript from the dialog or retry.", variant: "warning" })
-      return "keep"
-    }
-    context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
-    return "inserted"
   }
 
   async function stop() {
@@ -511,7 +696,7 @@ function createVoice(context: Plugin.Context) {
     active = undefined
     clearAutoStop()
     stopMeter()
-    context.ui.toast.show({ message: "Stopping and transcribing locally…", variant: "info", duration: 3000 })
+    showProcessing("Stopping recording", "Finishing audio capture…")
     try {
       await current.recording.stop()
       const outcome = await finish(current.recording.file, current.language, current.editor)
@@ -523,6 +708,7 @@ function createVoice(context: Plugin.Context) {
         if (outcome === "inserted") last = undefined
       }
     } catch (cause) {
+      hideProcessing()
       if (last && last.file !== current.recording.file) fs.rmSync(last.file, { force: true })
       last = { file: current.recording.file, language: current.language, editor: current.editor }
       context.ui.toast.show({
@@ -539,7 +725,6 @@ function createVoice(context: Plugin.Context) {
       return
     }
     const current = last
-    context.ui.toast.show({ message: "Retrying local transcription…", variant: "info", duration: 3000 })
     try {
       const outcome = await finish(current.file, current.language, current.editor)
       if (outcome !== "keep") {
@@ -547,6 +732,7 @@ function createVoice(context: Plugin.Context) {
         last = undefined
       }
     } catch (cause) {
+      hideProcessing()
       context.ui.toast.show({
         message: `Transcription failed: ${cause instanceof Error ? cause.message : String(cause)}. The recording was kept.`,
         variant: "error",
@@ -583,6 +769,7 @@ function createVoice(context: Plugin.Context) {
 
   async function status() {
     const report = await runJson<VoiceStatus>(["voice", "status"])
+    const config = (await loadConfig(paths)).config
     await show(
       context,
       "Voice status",
@@ -591,6 +778,8 @@ function createVoice(context: Plugin.Context) {
         `Selected language: ${preferences.language || "auto"}`,
         `Engine: ${report.engine ? `${report.engine.path} (${report.engine.source})` : "not found"}`,
         `Model: ${report.model ? `${report.model.id} (${report.model.path})` : "not installed"}`,
+        `AI polish: ${config.voice.polish === "ai" ? "on" : "off"}`,
+        `Polish model: ${polishModelLabel(config)}`,
         `Recorder: ${report.recorder.ffmpeg ?? report.recorder.arecord ?? report.recorder.parecord ?? "not found"}`,
         `Ready: ${report.ready ? "yes" : "no"}`,
         ...report.notes.map((note) => `- ${note}`),
@@ -646,23 +835,36 @@ function createVoice(context: Plugin.Context) {
     const editor = context.renderer.currentFocusedEditor
     const filePath = file ?? (await context.ui.dialog.prompt({ title: "Transcribe audio", placeholder: "C:\\path\\to\\audio.wav" }))
     if (!filePath) return
-    const result = await runJson<VoiceResult>(["voice", "transcribe", "--file", filePath, "--language", language])
-    if (result.warning) {
-      context.ui.toast.show({ message: result.warning, variant: "warning", duration: 9000 })
-      return
+    showProcessing("Transcribing file", path.basename(filePath))
+    try {
+      const config = (await loadConfig(paths)).config
+      const result = await runJson<VoiceResult>(["voice", "transcribe", "--file", filePath, "--language", language])
+      if (result.warning) {
+        hideProcessing()
+        context.ui.toast.show({ message: result.warning, variant: "warning", duration: 9000 })
+        return
+      }
+      const transcript = result.text?.trim()
+      if (!transcript) {
+        hideProcessing()
+        context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
+        return
+      }
+      const detected = result.language ?? language
+      const polished = await polishWithAi(transcript, detected, config)
+      hideProcessing()
+      if (polished.warning) context.ui.toast.show({ message: polished.warning, variant: "warning", duration: 9000 })
+      const polishNote = polished.model ? ` AI-polished with ${polished.model}.` : ""
+      const edited = await context.ui.dialog.prompt({
+        title: "Transcript",
+        description: `Language: ${detected}.${polishNote} Review and edit, then press Enter to insert into the prompt.`,
+        value: polished.text,
+      })
+      if (!edited?.trim()) return
+      if (!insertTranscript(editor, edited.trim())) await show(context, "Transcript", edited.trim())
+    } finally {
+      hideProcessing()
     }
-    const transcript = result.text?.trim()
-    if (!transcript) {
-      context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
-      return
-    }
-    const edited = await context.ui.dialog.prompt({
-      title: "Transcript",
-      description: `Language: ${language}. Review and edit, then press Enter to insert into the prompt.`,
-      value: transcript,
-    })
-    if (!edited?.trim()) return
-    if (!insertTranscript(editor, edited.trim())) await show(context, "Transcript", edited.trim())
   }
 
   async function diagnose() {
@@ -722,6 +924,7 @@ function createVoice(context: Plugin.Context) {
               { title: "Cancel recording", value: "cancel" },
               { title: "Choose microphone", value: "mic", description: microphone() },
               { title: "Choose language", value: "language", description: preferences.language || "auto" },
+              { title: `AI transcript polish: ${polish() === "ai" ? "on" : "off"}`, value: "polish" },
               { title: "Voice status", value: "status" },
               { title: "List microphones", value: "devices" },
               { title: "List models", value: "models" },
@@ -732,6 +935,7 @@ function createVoice(context: Plugin.Context) {
               { title: "Start recording", value: "start", description: `Microphone: ${microphone()} · Language: ${preferences.language || "auto"}` },
               { title: "Choose microphone", value: "mic", description: microphone() },
               { title: "Choose language", value: "language", description: preferences.language || "auto" },
+              { title: `AI transcript polish: ${polish() === "ai" ? "on" : "off"}`, value: "polish" },
               { title: "Voice status", value: "status" },
               { title: "Choose model", value: "model" },
               { title: "List microphones", value: "devices" },
@@ -753,6 +957,7 @@ function createVoice(context: Plugin.Context) {
     if (selected === "mic") return chooseMicrophone()
     if (selected === "language") return chooseLanguage()
     if (selected === "model") return chooseModel()
+    if (selected === "polish") return configurePolish()
     if (selected === "status") return status()
     if (selected === "devices") return devices()
     if (selected === "models") return models()
@@ -776,6 +981,7 @@ function createVoice(context: Plugin.Context) {
     if (action === "mic" || action === "microphone") return chooseMicrophone()
     if (action === "language" || action === "lang") return chooseLanguage(rest[0])
     if (action === "model") return chooseModel()
+    if (action === "polish") return configurePolish(rest[0])
     if (action === "status") return status()
     if (action === "devices" || action === "device") return devices()
     if (action === "models") return models()
@@ -804,6 +1010,7 @@ function createVoice(context: Plugin.Context) {
   }
 
   async function cleanup() {
+    hideProcessing()
     const current = active
     active = undefined
     clearAutoStop()

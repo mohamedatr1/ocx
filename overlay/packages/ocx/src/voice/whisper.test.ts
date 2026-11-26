@@ -59,4 +59,10 @@ describe("model selection", () => {
     const loop = "please subscribe to the channel ".repeat(3)
     expect(transcriptWarning(loop, 5_000)).toContain("repeated")
   })
+
+  test("rejects known Arabic and English subtitle boilerplate", () => {
+    expect(transcriptWarning("شكراً لمشاهدة الفيديو", 5_000)).toContain("boilerplate")
+    expect(transcriptWarning("Thank you for watching!", 5_000)).toContain("boilerplate")
+    expect(transcriptWarning("شكراً، الآن افتح الملف", 5_000)).toBeUndefined()
+  })
 })

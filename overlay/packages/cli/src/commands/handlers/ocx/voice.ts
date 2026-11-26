@@ -135,6 +135,8 @@ export const status = ocxHandler(Ocx.voice.commands.status, async (input) => {
     hardware,
     vad,
     developerVocabulary: config.voice.developerVocabulary,
+    polish: config.voice.polish,
+    polishModel: config.voice.polishModel ?? null,
   }
   if (input.json) return printJson(result)
   heading("Voice status")
@@ -144,6 +146,8 @@ export const status = ocxHandler(Ocx.voice.commands.status, async (input) => {
   field("VAD", vad.path ? `${vad.path} (auto at ${config.voice.vadMinSeconds}s+)` : "not installed")
   field("Recorder", report.recorder.ffmpeg ?? report.recorder.arecord ?? report.recorder.parecord ?? "not found")
   field("Developer vocabulary", String(config.voice.developerVocabulary))
+  field("AI polish", config.voice.polish)
+  if (config.voice.polishModel) field("Polish model", `${config.voice.polishModel.providerID}/${config.voice.polishModel.id}`)
   field("Hardware", `${hardware.cpus} CPU, ${hardware.totalMemoryGiB} GiB RAM, ${hardware.platform}-${hardware.arch}`)
   field("Ready", String(report.ready))
   for (const note of report.notes) line(`  ${note}`)
@@ -176,6 +180,11 @@ export const configHandler = ocxHandler(Ocx.voice.commands.config, async (input)
   field("Developer vocabulary", String(config.voice.developerVocabulary))
   field("Mixed-language terms", String(config.voice.mixedLanguage))
   field("Decode mode", config.voice.decode)
+  field("AI polish", config.voice.polish)
+  field(
+    "Polish model",
+    config.voice.polishModel ? `${config.voice.polishModel.providerID}/${config.voice.polishModel.id}` : "active TUI model",
+  )
   field("Custom transliterations", String(Object.keys(config.voice.transliterations).length))
   field("Custom terms", config.voice.vocabulary.length ? config.voice.vocabulary.join(", ") : "none")
   field("Max recording", `${config.voice.maxSeconds}s`)

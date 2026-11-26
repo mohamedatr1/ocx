@@ -1,6 +1,6 @@
 # Voice input and output
 
-OCX provides local voice input for coding tasks. Audio and transcripts stay on the machine in the default path. There is no cloud transcription fallback and no automatic prompt submission.
+OCX provides local voice input for coding tasks. Audio and transcripts stay on the machine in the default path. There is no cloud transcription fallback and no automatic prompt submission. Optional TUI AI polish sends only the transcript to the selected model provider after an explicit opt-in.
 
 ## What works without extra setup
 
@@ -77,7 +77,49 @@ A 34-second repeated-speech sample produced all five segments with WER 0. With V
 
 Laptop and headset microphones often deliver speech far below the level Whisper expects. `voice.autoGain` is on by default: OCX runs the pinned Silero VAD, confirms that speech is present, and boosts only the speech region toward a safe peak (up to +32 dB). Audio outside the speech regions is masked, so pauses and room noise are not decoded. If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if it appears often.
 
-A post-transcription guard rejects implausible output: text that exceeds 9 words per second of detected speech, or a 4-word phrase repeated three or more times. Rejected text is not inserted; the engine output remains available in `raw` for diagnosis.
+A post-transcription guard rejects implausible output: known Arabic/English/French subtitle and subscribe boilerplate, text that exceeds 9 words per second of detected speech, or a 4-word phrase repeated three or more times. Rejected text is not inserted; the engine output remains available in `raw` for diagnosis. Non-speech token suppression (`-sns`) is enabled for the local decoder by default.
+
+## Arabic cleanup
+
+Whisper's small models make repeatable Arabic mistakes. OCX repairs the unsafe, unambiguous ones locally before any review:
+
+```text
+محباً هذا اختبار للتعروف على الكلام محلية أو سيقس يعمل دون ان ترنت
+-> مرحباً، هذا اختبار للتعرف على الكلام محلياً أو OCX يعمل دون إنترنت.
+```
+
+The local pass repairs common greeting, `للتعرف`, split `إنترنت`, `OCX`, punctuation and spacing errors. It does not translate or rewrite ordinary prose. Technical terms and paths are left intact. Known hallucination phrases such as `شكراً لمشاهدة الفيديو`, `اشتركوا في القناة`, `Thank you for watching` and `Subtitles by` are discarded when they make up the entire transcript.
+
+## AI transcript polish
+
+AI polish is an explicit TUI opt-in:
+
+```text
+/voice polish on       enable cleanup with the active TUI model
+/voice polish off      return to local-only transcription
+/voice polish status   show the model and privacy state
+```
+
+Set `voice.polish: "ai"` in the configuration to make it persistent. `voice.polishModel` can pin a provider/model; otherwise the active TUI model is used. Only the transcript is sent; audio remains local. The request is constrained to correct spelling, grammar and punctuation, preserve Arabic/English technical terms and identifiers, and never translate or add content. Before insertion, OCX:
+
+- rejects refusals, markdown notes, translations and implausibly long output;
+- requires every extracted path, URL, command, acronym, number and identifier to survive unchanged;
+- falls back to the locally cleaned transcript on timeout, provider failure, missing tokens or unsafe output;
+- opens the editable review dialog with the accepted result. Nothing is submitted automatically.
+
+CLI `voice transcribe` and `voice dictate` remain local-only; AI polish is a TUI feature because it uses the TUI's selected model and client connection.
+
+## Progress and latency
+
+While a recording stops, the composer shows a persistent progress panel through every stage: audio preparation, speech detection, local transcription, local cleanup and AI polish. The elapsed time updates live; the footer keeps a compact stage indicator if the panel is closed. There is no blank pause while the model works.
+
+Latency improvements include non-speech token suppression, charging model work to the correct stage, and avoiding a full TUI-tree frame scan. For lower latency on short CPU dictation, set:
+
+```jsonc
+{ "voice": { "decode": "fast" } }
+```
+
+`fast` uses greedy decoding without temperature fallback. It is the lowest-latency mode and can lose identifiers on difficult audio; `balanced` remains the default. The first AI polish request can be slower while the provider warms up; subsequent requests reuse the connection.
 
 `voice.normalize` is the legacy fixed +6 dB boost and only applies when automatic gain is disabled.
 
@@ -127,7 +169,7 @@ Current evidence:
 - English and French clean speech: exact on the tested samples.
 - English technical speech with a project prompt: exact.
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
-- Arabic: functional but not production-grade with `base`/`small`; errors remain. Arabic dialects are not claimed as supported.
+- Arabic: functional with `base`/`small`; local cleanup repairs common errors and AI polish can improve readability, but a human-verified natural-speech corpus is still required. Arabic dialects are not claimed as supported.
 
 ## Engine manifest
 
@@ -152,12 +194,13 @@ Full hashes are in `packages/ocx/src/voice/models.ts`, `vad.ts` and the generate
 
 ## Privacy
 
-- No network request is made by `transcribe`, `dictate` or `benchmark`.
+- No network request is made by CLI `transcribe`, `dictate` or `benchmark`.
+- TUI `voice.polish: "ai"` sends only the transcript to the configured model provider after explicit opt-in. Audio stays local.
 - Temporary audio is deleted after transcription unless `--keep-audio` or `voice.keepAudio` is set.
 - A failed TUI transcription keeps the recording only for `/voice retry` or `/voice discard`; cleanup also removes it.
 - Retained audio goes to `<data>/voice` and can be removed with `ocx voice clean`.
 - Transcripts are not written to logs.
-- `voice setup` and `voice vad` are the only voice commands that use the network; they verify SHA-256 and print progress to stderr.
+- `voice setup` and `voice vad` download verified models; AI polish uses the configured model provider.
 
 ## TUI commands
 
@@ -172,6 +215,8 @@ Full hashes are in `packages/ocx/src/voice/models.ts`, `vad.ts` and the generate
 /voice model                   choose an installed model
 /voice language de             set any two- or three-letter Whisper language code
 /voice language Spanish        common language names are mapped to codes
+/voice polish on|off           enable or disable AI transcript cleanup
+/voice polish status           show the polish model and privacy state
 /voice status
 /voice devices
 /voice setup base

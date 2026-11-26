@@ -11,7 +11,7 @@ OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c85
 
 ## What OCX adds
 
-- Local voice dictation: whisper.cpp, pinned models, Silero speech detection, speech-only auto gain, non-speech masking, anti-hallucination guards, editable transcript review, and a live microphone meter.
+- Local voice dictation: whisper.cpp, pinned models, Silero speech detection, speech-only auto gain, non-speech masking, Arabic-aware cleanup, boilerplate-hallucination rejection, optional AI transcript polish, a visible transcription/polish progress panel, editable transcript review, and a live microphone meter.
 - Project index: FTS search, symbols, imports, references, impact and `explain`, backed by a local SQLite database.
 - Project memory: opt-in, project-scoped notes with provenance, expiry, export/import and secret rejection.
 - Security tooling: secret scanning with redaction, dependency/OSV inventory, policy profiles, audit log, server/sandbox inspection.
@@ -124,8 +124,10 @@ ocx
 /voice start           begin recording with no fixed duration
 /voice stop            stop, transcribe locally, review and insert
 /voice mic             choose a detected microphone
-/voice model           choose an installed model
+/voice model            choose an installed model
 /voice language en     set any Whisper language code
+/voice polish on|off   AI-clean the transcript with the selected TUI model
+/voice polish status   show the polish model and privacy state
 /voice retry           retry a failed transcription
 /voice discard         delete a failed recording
 ```
@@ -155,7 +157,10 @@ Voice behavior:
 - `voice.autoGain` defaults to `true`: Silero confirms speech, then only speech regions are boosted toward a safe peak (up to +32 dB). Pauses and room noise are masked, not decoded.
 - `voice.decode` supports `fast`, `balanced` (default) and `accurate`.
 - Noise-only recordings return an empty transcript instead of amplified hallucinations.
+- Known Arabic/English/French subtitle and subscribe boilerplate is rejected before insertion; Arabic spelling and punctuation errors common to small models are repaired locally.
 - A words-per-second and repeated-phrase guard rejects implausible transcripts before insertion.
+- A persistent progress panel shows audio preparation, speech detection, local transcription, and AI cleanup stages with elapsed time.
+- `voice.polish: "ai"` optionally sends only the transcript to the selected TUI model for professional cleanup. Audio never leaves the machine. Review always happens before insertion.
 - The review dialog reports a large quiet-input boost and the auto-detected language. Nothing is submitted automatically.
 
 Quiet microphone? Raise the OS input level or select another device with `/voice mic`. Webcam and virtual inputs are called out in the recording toast.
@@ -234,7 +239,7 @@ Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functio
 ## Security and privacy
 
 - No telemetry, no mandatory cloud, no account.
-- Voice audio and transcripts stay on the machine. The engine and models are local.
+- Voice audio stays on the machine. Transcripts stay local unless you explicitly enable `voice.polish: "ai"` in the TUI, which sends only the transcript to the configured model provider for cleanup.
 - Secret scanning never prints the secret value; it reports rule, file, line and a fingerprint.
 - The security profile edits the global OpenCode config only on explicit command, with a backup and exact-rule removal.
 - There is no OS-level sandbox backend. OCX reports capability, not isolation.

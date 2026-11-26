@@ -8,6 +8,7 @@ This document describes what the software does. It is not a legal privacy notice
 - **No silent network access.** Voice, index, memory, verify, doctor, version, upstream status (offline mode), model list/recommend, and evaluation listing work locally.
 - **No source upload.** Indexing, memory and quality checks do not transmit source code. The only source-related network path is the model provider the user configured in OpenCode, governed by that provider's policy and OpenCode's normal behavior.
 - **No audio upload.** Voice input uses a local recognition engine. There is no cloud fallback. Audio is not retained after successful transcription unless the user explicitly enables retention.
+- **Transcript upload is opt-in.** `voice.polish: "ai"` / `/voice polish on` sends only the transcript to the configured model provider for cleanup. It is off by default and can be disabled with `/voice polish off`.
 
 ## Data OCX stores
 
@@ -41,6 +42,7 @@ Each network-capable command prints its destination and purpose:
 - `ocx upstream check` → the configured git remote (read-only refs).
 - `ocx update --check` → the official OCX release endpoint, when configured.
 - `ocx voice setup` → allowlisted model/binary hosts, with SHA-256 verification and archive path validation.
+- TUI voice AI polish → the model provider configured in OpenCode; only the transcript is sent. This requires explicit opt-in and is never automatic.
 - `ocx model benchmark` / `ocx eval run` → the model provider configured in OpenCode; prompts and task content are sent to that provider as part of running the agent. This is explicit and never automatic.
 
 ## User controls

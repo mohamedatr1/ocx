@@ -36,7 +36,10 @@ ocx config set voice.vadMinSeconds 0
 ocx config set voice.autoGain true
 ocx config set voice.normalize false
 ocx config set voice.developerVocabulary true
+ocx config set voice.polish off
 ```
+
+Enable AI cleanup explicitly in the TUI with `/voice polish on`, or persist it with `voice.polish: "ai"`. Only the transcript is sent to the selected model provider; audio stays local.
 
 `voice.autoGain` is on by default. OCX runs the pinned Silero VAD to confirm that speech is present, then boosts only the speech region toward a safe peak (up to +32 dB). This makes quiet laptop and headset microphones usable. If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if that happens often.
 
@@ -48,10 +51,11 @@ Speech-aware gain uses `whisper-vad-speech-segments`, which ships with the pinne
 
 OCX masks audio outside the detected speech regions, so pauses, fan noise and room rumble are not decoded. It also rejects transcripts that are not plausible:
 
+- known Arabic/English/French subtitle or subscribe boilerplate,
 - more than 9 words per second of detected speech (at least 12 words), or
 - a 4-word phrase repeated three or more times.
 
-A rejected transcript is not inserted. The TUI shows the reason and the CLI keeps the engine text in `raw` for diagnosis. The live recording toast names the actual microphone and warns when the selected device looks like a webcam or virtual input; choose the headset or built-in microphone array for better results.
+Common Arabic spelling errors are repaired locally before review; the engine text remains in `raw`. A rejected transcript is not inserted. The TUI shows the reason and the CLI keeps the engine text in `raw` for diagnosis. The live recording toast names the actual microphone and warns when the selected device looks like a webcam or virtual input; choose the headset or built-in microphone array for better results.
 
 ## Speed and accuracy
 
@@ -102,6 +106,7 @@ The menu includes:
 - Choose microphone
 - Choose language
 - Choose model
+- AI transcript polish: on/off
 - Voice status
 - List microphones
 - List models
@@ -109,9 +114,9 @@ The menu includes:
 - Speak text
 - Clean voice files
 
-While recording, the footer shows `● REC`, a live 16-bar meter, elapsed time, microphone/language and a clickable `■ Stop` button.
+While recording, the footer shows `● REC`, a live 16-bar meter, elapsed time, microphone/language and a clickable `■ Stop` button. While transcribing or polishing, a persistent progress panel shows the stage and elapsed time; the footer keeps a compact stage indicator if the panel is closed.
 
-The transcript opens in an editable dialog. Press Enter to insert it into the focused composer. Nothing is submitted. Failed transcription keeps the recording and exposes `/voice retry` and `/voice discard`.
+The transcript opens in an editable dialog. Press Enter to insert it into the focused composer. Nothing is submitted. Failed transcription keeps the recording and exposes `/voice retry` and `/voice discard`. If AI polish is enabled, the dialog identifies the model and the original locally cleaned text remains available for comparison.
 
 ## Languages
 
@@ -122,7 +127,7 @@ Current evidence:
 - English and French clean speech: exact on the tested samples.
 - English technical speech with a project prompt: exact.
 - French technical speech with `small` and a project prompt: exact on the tested sentence.
-- Arabic: `base`/`small` are not production-grade. Use `--model arabic-dialectal` for MSA/dialectal speech; it is larger and slower, and still needs human-verified dialect data before a production claim.
+- Arabic: `base`/`small` are functional but not production-grade on their own. Local cleanup fixes common errors; AI polish can improve readability. The optional arabic-dialectal fine-tune is larger, slower and still needs human-verified dialect data before a production claim.
 
 ## Mixed scripts and technical terms
 

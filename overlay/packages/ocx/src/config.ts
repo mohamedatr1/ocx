@@ -7,6 +7,12 @@ import { ensureDir, readTextIfExists, writeFileAtomic } from "./util/fs.js"
 import { editJsonc, parseJsonc } from "./util/json.js"
 import type { OcxPaths } from "./paths.js"
 
+export type VoicePolishModel = {
+  providerID: string
+  id: string
+  variant?: string
+}
+
 export type VoiceConfig = {
   enginePath?: string
   modelPath?: string
@@ -24,6 +30,8 @@ export type VoiceConfig = {
   vocabulary: string[]
   keepAudio: boolean
   maxSeconds: number
+  polish: "off" | "ai"
+  polishModel?: VoicePolishModel
   tts: {
     enginePath?: string
     modelPath?: string
@@ -77,6 +85,7 @@ export function defaultConfig(): OcxConfig {
       vocabulary: [],
       keepAudio: false,
       maxSeconds: 120,
+      polish: "off",
       tts: {},
     },
     index: {
@@ -196,6 +205,21 @@ function voiceDecode(value: unknown, file: string) {
   return parsed
 }
 
+function voicePolish(value: unknown, file: string) {
+  const parsed = string(value, file, "voice.polish", "off")
+  if (parsed !== "off" && parsed !== "ai") fail(file, "voice.polish", 'one of "off", "ai"')
+  return parsed
+}
+
+function voicePolishModel(value: unknown, file: string): VoicePolishModel {
+  const model = object(value, file, "voice.polishModel")
+  const providerID = string(model.providerID, file, "voice.polishModel.providerID")
+  const id = string(model.id, file, "voice.polishModel.id")
+  const variant = model.variant === undefined ? undefined : string(model.variant, file, "voice.polishModel.variant")
+  if (!providerID.trim() || !id.trim()) fail(file, "voice.polishModel", "an object with non-empty providerID and id")
+  return { providerID, id, ...(variant ? { variant } : {}) }
+}
+
 export function validateConfig(raw: unknown, file: string): OcxConfig {
   const defaults = defaultConfig()
   const root = object(raw, file, "<root>")
@@ -251,6 +275,8 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
       vocabulary: stringArray(voice.vocabulary, file, "voice.vocabulary"),
       keepAudio: boolean(voice.keepAudio, file, "voice.keepAudio", defaults.voice.keepAudio),
       maxSeconds: count(voice.maxSeconds, file, "voice.maxSeconds", defaults.voice.maxSeconds, 1),
+      polish: voicePolish(voice.polish, file),
+      polishModel: voice.polishModel === undefined ? undefined : voicePolishModel(voice.polishModel, file),
       tts: {
         enginePath: tts.enginePath === undefined ? undefined : string(tts.enginePath, file, "voice.tts.enginePath"),
         modelPath: tts.modelPath === undefined ? undefined : string(tts.modelPath, file, "voice.tts.modelPath"),

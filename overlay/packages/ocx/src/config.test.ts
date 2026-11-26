@@ -26,6 +26,8 @@ describe("OCX config", () => {
     expect(loaded.config.voice.decode).toBe("balanced")
     expect(loaded.config.voice.transliterations).toEqual({})
     expect(loaded.config.voice.vocabulary).toEqual([])
+    expect(loaded.config.voice.polish).toBe("off")
+    expect(loaded.config.voice.polishModel).toBeUndefined()
     expect(loaded.config.update.requireSignature).toBe(true)
   })
 
@@ -48,6 +50,9 @@ describe("OCX config", () => {
     expect(() => validateConfig({ voice: { mixedLanguage: "yes" } }, "test")).toThrow(/voice\.mixedLanguage/)
     expect(() => validateConfig({ voice: { transliterations: { тайп: 1 } } }, "test")).toThrow(/voice\.transliterations/)
     expect(() => validateConfig({ voice: { decode: "turbo" } }, "test")).toThrow(/voice\.decode/)
+    expect(() => validateConfig({ voice: { polish: "cloud" } }, "test")).toThrow(/voice\.polish/)
+    expect(() => validateConfig({ voice: { polishModel: { providerID: "p" } } }, "test")).toThrow(/voice\.polishModel\.id/)
+    expect(validateConfig({ voice: { polish: "ai", polishModel: { providerID: "p", id: "m" } } }, "test").voice.polish).toBe("ai")
     expect(() => validateConfig({ index: { maxFiles: -1 } }, "test")).toThrow(/index\.maxFiles/)
     expect(() => validateConfig({ memory: { enabled: "yes" } }, "test")).toThrow(/memory\.enabled/)
   })

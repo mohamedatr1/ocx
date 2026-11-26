@@ -4,10 +4,11 @@ OCX is local-first and has no telemetry.
 
 - No usage analytics, crash upload, identifiers or feature-flag reporting.
 - No automatic source, transcript, audio, index or memory upload.
-- Voice recognition is local; there is no cloud fallback.
+- Voice recognition is local; there is no cloud transcription fallback.
+- Voice AI polish is off by default. When you explicitly enable `voice.polish: "ai"` (or `/voice polish on`), only the transcript is sent to the selected model provider for cleanup; audio remains local.
 - Secret findings are redacted.
 - Audit logs contain metadata only.
-- Network access is limited to explicit commands: model provider calls through OpenCode, `security deps --online` (OSV), `upstream check` (git remote), `voice setup` (verified model download) and an explicitly configured update channel.
+- Network access is limited to explicit commands: model provider calls through OpenCode (including opt-in voice polish), `security deps --online` (OSV), `upstream check` (git remote), `voice setup` (verified model download) and an explicitly configured update channel.
 
 See [docs/security/privacy-policy.md](security/privacy-policy.md) for the data inventory, retention and deletion controls.
 
