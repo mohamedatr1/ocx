@@ -81,11 +81,11 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 
 - 121 OCX tests across 33 files: pass locally and in CI (base release).
 - 6 CLI/TUI command tests: pass.
-- 190 CLI prompt-completion/command tests: pass locally.
+- 200 CLI prompt-completion/command tests across 11 files: pass locally.
 - 3 prompt-completion TUI tests: pass locally.
 - `packages/ocx`, `packages/cli` and `packages/tui` typechecks: pass.
-- `bun run check`: pass.
-- Prompt-completion host build: pass; win32-x64 SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1`.
+- `bun run check`: pass across 249 tracked files.
+- Final prompt-completion host build (`0ee5720`): pass; win32-x64 SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3`.
 - Prompt-completion release artifacts: not rebuilt; base `52855ba` checksums/signature remain.
 - `voice benchmark` base + prompt: WER `0.153`, CER `0.061`, identifiers `0.722`.
 - `voice benchmark` small + prompt: WER `0.103`, CER `0.046`, identifiers `0.833`, about 3.3x slower.

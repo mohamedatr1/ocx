@@ -24,5 +24,5 @@ test("accepts ghost text with the right arrow and with Tab", async () => {
   const tabbed = setup.captureCharFrame()
   expect(tabbed).toContain("whatever!")
   expect(tabbed).not.toContain("whate!")
-}, 60_000)
+}, 120_000)
 

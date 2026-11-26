@@ -3,11 +3,11 @@
 Date: 2026-11-26
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `70bf38c` (working tree; prompt-completion changes not yet committed)
+Source commit: `0ee5720` (prompt-completion feature in `37da2fb`)
 Base release build: `52855ba`
 Source tag: `ocx-v0.1.0`
 Base CI-green commit: `1ff072a`
-Installed host build: `70bf38c` (`install/bin/ocx-next.exe`)
+Installed next-launch build: `0ee5720` (`install/bin/ocx-next.exe`); active `ocx.exe` remains `52855ba` until restart
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.5`, Node `v24.14.1`
 
 ## Executive summary
@@ -20,8 +20,8 @@ This session took OCX from a development fork to a standalone, signed `0.1.0` en
 - `Tab` and `Right` accept; accepted next words append a trailing space so predictions can be chained.
 - Next-move suggestions are derived from the last assistant message and tool activity. Offered actions such as "Would you like me to run the tests?" become `Run the tests` instead of a generic `Yes, please proceed`.
 - `/complete` toggles the feature, controls shell-mode completion, clears learned history/casing and reports diagnostics with `/complete status`.
-- 190 CLI completion/command tests and 3 prompt-completion TUI tests pass; both package typechecks, the repository check and a host `bun run build` pass.
-- The host x64 binary was rebuilt; a PTY smoke observed `impl` → `implement`. Cross-target artifacts, checksums, signature, manifest and SBOM were **not** regenerated for this update yet, and the new build has not run through clean CI.
+- 200 CLI completion/command tests across 11 files and 3 prompt-completion TUI tests pass; both package typechecks, the repository check and a host `bun run build` pass.
+- The final host x64 binary was rebuilt from `0ee5720` and its `version --json` check passes. Cross-target artifacts, checksums, signature, manifest and SBOM were **not** regenerated for this update yet, and the committed build has not run through clean CI.
 
 What is real today:
 
@@ -172,13 +172,14 @@ Per-sample with prompt:
 
 | Check | Result |
 | --- | --- |
-| CLI completion/command suite | 190 pass, 0 fail, 9 files, 871 expectations |
+| CLI completion/command suite | 200 pass, 0 fail, 11 files, 886 expectations |
 | TUI prompt-completion tests | 3 pass, 0 fail, 3 files, 7 expectations |
 | `packages/cli` typecheck | pass |
 | `packages/tui` typecheck | pass |
-| `bun run check` | pass |
-| Host `bun run build` | pass; artifact size 252,972,544 bytes, SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
-| Built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| `bun run check` | pass across 249 tracked files |
+| Final host `bun run build` | pass; artifact size 252,995,584 bytes, SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
+| Final host binary version check | OCX `0.1.0`, upstream `2.4.1`, build `0ee5720` |
+| Prior built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
 | Suggestion behavior | offered actions extracted; tests for tests/build/edit/question/error paths |
 | Next-word chaining | `I want ` → `to`, then `impl` → `implement` in the TUI test |
 
@@ -218,13 +219,13 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 | --- | --- |
 | OCX tests (base suite) | 121 pass, 0 fail, 33 files, 874 expectations |
 | CLI contract/TUI tests | 6 pass, 0 fail, 56 expectations |
-| CLI prompt-completion/command tests | 190 pass, 0 fail, 871 expectations |
+| CLI prompt-completion/command tests | 200 pass, 0 fail, 11 files, 886 expectations |
 | TUI prompt-completion tests | 3 pass, 0 fail, 7 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| GitHub Actions `ocx-ci` (base `1ff072a`) | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; prompt-completion tree not yet run |
+| GitHub Actions `ocx-ci` (base `1ff072a`) | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; committed prompt-completion build `0ee5720` not yet run |
 | Real-project `ocx verify` | 2/2 checks pass, 121 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
@@ -263,19 +264,19 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 - `lint, typecheck and separation` — pass
 - `security inventory` — pass
 
-CI runs the OCX suite, CLI/TUI contract tests, full monorepo typecheck, lint, separation checks, a host build and a smoke test. The workflow now also runs the prompt-completion CLI and TUI tests; those pass locally but the prompt-completion working tree has not run on CI. macOS ARM64 is not natively executed; it is cross-built on the Intel runner for release validation.
+CI runs the OCX suite, CLI/TUI contract tests, full monorepo typecheck, lint, separation checks, a host build and a smoke test. The workflow now also runs the prompt-completion CLI and TUI tests; those pass locally, but the committed prompt-completion build has not run on CI. macOS ARM64 is not natively executed; it is cross-built on the Intel runner for release validation.
 
 ## Artifacts
 
 ### Prompt-completion host rebuild
 
-Built from the `70bf38c` working tree with Bun `1.4.5`.
+Built from source commit `0ee5720` with Bun `1.4.5`.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,972,544 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+| win32-x64 | 252,995,584 | `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
 
-The installed launcher copy is `install/bin/ocx-next.exe` with the same hash. The old running TUI must exit once so the launcher can replace `install/bin/ocx.exe`.
+The installed launcher copy is `install/bin/ocx-next.exe` with the same hash. The old running TUI must exit once so the launcher can replace `install/bin/ocx.exe`; the current `ocx.exe` still reports build `52855ba`.
 
 ### Base `0.1.0` release build
 
@@ -311,7 +312,7 @@ The cross-target table below is the prior `52855ba` build. It does **not** inclu
 5. `ocx integrate status|install|uninstall` remains deferred.
 6. Auto-fix against a fixable fixture, forced TUI retry failure, interrupted download, disk-full and peak-memory tests.
 7. Publication: `main` and tag `ocx-v0.1.0` are pushed, but the repository is private and the signed assets are not attached to a GitHub release.
-8. Prompt-completion release closure: rebuild all six targets, regenerate checksums/signature/manifest/SBOM, commit the working tree, run CI and verify the prompt-completion paths on clean runners.
+8. Prompt-completion release closure: rebuild all six targets, regenerate checksums/signature/manifest/SBOM, run CI and verify the prompt-completion paths on clean runners. The source is committed in `37da2fb` and the final host rebuild is `0ee5720`.
 
 ## How to reproduce the verified path
 

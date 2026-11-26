@@ -11,11 +11,11 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
 | Build host | Windows 11 x64, Bun `1.4.5`, Node `v24.14.1` |
-| Build commit | `70bf38c` (working tree; prompt-completion changes not yet committed) |
+| Source commit | `0ee5720` (prompt-completion feature in `37da2fb`) |
 | Base release build | `52855ba` |
-| Host artifact | `ocx-windows-x64/bin/ocx.exe` / installed launcher `install/bin/ocx-next.exe` |
-| Host artifact size | `252,972,544` bytes |
-| Host artifact SHA-256 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+| Host artifact | `ocx-windows-x64/bin/ocx.exe` / installed next-launch launcher `install/bin/ocx-next.exe` |
+| Host artifact size | `252,995,584` bytes |
+| Host artifact SHA-256 | `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
 | Release signature | Ed25519 `SHA256SUMS.sig`, verified |
 | Public key fingerprint | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
@@ -41,7 +41,7 @@ This is the current standalone summary. The full session record is `reports/sess
 
 - 121 OCX tests across 33 files, 874 expectations: pass (base suite).
 - 6 CLI tests (contract + TUI command registration): pass.
-- 190 CLI prompt-completion/command tests across 9 files, 871 expectations: pass.
+- 200 CLI prompt-completion/command tests across 11 files, 886 expectations: pass.
 - 3 prompt-completion TUI tests across 3 files, 7 expectations: pass.
 - `packages/cli` and `packages/tui` typechecks: pass after the prompt-completion changes.
 - Host `bun run build` with prompt completion: pass; built-binary PTY smoke observed `impl` → `implement`.
@@ -69,7 +69,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Windows PowerShell installer/uninstaller: pass. Unix installer logic ran under Git Bash only.
 - Build and package with cross-target native optional dependencies: pass.
 - Fresh clone build with a local upstream mirror: pass.
-- GitHub Actions `ocx-ci` on the base `1ff072a` commit: green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; lint/typecheck/separation and security inventory pass. The prompt-completion working tree has not run through CI.
+- GitHub Actions `ocx-ci` on the base `1ff072a` commit: green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; lint/typecheck/separation and security inventory pass. The committed prompt-completion build (`0ee5720`) has not run through CI.
 - `actionlint` on both workflows: pass before the CI concurrency/runner update; GitHub Actions parses and executes the current workflows.
 
 ## What was not verified
@@ -79,7 +79,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Cross-platform microphone capture, Unix installer execution and updater rollback.
 - An OS-level sandbox backend. The sandbox command reports capability but no verified isolation.
 - Byte-for-byte reproducible builds. A rebuild of the same source produced a different hash.
-- A clean CI run for the prompt-completion changes. The base `1ff072a` CI result does not cover this working tree.
+- A clean CI run for the committed prompt-completion build (`0ee5720`). The base `1ff072a` CI result does not cover it.
 - Rebuilding the six cross-target artifacts after prompt completion, or regenerating `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json` and `sbom.cdx.json`. The checked-in release files still describe the base `52855ba` build.
 - Completion of a full OpenCode monorepo index within 30 minutes.
 - An external human security/license audit.
@@ -100,9 +100,9 @@ This is the current standalone summary. The full session record is `reports/sess
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| win32-x64 | 252,972,544 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+| win32-x64 | 252,995,584 | `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
 
-The installed launcher copy `install/bin/ocx-next.exe` has the same SHA-256. The old running TUI must exit before the launcher replaces `install/bin/ocx.exe`.
+The installed launcher copy `install/bin/ocx-next.exe` has the same SHA-256. The old running TUI must exit before the launcher replaces `install/bin/ocx.exe`; the current `ocx.exe` still reports build `52855ba`.
 
 ### Base `0.1.0` release build
 

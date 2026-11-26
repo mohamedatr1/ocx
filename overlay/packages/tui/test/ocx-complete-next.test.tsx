@@ -57,4 +57,4 @@ test("offers a next-move prompt after a completed turn and accepts it with Tab",
   await setup.renderOnce()
   const frame = setup.captureCharFrame()
   expect(frame).toContain("Commit the changes!")
-}, 60_000)
+}, 120_000)

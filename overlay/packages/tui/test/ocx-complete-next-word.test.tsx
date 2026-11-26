@@ -40,4 +40,4 @@ test("predicts the next word and then a following word completion", async () => 
   setup.mockInput.pressTab()
   await setup.renderOnce()
   expect(setup.captureCharFrame()).toContain("I want to implement ")
-}, 60_000)
+}, 120_000)

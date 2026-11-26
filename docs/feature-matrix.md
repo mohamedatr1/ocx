@@ -108,7 +108,7 @@ Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. Th
 
 - **Existing:** the TUI prompt has slash/mention autocomplete, but no inline ghost-text completion or follow-up prompt suggestion.
 - **Implemented:** builtin `ocx.complete` TUI plugin with word completion, bundled next-word phrases, learned session n-grams, contextual next-move prompts, `Tab`/`Right` acceptance, and `/complete` controls. It uses only public editor/renderer APIs and the `prompt.footer` slot.
-- **Evidence:** 190 CLI completion/command tests and 3 TUI prompt-completion tests pass; host x64 binary rebuilt and PTY-smoke verified. The upstream composer was not patched.
+- **Evidence:** 200 CLI completion/command tests across 11 files and 3 TUI prompt-completion tests pass; final host x64 binary rebuilt from `0ee5720` and version-checked. The upstream composer was not patched.
 - **Status:** implemented and locally verified on Windows x64. Cross-target release artifacts and clean CI for this build are still pending.
 - **Risks:** noisy or stale suggestions, key conflicts with session interrupt, and learned-history privacy. Mitigations: confidence thresholds, suggestion scope limited to the end of the draft or empty composer, no `Escape` binding, local-only storage, and `/complete clear`.
 

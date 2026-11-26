@@ -1,9 +1,9 @@
 # Production completion report
 
-Date: 2026-11-25
+Date: 2026-11-26
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
 Base release build: `52855ba`
-Prompt-completion build: `70bf38c` working tree (uncommitted)
+Prompt-completion build: `0ee5720` (committed; feature in `37da2fb`)
 Source tag: `ocx-v0.1.0` (base build)
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.5`
 
@@ -41,19 +41,20 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 
 | Check | Result |
 | --- | --- |
-| CLI prompt-completion/command tests | 190 pass, 0 fail, 9 files, 871 expectations |
+| CLI prompt-completion/command tests | 200 pass, 0 fail, 11 files, 886 expectations |
 | TUI prompt-completion tests | 3 pass, 0 fail, 7 expectations |
 | `packages/cli` typecheck | pass |
 | `packages/tui` typecheck | pass |
-| `bun run check` | pass |
-| Host `bun run build` | pass; win32-x64 252,972,544 bytes, SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
-| Built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| `bun run check` | pass across 249 tracked files |
+| Host `bun run build` | pass; final win32-x64 252,995,584 bytes, SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
+| Host binary version check | final `0ee5720` binary reports OCX `0.1.0`, upstream `2.4.1` |
+| Prior built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
 | Next-word chaining | `I want ` → `to`, then `impl` → `implement` in TUI test |
 | Next-move behavior | offer extraction, tests/build/edit/question/error paths covered by tests |
 
 ### Not verified for this update
 
-- Clean CI on the prompt-completion working tree.
+- Clean CI on the committed prompt-completion build (`0ee5720`).
 - Six-target rebuild and re-signing; current `SHA256SUMS`, signature, manifest and SBOM still describe `52855ba`.
 - Cross-platform TUI execution of prompt completion.
 - A formal latency benchmark on a real terminal; the tree-walk regression was removed and the hot path was warmed, but only a local micro-benchmark is recorded.
@@ -186,7 +187,7 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 | linux-x64 | 249,153,712 | `89bf19083bd1a782d6c1df6e558c8cdc133a7c904b8803e49d1ee7faaa38486a` |
 | linux-arm64 | 243,518,456 | `f02e7f1d2a6c538ce68ce7929c19685b8648520bf1afc0096dd4a2e7d5b50775` |
 
-The checksum signature is verified. The installed host binary reports build `52855ba`.
+The checksum signature is verified. The active installed `ocx.exe` reports build `52855ba`; `install/bin/ocx-next.exe` now reports `0ee5720` and replaces it on the next launcher run after the old TUI exits.
 
 ## Blocked by environment
 
