@@ -391,18 +391,9 @@ function createVoice(context: Plugin.Context) {
     )
   }
 
-  function warmPolish() {
-    // The generate endpoint uses the global OpenCode location, which can take
-    // a while to boot its provider catalog. Do that in the background without
-    // sending a model request; the transcript request itself still has a
-    // bounded timeout and falls back to the local cleanup.
-    void runOcx(["api", "GET", "/api/model"], { timeoutMs: 120_000 }).catch(() => {})
-  }
-
   void loadConfig(paths)
     .then(({ config }) => {
       setPolish(config.voice.polish)
-      if (config.voice.polish === "ai") warmPolish()
       if (preferences.language || config.voice.language === "auto") return
       return updatePreferences((draft) => {
         draft.language = config.voice.language
@@ -517,30 +508,36 @@ function createVoice(context: Plugin.Context) {
       return { text: transcript, warning: "AI polish is on, but no model is selected. Open /model or set voice.polishModel." }
     }
     const required = technicalTokens(transcript, config.voice.vocabulary)
-    updateProcessing("Polishing transcript", `${selected.providerID}/${selected.id} · transcript sent to the model provider`)
-    try {
-      const result = await runOcx(
-        [
-          "api",
-          "POST",
-          "/api/experimental/generate/text",
-          "-d",
-          JSON.stringify({ prompt: buildPolishPrompt(transcript, language, required), model: selected }),
-        ],
-        { timeoutMs: POLISH_TIMEOUT },
+    const payload = JSON.stringify({
+      prompt: buildPolishPrompt(transcript, language, required),
+      model: selected,
+    })
+    let last = "unknown error"
+    for (let attempt = 0; attempt < 2; attempt++) {
+      updateProcessing(
+        attempt === 0 ? "Polishing transcript" : "Retrying AI polish",
+        `${selected.providerID}/${selected.id} · transcript sent to the model provider`,
       )
-      const generated = JSON.parse(result.stdout) as { data?: { text?: string } }
-      if (!generated.data?.text) throw new Error("the generate endpoint returned no text")
-      return {
-        text: validatePolish(transcript, generated.data.text, required),
-        model: `${selected.providerID}/${selected.id}`,
+      try {
+        const result = await runOcx(
+          ["api", "POST", "/api/experimental/generate/text", "-d", payload],
+          { timeoutMs: POLISH_TIMEOUT },
+        )
+        const generated = JSON.parse(result.stdout) as { data?: { text?: string } }
+        if (!generated.data?.text) throw new Error("the generate endpoint returned no text")
+        return {
+          text: validatePolish(transcript, generated.data.text, required),
+          model: `${selected.providerID}/${selected.id}`,
+        }
+      } catch (cause) {
+        last = (cause instanceof Error ? cause.message : String(cause)).slice(0, 240)
+        if (last.includes("404") || last.includes("400")) break
+        if (attempt === 0) await Bun.sleep(500)
       }
-    } catch (cause) {
-      const reason = cause instanceof Error ? cause.message : String(cause)
-      return {
-        text: transcript,
-        warning: `AI polish unavailable (${reason.slice(0, 240)}); using the locally cleaned transcript.`,
-      }
+    }
+    return {
+      text: transcript,
+      warning: `AI polish unavailable (${last}); using the locally cleaned transcript.`,
     }
   }
 
@@ -579,7 +576,6 @@ function createVoice(context: Plugin.Context) {
     }
     await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, polish: next } }))
     setPolish(next)
-    if (next === "ai") warmPolish()
     context.ui.toast.show({
       message:
         next === "ai"
