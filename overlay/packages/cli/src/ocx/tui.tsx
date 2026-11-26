@@ -394,6 +394,12 @@ function createVoice(context: Plugin.Context) {
   void loadConfig(paths)
     .then(({ config }) => {
       setPolish(config.voice.polish)
+      if (config.voice.polish === "ai") {
+        // The generate endpoint uses the global location. Boot its provider
+        // catalog in the background so the first dictation does not pay the
+        // full cold-start cost while the user is waiting for a transcript.
+        void context.client.model.list().catch(() => {})
+      }
       if (preferences.language || config.voice.language === "auto") return
       return updatePreferences((draft) => {
         draft.language = config.voice.language
@@ -566,6 +572,7 @@ function createVoice(context: Plugin.Context) {
     }
     await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, polish: next } }))
     setPolish(next)
+    if (next === "ai") void context.client.model.list().catch(() => {})
     context.ui.toast.show({
       message:
         next === "ai"

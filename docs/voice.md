@@ -104,7 +104,7 @@ Set `voice.polish: "ai"` in the configuration to make it persistent. `voice.poli
 
 - rejects refusals, markdown notes, translations and implausibly long output;
 - requires every extracted path, URL, command, acronym, number and identifier to survive unchanged;
-- falls back to the locally cleaned transcript on timeout, provider failure, missing tokens or unsafe output;
+- falls back to the locally cleaned transcript on timeout (15 seconds), provider failure, missing tokens or unsafe output;
 - opens the editable review dialog with the accepted result. Nothing is submitted automatically.
 
 CLI `voice transcribe` and `voice dictate` remain local-only; AI polish is a TUI feature because it uses the TUI's selected model and client connection.
