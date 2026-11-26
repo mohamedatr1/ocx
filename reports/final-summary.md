@@ -63,12 +63,13 @@ This is the current standalone summary. The full session record is `reports/sess
 - Windows PowerShell installer/uninstaller: pass. Unix installer logic ran under Git Bash only.
 - Build and package with cross-target native optional dependencies: pass.
 - Fresh clone build with a local upstream mirror: pass.
-- `actionlint` on both workflows: pass.
+- GitHub Actions `ocx-ci`: green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; lint/typecheck/separation and security inventory pass.
+- `actionlint` on both workflows: pass before the CI concurrency/runner update; GitHub Actions parses and executes the current workflows.
 
 ## What was not verified
 
-- Executing the five non-host artifacts on win32-arm64, darwin-arm64, darwin-x64, linux-x64 or linux-arm64.
-- Running GitHub Actions on GitHub.
+- Executing win32-arm64, darwin-arm64 or linux-arm64 natively. Linux x64 and macOS Intel now run in CI; Windows x64 runs locally and in CI.
+- Publishing a public GitHub release with the signed assets.
 - Cross-platform microphone capture, Unix installer execution and updater rollback.
 - An OS-level sandbox backend. The sandbox command reports capability but no verified isolation.
 - Byte-for-byte reproducible builds. A rebuild of the same source produced a different hash.
@@ -83,7 +84,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Full TUI suite: 8 environment-sensitive failures on this host; targeted plugin/keymap tests pass.
 - `ocx integrate status|install|uninstall` is deferred; the standalone architecture does not install into an existing OpenCode `cli.json`.
 - Arabic accuracy remains poor with `base`/`small`; a larger model and human-verified dialect corpus are required.
-- No GitHub remote is configured and nothing has been pushed or released.
+- The repository is pushed to `mohamedatr1/ocx`, but it is private and no GitHub release assets are uploaded yet.
 
 ## Artifacts
 

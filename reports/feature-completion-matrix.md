@@ -47,7 +47,7 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | Installer/uninstaller (Windows PowerShell) | implemented + verified | local binary install/uninstall |
 | Installer (Unix) | implemented, not fully verified | logic run under Git Bash; not run on native Unix |
 | Update staging/activation/rollback | implemented + verified in development fork | Windows local HTTPS stage/swap/rollback; not re-run in standalone |
-| CI/release workflows | defined, not run | actionlint only; not executed on GitHub |
+| CI/release workflows | CI green; release assets manual | `ocx-ci` passes on Linux x64, Windows x64 and macOS Intel; the tag release workflow builds six targets but 0.1.0 assets are published manually |
 | Cross-platform execution | partial | six artifacts built and architecture-verified; only Windows x64 executed |
 | OS-level sandbox | not implemented | capability reporting only; no verified isolation backend |
 | `ocx integrate` | not implemented | deferred; standalone architecture does not modify an existing OpenCode config |

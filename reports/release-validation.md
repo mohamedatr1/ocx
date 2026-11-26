@@ -56,8 +56,8 @@ This verifies HTTPS transport, manifest schema, host matching and Ed25519 signat
 
 ## Remaining release gates
 
-- Execute each cross-platform artifact and the Unix installer on its target OS in CI.
-- Run GitHub Actions on a real remote.
+- Execute the three ARM artifacts and the Unix installer natively; Linux x64 and macOS Intel now run in CI.
+- Publish the signed assets to a public GitHub release.
 - External human security/license review.
 - Publicly trusted signing/attestation identity and a published update channel.
 - Full upstream CLI suite on clean runners.

@@ -59,6 +59,7 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
+| GitHub Actions `ocx-ci` | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel |
 | Real-project `ocx verify` | 2/2 checks, 121 tests |
 | Long recording | 34 s, 5 segments, WER 0 |
 | VAD long sample | 9.2 s vs 10.4 s without, WER 0 |
@@ -99,8 +100,8 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 - Long recordings over several minutes.
 - Interrupted model download and disk-full recovery in the new VAD path.
 - OS-level sandbox enforcement.
-- Native macOS/Linux/ARM execution.
-- GitHub Actions.
+- Native Windows ARM64, macOS ARM64 and Linux ARM64 execution.
+- Public GitHub release publication (signed assets are local; the repo is private).
 - External human audit.
 - Byte-for-byte reproducibility.
 
@@ -132,6 +133,7 @@ The small model is about 3.3x slower on this CPU-only host, so balanced (base) r
 ## Quality and evaluation
 
 - Real-project `ocx verify` passed on a copy of the OCX package outside git.
+- GitHub Actions `ocx-ci` is green on Linux x64, Windows x64 and macOS Intel.
 - Verification reports remain JSON/Markdown and do not commit or push.
 - Model list/recommend/benchmark and evaluation harness evidence is unchanged and remains valid.
 - Auto-fix still lacks a fixable-fixture run.
@@ -153,8 +155,8 @@ The checksum signature is verified. The installed host binary reports build `528
 
 - WSL: not installed.
 - Docker and Podman: not installed.
-- GitHub CLI/credentials: not available; no remote configured.
-- macOS and ARM native hardware: not available.
+- Native ARM hardware: not available locally.
+- Public release publication: the repository is private and release assets are not uploaded.
 - External human auditor: not available.
 
 These are genuine external blockers. They are not marked as passing.

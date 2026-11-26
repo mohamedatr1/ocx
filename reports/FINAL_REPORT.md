@@ -1,10 +1,11 @@
 # OCX final session report
 
-Date: 2026-11-25
+Date: 2026-11-26
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
 Build commit: `52855ba`
 Source tag: `ocx-v0.1.0`
+CI-green commit: `1ff072a`
 Installed host build: `52855ba`
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`, Node `v24.14.1`
 
@@ -15,7 +16,9 @@ This session took OCX from a development fork to a standalone, signed `0.1.0` en
 What is real today:
 
 - The standalone overlay repository builds, packages, signs and installs on Windows x64.
+- GitHub Actions `ocx-ci` is green on Linux x64, Windows x64 and macOS Intel: tests, full typecheck, lint, separation checks, host build and smoke test.
 - 121 OCX tests, 6 CLI/TUI tests, 5 targeted TUI plugin/keymap tests and both package typechecks pass.
+- The repository is pushed to `mohamedatr1/ocx`; `main` and tag `ocx-v0.1.0` exist on GitHub.
 - Real-project `ocx verify` passes 2/2 checks with 121 tests.
 - Real spoken dictation through the TUI inserts the exact transcript into the composer.
 - Long recordings keep all segments; a 34-second sample produced WER 0.
@@ -31,8 +34,8 @@ What is real today:
 
 What is not real today:
 
-- Native macOS/Linux/ARM execution has not happened.
-- GitHub Actions has never run.
+- Windows ARM64, macOS ARM64 and Linux ARM64 have not been natively executed.
+- The repository is private and no GitHub release assets have been published yet.
 - There is no public signed update channel.
 - There is no external human security/license audit.
 - There is no OS-level sandbox backend.
@@ -175,6 +178,7 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
+| GitHub Actions `ocx-ci` | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel |
 | Real-project `ocx verify` | 2/2 checks pass, 121 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
@@ -195,13 +199,25 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 | Local HTTPS update check | `signatureVerified: true` |
 | PowerShell installer/uninstaller | pass |
 | Fresh clone build with local upstream mirror | pass |
-| `actionlint` | both workflows pass |
+| Workflow syntax and execution | parsed and executed by GitHub Actions |
 
 ### Known failing or environment-sensitive tests
 
 - Upstream CLI suite: 416 pass, 20 skip, 5 fail, 1 error on this host.
 - Full TUI suite: 8 environment-sensitive failures.
 - These are askpass/service/PTY/path-sensitive, not waived. They require clean-runner resolution or explicit documentation before v1.0.0.
+
+### CI evidence
+
+`ocx-ci` passed on `main` at `1ff072a`:
+
+- `test (ubuntu-24.04)` — pass
+- `test (windows-2022)` — pass
+- `test (macos-15-intel)` — pass
+- `lint, typecheck and separation` — pass
+- `security inventory` — pass
+
+CI runs the OCX suite, CLI/TUI contract tests, full monorepo typecheck, lint, separation checks, a host build and a smoke test. macOS ARM64 is not natively executed; it is cross-built on the Intel runner for release validation.
 
 ## Artifacts
 
@@ -222,8 +238,8 @@ Built from build commit `52855ba` with Bun `1.4.4`.
 
 ### Blocked by this host
 
-1. Native cross-platform execution. WSL, Docker, Podman, macOS and ARM hardware are unavailable.
-2. GitHub Actions. No remote or credentials are configured.
+1. Native ARM execution: Windows ARM64, macOS ARM64 and Linux ARM64 are cross-built only.
+2. Release publication: the repository is private and no GitHub release assets are uploaded yet.
 3. External human security/license audit.
 4. Publicly trusted signing identity and public update channel.
 5. OS-level sandbox backend.
@@ -236,7 +252,7 @@ Built from build commit `52855ba` with Bun `1.4.4`.
 4. Full monorepo index completion and large-repository performance.
 5. `ocx integrate status|install|uninstall` remains deferred.
 6. Auto-fix against a fixable fixture, forced TUI retry failure, interrupted download, disk-full and peak-memory tests.
-7. Publication: the tag and build are local only.
+7. Publication: `main` and tag `ocx-v0.1.0` are pushed, but the repository is private and the signed assets are not attached to a GitHub release.
 
 ## How to reproduce the verified path
 
@@ -248,12 +264,13 @@ bun test --cwd upstream/packages/ocx
 bun run --cwd upstream/packages/cli typecheck
 bun test --cwd upstream/packages/cli test/ocx-tui.test.ts test/ocx-contract.test.ts
 bun run check
-bun run build --all
-bun run package
+bun run build --all --package
 ```
+
+The same path runs in `.github/workflows/ocx-ci.yml` on Ubuntu, Windows and macOS Intel.
 
 ## Honest conclusion
 
-OCX is now a credible Windows x64 `0.1.0` engineering release with a demonstrably better local voice pipeline, signed artifacts and a clear audit trail. The final voice work specifically removed word-loss paths: VAD is opt-in, gain is opt-in, room noise is skipped, long transcripts keep all segments, and technical prompts work without an index.
+OCX is now a credible `0.1.0` engineering release with green CI on Linux x64, Windows x64 and macOS Intel, signed artifacts and a clear audit trail. The voice pipeline recovers quiet speech, masks non-speech, rejects implausible transcripts, and keeps every segment of long recordings.
 
-It is not v1.0.0. The plan's Phase 7 gate still requires native cross-platform execution, real CI, public trusted distribution, an external audit, sandbox evidence, Arabic natural-speech validation, upstream failure closure and reproducibility. No test, scanner or fuzz run proves the absence of defects.
+It is not v1.0.0. The remaining gates are native ARM execution, public release assets, a publicly trusted signing/update channel, an external audit, sandbox evidence, human-verified Arabic natural speech, upstream failure closure and reproducibility. No test, scanner or fuzz run proves the absence of defects.

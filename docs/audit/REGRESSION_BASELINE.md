@@ -132,7 +132,7 @@ bun run check
 ## Not tested
 
 - Native macOS/Linux/ARM execution.
-- GitHub Actions on a real remote.
+- Native ARM execution and public release publication (CI is green on Linux x64, Windows x64 and macOS Intel).
 - OS-level sandbox enforcement.
 - External human security/license audit.
 - A human-verified natural-speech Arabic/Algerian/mixed corpus.

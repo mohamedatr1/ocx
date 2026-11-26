@@ -5,8 +5,8 @@ This repository separates OCX from upstream OpenCode:
 - Upstream is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) in `upstream.lock`.
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
-- No remote is configured in this repository. `upstream/` is an ignored generated checkout.
-- The host binary was built from source commit `52855ba`; later commits are documentation and release evidence only.
+- The release repository is `https://github.com/mohamedatr1/ocx`; `upstream/` is an ignored generated checkout.
+- The host binary was built from source commit `52855ba`; later commits are documentation, CI workflow and test-only changes. `main` is at `1ff072a`.
 
 ## Build performed
 
@@ -72,13 +72,14 @@ The private key is not committed. See `docs/release-signing.md`.
 - A signed local HTTPS update manifest was accepted by `ocx update --check --json` with `signatureVerified: true`.
 - `bun run verify:separation` and `bun run verify:repo`: pass.
 - A fresh clone of this repository was built with `OCX_UPSTREAM_SOURCE` pointing at a local mirror; the clone contained no ignored OCX source and produced a working host binary.
-- `actionlint` on both workflows: pass.
+- `actionlint` on both workflows: pass before the CI runner update; GitHub Actions parses and executes the current workflows.
+- GitHub Actions `ocx-ci` is green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel: 121 tests, CLI/TUI contract tests, full typecheck, lint, separation and security inventory.
 - Build and package completed with `bun install --frozen-lockfile --os=* --cpu=* --libc=*` so cross-target native optional dependencies are present.
 
 ## Not verified in this standalone repo
 
-- Executing the five non-host artifacts on their target operating systems.
-- Running GitHub Actions.
+- Executing the three ARM artifacts (win32-arm64, darwin-arm64, linux-arm64) natively. Linux x64 and macOS Intel now execute in CI; Windows x64 runs locally and in CI.
+- Publishing the signed assets to a public GitHub release; the repository is private and no release assets are uploaded.
 - An external human security/license audit.
 - A publicly trusted signing identity and update channel.
 - Cross-platform microphone capture, Unix installer execution and updater rollback.
@@ -87,4 +88,4 @@ The private key is not committed. See `docs/release-signing.md`.
 - Completion of a full monorepo index within 30 minutes.
 - A human-verified natural-speech Arabic/Algerian/mixed corpus; the current Arabic result uses a synthetic Piper sample and is not production-grade.
 
-The inherited `reports/` files describe the development fork's host evidence and audit history. This file and `reports/session-final-report.md` describe the current standalone build.
+The inherited `reports/` files describe the development fork's host evidence and audit history. This file and `reports/FINAL_REPORT.md` describe the current standalone build; `reports/session-final-report.md` is the historical build `557df4a` record.

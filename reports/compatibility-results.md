@@ -1,13 +1,14 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/session-final-report.md` and `reports/standalone-validation.md`.
+> Current standalone evidence is in `reports/FINAL_REPORT.md` and `reports/standalone-validation.md`. This file retains the upstream command-surface details.
 
 # Compatibility results
 
 ## Current standalone addendum
 
-- Windows x64 build `17aef38`: contract tests, 109 OCX tests, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- Windows x64 build `52855ba`: contract tests, 121 OCX tests, 6 CLI/TUI tests and 5 targeted TUI plugin/keymap tests pass.
+- CI passes on Linux x64, Windows x64 and macOS Intel; lint, full typecheck, separation and security inventory pass.
 - Real TUI spoken dictation and composer insertion verified; `/model` and all 11 OCX slash commands exercised.
 - Upstream CLI suite on this host remains 416 pass, 20 skip, 5 fail, 1 error; the full TUI suite has 8 environment-sensitive failures.
-- Cross-platform binaries were built but not executed; native compatibility is not claimed.
+- Windows ARM64, macOS ARM64 and Linux ARM64 binaries were cross-built but not executed; native ARM compatibility is not claimed.
 
 ## Upstream command surface
 
@@ -24,7 +25,7 @@
 
 - Lint: pass after a documented Windows path normalization fix.
 - CLI typecheck: pass.
-- Root typecheck: 37/37 tasks pass when the `packages/app` declaration symlink is materialized (environment workaround); without symlink privilege only that app file fails.
+- Root typecheck: 37/37 tasks pass in the current tree and in CI.
 - CLI tests: 416 pass, 20 skip, 5 fail, 1 error; failures are environment-sensitive (askpass/service/PTY/path).
 - Web app typecheck: passes with the symlink materialized; blocked without it.
 
@@ -36,4 +37,4 @@
 
 ## Conclusion
 
-Native command compatibility is covered by source-level contract tests and a built-binary smoke test. Cross-platform compatibility and the full upstream suite on clean runners remain release-gate items.
+Native command compatibility is covered by source-level contract tests, a built-binary smoke test and CI on Linux x64, Windows x64 and macOS Intel. Native ARM execution and the full upstream CLI/TUI suites on clean runners remain release-gate items.

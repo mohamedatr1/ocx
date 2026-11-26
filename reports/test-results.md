@@ -13,6 +13,7 @@ Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `52855ba`, Bun `1
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass (`verify:separation` + `verify:repo`) |
+| GitHub Actions `ocx-ci` | pass: Ubuntu 24.04, Windows 2022, macOS 15 Intel; lint/typecheck/separation and security inventory |
 | Real-project `ocx verify` | 2/2 checks pass, typecheck pass, 121 tests pass |
 | TUI spoken dictation | real sample transcribed exactly and inserted into the composer |
 | Clickable Stop | real SGR mouse click stopped recording and opened the transcript dialog |
@@ -55,8 +56,8 @@ The upstream failures are askpass/service/PTY/path-sensitive on this host. They 
 
 ## Not run
 
-- Native execution of win32-arm64, darwin-arm64/x64, linux-x64/arm64.
-- GitHub Actions.
+- Native execution of win32-arm64, darwin-arm64 and linux-arm64. Linux x64 and macOS Intel now run in CI; Windows x64 runs locally and in CI.
+- Public GitHub release publication with signed assets.
 - Native Unix installer/uninstaller execution.
 - Cross-platform microphone capture.
 - OS-level sandbox isolation.

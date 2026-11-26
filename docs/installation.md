@@ -6,12 +6,12 @@ OCX installs alongside OpenCode. It does not modify or overwrite an existing `op
 
 - Bun `1.4.4` for source builds (the version pinned by upstream v2.4.1).
 - Git.
-- Windows x64, macOS ARM64/x64, or Linux x64 for the intended initial matrix. Only Windows x64 was built and exercised on the build host; see `docs/compatibility.md`.
+- Windows x64, Linux x64, macOS Intel, macOS ARM64, Windows ARM64 or Linux ARM64. CI executes Linux x64, Windows x64 and macOS Intel; the ARM targets are cross-built but not executed. See `docs/compatibility.md`.
 
 ## From source
 
 ```sh
-git clone <your-ocx-repository> ocx
+git clone https://github.com/mohamedatr1/ocx.git ocx
 cd ocx
 bun run upstream
 bun run build
@@ -30,7 +30,7 @@ bun run build --all
 bun run package
 ```
 
-The standalone overlay project pins upstream OpenCode at `6f05140` and applies the OCX overlay and patch series. Only Windows x64 was executed on the build host; the other targets require native CI runners.
+The standalone overlay project pins upstream OpenCode at `6f05140` and applies the OCX overlay and patch series. CI executes Linux x64, Windows x64 and macOS Intel; Windows ARM64, macOS ARM64 and Linux ARM64 are cross-built only.
 
 Verify:
 
@@ -40,7 +40,17 @@ Verify:
 
 ## From a release
 
-No public OCX download endpoint is configured in this build. The installers accept an explicit HTTPS base URL and verify the release manifest and SHA-256:
+Download the platform archive from the [`ocx-v0.1.0` GitHub release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v0.1.0), extract it, and run the binary directly, or install the extracted binary with the source installer:
+
+```sh
+./overlay/packaging/install.sh --binary ./ocx-linux-x64/bin/ocx
+```
+
+```powershell
+.\overlay\packaging\install.ps1 -Binary .\ocx-windows-x64\bin\ocx.exe
+```
+
+For a self-hosted HTTPS release endpoint, the installers can also fetch a release manifest and verify the artifact SHA-256:
 
 ```sh
 ./overlay/packaging/install.sh --base-url https://your-release-host/ocx --version 0.1.0
@@ -56,7 +66,7 @@ The release base must contain `<version>/release-manifest.json` and the artifact
 bun run overlay/script/ocx-verify-release.ts artifacts [public-key.pem]
 ```
 
-Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set; the local verification used a test Ed25519 key, and an official release key is still required before publishing. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
+Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set. The 0.1.0 artifacts are signed with a project-local Ed25519 key; it is not an externally audited identity or a public update-channel trust anchor. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
 
 Local binary install:
 
@@ -76,8 +86,8 @@ Local binary install:
 ```
 
 ```powershell
-.\packaging\uninstall.ps1
-.\packaging\uninstall.ps1 -Purge
+.\overlay\packaging\uninstall.ps1
+.\overlay\packaging\uninstall.ps1 -Purge
 ```
 
 Uninstalling OCX never removes OpenCode configuration, credentials, sessions or databases.

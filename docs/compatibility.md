@@ -29,14 +29,14 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 
 | Platform | Build | Tests | Notes |
 | --- | --- | --- | --- |
-| Windows x64 | built + executed | CLI typecheck, 109 OCX tests, CLI contract tests, real voice/model/update checks, TUI spoken dictation, signed artifacts | Symlink privilege was unavailable; app typecheck passes when the declaration link is materialized, otherwise only app fails. |
+| Windows x64 | built + executed | locally and in CI: 121 OCX tests, CLI contract tests, full typecheck, lint, voice/model/update checks, TUI spoken dictation, signed artifacts | Symlink privilege was unavailable locally; app typecheck passes when the declaration link is materialized. CI passes. |
+| Linux x64 | built + executed in CI | 121 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Not executed on the local Windows host. |
+| macOS Intel | built + executed in CI | 121 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Native Intel runner; macOS ARM64 is cross-built. |
 | Windows ARM64 | cross-built | not executed | Requires Windows ARM64 runtime verification. |
-| macOS ARM64 | cross-built | not executed | Requires macOS runtime verification. |
-| macOS x64 | cross-built | not executed | Requires macOS runtime verification. |
-| Linux x64 | cross-built | not executed | Requires native Linux runtime verification. |
-| Linux ARM64 | cross-built | not executed | Requires native Linux ARM64 runtime verification. |
+| macOS ARM64 | cross-built | not executed | Requires native Apple Silicon verification. |
+| Linux ARM64 | cross-built | not executed | Requires Linux ARM64 runtime verification. |
 
-The upstream CLI test suite on this Windows host has known environment-sensitive failures (askpass/service/PTY timeouts, one path-rendering assertion). They are recorded in `docs/baseline/baseline-tests.md` and are not OCX regressions.
+The upstream CLI test suite on the Windows build host has known environment-sensitive failures (askpass/service/PTY timeouts, one path-rendering assertion). They are recorded in `docs/baseline/baseline-tests.md` and are not OCX regressions. CI runs the full OCX suite, the CLI/TUI contract tests, the full monorepo typecheck and lint; the complete upstream CLI/TUI suites remain environment-sensitive.
 
 ## Known upstream baseline issues on Windows
 
@@ -52,4 +52,4 @@ The upstream CLI test suite on this Windows host has known environment-sensitive
 
 ## Compatibility testing
 
-The contract test `packages/cli/test/ocx-contract.test.ts` asserts every native command remains registered, OCX families are additive, `update` is OCX-owned in OCX mode, and the native escape hatch exists. Release verification must also run the upstream CLI suite on each platform before claiming cross-platform support.
+The contract test `packages/cli/test/ocx-contract.test.ts` asserts every native command remains registered, OCX families are additive, `update` is OCX-owned in OCX mode, and the native escape hatch exists. CI runs this test and the TUI command test on Linux, Windows and macOS Intel. Full upstream CLI/TUI suites still need clean-runner closure before claiming broad cross-platform support.
