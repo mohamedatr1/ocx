@@ -1,3 +1,5 @@
+> **Historical 0.1.0 evidence.** This file records the base engineering release. The current release is `1.0.0-rc.1`; see [FINAL_REPORT.md](FINAL_REPORT.md) and [RELEASE_READINESS.md](../RELEASE_READINESS.md).
+
 # Session final report — OCX 0.1.0 engineering release
 
 Date: 2026-11-25

@@ -218,9 +218,9 @@ bun run build
 
 CI (`.github/workflows/ocx-ci.yml`) runs on:
 
-- Ubuntu 24.04
-- Windows 2022
-- macOS 15 Intel
+- Ubuntu 24.04 x64 and ARM64
+- Windows 2022 x64 and Windows 11 ARM64
+- macOS 15 Intel and Apple Silicon
 
 It runs the OCX suite, CLI/TUI contract tests, full upstream typecheck, lint, separation checks, a host build and a smoke test. The release workflow cross-builds the six targets and can sign checksums when repository secrets are configured.
 
@@ -231,9 +231,9 @@ It runs the OCX suite, CLI/TUI contract tests, full upstream typecheck, lint, se
 | Windows x64 | yes | locally and in CI |
 | Linux x64 | yes | locally built cross-target, executed in CI |
 | macOS x64 | yes | executed in CI on Intel |
-| Windows ARM64 | cross-built | not executed |
-| macOS ARM64 | cross-built | not executed |
-| Linux ARM64 | cross-built | not executed |
+| Windows ARM64 | yes | executed in CI |
+| macOS ARM64 | yes | executed in CI on Apple Silicon |
+| Linux ARM64 | yes | executed in CI |
 
 Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functional but not production-grade; a human-verified natural-speech corpus is still required. See [docs/voice/BENCHMARK_RESULTS.md](docs/voice/BENCHMARK_RESULTS.md).
 

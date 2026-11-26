@@ -6,7 +6,7 @@ OCX installs alongside OpenCode. It does not modify or overwrite an existing `op
 
 - Bun `1.4.4` for source builds (the version pinned by upstream v2.4.1).
 - Git.
-- Windows x64, Linux x64, macOS Intel, macOS ARM64, Windows ARM64 or Linux ARM64. CI executes Linux x64, Windows x64 and macOS Intel; the ARM targets are cross-built but not executed. See `docs/compatibility.md`.
+- Windows x64, Linux x64, macOS Intel, macOS ARM64, Windows ARM64 or Linux ARM64. CI executes all six native runner targets, including ARM64. See `docs/compatibility.md`.
 
 ## From source
 
@@ -30,7 +30,7 @@ bun run build --all
 bun run package
 ```
 
-The standalone overlay project pins upstream OpenCode at `6f05140` and applies the OCX overlay and patch series. CI executes Linux x64, Windows x64 and macOS Intel; Windows ARM64, macOS ARM64 and Linux ARM64 are cross-built only.
+The standalone overlay project pins upstream OpenCode at `6f05140` and applies the OCX overlay and patch series. CI executes Linux x64/ARM64, Windows x64/ARM64 and macOS Intel/ARM64 natively.
 
 Verify:
 

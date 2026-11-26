@@ -32,7 +32,7 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 | Packaging | six targets, checksums, SBOM, signature | verified | no new defects found | signed artifacts retained | verified |
 | CI | workflow definitions | not run | no GitHub remote/credentials | `actionlint` only | blocked |
 | Documentation | broad docs set | verified | voice docs did not cover VAD/prompt/benchmark | added `docs/voice/*` and audit docs | updated |
-| Prompt completion | none in the upstream composer | not implemented | no inline word/next-word ghost text or next-move suggestion | builtin `ocx.complete` plugin, local predictors, phrase priors, `/complete` controls | implemented + verified locally on Windows x64; release rebuild and clean CI pending |
+| Prompt completion | none in the upstream composer | not implemented | no inline word/next-word ghost text or next-move suggestion | builtin `ocx.complete` plugin, local predictors, phrase priors, `/complete` controls | included in the signed `1.0.0-rc.1` release; CI green on six native runners |
 
 ## Files added in the prompt-completion update
 
@@ -79,14 +79,14 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 
 ## Current verification
 
-- 121 OCX tests across 33 files: pass locally and in CI (base release).
-- 6 CLI/TUI command tests: pass.
-- 200 CLI prompt-completion/command tests across 11 files: pass locally.
-- 3 prompt-completion TUI tests: pass locally.
+- OCX services and voice tests pass in CI; 77 focused voice tests pass locally.
+- CLI/TUI contract and prompt-completion tests pass in CI on six native runners.
+- 200 CLI prompt-completion/command tests across 11 files: pass.
+- 3 prompt-completion TUI tests: pass in CI.
 - `packages/ocx`, `packages/cli` and `packages/tui` typechecks: pass.
-- `bun run check`: pass across 249 tracked files.
-- Final prompt-completion host build (`0ee5720`): pass; win32-x64 SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3`.
-- Prompt-completion release artifacts: not rebuilt; base `52855ba` checksums/signature remain.
+- `bun run check`: pass across 258 tracked files.
+- `1.0.0-rc.1` host build: pass; win32-x64 SHA-256 `e75b3a92bd3cc7b78d8d21b57b251f4cd2384d6653c02ab60d1c6769e9a2310f`.
+- `1.0.0-rc.1` six-target artifacts: built, signed and published; checksum signature and manifest verified.
 - `voice benchmark` base + prompt: WER `0.153`, CER `0.061`, identifiers `0.722`.
 - `voice benchmark` small + prompt: WER `0.103`, CER `0.046`, identifiers `0.833`, about 3.3x slower.
 - Long sample with VAD: WER 0, all five segments, 9.2 s for 34 s audio.

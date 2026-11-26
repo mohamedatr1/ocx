@@ -57,5 +57,5 @@ SQLite with FTS5, transactional migrations, `quick_check` in `ocx doctor --full`
 
 ## Limitations
 
-- Semantic/embedding search is not implemented in 0.1.0; search is lexical FTS5 with category filters.
+- Semantic/embedding search is not implemented; search is lexical FTS5 with category filters.
 - There is no automatic conversation capture. Every record is an explicit user action or an explicit import.

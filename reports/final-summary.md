@@ -1,3 +1,5 @@
+> **Historical 0.1.0 evidence.** This file records the base engineering release. The current release is `1.0.0-rc.1`; see [FINAL_REPORT.md](FINAL_REPORT.md) and [RELEASE_READINESS.md](../RELEASE_READINESS.md).
+
 # Final engineering summary — OCX 0.1.0
 
 This is the current standalone summary. The full session record is `reports/session-final-report.md`; the build/artifact evidence is `reports/standalone-validation.md`. Reports marked as development-fork evidence are retained for audit history.
