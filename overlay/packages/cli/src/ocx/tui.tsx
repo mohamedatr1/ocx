@@ -51,7 +51,7 @@ type PolishOutcome = { text: string; model?: string; warning?: string }
 type FinishOutcome = "inserted" | "keep" | "discard"
 
 const DEFAULT_TIMEOUT = 30 * 60_000
-const POLISH_TIMEOUT = 30_000
+const POLISH_TIMEOUT = 15_000
 const ANSI = /\x1b\[[0-?]*[ -/]*[@-~]/g
 const SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
 
