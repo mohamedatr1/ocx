@@ -7,6 +7,7 @@ import { chmodPrivate, ensurePrivateTempDir } from "../util/fs.js"
 import { run, which } from "../util/process.js"
 import { installedModels, modelPath, VOICE_MODELS } from "./models.js"
 import { polishTranscript } from "./arabic.js"
+import { combinedConfidence, isLowConfidence, tokenConfidence } from "./confidence.js"
 import { isKnownHallucination } from "./hallucination.js"
 import { normalizeDeveloperTerms } from "./developer.js"
 import { normalizeMixedLanguage } from "./mixed.js"
@@ -76,6 +77,7 @@ export type TranscriptionSegment = {
   readonly fromMs: number
   readonly toMs: number
   readonly text: string
+  readonly confidence?: number
 }
 
 export type Transcription = {
@@ -88,6 +90,7 @@ export type Transcription = {
   audioMs: number
   stats?: AudioStats
   segments?: readonly TranscriptionSegment[]
+  confidence?: number
   warning?: string
 }
 
@@ -163,7 +166,7 @@ export async function transcribe(options: {
     wav,
     "-l",
     options.language === "auto" ? "auto" : options.language,
-    "-oj",
+    "-ojf",
     "-of",
     outputBase,
     "-np",
@@ -196,8 +199,11 @@ export async function transcribe(options: {
         fromMs: segment.offsets?.from ?? 0,
         toMs: segment.offsets?.to ?? 0,
         text: segment.text?.trim() ?? "",
+        confidence: tokenConfidence(segment.tokens),
       })) ?? []
-    const segments = allSegments.filter((segment) => !isKnownHallucination(segment.text))
+    const segments = allSegments.filter((segment) => !isKnownHallucination(segment.text) && !isLowConfidence(segment))
+    const droppedLowConfidence = allSegments.some((segment) => isLowConfidence(segment))
+    const confidence = combinedConfidence(segments)
     const raw = (
       allSegments.map((segment) => segment.text).filter(Boolean).join(" ") ||
       (parsed ? "" : cleanStdout(result.stdout))
@@ -219,9 +225,12 @@ export async function transcribe(options: {
     const boilerplate =
       (allSegments.length > 0 && segments.length === 0 && allSegments.some((segment) => isKnownHallucination(segment.text))) ||
       (!parsed && isKnownHallucination(text))
+    const onlyLowConfidence = allSegments.length > 0 && segments.length === 0 && droppedLowConfidence
     const warning = boilerplate
       ? "Transcript discarded: known speech-to-text boilerplate was detected, which usually means the microphone captured noise instead of speech."
-      : transcriptWarning(text, speechMs)
+      : onlyLowConfidence
+        ? "Transcript discarded: the decoder returned only low-confidence text. Check the microphone and background noise."
+        : transcriptWarning(text, speechMs)
     return {
       text: warning ? "" : text,
       raw,
@@ -232,6 +241,7 @@ export async function transcribe(options: {
       audioMs: converted.durationMs,
       stats: finalStats,
       segments,
+      confidence,
       warning,
     } satisfies Transcription
   } finally {
@@ -291,7 +301,11 @@ function readWhisperJson(file: string) {
   try {
     return JSON.parse(fs.readFileSync(file, "utf8")) as {
       result?: { language?: string }
-      transcription?: { offsets?: { from?: number; to?: number }; text?: string }[]
+      transcription?: {
+        offsets?: { from?: number; to?: number }
+        text?: string
+        tokens?: { text?: string; p?: number }[]
+      }[]
     }
   } catch {
     return undefined

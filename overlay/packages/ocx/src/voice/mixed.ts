@@ -123,6 +123,33 @@ const ARABIC_TERMS: Record<string, string> = {
   "انفو": "info",
   "ريد مي": "README",
   "مارك داون": "Markdown",
+  "كود": "code",
+  "باگ": "bug",
+  "بيلد": "build",
+  "تاسك": "task",
+  "ايفنت": "event",
+  "روت": "route",
+  "كونفيج": "config",
+  "ايسو": "issue",
+  "بول ريكوست": "pull request",
+  "بير ريكويست": "pull request",
+  "او سي اكس": "OCX",
+  "سي بي يو": "CPU",
+  "جي بي يو": "GPU",
+  "رام": "RAM",
+  "لوكال": "local",
+  "ريموت": "remote",
+  "الغوريتم": "algorithm",
+  "فريمورك": "framework",
+  "لايبراري": "library",
+  "باكاج": "package",
+  "موديول": "module",
+  "انترفيس": "interface",
+  "ميثود": "method",
+  "باراميتر": "parameter",
+  "ريتيرن": "return",
+  "كول باك": "callback",
+  "اسينك": "async",
 }
 
 const PERSIAN_TERMS: Record<string, string> = {
@@ -413,9 +440,12 @@ export function normalizeMixedLanguage(text: string, custom: Record<string, stri
   ].sort((a, b) => normalizeKey(b.key).length - normalizeKey(a.key).length)
   for (const entry of entries) {
     const script = scriptOf(entry.key)
-    result = result.replace(patternFor(entry.key, script), (_, prefix: string | undefined) =>
-      script === "arabic" ? `${prefix ?? ""}${entry.value}` : entry.value,
-    )
+    result = result.replace(patternFor(entry.key, script), (_, prefix: string | undefined) => {
+      if (script !== "arabic") return entry.value
+      // A Latin term does not take the Arabic definite article: "الكود"
+      // becomes "code", while a conjunction such as "وال" keeps its "و".
+      return `${(prefix ?? "").replace(/ال$/, "")}${entry.value}`
+    })
   }
   return result
 }

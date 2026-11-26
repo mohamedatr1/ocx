@@ -26,13 +26,16 @@ describe("project vocabulary", () => {
     expect(terms).toContain("validateUser")
   })
 
-  test("uses project terms for English and only custom terms for Arabic", () => {
+  test("uses project terms for English and a concise mixed prompt for Arabic", () => {
     const project = ["src/auth/login.ts", "validateUser"]
     const custom = ["OpenCode"]
     expect(promptForLanguage("en", project, custom)).toContain("src/auth/login.ts")
     const arabic = promptForLanguage("ar", project, custom)
-    expect(arabic).toContain("OpenCode")
+    expect(arabic).toContain("English technical terms")
+    expect(arabic).toContain("do not translate them into Arabic")
+    // A long English list biases Whisper away from the Arabic audio.
     expect(arabic).not.toContain("src/auth/login.ts")
+    expect(arabic).not.toContain("validateUser")
   })
 
   test("builds a bounded, unique prompt", () => {

@@ -157,7 +157,8 @@ Voice behavior:
 - `voice.autoGain` defaults to `true`: Silero confirms speech, then only speech regions are boosted toward a safe peak (up to +32 dB). Pauses and room noise are masked, not decoded.
 - `voice.decode` supports `fast`, `balanced` (default) and `accurate`.
 - Noise-only recordings return an empty transcript instead of amplified hallucinations.
-- Known Arabic/English/French subtitle and subscribe boilerplate is rejected before insertion; Arabic spelling and punctuation errors common to small models are repaired locally.
+- Known Arabic/English/French subtitle and subscribe boilerplate is rejected before insertion; multi-word segments below `0.3` token confidence are discarded; Arabic spelling and punctuation errors common to small models are repaired locally.
+- Arabic/English code-switching uses a concise bilingual prompt plus an expanded loanword normalizer (`code`, `bug`, `build`, `package`, `GPU`, `OCX`, ...) without dumping project paths into the Arabic prompt.
 - A words-per-second and repeated-phrase guard rejects implausible transcripts before insertion.
 - A persistent progress panel shows audio preparation, speech detection, local transcription, and AI cleanup stages with elapsed time.
 - `voice.polish: "ai"` optionally sends only the transcript to the selected TUI model for professional cleanup. Audio never leaves the machine. Review always happens before insertion.

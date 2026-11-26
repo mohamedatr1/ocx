@@ -80,15 +80,26 @@ function walkSources(root: string, limit = 200) {
   return result
 }
 
+const ARABIC_MIXED_PROMPT =
+  "Technical Arabic and English dictation. Keep English technical terms, code identifiers, paths and acronyms in Latin script; do not translate them into Arabic."
+
 export function promptForLanguage(language: string, projectTerms: readonly string[], customTerms: readonly string[]) {
-  const terms = language === "auto" || language === "en" || language === "fr" ? [...projectTerms, ...customTerms] : customTerms
-  return vocabularyPrompt(terms, 600)
+  // A long English identifier list biases small Whisper models away from the
+  // Arabic audio. For Arabic, use a short code-switching instruction and let
+  // the deterministic mixed-script normalizer restore known loanwords.
+  if (language.startsWith("ar")) return ARABIC_MIXED_PROMPT
+  return vocabularyPrompt([...projectTerms, ...customTerms], 600, language)
 }
 
-export function vocabularyPrompt(terms: readonly string[], maxChars = 800) {
+export function vocabularyPrompt(terms: readonly string[], maxChars = 800, language = "en") {
   const unique = [...new Set(terms.filter((term) => term.length >= 3 && term.length <= 120))]
   if (unique.length === 0) return undefined
-  let prompt = "Technical software dictation. Preserve these names exactly: "
+  const prefix = language.startsWith("ar")
+    ? "Technical Arabic and English dictation. English technical terms may be mixed into Arabic. Keep Latin code identifiers, paths and acronyms exactly as written; do not translate them into Arabic script. Preserve these names: "
+    : language.startsWith("ur") || language.startsWith("fa")
+      ? "Technical dictation with mixed English terms. Preserve Latin code identifiers, paths and acronyms exactly: "
+      : "Technical software dictation. Preserve these names exactly: "
+  let prompt = prefix
   for (const term of unique) {
     if (prompt.length + term.length + 2 > maxChars) break
     prompt += `${term}, `

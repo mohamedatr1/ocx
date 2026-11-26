@@ -9,6 +9,10 @@ describe("mixed Arabic/English transcription cleanup", () => {
     expect(normalizeMixedLanguage("شغل بوست جريس ثم انستال الحزمة")).toBe(
       "شغل PostgreSQL ثم install الحزمة",
     )
+    expect(normalizeMixedLanguage("افتح الكود وصلح الباگ ثم اعمل بيلد")).toBe(
+      "افتح code وصلح bug ثم اعمل build",
+    )
+    expect(normalizeMixedLanguage("استخدم او سي اكس مع جي بي يو")).toBe("استخدم OCX مع GPU")
   })
 
   test("handles diacritics and alef variants", () => {

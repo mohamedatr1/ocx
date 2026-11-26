@@ -77,7 +77,7 @@ A 34-second repeated-speech sample produced all five segments with WER 0. With V
 
 Laptop and headset microphones often deliver speech far below the level Whisper expects. `voice.autoGain` is on by default: OCX runs the pinned Silero VAD, confirms that speech is present, and boosts only the speech region toward a safe peak (up to +32 dB). Audio outside the speech regions is masked, so pauses and room noise are not decoded. If no speech is detected, the transcript stays empty instead of amplifying room noise. The review dialog reports a large boost; raise the operating-system input level if it appears often.
 
-A post-transcription guard rejects implausible output: known Arabic/English/French subtitle and subscribe boilerplate, text that exceeds 9 words per second of detected speech, or a 4-word phrase repeated three or more times. Rejected text is not inserted; the engine output remains available in `raw` for diagnosis. Non-speech token suppression (`-sns`) is enabled for the local decoder by default.
+A post-transcription guard rejects implausible output: known Arabic/English/French subtitle and subscribe boilerplate, segments whose word-token confidence is below `0.3` (for two or more words), text that exceeds 9 words per second of detected speech, or a 4-word phrase repeated three or more times. Rejected text is not inserted; the engine output remains available in `raw` for diagnosis. Non-speech token suppression (`-sns`) is enabled for the local decoder by default, and full JSON token probabilities are recorded as `confidence` on each segment and the transcription.
 
 ## Arabic cleanup
 
@@ -134,6 +134,8 @@ ocx voice transcribe --file sample.wav --language en
 
 The prompt improves identifiers such as `src/auth/login.ts` and `validateUser`. It is passed only to the local engine. In the end-to-end test, the English technical sentence became exact after indexing. Without an index, a bounded repository scan supplies file paths and symbol names. Add custom names with `voice.vocabulary` in the config; they are appended to the local prompt.
 
+For Arabic, a long list of Latin paths biases small Whisper models away from the Arabic audio. Arabic therefore uses a short code-switching instruction instead: keep English technical terms, paths and acronyms in Latin script and do not translate them into Arabic. English, French and other languages keep the project-term prompt.
+
 ## Mixed scripts and technical terms
 
 When speech contains English technical words, Whisper may output them in the surrounding script. OCX maps common technical loanwords back to Latin script before review. Built-in dictionaries cover Arabic/Persian/Urdu script, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana and Hangul.
@@ -146,7 +148,12 @@ When speech contains English technical words, Whisper may output them in the sur
 -> использую TypeScript и React
 ```
 
-The mapping is a curated dictionary, not a translation layer. Ordinary prose is not translated, and `raw` keeps the engine output. Add any language or spelling with `voice.transliterations`. Disable the layer with `voice.mixedLanguage: false`. The review dialog still requires explicit approval.
+The mapping is a curated dictionary, not a translation layer. It covers common code-switched nouns and verbs such as `code`, `bug`, `build`, `task`, `event`, `route`, `config`, `package`, `module`, `interface`, `callback`, `async`, CPU/GPU, pull request and OCX. The Arabic definite article is dropped before a Latin replacement (`الكود` -> `code`), while a conjunction is kept (`والكود` -> `وcode`). Ordinary prose is not translated, and `raw` keeps the engine output. Add any language or spelling with `voice.transliterations`. Disable the layer with `voice.mixedLanguage: false`. The review dialog still requires explicit approval.
+
+```text
+افتح الكود وصلح الباگ ثم اعمل بيلد مع او سي اكس
+-> افتح code وصلح bug ثم اعمل build مع OCX
+```
 
 ## Developer normalisation
 
