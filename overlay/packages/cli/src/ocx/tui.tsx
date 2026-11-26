@@ -391,9 +391,18 @@ function createVoice(context: Plugin.Context) {
     )
   }
 
+  function warmPolish() {
+    // The generate endpoint uses the global OpenCode location, which can take
+    // a while to boot its provider catalog. Do that in the background without
+    // sending a model request; the transcript request itself still has a
+    // bounded timeout and falls back to the local cleanup.
+    void runOcx(["api", "GET", "/api/model"], { timeoutMs: 120_000 }).catch(() => {})
+  }
+
   void loadConfig(paths)
     .then(({ config }) => {
       setPolish(config.voice.polish)
+      if (config.voice.polish === "ai") warmPolish()
       if (preferences.language || config.voice.language === "auto") return
       return updatePreferences((draft) => {
         draft.language = config.voice.language
@@ -509,8 +518,6 @@ function createVoice(context: Plugin.Context) {
     }
     const required = technicalTokens(transcript, config.voice.vocabulary)
     updateProcessing("Polishing transcript", `${selected.providerID}/${selected.id} · transcript sent to the model provider`)
-    const location = context.location ?? context.data.location.default()
-    const directory = path.resolve(location?.directory ?? process.cwd())
     try {
       const result = await runOcx(
         [
@@ -519,8 +526,6 @@ function createVoice(context: Plugin.Context) {
           "/api/experimental/generate/text",
           "-d",
           JSON.stringify({ prompt: buildPolishPrompt(transcript, language, required), model: selected }),
-          "-H",
-          `x-opencode-directory:${encodeURIComponent(directory)}`,
         ],
         { timeoutMs: POLISH_TIMEOUT },
       )
@@ -574,6 +579,7 @@ function createVoice(context: Plugin.Context) {
     }
     await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, polish: next } }))
     setPolish(next)
+    if (next === "ai") warmPolish()
     context.ui.toast.show({
       message:
         next === "ai"
