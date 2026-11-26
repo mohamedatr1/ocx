@@ -37,6 +37,7 @@ test("offers a next-move prompt after a completed turn and accepts it with Tab",
       if (url.pathname === `/api/session/${session.id}/inbox`) return json({ data: [] })
       if (url.pathname === `/api/session/${session.id}/permission`) return json({ data: [] })
       if (url.pathname === `/api/session/${session.id}/form`) return json({ data: [] })
+      if (url.pathname === `/api/session/${session.id}/prompt`) return json({ data: {} })
     },
   })
   await setup.ready
@@ -51,6 +52,7 @@ test("offers a next-move prompt after a completed turn and accepts it with Tab",
   await setup.waitForFrame((frame) => frame.includes("Commit the changes"))
   expect(setup.captureCharFrame()).toContain("Commit the changes")
   setup.mockInput.pressTab()
+  await setup.renderOnce()
   await setup.mockInput.typeText("!")
   await setup.renderOnce()
   const frame = setup.captureCharFrame()

@@ -3,15 +3,25 @@
 Date: 2026-11-26
 OCX version: `0.1.0`
 Upstream: OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `52855ba`
+Build commit: `70bf38c` (working tree; prompt-completion changes not yet committed)
+Base release build: `52855ba`
 Source tag: `ocx-v0.1.0`
-CI-green commit: `1ff072a`
-Installed host build: `52855ba`
-Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`, Node `v24.14.1`
+Base CI-green commit: `1ff072a`
+Installed host build: `70bf38c` (`install/bin/ocx-next.exe`)
+Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.5`, Node `v24.14.1`
 
 ## Executive summary
 
-This session took OCX from a development fork to a standalone, signed `0.1.0` engineering release and then rebuilt the local voice pipeline around correctness, technical vocabulary and word completeness.
+This session took OCX from a development fork to a standalone, signed `0.1.0` engineering release, rebuilt the local voice pipeline around correctness and technical vocabulary, and added a local prompt-completion layer to the TUI composer.
+
+### Prompt-completion update — 2026-11-26
+
+- Word completion, bundled next-word prediction and contextual next-move prompts now appear as muted ghost text in the TUI composer.
+- `Tab` and `Right` accept; accepted next words append a trailing space so predictions can be chained.
+- Next-move suggestions are derived from the last assistant message and tool activity. Offered actions such as "Would you like me to run the tests?" become `Run the tests` instead of a generic `Yes, please proceed`.
+- `/complete` toggles the feature, controls shell-mode completion, clears learned history/casing and reports diagnostics with `/complete status`.
+- 190 CLI completion/command tests and 3 prompt-completion TUI tests pass; both package typechecks, the repository check and a host `bun run build` pass.
+- The host x64 binary was rebuilt; a PTY smoke observed `impl` → `implement`. Cross-target artifacts, checksums, signature, manifest and SBOM were **not** regenerated for this update yet, and the new build has not run through clean CI.
 
 What is real today:
 
@@ -30,7 +40,8 @@ What is real today:
 - Technical English with a project prompt is exact in the tested sentence.
 - Technical terms spoken in Arabic, Persian, Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana or Hangul are rewritten to Latin script, with custom maps for anything else.
 - Ambient/room noise no longer becomes inserted hallucinated text.
-- Six target artifacts are built and signed with an Ed25519 checksum signature.
+- Six target artifacts are built and signed with an Ed25519 checksum signature for the base `0.1.0` release build.
+- TUI prompt completion: local word, next-word and next-move ghost text; `Tab`/`Right` acceptance; learned session n-grams; `/complete` controls and diagnostics.
 
 What is not real today:
 
@@ -42,6 +53,8 @@ What is not real today:
 - Arabic and Algerian Arabic are not production-grade.
 - Byte-for-byte reproducibility is not proven.
 - The full monorepo index still did not finish within 30 minutes.
+- The prompt-completion host build has not been through clean CI or a signed six-target release build.
+- The cross-target artifacts and release checksums/signature still describe build `52855ba`, not the prompt-completion build.
 
 This is a working `0.1.0` engineering release. It is **not** v1.0.0 and not a claim of production readiness.
 
@@ -68,8 +81,23 @@ This is a working `0.1.0` engineering release. It is **not** v1.0.0 and not a cl
 - Secret scanning, dependency/OSV inventory, policy profile, audit log, server/sandbox inspection and audit reports.
 - Verification gate with changed/staged modes, security integration and JSON/Markdown reports.
 - Model recommendations, benchmarks and an evaluation harness.
-- TUI slash commands: `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
+- TUI slash commands: `/complete`, `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
 - Searchable `/model` list instead of raw command help.
+- Builtin prompt-completion plugin with word completion, bundled next-word phrase prediction, session-learned n-grams and contextual next-move prompts.
+- `/complete` toggle, shell-mode control, learned-history/casing clearing and `/complete status` diagnostics.
+
+### Prompt completion
+
+- Builtin `ocx.complete` TUI plugin; no upstream composer patch.
+- Word completion from bundled spoken-English and curated software-term priors.
+- Next-word prediction from bundled prompt phrases without history; learned bigrams/trigrams supplement it.
+- Accepted next words add a trailing space for chaining.
+- Next-move suggestions after a successful assistant turn, derived locally from the last assistant text and tool activity.
+- Offered actions are extracted instead of always answering "Yes, please proceed".
+- Ghost text is painted at the cursor in the theme's muted color; placeholder text is cleared when a next-move suggestion is shown.
+- Composer discovery is cached, startup history sync is limited to the open session, predictor rebuilds are debounced, and the hot path is warmed at startup.
+- `/complete`, `/complete on|off`, `/complete shell on|off`, `/complete clear`, `/complete clear casing`, `/complete status`.
+- No model/API call, no clipboard access, and no prompt submission on acceptance.
 
 ### Voice intelligence
 
@@ -140,6 +168,22 @@ Per-sample with prompt:
 | French mixed | 0.143 | 0.667 | 0.071 | 1.000 |
 | Arabic Piper | 0.636 | 0.000 | 0.545 | 0.000 |
 
+### Prompt-completion results
+
+| Check | Result |
+| --- | --- |
+| CLI completion/command suite | 190 pass, 0 fail, 9 files, 871 expectations |
+| TUI prompt-completion tests | 3 pass, 0 fail, 3 files, 7 expectations |
+| `packages/cli` typecheck | pass |
+| `packages/tui` typecheck | pass |
+| `bun run check` | pass |
+| Host `bun run build` | pass; artifact size 252,972,544 bytes, SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+| Built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| Suggestion behavior | offered actions extracted; tests for tests/build/edit/question/error paths |
+| Next-word chaining | `I want ` → `to`, then `impl` → `implement` in the TUI test |
+
+The hot-path candidate test averaged under 1 ms per query in the local micro-benchmark; the main latency fix was removing a full TUI-tree scan on every character change. One cold-JIT outlier remains in the benchmark; startup warm-up reduces it.
+
 ### Word-completeness work
 
 - VAD always on caused real word loss on a clean short sample: base WER `0.300` with VAD versus `0.000` without. VAD is now **off by default**; it remains opt-in with conservative segmentation.
@@ -172,13 +216,15 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 
 | Check | Result |
 | --- | --- |
-| OCX tests | 121 pass, 0 fail, 33 files, 874 expectations |
+| OCX tests (base suite) | 121 pass, 0 fail, 33 files, 874 expectations |
 | CLI contract/TUI tests | 6 pass, 0 fail, 56 expectations |
+| CLI prompt-completion/command tests | 190 pass, 0 fail, 871 expectations |
+| TUI prompt-completion tests | 3 pass, 0 fail, 7 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |
 | `bun run check` | pass |
-| GitHub Actions `ocx-ci` | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel |
+| GitHub Actions `ocx-ci` (base `1ff072a`) | pass on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; prompt-completion tree not yet run |
 | Real-project `ocx verify` | 2/2 checks pass, 121 tests |
 | Fuzz suite | 4 tests, 2,000 deterministic cases, pass |
 | TUI spoken dictation | exact transcript inserted into composer |
@@ -217,11 +263,23 @@ Open the file src/auth/login.ts and call validateUser before running git checkou
 - `lint, typecheck and separation` — pass
 - `security inventory` — pass
 
-CI runs the OCX suite, CLI/TUI contract tests, full monorepo typecheck, lint, separation checks, a host build and a smoke test. macOS ARM64 is not natively executed; it is cross-built on the Intel runner for release validation.
+CI runs the OCX suite, CLI/TUI contract tests, full monorepo typecheck, lint, separation checks, a host build and a smoke test. The workflow now also runs the prompt-completion CLI and TUI tests; those pass locally but the prompt-completion working tree has not run on CI. macOS ARM64 is not natively executed; it is cross-built on the Intel runner for release validation.
 
 ## Artifacts
 
-Built from build commit `52855ba` with Bun `1.4.4`.
+### Prompt-completion host rebuild
+
+Built from the `70bf38c` working tree with Bun `1.4.5`.
+
+| Platform | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| win32-x64 | 252,972,544 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+
+The installed launcher copy is `install/bin/ocx-next.exe` with the same hash. The old running TUI must exit once so the launcher can replace `install/bin/ocx.exe`.
+
+### Base `0.1.0` release build
+
+The cross-target table below is the prior `52855ba` build. It does **not** include prompt completion. `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json` and `sbom.cdx.json` still describe this base build and must be regenerated after a six-target prompt-completion build.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
@@ -253,6 +311,7 @@ Built from build commit `52855ba` with Bun `1.4.4`.
 5. `ocx integrate status|install|uninstall` remains deferred.
 6. Auto-fix against a fixable fixture, forced TUI retry failure, interrupted download, disk-full and peak-memory tests.
 7. Publication: `main` and tag `ocx-v0.1.0` are pushed, but the repository is private and the signed assets are not attached to a GitHub release.
+8. Prompt-completion release closure: rebuild all six targets, regenerate checksums/signature/manifest/SBOM, commit the working tree, run CI and verify the prompt-completion paths on clean runners.
 
 ## How to reproduce the verified path
 
@@ -262,7 +321,9 @@ bun run apply
 bun run --cwd upstream/packages/ocx typecheck
 bun test --cwd upstream/packages/ocx
 bun run --cwd upstream/packages/cli typecheck
-bun test --cwd upstream/packages/cli test/ocx-tui.test.ts test/ocx-contract.test.ts
+bun test --cwd upstream/packages/cli test/ocx-tui.test.ts test/ocx-contract.test.ts test/ocx-complete-tui.test.ts src/ocx/complete
+bun run --cwd upstream/packages/tui typecheck
+bun test --cwd upstream/packages/tui test/ocx-complete.test.tsx test/ocx-complete-next.test.tsx test/ocx-complete-next-word.test.tsx
 bun run check
 bun run build --all --package
 ```
@@ -271,6 +332,6 @@ The same path runs in `.github/workflows/ocx-ci.yml` on Ubuntu, Windows and macO
 
 ## Honest conclusion
 
-OCX is now a credible `0.1.0` engineering release with green CI on Linux x64, Windows x64 and macOS Intel, signed artifacts and a clear audit trail. The voice pipeline recovers quiet speech, masks non-speech, rejects implausible transcripts, and keeps every segment of long recordings.
+OCX is now a credible `0.1.0` engineering release with green CI on the base commit for Linux x64, Windows x64 and macOS Intel, signed base artifacts and a clear audit trail. The prompt-completion update is locally verified on Windows x64 but is not yet a signed six-target release or clean-CI result. The voice pipeline recovers quiet speech, masks non-speech, rejects implausible transcripts, and keeps every segment of long recordings.
 
 It is not v1.0.0. The remaining gates are native ARM execution, public release assets, a publicly trusted signing/update channel, an external audit, sandbox evidence, human-verified Arabic natural speech, upstream failure closure and reproducibility. No test, scanner or fuzz run proves the absence of defects.

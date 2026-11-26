@@ -32,6 +32,24 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 | Packaging | six targets, checksums, SBOM, signature | verified | no new defects found | signed artifacts retained | verified |
 | CI | workflow definitions | not run | no GitHub remote/credentials | `actionlint` only | blocked |
 | Documentation | broad docs set | verified | voice docs did not cover VAD/prompt/benchmark | added `docs/voice/*` and audit docs | updated |
+| Prompt completion | none in the upstream composer | not implemented | no inline word/next-word ghost text or next-move suggestion | builtin `ocx.complete` plugin, local predictors, phrase priors, `/complete` controls | implemented + verified locally on Windows x64; release rebuild and clean CI pending |
+
+## Files added in the prompt-completion update
+
+- `overlay/packages/cli/src/ocx/complete/plugin.tsx`
+- `overlay/packages/cli/src/ocx/complete/ghost.ts`
+- `overlay/packages/cli/src/ocx/complete/predictor.ts`
+- `overlay/packages/cli/src/ocx/complete/prose.ts`
+- `overlay/packages/cli/src/ocx/complete/phrases.ts`
+- `overlay/packages/cli/src/ocx/complete/developer.ts`
+- `overlay/packages/cli/src/ocx/complete/words.ts`
+- `overlay/packages/cli/src/ocx/complete/suggest.ts`
+- `overlay/packages/cli/src/ocx/complete/options.ts`
+- `overlay/packages/cli/src/ocx/complete/keymap.ts`
+- `overlay/packages/cli/src/ocx/complete/shell.ts`
+- `overlay/packages/cli/src/ocx/complete/LICENSE` and `LICENSE-WORDS`
+- Corresponding `*.test.ts` files and TUI tests
+- `/complete` slash command and diagnostics in `overlay/packages/cli/src/ocx/complete/plugin.tsx`
 
 ## Files added in the voice overhaul
 
@@ -61,10 +79,14 @@ Status vocabulary: **verified**, **partial**, **not implemented**, **blocked**.
 
 ## Current verification
 
-- 121 OCX tests across 33 files: pass locally and in CI.
+- 121 OCX tests across 33 files: pass locally and in CI (base release).
 - 6 CLI/TUI command tests: pass.
-- `packages/ocx` and `packages/cli` typechecks: pass.
+- 190 CLI prompt-completion/command tests: pass locally.
+- 3 prompt-completion TUI tests: pass locally.
+- `packages/ocx`, `packages/cli` and `packages/tui` typechecks: pass.
 - `bun run check`: pass.
+- Prompt-completion host build: pass; win32-x64 SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1`.
+- Prompt-completion release artifacts: not rebuilt; base `52855ba` checksums/signature remain.
 - `voice benchmark` base + prompt: WER `0.153`, CER `0.061`, identifiers `0.722`.
 - `voice benchmark` small + prompt: WER `0.103`, CER `0.046`, identifiers `0.833`, about 3.3x slower.
 - Long sample with VAD: WER 0, all five segments, 9.2 s for 34 s audio.

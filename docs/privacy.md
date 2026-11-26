@@ -27,6 +27,15 @@ ocx eval clean --yes
 
 Uninstall removes the executable and keeps user data unless `--purge`/`-Purge` is passed.
 
+## Prompt completion learning
+
+- Learned state is local to OCX and stored under the OCX state root, not in the OpenCode state tree: `<state>/completion/settings.json`, `learning.json`, and `shell.json`.
+- The files contain normalized words, word pairs/triples, learned casing, and seen message IDs, not full prompts. On POSIX the directory is `0700` and files are `0600`; the TUI writes atomically.
+- Learning is enabled by default. `/complete off` stops suggestions and learning; prompts submitted while disabled are not backfilled when it is enabled again. Existing learned data remains until you clear it.
+- `/complete clear` removes learned prose and shell n-grams; `/complete clear casing` removes learned casing only. Uninstalling with `--purge`/`-Purge` removes the OCX state root.
+- Prompts containing high-confidence secret shapes or secret assignments are skipped, and secret-shaped tokens/long high-entropy tokens are filtered from learned data. This is defense in depth, not a guarantee that every possible passphrase is detected.
+- Next-move suggestions after an assistant turn are ephemeral and are never written to disk. No prompt or completion candidate is sent to a model or API.
+
 ## Limits
 
 OCX cannot prevent a user from pasting secrets into a prompt, approving a dangerous action, installing a malicious plugin, or sending source to a configured model provider. Those actions are governed by the user, the provider's policy and OCX/OpenCode permission prompts.

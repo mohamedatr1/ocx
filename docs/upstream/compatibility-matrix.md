@@ -11,7 +11,7 @@
 | Policies | schema/core | optional profile uses existing arrays | no | profile tests |
 | MCP/plugins/skills | core/plugin | not managed by OCX; reported only | no | upstream suite |
 | LSP | core | unchanged | no | upstream suite |
-| TUI | tui | host-builtin plugin hook; `/voice` and `/ocx` commands; focused-editor insertion | yes | `plugin-builtins.test.tsx`, `plugin-keymap.test.tsx`, PTY smoke |
+| TUI | tui | host-builtin plugin hook; `/complete`, `/voice` and `/ocx` commands; focused-editor insertion; ghost-text completion via renderer post-process | yes | `plugin-builtins.test.tsx`, `plugin-keymap.test.tsx`, prompt-completion TUI tests, PTY smoke |
 | Server | server | no new listener; inspection only | no | upstream suite + `ocx security server` |
 | Global paths | util | OCX uses its own namespace | no | path tests |
 | Database | core/cli | separate OCX databases | no | migration/integrity tests |

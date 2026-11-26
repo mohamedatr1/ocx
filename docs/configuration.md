@@ -63,10 +63,12 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
   "security": { "profile": "off", "audit": true, "osvOnline": false },
   "quality": { "timeoutMs": 600000, "autoFixRetries": 2 },
   "models": { "autoSwitch": false, "profiles": { "tests": ["provider/model"] } },
-  "update": { "channel": "stable" },
+  "update": { "channel": "stable", "requireSignature": true },
   "eval": { "timeoutMs": 900000 }
 }
 ```
+
+`update.requireSignature` defaults to `true`; an unsigned update manifest is rejected. Set it to `false` only for a self-hosted channel with another trust mechanism.
 
 Unknown keys are ignored for forward compatibility. Known keys are type-checked; an invalid value produces a configuration error with the key name. Saving preserves comments outside changed top-level keys where JSONC editing allows it.
 

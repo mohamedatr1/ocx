@@ -55,7 +55,7 @@ export const SECRET_RULES: readonly SecretRule[] = [
   rule(
     "private-key",
     "Private key block",
-    /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/,
+    /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----|$)/,
     "critical",
   ),
   rule(

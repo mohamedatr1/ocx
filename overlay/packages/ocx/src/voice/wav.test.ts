@@ -41,6 +41,25 @@ describe("WAV handling", () => {
     fs.rmSync(file, { force: true })
   })
 
+  test("recovers PCM from an unfinalized data chunk", () => {
+    const wav = encodeWav(sine(440, 0.1, 16_000, 1))
+    const view = new DataView(wav.buffer, wav.byteOffset, wav.byteLength)
+    let offset = 12
+    let data = -1
+    while (offset + 8 <= wav.byteLength) {
+      const id = String.fromCharCode(...wav.subarray(offset, offset + 4))
+      const size = view.getUint32(offset + 4, true)
+      if (id === "data") { data = offset; break }
+      offset += 8 + size + (size % 2)
+    }
+    expect(data).toBeGreaterThan(0)
+    view.setUint32(data + 4, 0, true)
+    const parsed = parseWav(wav)
+    expect(parsed.samples.length).toBeGreaterThan(0)
+    view.setUint32(data + 4, 0xffffffff, true)
+    expect(parseWav(wav).samples.length).toBe(parsed.samples.length)
+  })
+
   test("rejects non-WAV input", () => {
     expect(() => parseWav(new Uint8Array(64))).toThrow(/RIFF/)
   })

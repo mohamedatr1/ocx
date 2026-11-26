@@ -90,7 +90,7 @@ Local binary install:
 .\overlay\packaging\uninstall.ps1 -Purge
 ```
 
-Uninstalling OCX never removes OpenCode configuration, credentials, sessions or databases.
+`-Purge`/`--purge` honors `OCX_*_DIR` and XDG state/config/data/cache overrides and removes only OCX-owned roots, including prompt-completion learning. Without purge, user data is left intact. Uninstalling OCX never removes OpenCode configuration, credentials, sessions or databases.
 
 ## Coexistence with OpenCode
 

@@ -104,6 +104,14 @@ Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. Th
 - **Missing:** project toolchain conflict analysis and reproducibility report.
 - **Decision:** defer until the primary systems are stable. Document as planned, not implemented.
 
+### 11. Prompt completion
+
+- **Existing:** the TUI prompt has slash/mention autocomplete, but no inline ghost-text completion or follow-up prompt suggestion.
+- **Implemented:** builtin `ocx.complete` TUI plugin with word completion, bundled next-word phrases, learned session n-grams, contextual next-move prompts, `Tab`/`Right` acceptance, and `/complete` controls. It uses only public editor/renderer APIs and the `prompt.footer` slot.
+- **Evidence:** 190 CLI completion/command tests and 3 TUI prompt-completion tests pass; host x64 binary rebuilt and PTY-smoke verified. The upstream composer was not patched.
+- **Status:** implemented and locally verified on Windows x64. Cross-target release artifacts and clean CI for this build are still pending.
+- **Risks:** noisy or stale suggestions, key conflicts with session interrupt, and learned-history privacy. Mitigations: confidence thresholds, suggestion scope limited to the end of the draft or empty composer, no `Escape` binding, local-only storage, and `/complete clear`.
+
 ## Name-collision policy
 
 The native command tree already uses `update` as an alias of `upgrade` (`packages/cli/src/commands/commands.ts`). OCX owns `ocx update` for OCX releases. Resolution:
@@ -115,4 +123,4 @@ The native command tree already uses `update` as an alias of `upgrade` (`package
 
 ## TUI integration decision
 
-The public TUI plugin API at v2.4.1 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/voice` and the other OCX command families as TUI slash commands. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.
+The public TUI plugin API at v2.4.1 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/complete`, `/voice` and the other OCX command families as TUI slash commands. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. Prompt completion uses the same public editor and renderer APIs plus the `prompt.footer` slot to find the composer and paint ghost text after the cursor; after a successful assistant turn it offers a local next-move prompt in an empty composer. It never edits the draft until `Tab` or `Right` accepts the suggestion. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.

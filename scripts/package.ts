@@ -27,7 +27,7 @@ for (const entry of fs.readdirSync(artifacts, { withFileTypes: true })) {
   fs.cpSync(path.join(artifacts, entry.name), path.join(dist, entry.name), { recursive: true })
 }
 
-run(["bun", "run", "script/ocx-package.ts"])
+run(["bun", "run", "script/ocx-package.ts", "--verify"])
 run(["bun", "run", "script/ocx-verify-release.ts", "packages/cli/dist-ocx"])
 fs.cpSync(dist, artifacts, { recursive: true, force: true })
 console.log(`packaged OCX artifacts in ${artifacts}`)

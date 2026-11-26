@@ -77,8 +77,13 @@ if (packageRelease) {
   fs.cpSync(dist, artifacts, { recursive: true, force: true })
 }
 
-const binaryName = process.platform === "win32" ? "ocx.exe" : "ocx"
-const binary = path.join(artifacts, `ocx-${host}`, "bin", binaryName)
-const version = Bun.spawnSync({ cmd: [binary, "version", "--json"], stdout: "pipe" })
-if (version.exitCode !== 0) throw new Error("built OCX binary failed its version check")
-process.stdout.write(version.stdout)
+const hostTarget = host.replace("windows", "win32")
+if (!targets.includes(hostTarget)) {
+  console.log(`host target ${hostTarget} was not built; skipping host execution smoke`)
+} else {
+  const binaryName = process.platform === "win32" ? "ocx.exe" : "ocx"
+  const binary = path.join(artifacts, `ocx-${host}`, "bin", binaryName)
+  const version = Bun.spawnSync({ cmd: [binary, "version", "--json"], stdout: "pipe" })
+  if (version.exitCode !== 0) throw new Error("built OCX binary failed its version check")
+  process.stdout.write(version.stdout)
+}

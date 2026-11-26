@@ -56,7 +56,7 @@ export type OcxConfig = {
   security: SecurityConfig
   quality: QualityConfig
   models: { autoSwitch: boolean; profiles: Record<string, string[]> }
-  update: { channel: string; endpoint?: string }
+  update: { channel: string; endpoint?: string; requireSignature: boolean }
   eval: { timeoutMs: number }
 }
 
@@ -89,7 +89,7 @@ export function defaultConfig(): OcxConfig {
     security: { profile: "off", audit: true, osvOnline: false },
     quality: { timeoutMs: 600_000, autoFixRetries: 2 },
     models: { autoSwitch: false, profiles: {} },
-    update: { channel: "stable" },
+    update: { channel: "stable", requireSignature: true },
     eval: { timeoutMs: 900_000 },
   }
 }
@@ -279,6 +279,8 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
     update: {
       channel: string(update.channel, file, "update.channel", defaults.update.channel),
       endpoint: update.endpoint === undefined ? undefined : string(update.endpoint, file, "update.endpoint"),
+      requireSignature:
+        update.requireSignature === undefined ? defaults.update.requireSignature : boolean(update.requireSignature, file, "update.requireSignature", defaults.update.requireSignature),
     },
     eval: {
       timeoutMs: count(evaluation.timeoutMs, file, "eval.timeoutMs", defaults.eval.timeoutMs, 1_000),

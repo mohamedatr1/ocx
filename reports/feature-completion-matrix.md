@@ -52,4 +52,10 @@ Status vocabulary: **implemented + verified**, **implemented, not fully verified
 | OS-level sandbox | not implemented | capability reporting only; no verified isolation backend |
 | `ocx integrate` | not implemented | deferred; standalone architecture does not modify an existing OpenCode config |
 | `ocx voice config` | implemented + verified | effective voice config, hardware recommendation, VAD/profile/model state |
+| TUI prompt completion — word | implemented + verified locally | 56 predictor tests; TUI acceptance test; PTY smoke `impl` → `implement` |
+| TUI prompt completion — next word | implemented + verified locally | bundled phrase prior + learned n-grams; `I want ` → `to`, chained `impl` → `implement` in TUI test |
+| TUI prompt completion — next move | implemented + verified locally | context tests for offers/tests/edits/errors; end-to-end TUI test after `session.execution.succeeded` |
+| Prompt-completion commands/diagnostics | implemented + verified locally | `/complete`, on/off, shell mode, clear, clear casing, status; plugin registration test |
+| Prompt-completion performance | improved, not benchmarked cross-platform | composer lookup cached per editor; startup sync limited; predictor rebuild debounced; local micro-benchmark sub-ms average |
+| Prompt-completion release artifacts | not rebuilt | host x64 rebuilt and verified; six-target artifacts, checksums, signature, manifest and SBOM still describe `52855ba` |
 | Byte-for-byte reproducibility | not verified | rebuild produced a different hash |

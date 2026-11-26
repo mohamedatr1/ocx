@@ -20,7 +20,7 @@ import {
 import { hardwareProfile, profileById, VOICE_PROFILES } from "@opencode/ocx/voice/profiles"
 import { installVadModel, resolveVadModel, vadStatus } from "@opencode/ocx/voice/vad"
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
-import { resolveEngine, resolveModel, transcribe, voiceStatus } from "@opencode/ocx/voice/whisper"
+import { resolveEngine, resolveModel, transcribe, transcriptionTimeout, voiceStatus } from "@opencode/ocx/voice/whisper"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { parseJsonc } from "@opencode/ocx/util/json"
 import { color, confirm, errorLine, field, heading, line, printJson } from "@opencode/ocx/util/output"
@@ -270,7 +270,7 @@ export const dictate = ocxHandler(Ocx.voice.commands.dictate, async (input) => {
       engine,
       model,
       language,
-      timeoutMs: config.voice.maxSeconds * 60_000,
+      timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
       vadMinMs: config.voice.vadMinSeconds * 1000,
@@ -324,7 +324,7 @@ export const transcribeHandler = ocxHandler(Ocx.voice.commands.transcribe, async
     engine,
     model,
     language,
-    timeoutMs: config.voice.maxSeconds * 60_000,
+    timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
     vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
     vadMinMs: config.voice.vadMinSeconds * 1000,
     prompt,
@@ -370,7 +370,7 @@ export const diagnose = ocxHandler(Ocx.voice.commands.diagnose, async (input) =>
       engine,
       model,
       language,
-      timeoutMs: config.voice.maxSeconds * 60_000,
+      timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
       vadMinMs: config.voice.vadMinSeconds * 1000,
@@ -442,7 +442,7 @@ export const benchmark = ocxHandler(Ocx.voice.commands.benchmark, async (input) 
       engine,
       model,
       language: sample.language,
-      timeoutMs: config.voice.maxSeconds * 60_000,
+      timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad,
       vadMinMs: config.voice.vadMinSeconds * 1000,

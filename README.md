@@ -17,9 +17,25 @@ OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c85
 - Security tooling: secret scanning with redaction, dependency/OSV inventory, policy profiles, audit log, server/sandbox inspection.
 - Verification gate: ecosystem-aware checks, changed/staged modes, JSON/Markdown evidence, and security integration.
 - Model routing, local benchmarks and an evaluation harness.
-- TUI commands: `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
+- Prompt completion: local ghost-text word and next-word suggestions in the composer, plus a suggested next prompt after an assistant turn finishes. Accept either with `Tab` or `Right`; learned from your own prompts plus bundled English and software-term priors.
+- TUI commands: `/complete`, `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
 
 Everything is local by default. Dictation and completion never submit automatically.
+
+### Prompt completion
+
+As you type in the TUI composer, OCX shows the rest of the current word or a likely next word in muted text immediately after the cursor. Next-word suggestions work without history, for example `I want ` → `to` and `run the ` → `tests`, from a bundled prompt-phrase prior. Accepted next words add a trailing space so suggestions can be chained. When an assistant turn finishes and the composer is empty, it offers a short next-move prompt such as `Run the tests`, `Review the changes` or `Commit the changes`; an offered action is extracted instead of always answering "Yes". Press `Tab` or `→` to accept; keep typing or move the cursor to ignore it. The feature is on by default and runs entirely on-device: the predictor uses bundled spoken-English, software-term and prompt-phrase priors plus an n-gram model learned from session prompts stored by OpenCode. It does not call a model or an API.
+
+```text
+/complete                  toggle suggestions
+/complete on|off           set the default explicitly
+/complete shell on|off     include shell-mode command completion
+/complete clear            forget learned words and word pairs
+/complete clear casing     forget learned capitalization
+/complete status           show whether the composer is detected and why a suggestion is or is not available
+```
+
+Completion is built on the MIT-licensed [opencode-quill](https://github.com/ozandogrultan/opencode-quill) predictor and ghost-text renderer; attribution and license text are in `overlay/packages/cli/src/ocx/complete/LICENSE`.
 
 ## Requirements
 

@@ -7,6 +7,7 @@ OCX is a thin, independently maintained extension layer around the upstream Open
 - a product identity (`ocx`) and native passthrough;
 - isolated OCX configuration and storage;
 - local voice input;
+- local prompt completion in the TUI;
 - a local project index and project memory;
 - security scanning and policy integration;
 - a project verification gate;
@@ -32,6 +33,7 @@ packages/cli
   src/commands/commands.ts        upstream command tree + OCX command nodes
   src/commands/ocx.ts             OCX spec definitions (adapters only)
   src/commands/handlers/ocx/*     OCX command handlers (adapters only)
+  src/ocx/complete/*              builtin TUI prompt-completion plugin and predictors
   src/index.ts                    handler bindings
 
 packages/ocx
@@ -143,6 +145,17 @@ Detection maps project files to check commands. Execution uses `Bun.spawn` with 
 - Cleanup: temporary audio is deleted after transcription unless retention is explicitly enabled.
 - Code-aware correction: suggestions only, using index symbols; uncertain changes are shown, never silently applied.
 - TTS: optional Piper integration; disabled unless a binary and voice model are configured.
+
+## Prompt completion
+
+The `ocx.complete` builtin TUI plugin is registered through the public TUI plugin API. It does not patch the upstream composer:
+
+- `prompt.footer` is used only as a stable anchor to locate the active `TextareaRenderable`;
+- ghost text is painted after the cursor in the renderer's post-process step;
+- `Tab` and `Right` are bound only while a suggestion is visible;
+- acceptance edits the focused editor through its public API and never submits.
+
+The plugin uses a bundled spoken-English frequency list, a curated software-term prior and bundled prompt-phrase bigrams/trigrams. It also learns words, word pairs and casing from the open session's user messages and shell messages. No prompt text or completion candidate leaves the machine. Next-move prompts after a successful assistant turn are derived locally from the last message text and tool activity, with no model call.
 
 ## Distribution
 

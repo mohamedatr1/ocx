@@ -58,7 +58,17 @@ jobs:
           bun run --cwd upstream/packages/cli typecheck
           bun run --cwd upstream/packages/tui typecheck
       - name: CLI contract and TUI command tests
-        run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts
+        run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts src/ocx/complete
+      - name: Prompt completion ghost text
+        run: bun test --cwd upstream/packages/tui test/ocx-complete.test.tsx test/ocx-complete-next.test.tsx test/ocx-complete-next-word.test.tsx
+      - name: Installer purge tests
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            powershell -NoProfile -ExecutionPolicy Bypass -File upstream/packaging/uninstall.test.ps1
+          else
+            bash upstream/packaging/uninstall.test.sh
+          fi
       - name: Build OCX (host target)
         run: bun run build
       - name: Smoke test
@@ -96,11 +106,12 @@ jobs:
       - run: bun run upstream
       - run: bun run apply
       - run: bun install --cwd upstream --frozen-lockfile
-      - name: Secret scan
-        run: bun run --cwd upstream dev:ocx security secrets --json > secret-findings.json || true
-      - name: Dependency inventory
-        run: bun run --cwd upstream dev:ocx security deps --json > dependency-inventory.json || true
+      - name: Secret scan (gating)
+        run: bun run --cwd upstream dev:ocx security secrets --all --json > secret-findings.json
+      - name: Dependency scan (gating, online)
+        run: bun run --cwd upstream dev:ocx security deps --online --json > dependency-inventory.json
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ocx-security-evidence
           path: |

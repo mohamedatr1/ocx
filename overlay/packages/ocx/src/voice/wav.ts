@@ -152,7 +152,9 @@ export function parseWav(buffer: Uint8Array): WavData {
     }
     if (id === "data") {
       dataOffset = body
-      dataLength = Math.min(size, buffer.byteLength - body)
+      // Recorders killed before finalizing the RIFF header write 0 or
+      // 0xFFFFFFFF. Fall back to the bytes that are actually present.
+      dataLength = size === 0 || size === 0xffffffff ? buffer.byteLength - body : Math.min(size, buffer.byteLength - body)
       break
     }
     offset = body + size + (size % 2)

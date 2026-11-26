@@ -6,7 +6,7 @@ This repository separates OCX from upstream OpenCode:
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - The release repository is `https://github.com/mohamedatr1/ocx`; `upstream/` is an ignored generated checkout.
-- The host binary was built from source commit `52855ba`; later commits are documentation, CI workflow and test-only changes. `main` is at `1ff072a`.
+- The base release host binary was built from source commit `52855ba`. The prompt-completion host binary was rebuilt from the `70bf38c` working tree; those changes are not committed yet. `main` is at `1ff072a`.
 
 ## Build performed
 
@@ -19,7 +19,19 @@ bun run package        # manifests, checksums, SBOM, signature
 
 ## Artifacts
 
-Built from this repository's `52855ba` overlay tree with build commit `52855ba` and Bun 1.4.4.
+### Prompt-completion host rebuild
+
+Built from the `70bf38c` working tree with Bun 1.4.5.
+
+| Platform | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| win32-x64 | 252,972,544 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+
+The installed launcher copy `install/bin/ocx-next.exe` has the same hash. The running pre-update TUI keeps `install/bin/ocx.exe` locked until it exits; the launcher then updates it.
+
+### Base `0.1.0` release build
+
+This table is the prior `52855ba` build. It does not include prompt completion. `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json` and `sbom.cdx.json` still describe this base build and must be regenerated before publication.
 
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
@@ -64,7 +76,10 @@ The private key is not committed. See `docs/release-signing.md`.
   - a 34-second recording transcribed all five segments with WER 0; VAD enabled took 9.2 s versus 10.4 s without.
   - an index-derived project prompt produced the exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.
-- 121 OCX tests across 33 files, 6 CLI/TUI command tests and the TUI plugin/keymap tests pass in the applied tree.
+- 121 OCX tests across 33 files, 6 CLI/TUI command tests, 190 CLI prompt-completion/command tests and 3 prompt-completion TUI tests pass in the applied tree.
+- Prompt completion on the host build: word completion (`impl` → `implement`), next-word chaining, contextual next-move prompts and `Tab`/`Right` acceptance are covered by the TUI tests; a PTY smoke observed the built binary painting the `implement` ghost suggestion.
+- `packages/cli` and `packages/tui` typechecks pass after the prompt-completion changes.
+- Host `bun run build` completed; artifact SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1`.
 - The fuzz suite runs 4 tests over 2,000 deterministic random cases covering WAV, JSONC, update manifests and language codes; all pass.
 - `ocx verify --yes --format json` on a real OCX package copy outside git: 2/2 checks passed, 0 failed; typecheck passed and 121 tests passed across 33 files.
 - Index benchmarks on real source copies: 71 files in 312 ms, 305 files in 5,899 ms, 1,050 files in 41,333 ms.
@@ -73,7 +88,7 @@ The private key is not committed. See `docs/release-signing.md`.
 - `bun run verify:separation` and `bun run verify:repo`: pass.
 - A fresh clone of this repository was built with `OCX_UPSTREAM_SOURCE` pointing at a local mirror; the clone contained no ignored OCX source and produced a working host binary.
 - `actionlint` on both workflows: pass before the CI runner update; GitHub Actions parses and executes the current workflows.
-- GitHub Actions `ocx-ci` is green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel: 121 tests, CLI/TUI contract tests, full typecheck, lint, separation and security inventory.
+- GitHub Actions `ocx-ci` is green on the base `1ff072a` commit for Ubuntu 24.04, Windows 2022 and macOS 15 Intel: 121 tests, CLI/TUI contract tests, full typecheck, lint, separation and security inventory. The prompt-completion working tree has not run through CI.
 - Build and package completed with `bun install --frozen-lockfile --os=* --cpu=* --libc=*` so cross-target native optional dependencies are present.
 
 ## Not verified in this standalone repo
@@ -86,6 +101,8 @@ The private key is not committed. See `docs/release-signing.md`.
 - An OS-level sandbox backend.
 - Byte-for-byte reproducible builds.
 - Completion of a full monorepo index within 30 minutes.
+- A clean CI run for the prompt-completion working tree.
+- Rebuilding and re-signing all six prompt-completion artifacts; the current release files still describe `52855ba`.
 - A human-verified natural-speech Arabic/Algerian/mixed corpus; the current Arabic result uses a synthetic Piper sample and is not production-grade.
 
 The inherited `reports/` files describe the development fork's host evidence and audit history. This file and `reports/FINAL_REPORT.md` describe the current standalone build; `reports/session-final-report.md` is the historical build `557df4a` record.

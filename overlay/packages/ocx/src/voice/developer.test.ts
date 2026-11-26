@@ -17,6 +17,12 @@ describe("developer vocabulary", () => {
     )
   })
 
+  test("preserves dotted identifiers, SQL paths, domains and email addresses", () => {
+    for (const input of ["open db/users.sql", "call user.api and user.orm", "open api.example.com", "mail dev@example.com"]) {
+      expect(normalizeDeveloperTerms(input)).toBe(input)
+    }
+  })
+
   test("is idempotent", () => {
     const once = normalizeDeveloperTerms("type script and git hub")
     expect(normalizeDeveloperTerms(once)).toBe(once)

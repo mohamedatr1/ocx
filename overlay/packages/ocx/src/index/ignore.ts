@@ -56,7 +56,7 @@ export function createIgnore(root: string, extra: readonly string[] = []): Ignor
       let ignored = false
       for (const pattern of patterns) {
         if (pattern.directoryOnly && !isDirectory && !value.startsWith(pattern.value.replace(/\/$/, "") + "/")) continue
-        if (matches(value, pattern)) ignored = !pattern.negated
+        if (matches(value, pattern, isDirectory)) ignored = !pattern.negated
       }
       return ignored
     },
@@ -85,9 +85,11 @@ function compile(raw: string): Pattern {
   }
 }
 
-function matches(relativePath: string, pattern: Pattern) {
+function matches(relativePath: string, pattern: Pattern, isDirectory = false) {
   const value = pattern.value
   if (!value) return false
+  const directoryPattern = value.endsWith("/**") ? value.slice(0, -3) : value
+  if (isDirectory && minimatch(relativePath, directoryPattern, { dot: true })) return true
   if (pattern.base) {
     return minimatch(relativePath, `**/${value}/**`, { dot: true }) ||
       minimatch(relativePath, `**/${value}`, { dot: true }) ||
@@ -99,9 +101,10 @@ function matches(relativePath: string, pattern: Pattern) {
 export function isSensitivePath(relativePath: string) {
   const value = toPosix(relativePath).toLowerCase()
   const name = value.split("/").pop() ?? value
-  if (name === ".env" || name.startsWith(".env.")) return true
+  if (name.startsWith(".env")) return true
   if (name === ".npmrc" || name === ".netrc" || name === ".pypirc") return true
-  if (name === "credentials" || name === "credentials.json" || name === "secrets.json") return true
+  if (name === "credentials" || name === "credentials.json" || name === "secrets.json" || name === "auth.json") return true
+  if (value.endsWith(".tfstate") || value.includes("/.docker/config.json")) return true
   if (/\.(pem|key|p12|pfx|jks|keystore|kdbx|asc|gpg)$/.test(name)) return true
   if (/^id_(rsa|dsa|ecdsa|ed25519)(\.pub)?$/.test(name)) return true
   if (value.includes("/.ssh/") || value.startsWith(".ssh/")) return true

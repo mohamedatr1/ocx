@@ -81,7 +81,7 @@ function walkSources(root: string, limit = 200) {
 }
 
 export function promptForLanguage(language: string, projectTerms: readonly string[], customTerms: readonly string[]) {
-  const terms = language === "en" || language === "fr" ? [...projectTerms, ...customTerms] : customTerms
+  const terms = language === "auto" || language === "en" || language === "fr" ? [...projectTerms, ...customTerms] : customTerms
   return vocabularyPrompt(terms, 600)
 }
 

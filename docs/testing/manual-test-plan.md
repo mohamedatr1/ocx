@@ -13,6 +13,16 @@ These are the remaining cross-platform, OS-level and external-channel checks. Vo
 - [ ] Test missing microphone and missing model diagnostics.
 - [ ] Test Piper `speak` with a configured voice and each OS player.
 
+## Prompt completion
+
+- [ ] Type `impl` in the composer; confirm `implement` appears in muted text and `Tab`/`→` accepts it.
+- [ ] Type `I want `; confirm `to` is offered, accept it, then type `impl` and confirm `implement` is offered again.
+- [ ] Finish an assistant turn with an empty composer; confirm a contextual next-move prompt appears.
+- [ ] Confirm an assistant offer such as "Would you like me to run the tests?" suggests `Run the tests`, not only `Yes, please proceed`.
+- [ ] Run `/complete status`; confirm composer detection, learned counts and the queued next move.
+- [ ] Run `/complete off` and confirm no ghost text appears.
+- [ ] Confirm ghost text is local and no provider request is made.
+
 ## Cross-platform
 
 - [ ] Build and run on macOS ARM64 and x64.

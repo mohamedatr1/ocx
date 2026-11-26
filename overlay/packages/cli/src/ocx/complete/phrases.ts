@@ -94,7 +94,27 @@ show me the changes
 show me how
 show me why
 I want to
+I want to
+I want to
+I want to implement
+I want to add
+I want to fix
+I want to update
+I want to run
+I want to review
+I want to create
+I want to refactor
+I want to test
+I want to know
+I want to understand
 I need to
+I need to
+I need to implement
+I need to add
+I need to fix
+I need to update
+I need to run
+I need to review
 I would like to
 can you help
 can you explain
@@ -184,6 +204,140 @@ tests for
 tests are
 tests pass
 tests fail
+make sure the tests
+make sure it works
+make sure the code
+make sure to
+I need you to
+I want you to
+can you please
+please make sure
+take a look at
+let me know
+explain the code
+explain how
+test the code
+write a test
+write the code
+open the file
+read the file
+give me an example
+fix this issue
+fix this bug
+fix these tests
+check the tests
+check the code
+update the readme
+update the changelog
+remove the unused
+keep in mind
+try again
+start with
+continue from
+what do you think
+how about
+is it
+is this correct
+is it possible
+why did
+why is this
+where should
+which file
+should we
+should i
+do you think
+do you know
+does it
+did you
+can we
+could you
+would you
+will this
+will it
+are you
+are we
+have you
+has this
+was it
+were there
+there is a
+there are two
+this is a
+this is the
+that is a
+these are the
+those are the
+the first
+the second
+the last
+the next
+the only
+the same
+the best
+the correct
+the wrong
+the missing
+the new
+the old
+the relevant
+the following
+the whole
+the entire
+the rest
+the diff
+the output
+the result
+the solution
+the problem
+the cause
+the fix
+the change
+the update
+the patch
+the commit
+the branch
+the merge
+the conflict
+the package
+the library
+the framework
+the compiler
+the runtime
+the method
+the class
+the module
+the import
+the type
+the interface
+the parameter
+the argument
+the return
+the value
+the variable
+the property
+the option
+the flag
+the command
+the script
+the endpoint
+the route
+the handler
+the middleware
+the token
+the secret
+the password
+the key
+the cache
+the log
+the warning
+the message
+the stack
+the trace
+the line
+the path
+the directory
+the folder
+the repo
 `
 
 const bigrams = new Map<string, number>()

@@ -41,7 +41,7 @@ const MAPPINGS: readonly { readonly pattern: RegExp; readonly replacement: strin
 ]
 
 const PROTECTED =
-  /(?:https?:\/\/[^\s]+|www\.[^\s]+|(?:[A-Za-z]:\\|\.{0,2}\/)[^\s]+|\b[\w.-]+\.(?:ts|tsx|js|jsx|py|go|rs|java|cs|rb|php|json|md|toml|yaml|yml|css|html)\b|\b[A-Za-z_$][\w$]*\(\))/gi
+  /(?:https?:\/\/[^\s]+|www\.[^\s]+|(?:[A-Za-z]:\\|\.{0,2}\/)[^\s]+|\b[\w.+-]+@[\w.-]+\.\w+\b|\b[\w-]+(?:\.[\w-]+)+\b|\b[\w.-]*[\/\\][\w./\\-]+|\b[A-Za-z_$][\w$]*\(\))/gi
 
 // Conservative, deterministic normalisation for terms that Whisper commonly
 // splits or lowercases. It never changes identifiers, paths or URLs.

@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, describe, expect, spyOn, test } from "bun:test"
 import { defaultConfig } from "../config.js"
 import { openIndex } from "./store.js"
 import { buildIndex } from "./builder.js"
@@ -57,6 +57,75 @@ describe("project index", () => {
     expect(report.directImporters).toContain("src/app.ts")
     const details = explain(opened.db, project.id, "src/math.ts")
     expect(details.symbols.some((symbol) => symbol.name === "add")).toBe(true)
+  })
+
+  test("full builds skip redundant per-file FTS scans", async () => {
+    const spy = spyOn(opened.db, "run")
+    try {
+      await buildIndex({ root, db: opened.db, config, full: true })
+      const statements = spy.mock.calls.map((call) => String(call[0]))
+      expect(statements.filter((sql) => sql.includes("DELETE FROM file_fts WHERE project_id = ? AND path = ?"))).toHaveLength(0)
+      expect(statements.filter((sql) => sql.includes("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?"))).toHaveLength(0)
+    } finally {
+      spy.mockRestore()
+    }
+  })
+
+  test("does not delete rows when enumeration is capped", async () => {
+    const original = config.index.maxFiles
+    config.index.maxFiles = 1
+    try {
+      const build = await buildIndex({ root, db: opened.db, config, full: false })
+      expect(build.truncated).toBe(true)
+      const project = resolveProject(opened.db, root)
+      const count = opened.db.query("SELECT COUNT(*) AS count FROM files WHERE project_id = ?").get(project.id) as { count: number }
+      expect(count.count).toBeGreaterThan(1)
+    } finally {
+      config.index.maxFiles = original
+    }
+  })
+
+  test("removes a tracked file deleted from the worktree", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-git-"))
+    const repoPaths = { root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") }
+    const db = openIndex(repoPaths as never)
+    try {
+      fs.writeFileSync(path.join(repo, "tracked.ts"), "export function tracked() {}\n")
+      expect(Bun.spawnSync({ cmd: ["git", "init", "-q"], cwd: repo }).exitCode).toBe(0)
+      expect(Bun.spawnSync({ cmd: ["git", "add", "tracked.ts"], cwd: repo }).exitCode).toBe(0)
+      await buildIndex({ root: repo, db: db.db, config, full: true })
+      fs.rmSync(path.join(repo, "tracked.ts"))
+      const update = await buildIndex({ root: repo, db: db.db, config, full: false })
+      expect(update.removed).toBeGreaterThanOrEqual(1)
+      const project = resolveProject(db.db, repo)
+      expect(db.db.query("SELECT COUNT(*) AS count FROM files WHERE project_id = ?").get(project.id)).toEqual({ count: 0 })
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
+  })
+
+  test("removes stale symbol FTS rows and does not multiply duplicate names", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-symbol-"))
+    const repoPaths = { root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") }
+    const db = openIndex(repoPaths as never)
+    try {
+      fs.mkdirSync(path.join(repo, "src"), { recursive: true })
+      fs.writeFileSync(path.join(repo, "src/a.ts"), "export function init() {}\n")
+      fs.writeFileSync(path.join(repo, "src/b.ts"), "export function init() {}\n")
+      const first = await buildIndex({ root: repo, db: db.db, config, full: true })
+      expect(searchSymbols(db.db, first.projectId, "init", 20)).toHaveLength(2)
+      fs.rmSync(path.join(repo, "src/a.ts"))
+      const second = await buildIndex({ root: repo, db: db.db, config, full: false })
+      const hits = searchSymbols(db.db, second.projectId, "init", 20)
+      expect(hits).toHaveLength(1)
+      expect(hits[0]?.path).toBe("src/b.ts")
+      const stale = db.db.query("SELECT COUNT(*) AS count FROM symbol_fts WHERE project_id = ? AND path = ?").get(second.projectId, "src/a.ts") as { count: number }
+      expect(stale.count).toBe(0)
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
   })
 
   test("updates incrementally and removes deleted files", async () => {

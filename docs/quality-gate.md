@@ -29,7 +29,7 @@ Non-interactive runs require `--yes`. The command prints the exact argv array it
 | .NET | `.sln`/`.csproj` | `dotnet test` |
 | PHP | composer.json | `composer test` when configured |
 
-Missing executables are reported as `skipped`, never `passed`. Hopeless checks are not forced onto projects.
+Missing executables are reported as `skipped`, never `passed`. A run where no check actually executed exits `3` and is never reported as PASSED. Hopeless checks are not forced onto projects.
 
 ## Execution safety
 
@@ -51,7 +51,9 @@ Every result is `passed`, `failed`, `skipped`, `not-applicable` or `not-verified
 
 ## Exit codes
 
-- 0: all executed checks passed and security found no issues;
-- 1: a check failed, timed out or security found an issue;
+- 0: at least one check executed, all executed checks passed, and security found no issues;
+- 1: a check failed, timed out, security found an issue, or a check was `not-verified`;
 - 2: usage/consent error;
-- 3: nothing applicable was detected.
+- 3: nothing applicable was detected or no check actually executed.
+
+Markdown/JSON report files are redacted with the same secret rules as terminal output.

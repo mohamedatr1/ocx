@@ -41,4 +41,29 @@ for (const patch of fs.readdirSync(path.join(root, "patches")).filter((name) => 
 if (fs.existsSync(path.join(root, "overlay/packages/cli/src/index.ts"))) {
   throw new Error("upstream CLI index must be patched, not replaced by an overlay file")
 }
+
+if (fs.existsSync(upstream)) {
+  const trackedResult = Bun.spawnSync({ cmd: ["git", "ls-files", "-z"], cwd: upstream, stdout: "pipe" })
+  if (trackedResult.exitCode !== 0) throw new Error("could not list upstream tracked files")
+  const tracked = new Set(trackedResult.stdout.toString().split("\0").filter(Boolean))
+  // The lockfile is replaced intentionally so the OCX workspace and patched
+  // package metadata resolve consistently; every other upstream file must be
+  // changed through a reviewable patch.
+  const allowedShadow = new Set(["bun.lock"])
+  const overlayRoot = path.join(root, "overlay")
+  const walk = (directory: string): string[] => {
+    const entries = fs.readdirSync(directory, { withFileTypes: true })
+    return entries.flatMap((entry) => {
+      const absolute = path.join(directory, entry.name)
+      return entry.isDirectory() ? walk(absolute) : [absolute]
+    })
+  }
+  for (const file of walk(overlayRoot)) {
+    const relative = path.relative(overlayRoot, file).replaceAll("\\", "/")
+    if (tracked.has(relative) && !allowedShadow.has(relative)) {
+      throw new Error(`overlay file shadows an upstream tracked file: ${relative}`)
+    }
+  }
+}
+
 console.log("separation check passed")

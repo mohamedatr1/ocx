@@ -2,9 +2,10 @@
 
 Date: 2026-11-25
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-Build commit: `52855ba`
-Source tag: `ocx-v0.1.0` (build commit)
-Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.4`
+Base release build: `52855ba`
+Prompt-completion build: `70bf38c` working tree (uncommitted)
+Source tag: `ocx-v0.1.0` (base build)
+Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.5`
 
 This report distinguishes **implemented**, **tested successfully**, **partially tested**, **not tested**, **blocked** and **intentionally unsupported**.
 
@@ -22,6 +23,40 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 | 7 — Release infrastructure | partial | signed six artifacts and local signed update check; no public channel or trusted public identity |
 | 8 — Independent audit | blocked | no external human security/license auditor available |
 | 9 — Release candidate | not ready | mandatory gates remain; no 1.0.0-rc.1 claim |
+
+## Prompt-completion update — implemented and locally tested
+
+### Implemented
+
+- Builtin `ocx.complete` TUI plugin; no upstream composer patch.
+- Word completion with bundled spoken-English and software-term priors.
+- Next-word prediction from bundled prompt phrases plus learned session bigrams/trigrams; works without history and appends a trailing space for chaining.
+- Contextual next-move prompt after a successful assistant turn, derived locally from the last assistant text and tool activity.
+- Offered actions are extracted instead of returning a generic `Yes, please proceed`.
+- Muted ghost text at the cursor, placeholder clearing for empty-composer suggestions, `Tab`/`Right` acceptance.
+- `/complete`, `/complete on|off`, `/complete shell on|off`, `/complete clear`, `/complete clear casing`, `/complete status`.
+- Composer discovery cache, open-session-only startup learning, debounced predictor rebuilds and startup warm-up.
+
+### Tested successfully
+
+| Check | Result |
+| --- | --- |
+| CLI prompt-completion/command tests | 190 pass, 0 fail, 9 files, 871 expectations |
+| TUI prompt-completion tests | 3 pass, 0 fail, 7 expectations |
+| `packages/cli` typecheck | pass |
+| `packages/tui` typecheck | pass |
+| `bun run check` | pass |
+| Host `bun run build` | pass; win32-x64 252,972,544 bytes, SHA-256 `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+| Built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| Next-word chaining | `I want ` → `to`, then `impl` → `implement` in TUI test |
+| Next-move behavior | offer extraction, tests/build/edit/question/error paths covered by tests |
+
+### Not verified for this update
+
+- Clean CI on the prompt-completion working tree.
+- Six-target rebuild and re-signing; current `SHA256SUMS`, signature, manifest and SBOM still describe `52855ba`.
+- Cross-platform TUI execution of prompt completion.
+- A formal latency benchmark on a real terminal; the tree-walk regression was removed and the hot path was warmed, but only a local micro-benchmark is recorded.
 
 ## Voice overhaul — implemented and tested
 
@@ -55,6 +90,8 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 | --- | --- |
 | OCX tests | 121 pass, 0 fail, 33 files, 874 expectations |
 | CLI contract/TUI tests | 6 pass |
+| CLI prompt-completion/command tests | 190 pass, 871 expectations |
+| TUI prompt-completion tests | 3 pass, 7 expectations |
 | Targeted TUI plugin/keymap tests | 5 pass |
 | `packages/ocx` typecheck | pass |
 | `packages/cli` typecheck | pass |

@@ -10,11 +10,12 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream | OpenCode `v2.4.1` |
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
-| Build host | Windows 11 x64, Bun `1.4.4`, Node `v24.14.1` |
-| Build commit | `52855ba` |
-| Host artifact | `ocx-windows-x64/bin/ocx.exe` |
-| Host artifact size | `252,357,120` bytes |
-| Host artifact SHA-256 | `ba5ee983abd8eb39b313cf4fc68de2b8e106f1ce1499a981996a668cb77503d3` |
+| Build host | Windows 11 x64, Bun `1.4.5`, Node `v24.14.1` |
+| Build commit | `70bf38c` (working tree; prompt-completion changes not yet committed) |
+| Base release build | `52855ba` |
+| Host artifact | `ocx-windows-x64/bin/ocx.exe` / installed launcher `install/bin/ocx-next.exe` |
+| Host artifact size | `252,972,544` bytes |
+| Host artifact SHA-256 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
 | Release signature | Ed25519 `SHA256SUMS.sig`, verified |
 | Public key fingerprint | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
 
@@ -30,6 +31,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Model recommendations from live metadata, local benchmarks and an evaluation harness.
 - Local voice pipeline: whisper.cpp engine/model/VAD downloads, WAV preprocessing, platform capture, real English/French transcription, arbitrary Whisper language codes, code-aware suggestions, project vocabulary prompts, custom terminology, multi-script technical loanword normalisation (Arabic/Persian/Urdu, Cyrillic, Greek, Devanagari, Bengali, Hebrew, Katakana, Hangul and custom maps), fast/balanced/accurate decode profiles, developer-term normalisation, optional Piper output and cleanup.
 - TUI `/voice` start/stop, microphone/model/language selection, editable transcript insertion, persisted preferences and retry/discard for failed transcriptions.
+- Local TUI prompt completion: word and next-word ghost text, context-aware next-move prompts after a completed turn, `Tab`/`Right` acceptance, learned session n-grams, `/complete` controls and `/complete status` diagnostics. No model/API call.
 - A live 16-bar microphone waveform, elapsed timer, microphone/language label and clickable `■ Stop` button in the prompt footer while recording.
 - `/model` searchable model list; `/ocx` and the `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` slash commands.
 - Six cross-target artifacts, checksums, signed release manifest, SBOM, installers/uninstallers, CI/release workflows and documentation.
@@ -37,10 +39,14 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## What was tested
 
-- 121 OCX tests across 33 files, 874 expectations: pass.
+- 121 OCX tests across 33 files, 874 expectations: pass (base suite).
 - 6 CLI tests (contract + TUI command registration): pass.
+- 190 CLI prompt-completion/command tests across 9 files, 871 expectations: pass.
+- 3 prompt-completion TUI tests across 3 files, 7 expectations: pass.
+- `packages/cli` and `packages/tui` typechecks: pass after the prompt-completion changes.
+- Host `bun run build` with prompt completion: pass; built-binary PTY smoke observed `impl` → `implement`.
 - 5 targeted TUI plugin/keymap tests: pass.
-- `packages/ocx` and `packages/cli` typechecks: pass.
+- `packages/ocx`, `packages/cli` and `packages/tui` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.
 - Fuzz suite: 4 tests, 2,000 deterministic cases, pass.
 - Real-project `ocx verify` on an OCX package copy outside git: 2/2 checks pass, typecheck pass, 121 tests pass.
@@ -63,7 +69,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - Windows PowerShell installer/uninstaller: pass. Unix installer logic ran under Git Bash only.
 - Build and package with cross-target native optional dependencies: pass.
 - Fresh clone build with a local upstream mirror: pass.
-- GitHub Actions `ocx-ci`: green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; lint/typecheck/separation and security inventory pass.
+- GitHub Actions `ocx-ci` on the base `1ff072a` commit: green on Ubuntu 24.04, Windows 2022 and macOS 15 Intel; lint/typecheck/separation and security inventory pass. The prompt-completion working tree has not run through CI.
 - `actionlint` on both workflows: pass before the CI concurrency/runner update; GitHub Actions parses and executes the current workflows.
 
 ## What was not verified
@@ -73,6 +79,8 @@ This is the current standalone summary. The full session record is `reports/sess
 - Cross-platform microphone capture, Unix installer execution and updater rollback.
 - An OS-level sandbox backend. The sandbox command reports capability but no verified isolation.
 - Byte-for-byte reproducible builds. A rebuild of the same source produced a different hash.
+- A clean CI run for the prompt-completion changes. The base `1ff072a` CI result does not cover this working tree.
+- Rebuilding the six cross-target artifacts after prompt completion, or regenerating `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json` and `sbom.cdx.json`. The checked-in release files still describe the base `52855ba` build.
 - Completion of a full OpenCode monorepo index within 30 minutes.
 - An external human security/license audit.
 - A publicly trusted signing identity and update channel.
@@ -88,6 +96,18 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## Artifacts
 
+### Prompt-completion host rebuild
+
+| Platform | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| win32-x64 | 252,972,544 | `781440893971f150423bc37392a39443ba016137f4711be580d38ad0585c50e1` |
+
+The installed launcher copy `install/bin/ocx-next.exe` has the same SHA-256. The old running TUI must exit before the launcher replaces `install/bin/ocx.exe`.
+
+### Base `0.1.0` release build
+
+The table below is the prior `52855ba` build and does not include prompt completion. The release checksum, signature, manifest and SBOM still describe this base build.
+
 | Platform | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
 | win32-x64 | 252,357,120 | `ba5ee983abd8eb39b313cf4fc68de2b8e106f1ce1499a981996a668cb77503d3` |
@@ -99,4 +119,4 @@ This is the current standalone summary. The full session record is `reports/sess
 
 ## Honest conclusion
 
-This is a working `0.1.0` engineering release with real Windows x64 voice evidence, signed artifacts, a signed local update-channel check and reproducible engineering reports. The plan's Phase 7 gate is not complete, so this is not v1.0.0 and not a claim of cross-platform production support. No scanner or test run proves the absence of vulnerabilities.
+This is a working `0.1.0` engineering release with real Windows x64 voice evidence, locally verified prompt completion, signed base artifacts, a signed local update-channel check and reproducible engineering reports. The prompt-completion build still needs a six-target release build, regenerated signatures/checksums and clean CI before publication. The plan's Phase 7 gate is not complete, so this is not v1.0.0 and not a claim of cross-platform production support. No scanner or test run proves the absence of vulnerabilities.

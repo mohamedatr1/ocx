@@ -7,6 +7,12 @@ import { run, which } from "../util/process.js"
 export type Recorder = { kind: "ffmpeg" | "arecord" | "parecord"; path: string }
 
 export function detectRecorder(): Recorder | undefined {
+  if (process.platform === "linux") {
+    const arecord = which("arecord")
+    if (arecord) return { kind: "arecord", path: arecord }
+    const parecord = which("parecord")
+    if (parecord) return { kind: "parecord", path: parecord }
+  }
   const ffmpeg = which("ffmpeg")
   if (ffmpeg) return { kind: "ffmpeg", path: ffmpeg }
   const arecord = which("arecord")
@@ -40,6 +46,27 @@ export async function listDevices(recorder = detectRecorder()): Promise<AudioDev
       platform: "avfoundation",
     }))
   }
+  if (process.platform === "linux") {
+    if (recorder.kind === "arecord" || which("arecord")) {
+      const result = await run(which("arecord") ?? recorder.path, ["-l"], { timeoutMs: 10_000 })
+      return [...result.stdout.matchAll(/card\s+(\d+):\s+([^,]+),\s+device\s+(\d+):\s+([^\r\n]+)/g)].map((match) => ({
+        name: `${match[2]?.trim()} / ${match[4]?.trim()}`,
+        id: `hw:${match[1]},${match[3]}`,
+        platform: "alsa",
+      }))
+    }
+    const pactl = which("pactl")
+    if (pactl) {
+      const result = await run(pactl, ["list", "short", "sources"], { timeoutMs: 10_000 })
+      return result.stdout
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => line.split(/\s+/))
+        .filter((fields) => fields.length >= 2 && fields[1] && fields[1] !== "monitor")
+        .map((fields) => ({ name: fields[1] ?? "source", id: fields[1] ?? "default", platform: "pulse" }))
+    }
+    return []
+  }
   if (recorder.kind === "arecord") {
     const result = await run(recorder.path, ["-l"], { timeoutMs: 10_000 })
     return [...result.stdout.matchAll(/card\s+(\d+):\s+([^,]+),\s+device\s+(\d+):\s+([^\r\n]+)/g)].map((match) => ({
@@ -58,6 +85,36 @@ export type RecordOptions = {
   readonly recorder?: Recorder
 }
 
+export type RecorderArgsOptions = {
+  readonly kind: Recorder["kind"]
+  readonly platform?: NodeJS.Platform
+  readonly device?: string
+  readonly seconds?: number
+  readonly output: string
+}
+
+/** Pure platform dispatch so Linux never receives macOS avfoundation arguments. */
+export function recorderArgs(options: RecorderArgsOptions): string[] {
+  const platform = options.platform ?? process.platform
+  if (options.kind === "ffmpeg") {
+    const input =
+      platform === "win32"
+        ? ["-f", "dshow", "-i", `audio=${options.device ?? ""}`]
+        : platform === "darwin"
+          ? ["-f", "avfoundation", "-i", `:${options.device ?? "0"}`]
+          : options.device?.startsWith("hw:")
+            ? ["-f", "alsa", "-i", options.device]
+            : ["-f", "pulse", "-i", options.device || "default"]
+    const duration = options.seconds ? ["-t", String(options.seconds)] : []
+    return ["-hide_banner", "-loglevel", "error", ...input, ...duration, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
+  }
+  if (options.kind === "arecord") {
+    const duration = options.seconds ? ["-d", String(options.seconds)] : []
+    return ["-D", options.device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", ...duration, options.output]
+  }
+  return ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
+}
+
 export async function record(options: RecordOptions) {
   const recorder = options.recorder ?? detectRecorder()
   if (!recorder) {
@@ -69,33 +126,31 @@ export async function record(options: RecordOptions) {
   }
   ensurePrivateTempDir(path.dirname(options.output))
   const seconds = Math.max(1, Math.min(3_600, options.seconds))
-  if (recorder.kind === "ffmpeg" && process.platform === "win32") {
-    const device = options.device ?? (await listDevices(recorder))[0]?.id
-    if (!device) throw new OcxError("voice-device", 'no DirectShow audio device found; run "ocx voice devices"', 3)
-    const args = ["-hide_banner", "-loglevel", "error", "-f", "dshow", "-i", `audio=${device}`, "-t", String(seconds), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
-    const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
-    if (result.code !== 0) throw new OcxError("voice-record", `ffmpeg failed: ${result.stderr.slice(0, 800)}`, 1)
-    chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind, device }
+  const device =
+    recorder.kind === "ffmpeg" && process.platform === "win32" && !options.device
+      ? (await listDevices(recorder))[0]?.id
+      : options.device
+  if (recorder.kind === "ffmpeg" && process.platform === "win32" && !device) {
+    throw new OcxError("voice-device", 'no DirectShow audio device found; run "ocx voice devices"', 3)
   }
-  if (recorder.kind === "ffmpeg") {
-    const input = `:${options.device ?? "0"}`
-    const args = ["-hide_banner", "-loglevel", "error", "-f", "avfoundation", "-i", input, "-t", String(seconds), "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
+  if (recorder.kind !== "parecord") {
+    const args = recorderArgs({ kind: recorder.kind, device, seconds, output: options.output })
     const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
-    if (result.code !== 0) throw new OcxError("voice-record", `ffmpeg failed: ${result.stderr.slice(0, 800)}`, 1)
+    if (result.code !== 0) throw new OcxError("voice-record", `${recorder.kind} failed: ${result.stderr.slice(0, 800)}`, 1)
     chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind, device: options.device ?? "0" }
+    return { file: options.output, seconds, recorder: recorder.kind, device: device ?? "default" }
   }
-  if (recorder.kind === "arecord") {
-    const args = ["-D", options.device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", "-d", String(seconds), options.output]
-    const result = await run(recorder.path, args, { timeoutMs: seconds * 1000 + 10_000 })
-    if (result.code !== 0) throw new OcxError("voice-record", `arecord failed: ${result.stderr.slice(0, 800)}`, 1)
-    chmodPrivate(options.output)
-    return { file: options.output, seconds, recorder: recorder.kind, device: options.device ?? "default" }
+  const child = Bun.spawn({ cmd: [recorder.path, ...recorderArgs({ kind: "parecord", output: options.output })], stdout: "ignore", stderr: "pipe" })
+  const stderr = new Response(child.stderr).text()
+  const exitedEarly = await Promise.race([
+    Bun.sleep(seconds * 1000).then(() => false),
+    child.exited.then(() => true),
+  ])
+  if (exitedEarly) {
+    const code = await child.exited
+    const detail = await stderr
+    throw new OcxError("voice-record", `parecord exited early with code ${code}: ${detail.slice(0, 800)}`, 1)
   }
-  const args = ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
-  const child = Bun.spawn({ cmd: [recorder.path, ...args], stdout: "ignore", stderr: "pipe" })
-  await Bun.sleep(seconds * 1000)
   child.kill("SIGINT")
   const code = await child.exited
   if (code !== 0 && code !== 130) throw new OcxError("voice-record", `parecord failed with code ${code}`, 1)
@@ -113,6 +168,7 @@ export type ActiveRecording = {
 export async function startRecording(options: {
   output: string
   device?: string
+  seconds?: number
   recorder?: Recorder
 }): Promise<ActiveRecording> {
   const recorder = options.recorder ?? detectRecorder()
@@ -131,18 +187,7 @@ export async function startRecording(options: {
   if (recorder.kind === "ffmpeg" && process.platform === "win32" && !device) {
     throw new OcxError("voice-device", 'no DirectShow audio device found; run "ocx voice devices"', 3)
   }
-  const command = (() => {
-    if (recorder.kind === "ffmpeg" && process.platform === "win32") {
-      return ["-hide_banner", "-loglevel", "error", "-f", "dshow", "-i", `audio=${device}`, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
-    }
-    if (recorder.kind === "ffmpeg") {
-      return ["-hide_banner", "-loglevel", "error", "-f", "avfoundation", "-i", `:${device ?? "0"}`, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", "-y", options.output]
-    }
-    if (recorder.kind === "arecord") {
-      return ["-D", device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", options.output]
-    }
-    return ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
-  })()
+  const command = recorderArgs({ kind: recorder.kind, device, seconds: options.seconds, output: options.output })
   const child = Bun.spawn({
     cmd: [recorder.path, ...command],
     stdin: "pipe",
@@ -158,13 +203,15 @@ export async function startRecording(options: {
       if (recorder.kind === "ffmpeg") child.stdin.write("q")
       else child.kill("SIGINT")
     } catch {}
-    const code = await Promise.race([
+    const first = await Promise.race([
       child.exited,
-      Bun.sleep(5_000).then(() => {
-        child.kill()
-        return child.exited
-      }),
+      Bun.sleep(5_000).then(() => undefined),
     ])
+    if (first === undefined) {
+      child.kill("SIGKILL")
+      await Promise.race([child.exited, Bun.sleep(2_000)])
+    }
+    const code = await child.exited
     const detail = await stderr
     if (code !== 0 && code !== 130 && code !== 255) {
       throw new OcxError("voice-record", `${recorder.kind} failed with code ${code}: ${detail.slice(0, 800)}`, 1)

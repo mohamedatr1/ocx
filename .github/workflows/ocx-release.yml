@@ -61,8 +61,26 @@ jobs:
           name: ocx-${{ matrix.target }}
           path: artifacts/ocx-*/**
 
+  verify:
+    name: verify source and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun run upstream
+      - run: bun run apply
+      - run: bun install --cwd upstream --frozen-lockfile
+      - run: bun run check
+      - run: bun run --cwd upstream/packages/cli typecheck
+      - run: bun run --cwd upstream/packages/tui typecheck
+      - run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts src/ocx/complete
+      - run: bun test --cwd upstream/packages/tui test/ocx-complete.test.tsx test/ocx-complete-next.test.tsx test/ocx-complete-next-word.test.tsx
+      - run: bash upstream/packaging/uninstall.test.sh
+
   release:
-    needs: build
+    needs: [build, verify]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -80,9 +98,11 @@ jobs:
           OCX_RELEASE_PUBLIC_KEY: ${{ secrets.OCX_RELEASE_PUBLIC_KEY }}
           OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
           OCX_RELEASE_CHANNEL: ${{ vars.OCX_RELEASE_CHANNEL }}
+          OCX_RELEASE_REQUIRE_SIGNING: "1"
         run: |
           bun run upstream
           bun run package
+          bun run script/ocx-verify-release.ts packages/cli/dist-ocx packages/cli/dist-ocx/release-signing-key.pub --release
           find artifacts -maxdepth 2 -type f | sort
       - uses: actions/upload-artifact@v4
         with:

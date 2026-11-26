@@ -17,6 +17,16 @@ describe("secret redaction", () => {
     expect(output).toContain("[REDACTED:github-token]")
   })
 
+  test("redacts an entire private-key block, not only its header", () => {
+    const body = "MIIE" + "a".repeat(80)
+    const begin = "-----BEGIN RSA " + "PRIVATE KEY-----"
+    const end = "-----END RSA " + "PRIVATE KEY-----"
+    const text = `${begin}\n${body}\n${end}`
+    const output = redact(text)
+    expect(output).not.toContain(body)
+    expect(output).toContain("[REDACTED:private-key]")
+  })
+
   test("preserves object structure", () => {
     const value = { a: AWS, nested: { token: GITHUB }, list: [PASSWORD], count: 2, flag: false }
     const result = redactDeep(value) as typeof value

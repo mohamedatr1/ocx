@@ -51,8 +51,10 @@ export const update = ocxHandler(Ocx.update, async (input) => {
     if (input.check || !check.updateAvailable) printJson(check)
   } else if (!check.updateAvailable) {
     line(`OCX ${check.current} is up to date (channel ${check.channel}).`)
+    for (const note of check.notes) line(color.dim(note))
   } else {
     line(`OCX ${check.latest} is available on channel ${check.channel} (current ${check.current}).`)
+    for (const note of check.notes) line(color.dim(note))
     if (!check.artifact) {
       line("No artifact is published for this platform.")
       process.exitCode = 3

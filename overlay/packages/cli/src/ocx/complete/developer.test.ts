@@ -18,4 +18,6 @@ test("cold-start completion ranks common software-prompt words", () => {
     const query = completionQuery(prefix, prefix.length)!
     expect(predictor.candidates(query, 1)[0]).toMatchObject({ word, suffix: word.slice(prefix.length) })
   }
+  const dependency = completionQuery("depen", 5)!
+  expect(["dependency", "dependencies"]).toContain(predictor.candidates(dependency, 1)[0]?.word)
 })

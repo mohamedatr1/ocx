@@ -112,7 +112,9 @@ export async function transcribe(options: {
   ensurePrivateTempDir(options.paths.tmp)
   const base = path.join(options.paths.tmp, `whisper-${process.pid}-${crypto.randomBytes(8).toString("hex")}`)
   const wav = `${base}.wav`
-  const converted = await toWhisperWav(options.audio, wav, false)
+  const outputBase = `${base}.out`
+  try {
+    const converted = await toWhisperWav(options.audio, wav, false)
   chmodPrivate(wav)
   const vadTool = options.vadModel ? resolveVadTool(options.paths, options.engine.path, options.vadTool) : undefined
   const speech =
@@ -148,7 +150,6 @@ export async function transcribe(options: {
         ? applyWavGain(wav, { normalize: true })
         : converted.stats
   const finalStats = speech?.speech ? { ...stats, silent: false } : stats
-  const outputBase = `${base}.out`
   const args = [
     "-m",
     options.model.path,
@@ -168,8 +169,7 @@ export async function transcribe(options: {
   if (options.vad && converted.durationMs >= (options.vadMinMs ?? 0)) {
     args.push("--vad", "-vm", options.vad, "-vspd", "200", "-vsd", "300", "-vp", "200", "-vo", "0.2")
   }
-  try {
-    const result = await run(options.engine.path, args, {
+  const result = await run(options.engine.path, args, {
       timeoutMs: options.timeoutMs ?? 15 * 60_000,
       maxOutputBytes: 4 * 1024 * 1024,
     })
@@ -218,6 +218,10 @@ export async function transcribe(options: {
   } finally {
     for (const file of [wav, `${outputBase}.json`]) fs.rmSync(file, { force: true })
   }
+}
+
+export function transcriptionTimeout(recordingSeconds: number) {
+  return Math.min(15 * 60_000, Math.max(120_000, recordingSeconds * 2_000 + 60_000))
 }
 
 export function transcriptWarning(text: string, speechMs: number) {

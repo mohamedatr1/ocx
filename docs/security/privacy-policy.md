@@ -20,6 +20,7 @@ This document describes what the software does. It is not a legal privacy notice
 | Voice models | Platform data dir under `ocx/models/` | Downloaded model weights | `ocx voice remove-model` |
 | Evaluation results | Platform data dir under `ocx/eval/` | Metrics and reports | `ocx eval clean` |
 | Temporary audio | Platform temp dir under `ocx/` | Raw recordings during transcription | Deleted automatically; `ocx voice clean` for leftovers |
+| Prompt-completion learning | Platform state dir under `ocx/completion/` | Normalized words, n-grams, casing, seen message IDs; no full prompts | `/complete clear`; uninstall `--purge` |
 
 All paths are documented in `ocx doctor --json` (without private values).
 
@@ -27,7 +28,7 @@ All paths are documented in `ocx doctor --json` (without private values).
 
 - Provider credentials (those remain in OpenCode's credential store).
 - Secret values detected by the scanner.
-- Prompts or full transcripts as logs.
+- Prompts or full transcripts as logs. Prompt completion stores only derived words/n-grams, under the OCX state root, and filters secret-shaped tokens and prompts.
 - Raw audio after transcription without explicit consent.
 - Memory records containing secrets.
 - Source code outside the local index database.

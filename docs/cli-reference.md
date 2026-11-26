@@ -4,6 +4,8 @@ Running `ocx` with no arguments launches the original OpenCode terminal experien
 
 In the TUI, `/voice` opens the local voice menu and accepts direct subcommands such as `/voice dictate 15 fr`. `/ocx` runs any OCX command and shows its output; `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` are shortcuts for the corresponding command families.
 
+Prompt completion is enabled by default: the composer shows a muted ghost-text word or next-word suggestion at the cursor, and `Tab` or `Right` accepts it. Next words come from bundled prompt phrases even without history and accepted next words add a trailing space for chaining. When an assistant turn finishes and the composer is empty, it also offers a short next-move prompt such as `Run the tests` or `Review the changes`, extracting the offered action when the assistant asks to proceed. `/complete` toggles the feature, `/complete on|off` sets it explicitly, `/complete shell on|off` controls shell-mode command completion, `/complete clear` forgets learned words and word pairs, `/complete clear casing` forgets learned capitalization, and `/complete status` reports whether the plugin found the composer and why a suggestion is unavailable. Predictions are local and never sent to a provider.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -28,7 +30,7 @@ ocx native <args...>
 
 - `version` prints OCX version, upstream version, build, platform and runtime. `ocx --version` prints `0.1.0 (OpenCode 2.4.1)`; the native `opencode` build keeps its upstream version output.
 - `doctor --full` adds database integrity and deeper checks.
-- `update` requires an explicit HTTPS manifest configured by the build (`OCX_UPDATE_ENDPOINT`) or `update.endpoint`; no channel is configured in this build. `--check` verifies the manifest/signature and reports the platform artifact.
+- `update` requires an explicit HTTPS manifest configured by the build (`OCX_UPDATE_ENDPOINT`) or `update.endpoint`; no channel is configured in this build. Signed manifests are required by default (`update.requireSignature: true`); `--check` reports signature state and the platform artifact. Set `update.requireSignature: false` only for a self-hosted channel with another trust mechanism.
 - `upstream` reads `upstream.lock`; `check` queries the remote read-only and never merges.
 - `native` forwards arguments unchanged to the native OpenCode command surface.
 

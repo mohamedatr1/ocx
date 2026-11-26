@@ -51,7 +51,18 @@ const manifest = {
   artifacts,
 }
 fs.writeFileSync(path.join(dist, "release-manifest.json"), JSON.stringify(manifest, null, 2) + "\n")
-fs.writeFileSync(path.join(dist, "sbom.cdx.json"), JSON.stringify(cyclonedx(lock, ocxPackage.version), null, 2) + "\n")
+fs.writeFileSync(path.join(dist, "sbom.cdx.json"), JSON.stringify(cyclonedx(lock, ocxPackage.version, artifacts), null, 2) + "\n")
+
+function readKey(value: string | undefined) {
+  if (!value) return undefined
+  if (value.includes("BEGIN ")) return value
+  return fs.existsSync(value) ? fs.readFileSync(value, "utf8") : value
+}
+
+const signingKey = readKey(process.env.OCX_RELEASE_SIGNING_KEY)
+if (process.env.OCX_RELEASE_REQUIRE_SIGNING === "1" && !signingKey) {
+  throw new Error("OCX_RELEASE_REQUIRE_SIGNING=1 but OCX_RELEASE_SIGNING_KEY is not configured")
+}
 
 const base = process.env.OCX_RELEASE_BASE_URL?.replace(/\/+$/, "")
 if (base) {
@@ -71,22 +82,17 @@ if (base) {
     })),
   }
   let signature: string | undefined
-  if (process.env.OCX_RELEASE_SIGNING_KEY) {
-    const key = fs.readFileSync(process.env.OCX_RELEASE_SIGNING_KEY, "utf8")
-    signature = crypto.sign(null, Buffer.from(JSON.stringify(update)), key).toString("base64")
+  if (signingKey) {
+    signature = crypto.sign(null, Buffer.from(JSON.stringify(update)), signingKey).toString("base64")
   }
   fs.writeFileSync(path.join(dist, "update-manifest.json"), JSON.stringify({ ...update, signature }, null, 2) + "\n")
 }
 
-const signingKey = process.env.OCX_RELEASE_SIGNING_KEY
 if (signingKey) {
-  const key = fs.readFileSync(signingKey, "utf8")
   const sums = fs.readFileSync(path.join(dist, "SHA256SUMS"))
-  fs.writeFileSync(path.join(dist, "SHA256SUMS.sig"), crypto.sign(null, sums, key).toString("base64") + "\n")
+  fs.writeFileSync(path.join(dist, "SHA256SUMS.sig"), crypto.sign(null, sums, signingKey).toString("base64") + "\n")
   const publicKey =
-    process.env.OCX_RELEASE_PUBLIC_KEY && fs.existsSync(process.env.OCX_RELEASE_PUBLIC_KEY)
-      ? fs.readFileSync(process.env.OCX_RELEASE_PUBLIC_KEY, "utf8")
-      : crypto.createPublicKey(key).export({ type: "spki", format: "pem" }).toString()
+    readKey(process.env.OCX_RELEASE_PUBLIC_KEY) ?? crypto.createPublicKey(signingKey).export({ type: "spki", format: "pem" }).toString()
   fs.writeFileSync(path.join(dist, "release-signing-key.pub"), publicKey)
 }
 
@@ -110,8 +116,15 @@ function optionalArg(name: string) {
   return process.argv.find((arg) => arg.startsWith(`${name}=`))?.slice(name.length + 1)
 }
 
-function cyclonedx(lock: { packages?: Record<string, unknown[]> }, ocxVersion: string) {
+function cyclonedx(lock: { packages?: Record<string, unknown[]> }, ocxVersion: string, artifacts: { platform: string; file: string; size: number; sha256: string }[]) {
   const components: Record<string, unknown>[] = []
+  const seen = new Set<string>()
+  const add = (component: Record<string, unknown> & { purl?: string; name: string; version: string }) => {
+    const key = component.purl ?? `${component.name}@${component.version}`
+    if (seen.has(key)) return
+    seen.add(key)
+    components.push({ ...component, "bom-ref": key })
+  }
   for (const entry of Object.values(lock.packages ?? {})) {
     if (!Array.isArray(entry) || typeof entry[0] !== "string") continue
     const spec = entry[0]
@@ -120,15 +133,24 @@ function cyclonedx(lock: { packages?: Record<string, unknown[]> }, ocxVersion: s
     const name = spec.slice(0, split)
     const version = spec.slice(split + 1)
     if (!version || version.startsWith("workspace:") || version.startsWith("catalog:")) continue
-    components.push({
+    add({
       type: "library",
       name,
       version,
-      purl: `pkg:npm/${encodeURIComponent(name)}@${encodeURIComponent(version)}`,
+      purl: `pkg:npm/${name.split("/").map(encodeURIComponent).join("/")}@${encodeURIComponent(version)}`,
+    })
+  }
+  for (const artifact of artifacts) {
+    add({
+      type: "application",
+      name: `ocx ${artifact.platform}`,
+      version: ocxVersion,
+      hashes: [{ alg: "SHA-256", content: artifact.sha256 }],
+      properties: [{ name: "ocx:file", value: artifact.file }, { name: "ocx:size", value: String(artifact.size) }],
     })
   }
   for (const model of VOICE_MODELS) {
-    components.push({
+    add({
       type: "data",
       name: `whisper.cpp model ${model.id}`,
       version: "pinned",
@@ -138,7 +160,7 @@ function cyclonedx(lock: { packages?: Record<string, unknown[]> }, ocxVersion: s
     })
   }
   for (const engine of WHISPER_ENGINES) {
-    components.push({
+    add({
       type: "application",
       name: `whisper.cpp CLI ${engine.version} ${engine.platform}`,
       version: engine.version,
@@ -147,16 +169,18 @@ function cyclonedx(lock: { packages?: Record<string, unknown[]> }, ocxVersion: s
       externalReferences: [{ type: "distribution", url: engine.url }],
     })
   }
+  const ordered = components.toSorted((a, b) => String(a["bom-ref"]).localeCompare(String(b["bom-ref"])))
+  const digest = crypto.createHash("sha256").update(JSON.stringify(ordered)).digest("hex")
   return {
     bomFormat: "CycloneDX",
     specVersion: "1.5",
-    serialNumber: `urn:uuid:${crypto.randomUUID()}`,
+    serialNumber: `urn:uuid:${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20, 32)}`,
     version: 1,
     metadata: {
       timestamp: new Date().toISOString(),
       component: { type: "application", name: "ocx", version: ocxVersion },
       tools: [{ vendor: "OCX", name: "ocx-package", version: "1" }],
     },
-    components: components.toSorted((a, b) => String(a.name).localeCompare(String(b.name))),
+    components: ordered,
   }
 }

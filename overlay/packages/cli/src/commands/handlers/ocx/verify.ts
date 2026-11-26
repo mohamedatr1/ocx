@@ -3,7 +3,7 @@ import path from "node:path"
 import { loadConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { detectProject } from "@opencode/ocx/quality/detect"
-import { reportMarkdown, summarize, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
+import { reportMarkdown, summarize, verificationOk, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
 import { displayCommand, runChecks, runFixes } from "@opencode/ocx/quality/runner"
 import { createIgnore } from "@opencode/ocx/index/ignore"
 import { repoSecretAllowlist } from "@opencode/ocx/security/allowlist"
@@ -115,7 +115,8 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
   }
 
   const summary = summarize(results, security)
-  const ok = summary.failed === 0 && !(security && (security.secrets.findings > 0 || security.dependencies.findings > 0))
+  const verdict = verificationOk(summary, security)
+  const ok = verdict.ok
   const report: VerifyReport = {
     format: "ocx-verify-report",
     version: 1,
@@ -158,5 +159,5 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     }
     for (const note of notes) line(color.dim(note))
   }
-  if (!ok) process.exitCode = 1
+  if (!ok) process.exitCode = verdict.exitCode
 })

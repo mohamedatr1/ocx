@@ -5,6 +5,7 @@ import crypto from "node:crypto"
 
 const args = process.argv.slice(2)
 const release = args.includes("--release")
+const requireSignature = args.includes("--require-signature") || release
 const positional = args.filter((arg) => !arg.startsWith("--"))
 const dir = path.resolve(positional[0] ?? "packages/cli/dist-ocx")
 const publicKeyFile = positional[1] ?? path.join(dir, "release-signing-key.pub")

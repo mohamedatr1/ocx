@@ -3,7 +3,8 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths } from "../paths.js"
-import { cleanTranscript, resolveModel, transcriptWarning } from "./whisper.js"
+import { cleanTranscript, resolveModel, transcribe, transcriptWarning } from "./whisper.js"
+import { encodeWav } from "./wav.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-whisper-"))
 const paths = resolvePaths({ OCX_DATA_DIR: path.join(root, "data"), OCX_CONFIG_DIR: path.join(root, "config") }, root)
@@ -22,6 +23,22 @@ describe("model selection", () => {
 
   test("an explicit missing model does not silently fall back", () => {
     expect(resolveModel(paths, undefined, "tiny")).toBeUndefined()
+  })
+
+  test("removes temporary audio on the silent early-return path", async () => {
+    const input = path.join(root, "silent.wav")
+    fs.writeFileSync(input, encodeWav(new Float32Array(16_000)))
+    const result = await transcribe({
+      paths,
+      audio: input,
+      engine: { path: "missing-engine", source: "test" } as never,
+      model: { id: "base", path: "missing-model", size: 0, license: "MIT" } as never,
+      language: "en",
+      autoGain: true,
+      timeoutMs: 1_000,
+    })
+    expect(result.text).toBe("")
+    expect(fs.readdirSync(paths.tmp).filter((name) => name.startsWith("whisper-"))).toEqual([])
   })
 
   test("removes non-speech tags and leaves real speech", () => {

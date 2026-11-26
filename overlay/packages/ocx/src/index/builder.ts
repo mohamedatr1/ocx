@@ -26,6 +26,7 @@ export type BuildStats = {
   readonly symbols: number
   readonly durationMs: number
   readonly git: boolean
+  readonly truncated: boolean
 }
 
 type FileRow = { id: number; path: string; size: number; mtime_ms: number; hash: string }
@@ -39,7 +40,12 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const project = ensureProject(options.db, projectRoot)
   const ignore = createIgnore(projectRoot, options.config.index.exclude)
   const candidates = git ? await listFiles(projectRoot) : walk(projectRoot, ignore, options.config.index.maxFiles)
-  const capped = candidates.slice(0, options.config.index.maxFiles)
+  const eligible = candidates.filter((file) => {
+    const normalized = toPosix(file)
+    return !isSensitivePath(normalized) && !isBinaryExtension(normalized) && !ignore.ignores(normalized) && Boolean(detectLanguage(normalized))
+  })
+  const capped = eligible.slice(0, options.config.index.maxFiles)
+  const truncated = eligible.length > options.config.index.maxFiles || (!git && candidates.length >= options.config.index.maxFiles * 2)
 
   const existing = new Map<string, FileRow>()
   for (const row of options.db.query("SELECT id, path, size, mtime_ms, hash FROM files WHERE project_id = ?").all(project.id) as FileRow[]) {
@@ -79,19 +85,6 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   for (const file of capped) {
     const normalized = toPosix(file)
     if (seen.has(normalized)) continue
-    if (isSensitivePath(normalized) || isBinaryExtension(normalized)) {
-      skipped++
-      continue
-    }
-    if (ignore.ignores(normalized)) {
-      skipped++
-      continue
-    }
-    if (!detectLanguage(normalized)) {
-      skipped++
-      continue
-    }
-    seen.add(normalized)
     const previous = existing.get(normalized)
     const absolute = path.join(projectRoot, normalized)
     let stat: fs.Stats
@@ -101,9 +94,13 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       skipped++
       continue
     }
-    if (!options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) continue
+    if (!options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) {
+      seen.add(normalized)
+      continue
+    }
     const content = read(normalized)
     if (!content) continue
+    seen.add(normalized)
     const hash = sha256(content.content)
     if (!options.full && previous && previous.hash === hash) {
       options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])
@@ -120,13 +117,16 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   // Reuse rows for renames: a new path with the same content hash as a removed path.
-  const removed = [...existing.keys()].filter((file) => !seen.has(file))
+  const removed = truncated ? [] : [...existing.keys()].filter((file) => !seen.has(file))
   const removedByHash = new Map<string, string>()
   for (const file of removed) {
     const row = existing.get(file)
     if (row) removedByHash.set(row.hash, file)
   }
   let renamed = 0
+  const parsedByHash = new Map(parsed.map((item) => [item.hash, item]))
+  const extracted = new Map<string, ReturnType<typeof extractFile>>()
+  const fileIds = new Map<string, number>()
 
   const transaction = options.db.transaction(() => {
     if (options.full) {
@@ -138,7 +138,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       for (const file of removed) {
         const row = existing.get(file)
         if (!row) continue
-        const replacement = parsed.find((item) => item.hash === row.hash)
+        const replacement = parsedByHash.get(row.hash)
         if (replacement) {
           options.db.run("UPDATE files SET path = ?, mtime_ms = ?, indexed_at = ? WHERE id = ?", [
             replacement.file,
@@ -148,11 +148,16 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
           ])
           options.db.run("UPDATE file_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
           options.db.run("UPDATE symbol_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
-          parsed.splice(parsed.indexOf(replacement), 1)
+          const index = parsed.indexOf(replacement)
+          if (index >= 0) parsed.splice(index, 1)
+          parsedByHash.delete(row.hash)
           renamed++
           continue
         }
-        options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, file])
+        if (!options.full) {
+          options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, file])
+          options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, file])
+        }
         options.db.run("DELETE FROM files WHERE id = ?", [row.id])
       }
     }
@@ -178,10 +183,14 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         options.db.run("DELETE FROM imports WHERE from_file_id = ?", [previous.id])
         options.db.run("DELETE FROM refs WHERE from_file_id = ?", [previous.id])
       }
-      options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
-      options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
-      const extracted = extractFile(item.file, item.content)
-      for (const symbol of extracted.symbols) {
+      if (!options.full) {
+        options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
+        options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
+      }
+      const result = extractFile(item.file, item.content)
+      extracted.set(item.file, result)
+      fileIds.set(item.file, fileId)
+      for (const symbol of result.symbols) {
         options.db.run(
           "INSERT INTO symbols (project_id, file_id, name, kind, line, exported, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
           [project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence],
@@ -193,7 +202,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
           item.file,
         ])
       }
-      for (const imported of extracted.imports) {
+      for (const imported of result.imports) {
         options.db.run(
           "INSERT INTO imports (project_id, from_file_id, specifier, resolved_path, line, kind) VALUES (?, ?, ?, ?, ?, ?)",
           [project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind],
@@ -202,7 +211,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       const content = item.content.length > 262_144 ? item.content.slice(0, 262_144) : item.content
       options.db.run("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)", [project.id, item.file, content])
       indexed++
-      symbols += extracted.symbols.length
+      symbols += result.symbols.length
     }
 
     // Resolve references for changed files after all symbols for this project are known.
@@ -210,15 +219,15 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       (options.db.query("SELECT DISTINCT name FROM symbols WHERE project_id = ?").all(project.id) as { name: string }[]).map((row) => row.name),
     )
     for (const item of parsed) {
-      const row = options.db.query("SELECT id FROM files WHERE project_id = ? AND path = ?").get(project.id, item.file) as { id: number } | null
-      if (!row) continue
-      const extracted = extractFile(item.file, item.content)
-      options.db.run("DELETE FROM refs WHERE from_file_id = ?", [row.id])
-      for (const [name, token] of extracted.tokens) {
+      const fileId = fileIds.get(item.file)
+      const result = extracted.get(item.file)
+      if (fileId === undefined || !result) continue
+      options.db.run("DELETE FROM refs WHERE from_file_id = ?", [fileId])
+      for (const [name, token] of result.tokens) {
         if (!known.has(name)) continue
         options.db.run("INSERT INTO refs (project_id, from_file_id, symbol_name, line, hits) VALUES (?, ?, ?, ?, ?)", [
           project.id,
-          row.id,
+          fileId,
           name,
           token.firstLine,
           token.count,
@@ -247,6 +256,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     symbols,
     durationMs: Math.round(performance.now() - started),
     git,
+    truncated,
   }
 }
 

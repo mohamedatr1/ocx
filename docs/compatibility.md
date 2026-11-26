@@ -29,12 +29,14 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 
 | Platform | Build | Tests | Notes |
 | --- | --- | --- | --- |
-| Windows x64 | built + executed | locally and in CI: 121 OCX tests, CLI contract tests, full typecheck, lint, voice/model/update checks, TUI spoken dictation, signed artifacts | Symlink privilege was unavailable locally; app typecheck passes when the declaration link is materialized. CI passes. |
+| Windows x64 | built + executed | locally and in CI: 121 OCX tests, CLI contract tests, full typecheck, lint, voice/model/update checks, TUI spoken dictation, signed artifacts; 190 CLI completion/command tests and 3 prompt-completion TUI tests pass on the host build | Symlink privilege was unavailable locally; app typecheck passes when the declaration link is materialized. CI passes. |
 | Linux x64 | built + executed in CI | 121 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Not executed on the local Windows host. |
 | macOS Intel | built + executed in CI | 121 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Native Intel runner; macOS ARM64 is cross-built. |
 | Windows ARM64 | cross-built | not executed | Requires Windows ARM64 runtime verification. |
 | macOS ARM64 | cross-built | not executed | Requires native Apple Silicon verification. |
 | Linux ARM64 | cross-built | not executed | Requires Linux ARM64 runtime verification. |
+
+Prompt completion is host-verified on Windows x64 (word, next-word and next-move ghost text, `Tab`/`Right` acceptance, and `/complete status`). The cross-target release artifacts were not re-cross-built for this feature; rebuild and re-sign all targets before publishing.
 
 The upstream CLI test suite on the Windows build host has known environment-sensitive failures (askpass/service/PTY timeouts, one path-rendering assertion). They are recorded in `docs/baseline/baseline-tests.md` and are not OCX regressions. CI runs the full OCX suite, the CLI/TUI contract tests, the full monorepo typecheck and lint; the complete upstream CLI/TUI suites remain environment-sensitive.
 

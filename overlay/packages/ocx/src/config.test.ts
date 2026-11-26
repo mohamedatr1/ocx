@@ -26,6 +26,7 @@ describe("OCX config", () => {
     expect(loaded.config.voice.decode).toBe("balanced")
     expect(loaded.config.voice.transliterations).toEqual({})
     expect(loaded.config.voice.vocabulary).toEqual([])
+    expect(loaded.config.update.requireSignature).toBe(true)
   })
 
   test("validates partial config and preserves defaults", () => {
@@ -33,6 +34,7 @@ describe("OCX config", () => {
     expect(config.memory.enabled).toBe(true)
     expect(config.voice.language).toBe("ar")
     expect(config.index.maxFileBytes).toBeGreaterThan(0)
+    expect(validateConfig({ update: { requireSignature: false } }, "test").update.requireSignature).toBe(false)
   })
 
   test("rejects invalid values with a clear error", () => {

@@ -45,8 +45,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 
 - **Files:** `packages/tui/src/app.tsx`, `packages/tui/src/plugin/context.tsx`, `packages/tui/test/fixture/app.ts`
 - **Change:** allow the host to pass additional built-in plugin definitions into the TUI plugin provider.
-- **Reason:** `/voice` and the OCX command families are host-owned plugins without replacing the TUI plugin loader.
-- **Verification:** `packages/tui/test/plugin-builtins.test.tsx` and `test/plugin-keymap.test.tsx`.
+- **Reason:** `/complete`, `/voice` and the OCX command families are host-owned plugins without replacing the TUI plugin loader.
+- **Verification:** `packages/tui/test/plugin-builtins.test.tsx`, `test/plugin-keymap.test.tsx`, and the prompt-completion TUI tests.
 - **Upstream status:** candidate for an upstream API if the plugin loader exposes host plugins generically.
 
 ## 0007 - Windows lint path normalization

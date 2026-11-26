@@ -9,7 +9,7 @@ import { readAudioLevel } from "@opencode/ocx/voice/level"
 import { installedModels } from "@opencode/ocx/voice/models"
 import { resolveVadModel } from "@opencode/ocx/voice/vad"
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
-import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whisper"
+import { resolveEngine, resolveModel, transcribe, transcriptionTimeout } from "@opencode/ocx/voice/whisper"
 import { createSignal, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
@@ -38,9 +38,12 @@ type ModelEntry = {
 type VoiceResult = {
   text: string
   raw?: string
+  warning?: string
   suggestions?: { from: string; to: string; confidence: string; distance: number }[]
   keptAudio?: string | null
 }
+
+type FinishOutcome = "inserted" | "keep" | "discard"
 
 const DEFAULT_TIMEOUT = 30 * 60_000
 const ANSI = /\x1b\[[0-?]*[ -/]*[@-~]/g
@@ -257,8 +260,14 @@ function createVoice(context: Plugin.Context) {
   const [elapsed, setElapsed] = createSignal(0)
   const [meterLabel, setMeterLabel] = createSignal("")
   let meter: ReturnType<typeof setInterval> | undefined
+  let autoStop: ReturnType<typeof setTimeout> | undefined
   let meterStarted = 0
   let meterPeak = 0
+
+  function clearAutoStop() {
+    if (autoStop) clearTimeout(autoStop)
+    autoStop = undefined
+  }
 
   function startMeter(file: string, label: string) {
     stopMeter()
@@ -420,22 +429,28 @@ function createVoice(context: Plugin.Context) {
     const model = resolveModel(paths, config.voice.modelPath)
     if (!model) throw new Error('no local speech model installed; run "/voice setup base"')
     const output = audioTempFile(paths.tmp)
-    const recording = await startRecording({ output, device: preferences.device || undefined })
+    const limit = Math.max(1, config.voice.maxSeconds)
+    const recording = await startRecording({ output, device: preferences.device || undefined, seconds: limit })
     const language = languageCode(preferences.language) ?? languageCode(config.voice.language) ?? "auto"
     const device = recording.device ?? microphone()
     const risky = /webcam|virtual|iriun|stereo mix|loopback/i.test(device)
     active = { recording, language, editor: context.renderer.currentFocusedEditor }
     startMeter(recording.file, `${device} · ${language}`)
+    clearAutoStop()
+    autoStop = setTimeout(() => {
+      context.ui.toast.show({ message: `Recording reached the ${limit}s limit; transcribing.`, variant: "info", duration: 4000 })
+      void stop()
+    }, limit * 1000)
     context.ui.toast.show({
       message:
-        `Recording with ${device} (${language}). Run /voice stop when finished.` +
+        `Recording with ${device} (${language}). Run /voice stop, or it stops automatically after ${limit}s.` +
         (risky ? " This looks like a webcam or virtual microphone; choose the headset or built-in array for better accuracy." : ""),
       variant: risky ? "warning" : "info",
       duration: 8000,
     })
   }
 
-  async function finish(file: string, language: string, editor: PromptEditor | null) {
+  async function finish(file: string, language: string, editor: PromptEditor | null): Promise<FinishOutcome> {
     const config = (await loadConfig(paths)).config
     const engine = resolveEngine(paths, config.voice.enginePath)
     if (!engine) throw new Error('no local whisper.cpp engine found; run "/voice setup base"')
@@ -448,7 +463,7 @@ function createVoice(context: Plugin.Context) {
       engine,
       model,
       language,
-      timeoutMs: config.voice.maxSeconds * 60_000,
+      timeoutMs: transcriptionTimeout(config.voice.maxSeconds),
       threads: Math.min(8, Math.max(1, Math.floor(os.availableParallelism() / 2))),
       vad: config.voice.vad ? resolveVadModel(paths, config.voice.vadModelPath) : undefined,
       vadModel: resolveVadModel(paths, config.voice.vadModelPath),
@@ -462,13 +477,13 @@ function createVoice(context: Plugin.Context) {
       developerVocabulary: config.voice.developerVocabulary,
     })
     if (result.warning) {
-      context.ui.toast.show({ message: result.warning, variant: "warning", duration: 9000 })
-      return false
+      context.ui.toast.show({ message: `${result.warning} The recording was kept; run /voice retry or /voice discard.`, variant: "warning", duration: 9000 })
+      return "keep"
     }
     const transcript = result.text.trim()
     if (!transcript) {
-      context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
-      return false
+      context.ui.toast.show({ message: "No speech was detected. The recording was kept; run /voice retry or /voice discard.", variant: "warning" })
+      return "keep"
     }
     const boost = (result.stats?.gain ?? 1) >= 4 ? ` Quiet input boosted ${Math.round(20 * Math.log10(result.stats?.gain ?? 1))} dB; raise the microphone level if results are poor.` : ""
     const detected = language === "auto" && result.language !== "auto" ? ` (auto-detected ${result.language})` : ""
@@ -477,14 +492,14 @@ function createVoice(context: Plugin.Context) {
       description: `Language: ${result.language}${detected}.${boost} Review and edit, then press Enter to insert into the prompt.`,
       value: transcript,
     })
-    if (edited === undefined || !edited.trim()) return false
+    if (edited === undefined || !edited.trim()) return "discard"
     if (!insertTranscript(editor ?? context.renderer.currentFocusedEditor, edited.trim())) {
       await show(context, "Voice transcript", edited.trim())
-      context.ui.toast.show({ message: "No composer was focused; copy the transcript from the dialog.", variant: "warning" })
-      return false
+      context.ui.toast.show({ message: "No composer was focused; the recording was kept. Copy the transcript from the dialog or retry.", variant: "warning" })
+      return "keep"
     }
     context.ui.toast.show({ message: "Transcript inserted. Nothing was submitted.", variant: "success" })
-    return true
+    return "inserted"
   }
 
   async function stop() {
@@ -494,14 +509,21 @@ function createVoice(context: Plugin.Context) {
       return
     }
     active = undefined
+    clearAutoStop()
     stopMeter()
     context.ui.toast.show({ message: "Stopping and transcribing locally…", variant: "info", duration: 3000 })
     try {
       await current.recording.stop()
-      const ok = await finish(current.recording.file, current.language, current.editor)
-      fs.rmSync(current.recording.file, { force: true })
-      if (ok) last = undefined
+      const outcome = await finish(current.recording.file, current.language, current.editor)
+      if (outcome === "keep") {
+        if (last && last.file !== current.recording.file) fs.rmSync(last.file, { force: true })
+        last = { file: current.recording.file, language: current.language, editor: current.editor }
+      } else {
+        fs.rmSync(current.recording.file, { force: true })
+        if (outcome === "inserted") last = undefined
+      }
     } catch (cause) {
+      if (last && last.file !== current.recording.file) fs.rmSync(last.file, { force: true })
       last = { file: current.recording.file, language: current.language, editor: current.editor }
       context.ui.toast.show({
         message: `Transcription failed: ${cause instanceof Error ? cause.message : String(cause)}. Run /voice retry or /voice discard.`,
@@ -519,8 +541,8 @@ function createVoice(context: Plugin.Context) {
     const current = last
     context.ui.toast.show({ message: "Retrying local transcription…", variant: "info", duration: 3000 })
     try {
-      const ok = await finish(current.file, current.language, current.editor)
-      if (ok) {
+      const outcome = await finish(current.file, current.language, current.editor)
+      if (outcome !== "keep") {
         fs.rmSync(current.file, { force: true })
         last = undefined
       }
@@ -550,6 +572,7 @@ function createVoice(context: Plugin.Context) {
       return
     }
     active = undefined
+    clearAutoStop()
     stopMeter()
     try {
       await current.recording.stop()
@@ -624,6 +647,10 @@ function createVoice(context: Plugin.Context) {
     const filePath = file ?? (await context.ui.dialog.prompt({ title: "Transcribe audio", placeholder: "C:\\path\\to\\audio.wav" }))
     if (!filePath) return
     const result = await runJson<VoiceResult>(["voice", "transcribe", "--file", filePath, "--language", language])
+    if (result.warning) {
+      context.ui.toast.show({ message: result.warning, variant: "warning", duration: 9000 })
+      return
+    }
     const transcript = result.text?.trim()
     if (!transcript) {
       context.ui.toast.show({ message: "No speech was detected.", variant: "warning" })
@@ -779,6 +806,7 @@ function createVoice(context: Plugin.Context) {
   async function cleanup() {
     const current = active
     active = undefined
+    clearAutoStop()
     stopMeter()
     if (last) {
       fs.rmSync(last.file, { force: true })

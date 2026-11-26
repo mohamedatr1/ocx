@@ -15,7 +15,7 @@ index b0a6d50..7d3ec3d 100644
      const runPromise = Effect.runPromiseWith(context)
      const service = server.service
 +    const plugins =
-+      OCX_BUILD_ENABLED || process.env.OCX_DEV === "1"
++      (OCX_BUILD_ENABLED || process.env.OCX_DEV === "1") && process.env.OCX_NATIVE !== "1"
 +        ? (yield* Effect.promise(() => import("../../ocx/tui"))).ocxTuiPlugins
 +        : undefined
      yield* run({

@@ -25,6 +25,11 @@
 | Agent metrics | `src/util/agent-output.test.ts` | explicit token/cost sums, no estimates |
 | Code-aware | `src/voice/codeaware.test.ts` | suggestions, URL/path preservation, explicit apply |
 | CLI contract | `packages/cli/test/ocx-contract.test.ts` | native commands, OCX families, update ownership, escape hatch |
+| Prompt prediction | `overlay/packages/cli/src/ocx/complete/predictor.test.ts` | word completion, typo correction, next-word evidence, cycling, Unicode |
+| Prompt phrases | `overlay/packages/cli/src/ocx/complete/phrases.test.ts` | cold-start next-word phrases, merging with learned history |
+| Prompt ghost | `overlay/packages/cli/src/ocx/complete/ghost.test.ts` | cursor painting, acceptance/undo, extmarks, ambient next-move suggestions, placeholder clearing |
+| Prompt commands | `overlay/packages/cli/src/ocx/complete/keymap.test.ts`, `suggest.test.ts`, `developer.test.ts` | key bindings, command parsing, developer prior, next-move heuristic |
+| Prompt plugin wiring | `overlay/packages/cli/test/ocx-complete-tui.test.ts`, `overlay/packages/tui/test/ocx-complete*.test.tsx` | builtin registration, ghost acceptance, next-move after a completed turn, next-word chaining |
 
 ## Verified manually / live on the build host
 

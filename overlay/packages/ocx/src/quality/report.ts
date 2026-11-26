@@ -1,4 +1,5 @@
 import type { CheckResult, CheckStatus } from "./runner.js"
+import { redact } from "../security/redact.js"
 
 export type SecuritySummary = {
   readonly secrets: { findings: number; scanned: number; skipped: number; allowlisted?: number }
@@ -34,6 +35,13 @@ export function summarize(checks: readonly CheckResult[], security?: SecuritySum
     if (security.dependencies.findings > 0) summary.failed++
   }
   return summary
+}
+
+export function verificationOk(summary: VerifyReport["summary"], security?: SecuritySummary) {
+  const executed = summary.passed + summary.failed - (security ? Number(security.secrets.findings > 0) + Number(security.dependencies.findings > 0) : 0)
+  const ok = summary.failed === 0 && executed > 0 && summary["not-verified"] === 0
+  const exitCode = ok ? 0 : summary.failed > 0 ? 1 : executed === 0 ? 3 : 1
+  return { ok, exitCode, executed }
 }
 
 export function reportMarkdown(report: VerifyReport) {
@@ -88,7 +96,7 @@ export function reportMarkdown(report: VerifyReport) {
     for (const note of report.notes) lines.push(`- ${note}`)
     lines.push("")
   }
-  return lines.join("\n")
+  return redact(lines.join("\n"))
 }
 
 function escapeCell(value: string) {

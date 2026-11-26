@@ -148,6 +148,13 @@ export async function checkUpdate(options: { paths: OcxPaths; config: OcxConfig;
     )
   }
   const manifest = await fetchManifest(endpoint, { publicKey: options.publicKey ?? process.env.OCX_UPDATE_PUBLIC_KEY })
+  if (options.config.update.requireSignature && !manifest.signatureVerified) {
+    throw new OcxError(
+      "update-signature",
+      "update manifest is not signed; set update.requireSignature=false only for a channel you trust with another integrity mechanism",
+      1,
+    )
+  }
   if (manifest.channel !== options.config.update.channel) {
     throw new OcxError(
       "update-channel",
@@ -261,16 +268,25 @@ export async function activateUpdate(options: { paths: OcxPaths; staged: string;
     )
     return { method: "scheduled-windows-swap", backup, staged: next, version: options.version, resultFile: `${executable}.update-result` }
   }
-  fs.copyFileSync(executable, backup)
+  const next = `${executable}.new`
+  fs.copyFileSync(options.staged, next)
+  fs.chmodSync(next, 0o755)
+  const handle = fs.openSync(next, "r")
   try {
-    fs.copyFileSync(options.staged, executable)
-    fs.chmodSync(executable, 0o755)
-    if (!(await verifyActivatedExecutable(executable))) {
-      fs.copyFileSync(backup, executable)
+    fs.fsyncSync(handle)
+  } finally {
+    fs.closeSync(handle)
+  }
+  fs.renameSync(executable, backup)
+  try {
+    fs.renameSync(next, executable)
+    if (!(await verifyActivatedExecutable(executable, options.version))) {
+      fs.renameSync(backup, executable)
       throw new OcxError("update-activate", "the activated executable failed its verification run; rolled back", 1)
     }
   } catch (cause) {
-    fs.copyFileSync(backup, executable)
+    if (fs.existsSync(backup) && !fs.existsSync(executable)) fs.renameSync(backup, executable)
+    fs.rmSync(next, { force: true })
     throw new OcxError("update-activate", `activation failed and was rolled back: ${cause instanceof Error ? cause.message : String(cause)}`, 1)
   }
   return { method: "renamed-unix", backup, staged: options.staged, version: options.version }
@@ -293,7 +309,7 @@ export async function rollbackUpdate(options: { executable?: string }) {
     )
     return { method: "scheduled-windows-rollback" }
   }
-  fs.copyFileSync(backup, executable)
+  fs.renameSync(backup, executable)
   fs.chmodSync(executable, 0o755)
   return { method: "restored" }
 }
@@ -309,9 +325,16 @@ export function compareVersions(a: string, b: string) {
   return 0
 }
 
-export async function verifyActivatedExecutable(file: string) {
+export async function verifyActivatedExecutable(file: string, version?: string) {
   const result = await run(file, ["version", "--json"], { timeoutMs: 20_000, maxOutputBytes: 256 * 1024 })
-  return result.code === 0
+  if (result.code !== 0) return false
+  if (!version) return true
+  try {
+    const parsed = JSON.parse(result.stdout) as { ocx?: string }
+    return parsed.ocx === version
+  } catch {
+    return false
+  }
 }
 
 // Windows cannot replace a running executable. Start the swap through WMI so it is not a

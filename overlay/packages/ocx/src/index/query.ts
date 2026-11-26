@@ -49,7 +49,7 @@ export function searchSymbols(db: Database, projectId: string, query: string, li
     .query(
       `SELECT s.name, s.kind, f.path, s.line, s.exported, bm25(symbol_fts) AS rank
        FROM symbol_fts JOIN symbols s ON s.name = symbol_fts.name AND s.project_id = symbol_fts.project_id
-       JOIN files f ON f.id = s.file_id
+       JOIN files f ON f.id = s.file_id AND f.path = symbol_fts.path
        WHERE symbol_fts MATCH ? AND symbol_fts.project_id = ? ORDER BY rank LIMIT ?`,
     )
     .all(match, projectId, limit) as SymbolHit[]

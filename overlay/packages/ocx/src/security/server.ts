@@ -6,6 +6,12 @@ import { run } from "../util/process.js"
 export type ServerInspection = {
   readonly defaultBind: string
   readonly passwordConfigured: boolean
+  readonly configured?: {
+    readonly hostname?: string
+    readonly port?: number
+    readonly passwordPresent: boolean
+    readonly cors: readonly string[]
+  }
   readonly service?: {
     readonly url: string
     readonly version?: string
@@ -22,7 +28,37 @@ export async function inspectServer(options: { paths?: OpencodePaths; live?: boo
   const paths = options.paths ?? opencodePaths(env)
   const findings: ServerInspection["findings"] = []
   const notes: string[] = []
-  const passwordConfigured = Boolean(env.OPENCODE_SERVER_PASSWORD)
+  const serviceConfig = readServiceConfig(paths.config)
+  const passwordConfigured = Boolean(env.OPENCODE_SERVER_PASSWORD || serviceConfig?.password)
+  const configured = serviceConfig
+    ? {
+        hostname: serviceConfig.hostname,
+        port: serviceConfig.port,
+        passwordPresent: Boolean(serviceConfig.password || env.OPENCODE_SERVER_PASSWORD),
+        cors: serviceConfig.cors ?? [],
+      }
+    : undefined
+  if (configured?.hostname && !isLoopbackHost(configured.hostname)) {
+    if (!configured.passwordPresent) {
+      findings.push({
+        severity: "high",
+        id: "server-config-unauthenticated-remote",
+        message: `service config binds ${configured.hostname}:${configured.port ?? "?"} without a password`,
+      })
+    }
+    findings.push({
+      severity: "medium",
+      id: "server-config-non-loopback",
+      message: `service config binds beyond loopback: ${configured.hostname}:${configured.port ?? "?"}`,
+    })
+  }
+  if (configured?.cors.some((origin) => origin === "*" || origin === "null")) {
+    findings.push({
+      severity: "medium",
+      id: "server-cors-wildcard",
+      message: `service config allows wildcard CORS: ${configured.cors.join(", ")}`,
+    })
+  }
   let service: ServerInspection["service"] | undefined
 
   const serviceFile = findServiceFile(paths.state)
@@ -70,12 +106,29 @@ export async function inspectServer(options: { paths?: OpencodePaths; live?: boo
   }
 
   return {
-    defaultBind: "127.0.0.1",
+    defaultBind: configured?.hostname ?? "127.0.0.1",
     passwordConfigured,
+    configured,
     service,
     liveListeners,
     findings,
     notes,
+  }
+}
+
+function readServiceConfig(config: string): { hostname?: string; port?: number; password?: string; cors?: string[] } | undefined {
+  try {
+    const file = fs.readdirSync(config).find((name) => /^service(?:-[^.]+)?\.json$/.test(name))
+    if (!file) return
+    const parsed = JSON.parse(fs.readFileSync(path.join(config, file), "utf8")) as Record<string, unknown>
+    return {
+      hostname: typeof parsed.hostname === "string" ? parsed.hostname : undefined,
+      port: typeof parsed.port === "number" ? parsed.port : undefined,
+      password: typeof parsed.password === "string" ? parsed.password : undefined,
+      cors: Array.isArray(parsed.cors) ? parsed.cors.filter((item): item is string => typeof item === "string") : undefined,
+    }
+  } catch {
+    return undefined
   }
 }
 

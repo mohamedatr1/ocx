@@ -17,6 +17,8 @@ describe("ignore matching", () => {
     expect(ignore.ignores("node_modules/pkg/index.js")).toBe(true)
     expect(ignore.ignores(".git/config")).toBe(true)
     expect(ignore.ignores("src/app.ts")).toBe(false)
+    expect(ignore.ignores("node_modules", true)).toBe(true)
+    expect(ignore.ignores("packages/app/node_modules", true)).toBe(true)
   })
 
   test("applies gitignore patterns and negation", () => {
@@ -32,6 +34,9 @@ describe("ignore matching", () => {
     expect(isSensitivePath("config/credentials.json")).toBe(true)
     expect(isSensitivePath("certs/server.pem")).toBe(true)
     expect(isSensitivePath(".ssh/id_rsa")).toBe(true)
+    expect(isSensitivePath(".envrc")).toBe(true)
+    expect(isSensitivePath("config/auth.json")).toBe(true)
+    expect(isSensitivePath("infra/terraform.tfstate")).toBe(true)
     expect(isSensitivePath("src/app.ts")).toBe(false)
   })
 })

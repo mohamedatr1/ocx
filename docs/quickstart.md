@@ -80,7 +80,26 @@ ocx security profile install
 
 This edits the user's global OpenCode config additively, after a backup, and can be removed with `ocx security profile uninstall`. It is a prompt/policy profile, not a sandbox.
 
-## 8. Native escape hatch
+## 8. Prompt completion (TUI)
+
+The TUI composer shows local ghost-text suggestions while you type:
+
+- the rest of the current word, e.g. `impl` → `implement`;
+- a likely next word from bundled phrases, e.g. `I want ` → `to` or `run the ` → `tests`;
+- a next-move prompt after an assistant turn finishes, e.g. `Review the changes` or `Run the tests`.
+
+Press `Tab` or `→` to accept, or keep typing to ignore it. Accepted next words add a trailing space so suggestions can be chained. Everything is local; no model or API call is made.
+
+```text
+/complete                  toggle prompt completion
+/complete status           show composer detection and the current next-move suggestion
+/complete clear            forget learned words and word pairs
+/complete clear casing     forget learned capitalization
+```
+
+See `docs/cli-reference.md` for all options.
+
+## 9. Native escape hatch
 
 `ocx update` is OCX-owned. The native upgrade behavior remains available as `ocx upgrade`, and scripts that need the original command surface can use:
 

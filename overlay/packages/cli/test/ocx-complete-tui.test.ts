@@ -1,3 +1,6 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { describe, expect, test } from "bun:test"
 import type { KeymapCommand, KeymapLayer } from "@opencode/plugin/tui/context"
 import type { Plugin } from "@opencode/plugin/tui"
@@ -5,6 +8,10 @@ import { ocxTuiPlugins } from "../src/ocx/tui"
 
 describe("OCX prompt completion plugin", () => {
   test("registers the completion slash command and disposes cleanly", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-complete-plugin-"))
+    const previous = { state: process.env.OCX_STATE_DIR, xdg: process.env.XDG_STATE_HOME }
+    process.env.OCX_STATE_DIR = path.join(root, "state")
+    process.env.XDG_STATE_HOME = path.join(root, "opencode")
     const commands: KeymapCommand[] = []
     const stores = new Map<string, object>()
     let frameCallback: (() => Promise<void>) | undefined
@@ -12,6 +19,7 @@ describe("OCX prompt completion plugin", () => {
 
     const context = {
       options: {},
+      app: { name: "test", version: "test", channel: "test" },
       ui: {
         router: { current: () => ({ type: "home" }) },
         slot: () => {
@@ -67,5 +75,10 @@ describe("OCX prompt completion plugin", () => {
 
     await cleanup?.()
     expect(frameCallback).toBeUndefined()
+    if (previous.state === undefined) delete process.env.OCX_STATE_DIR
+    else process.env.OCX_STATE_DIR = previous.state
+    if (previous.xdg === undefined) delete process.env.XDG_STATE_HOME
+    else process.env.XDG_STATE_HOME = previous.xdg
+    fs.rmSync(root, { recursive: true, force: true })
   })
 })
