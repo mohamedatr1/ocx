@@ -509,21 +509,25 @@ function createVoice(context: Plugin.Context) {
     }
     const required = technicalTokens(transcript, config.voice.vocabulary)
     updateProcessing("Polishing transcript", `${selected.providerID}/${selected.id} · transcript sent to the model provider`)
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), POLISH_TIMEOUT)
     const location = context.location ?? context.data.location.default()
+    const directory = path.resolve(location?.directory ?? process.cwd())
     try {
-      const generated = await context.client.experimental.generate.text(
-        { prompt: buildPolishPrompt(transcript, language, required), model: selected },
-        {
-          signal: controller.signal,
-          headers: location?.directory
-            ? { "x-opencode-directory": encodeURIComponent(path.resolve(location.directory)) }
-            : undefined,
-        },
+      const result = await runOcx(
+        [
+          "api",
+          "POST",
+          "/api/experimental/generate/text",
+          "-d",
+          JSON.stringify({ prompt: buildPolishPrompt(transcript, language, required), model: selected }),
+          "-H",
+          `x-opencode-directory:${encodeURIComponent(directory)}`,
+        ],
+        { timeoutMs: POLISH_TIMEOUT },
       )
+      const generated = JSON.parse(result.stdout) as { data?: { text?: string } }
+      if (!generated.data?.text) throw new Error("the generate endpoint returned no text")
       return {
-        text: validatePolish(transcript, generated.text, required),
+        text: validatePolish(transcript, generated.data.text, required),
         model: `${selected.providerID}/${selected.id}`,
       }
     } catch (cause) {
@@ -532,8 +536,6 @@ function createVoice(context: Plugin.Context) {
         text: transcript,
         warning: `AI polish unavailable (${reason.slice(0, 240)}); using the locally cleaned transcript.`,
       }
-    } finally {
-      clearTimeout(timer)
     }
   }
 
