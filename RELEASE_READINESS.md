@@ -34,6 +34,8 @@ independent evidence. A green local test run is not a production-readiness claim
 | Local latency, balanced decode | about 4–8 s for 8 s audio on the 4-core/8-thread CPU host |
 | AI polish, live TUI endpoint | not reliable: 404, `ECONNRESET`, or provider delay; disabled in the live config |
 | Repository checks | separation + repository check pass |
+| Signed six-target artifacts | regenerated from `c6d2406`, checksum signature and manifest verified |
+| CI | pending on `1321c64` with x64 and native ARM runners |
 
 ## Gates still missing for 1.0.0
 
@@ -47,9 +49,10 @@ independent evidence. A green local test run is not a production-readiness claim
    with the new tests and build. The previous green CI predates these changes.
 
 3. **Regenerated six-target artifacts.**
-   `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json` and the SBOM still
-   describe the older base build. A 1.0.0 claim requires a fresh six-target,
-   signed build from the final commit.
+   Signed artifacts for the voice code at `c6d2406` are now regenerated and
+   verified (`ocx-verify-release --release`: six artifacts, checksum signature
+   and manifest). They are still version `0.1.0`; a 1.0.0 claim requires a final
+   version bump and a rebuild from the tagged commit.
 
 4. **Native ARM execution.**
    Windows ARM64, macOS ARM64 and Linux ARM64 have been cross-built but not
