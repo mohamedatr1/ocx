@@ -13,6 +13,7 @@ import { resolveEngine, resolveModel, transcribe } from "@opencode/ocx/voice/whi
 import { createSignal, Show } from "solid-js"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
+import { completionPlugin } from "./complete/plugin"
 
 type CommandResult = { code: number; stdout: string; stderr: string }
 type Invocation = { command: string; prefix: string[] }
@@ -918,4 +919,5 @@ export const ocxTuiPlugins = [
       return () => voice.cleanup()
     },
   }),
+  completionPlugin,
 ]

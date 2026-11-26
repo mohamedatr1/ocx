@@ -19,7 +19,7 @@ OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c85
 - Model routing, local benchmarks and an evaluation harness.
 - TUI commands: `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
 
-Everything is local by default. Dictation is never submitted automatically.
+Everything is local by default. Dictation and completion never submit automatically.
 
 ## Requirements
 
