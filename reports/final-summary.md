@@ -44,7 +44,7 @@ This is the current standalone summary. The full session record is `reports/sess
 - 200 CLI prompt-completion/command tests across 11 files, 886 expectations: pass.
 - 3 prompt-completion TUI tests across 3 files, 7 expectations: pass.
 - `packages/cli` and `packages/tui` typechecks: pass after the prompt-completion changes.
-- Host `bun run build` with prompt completion: pass; built-binary PTY smoke observed `impl` → `implement`.
+- Host `bun run build` with prompt completion: pass; final built-binary PTY smoke observed muted `impl` → `implement` with Tab, `whate` → `whatever` with Right, and `I want ` → `to` chaining.
 - 5 targeted TUI plugin/keymap tests: pass.
 - `packages/ocx`, `packages/cli` and `packages/tui` typechecks: pass.
 - `bun run check` (`verify:separation` + `verify:repo`): pass.

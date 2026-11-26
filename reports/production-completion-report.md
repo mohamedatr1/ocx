@@ -48,7 +48,7 @@ This report distinguishes **implemented**, **tested successfully**, **partially 
 | `bun run check` | pass across 249 tracked files |
 | Host `bun run build` | pass; final win32-x64 252,995,584 bytes, SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
 | Host binary version check | final `0ee5720` binary reports OCX `0.1.0`, upstream `2.4.1` |
-| Prior built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| Final built-binary PTY smoke | restarted `0ee5720` TUI: `impl` painted muted `ement`; Tab produced `implement!`; right arrow produced `whatever?`; next-word `I want ` → `to` accepted and chained to `I want to run` |
 | Next-word chaining | `I want ` → `to`, then `impl` → `implement` in TUI test |
 | Next-move behavior | offer extraction, tests/build/edit/question/error paths covered by tests |
 

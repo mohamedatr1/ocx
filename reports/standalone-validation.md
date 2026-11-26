@@ -77,7 +77,8 @@ The private key is not committed. See `docs/release-signing.md`.
   - an index-derived project prompt produced the exact English technical transcript with `src/auth/login.ts` and `validateUser`.
 - `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/config` and `/upstream` were each exercised in the TUI; `/model` opens a searchable list of about 600 models.
 - 121 OCX tests across 33 files, 6 CLI/TUI command tests, 200 CLI prompt-completion/command tests across 11 files and 3 prompt-completion TUI tests pass in the applied tree.
-- Prompt completion on the host build: word completion (`impl` → `implement`), next-word chaining, contextual next-move prompts and `Tab`/`Right` acceptance are covered by the TUI tests; a prior host build's PTY smoke observed the `implement` ghost suggestion.
+- Prompt completion on the host build: word completion (`impl` → `implement`), next-word chaining, contextual next-move prompts and `Tab`/`Right` acceptance are covered by the TUI tests.
+- Final built-binary PTY smoke after restarting the service: `impl` painted `ement` in the muted color (`#a7a6a7` suffix vs `#626162` typed text); Tab accepted `implement!`; right arrow accepted `whatever?`; the `I want ` → `to` next-word ghost was accepted and chained to `I want to run`.
 - `packages/cli` and `packages/tui` typechecks pass after the prompt-completion changes.
 - Final host `bun run build` completed from `0ee5720`; artifact SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3`. The binary's `version --json` reports OCX `0.1.0`, upstream `2.4.1`, build `0ee5720`.
 - The fuzz suite runs 4 tests over 2,000 deterministic random cases covering WAV, JSONC, update manifests and language codes; all pass.

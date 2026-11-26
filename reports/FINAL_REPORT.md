@@ -179,7 +179,7 @@ Per-sample with prompt:
 | `bun run check` | pass across 249 tracked files |
 | Final host `bun run build` | pass; artifact size 252,995,584 bytes, SHA-256 `c7c4eb9954879cd10192f159f13be858d745c2d684aae622c2e351c7e67cc1d3` |
 | Final host binary version check | OCX `0.1.0`, upstream `2.4.1`, build `0ee5720` |
-| Prior built-binary PTY smoke | `impl` produced the `implement` ghost suggestion |
+| Final built-binary PTY smoke | restarted `0ee5720` TUI: `impl` painted muted `ement`; Tab produced `implement!`; right arrow produced `whatever?`; next-word `I want ` → `to` accepted and chained to `I want to run` |
 | Suggestion behavior | offered actions extracted; tests for tests/build/edit/question/error paths |
 | Next-word chaining | `I want ` → `to`, then `impl` → `implement` in the TUI test |
 
