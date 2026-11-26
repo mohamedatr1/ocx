@@ -11,7 +11,7 @@ This is the current standalone summary. The full session record is `reports/sess
 | Upstream commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
 | License | MIT (upstream notices retained) |
 | Build host | Windows 11 x64, Bun `1.4.5`, Node `v24.14.1` |
-| Host build source | `0ee5720` (prompt-completion feature in `37da2fb`; repository HEAD `2a05086` is tests/docs only) |
+| Host build source | `0ee5720` (prompt-completion feature in `37da2fb`; later tests/docs commits do not affect the binary) |
 | Base release build | `52855ba` |
 | Host artifact | `ocx-windows-x64/bin/ocx.exe` / installed next-launch launcher `install/bin/ocx-next.exe` |
 | Host artifact size | `252,995,584` bytes |

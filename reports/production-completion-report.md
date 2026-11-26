@@ -3,7 +3,7 @@
 Date: 2026-11-26
 Baseline: OCX `0.1.0`, OpenCode `v2.4.1`, upstream commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`
 Base release build: `52855ba`
-Prompt-completion build: `0ee5720` (committed; feature in `37da2fb`; repository HEAD `2a05086` is tests/docs only)
+Prompt-completion build: `0ee5720` (committed; feature in `37da2fb`; later tests/docs commits do not affect the binary)
 Source tag: `ocx-v0.1.0` (base build)
 Host: Windows 11 x64, Intel i5-8350U (4 cores / 8 threads, no GPU), Bun `1.4.5`
 

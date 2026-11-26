@@ -6,7 +6,7 @@ This repository separates OCX from upstream OpenCode:
 - OCX implementation files live under `overlay/`.
 - Upstream edits are limited to `patches/` and enforced by `scripts/verify-separation.ts`.
 - The release repository is `https://github.com/mohamedatr1/ocx`; `upstream/` is an ignored generated checkout.
-- The base release host binary was built from source commit `52855ba`. The prompt-completion source is committed at `0ee5720` (feature in `37da2fb`); the final host binary was rebuilt from `0ee5720` and staged as `install/bin/ocx-next.exe`. Local `main` is at `2a05086` (tests/docs only); the base CI-green commit is `1ff072a`.
+- The base release host binary was built from source commit `52855ba`. The prompt-completion source is committed at `0ee5720` (feature in `37da2fb`); the final host binary was rebuilt from `0ee5720` and staged as `install/bin/ocx-next.exe`. Local `main` includes later tests/docs commits; the base CI-green commit is `1ff072a`.
 
 ## Build performed
 
