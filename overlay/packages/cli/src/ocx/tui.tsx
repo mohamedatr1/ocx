@@ -2,7 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { loadConfig, updateConfig, type OcxConfig } from "@opencode/ocx/config"
-import { resolvePaths } from "@opencode/ocx/paths"
+import { opencodePaths, resolvePaths } from "@opencode/ocx/paths"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
 import { readAudioLevel } from "@opencode/ocx/voice/level"
@@ -257,6 +257,7 @@ type ActiveVoiceRecording = {
 
 function createVoice(context: Plugin.Context) {
   const paths = resolvePaths()
+  const opencodeConfig = opencodePaths().config
   const stored = context.storage.store<VoicePreferences>("voice", { initial: { language: "", device: "" } })
   const preferences = stored[0]
   const updatePreferences = stored[1]
@@ -398,7 +399,7 @@ function createVoice(context: Plugin.Context) {
         // The generate endpoint uses the global location. Boot its provider
         // catalog in the background so the first dictation does not pay the
         // full cold-start cost while the user is waiting for a transcript.
-        void context.client.model.list().catch(() => {})
+        void context.client.model.list({ location: { directory: opencodeConfig } }).catch(() => {})
       }
       if (preferences.language || config.voice.language === "auto") return
       return updatePreferences((draft) => {
@@ -572,7 +573,7 @@ function createVoice(context: Plugin.Context) {
     }
     await updateConfig(paths, (current) => ({ ...current, voice: { ...current.voice, polish: next } }))
     setPolish(next)
-    if (next === "ai") void context.client.model.list().catch(() => {})
+    if (next === "ai") void context.client.model.list({ location: { directory: opencodeConfig } }).catch(() => {})
     context.ui.toast.show({
       message:
         next === "ai"
