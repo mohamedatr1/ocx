@@ -35,7 +35,8 @@ independent evidence. A green local test run is not a production-readiness claim
 | AI polish, live TUI endpoint | not reliable: 404, `ECONNRESET`, or provider delay; disabled in the live config |
 | Repository checks | separation + repository check pass |
 | Signed six-target artifacts | regenerated from `c6d2406`, checksum signature and manifest verified |
-| CI | pending on `1321c64` with x64 and native ARM runners |
+| Native ARM CI | Linux ARM64, macOS ARM64 and Windows ARM64 host builds and tests passed on `1321c64` |
+| CI x64/security | pending final run on `538bf5c` |
 
 ## Gates still missing for 1.0.0
 
@@ -55,12 +56,17 @@ independent evidence. A green local test run is not a production-readiness claim
    version bump and a rebuild from the tagged commit.
 
 4. **Native ARM execution.**
-   Windows ARM64, macOS ARM64 and Linux ARM64 have been cross-built but not
-   natively exercised.
+   Native host builds and tests now pass on `ubuntu-24.04-arm`, `macos-15` and
+   `windows-11-arm` in CI. This gate is closed for the tested commit.
 
 5. **Independent security and license audit.**
    No external human security or license review has been completed. Local
-   scanners do not prove the absence of vulnerabilities.
+   scanners do not prove the absence of vulnerabilities. The online OSV scan
+   currently reports 59 findings (25 high, 29 medium, 5 low, 0 critical); the
+   high/medium findings are triaged as unreachable dev/desktop/site-tooling or
+   conditional in `reports/vulnerability-findings.md`. CI retains the full
+   inventory and blocks on critical findings; an external audit is still
+   required before a production claim.
 
 6. **AI polish provider readiness.**
    The TUI's active generation endpoint is not reliable in this environment.

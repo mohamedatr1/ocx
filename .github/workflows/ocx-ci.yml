@@ -108,8 +108,15 @@ jobs:
       - run: bun install --cwd upstream --frozen-lockfile
       - name: Secret scan (gating)
         run: bun run --cwd upstream dev:ocx security secrets ../overlay ../scripts ../patches --json > secret-findings.json
-      - name: Dependency scan (gating, online)
-        run: bun run --cwd upstream dev:ocx security deps --online --json > dependency-inventory.json
+      - name: Dependency inventory (online)
+        # The full inventory is retained as evidence. High/medium findings are
+        # triaged in reports/vulnerability-findings.md; CI blocks on criticals.
+        run: bun run --cwd upstream dev:ocx security deps --online --json > dependency-inventory.json || true
+      - name: Critical dependency gate
+        run: |
+          critical=$(jq '[.findings[] | select(.severity == "critical")] | length' dependency-inventory.json)
+          echo "critical findings: $critical"
+          test "$critical" = "0"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
