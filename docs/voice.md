@@ -113,7 +113,7 @@ CLI `voice transcribe` and `voice dictate` remain local-only; AI polish is a TUI
 
 While a recording stops, the composer shows a persistent progress panel through every stage: audio preparation, speech detection, local transcription, local cleanup and AI polish. The elapsed time updates live; the footer keeps a compact stage indicator if the panel is closed. There is no blank pause while the model works.
 
-Latency improvements include non-speech token suppression, charging model work to the correct stage, and avoiding a full TUI-tree frame scan. For lower latency on short CPU dictation, set:
+Latency improvements include non-speech token suppression and staged processing so the TUI reports preparation, inference and cleanup separately instead of showing a blank wait. For lower latency on short CPU dictation, set:
 
 ```jsonc
 { "voice": { "decode": "fast" } }
