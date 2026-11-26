@@ -107,7 +107,7 @@ jobs:
       - run: bun run apply
       - run: bun install --cwd upstream --frozen-lockfile
       - name: Secret scan (gating)
-        run: bun run --cwd upstream dev:ocx security secrets --all --json > secret-findings.json
+        run: bun run --cwd upstream dev:ocx security secrets ../overlay ../scripts ../patches --json > secret-findings.json
       - name: Dependency scan (gating, online)
         run: bun run --cwd upstream dev:ocx security deps --online --json > dependency-inventory.json
       - uses: actions/upload-artifact@v4

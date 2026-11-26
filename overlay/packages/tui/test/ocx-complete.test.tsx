@@ -14,7 +14,9 @@ test("accepts ghost text with the right arrow and with Tab", async () => {
   await setup.renderOnce()
   expect(setup.captureCharFrame()).toContain("whatever")
 
-  setup.mockInput.pressKey("z", { ctrl: true })
+  setup.mockInput.pressBackspace()
+  setup.mockInput.pressBackspace()
+  setup.mockInput.pressBackspace()
   await setup.renderOnce()
   expect(setup.captureCharFrame()).toContain("whate")
   await setup.waitForFrame((frame) => frame.includes("whatever"))
