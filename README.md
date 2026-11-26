@@ -5,7 +5,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0-rc.1 release candidate.** CI runs on Linux x64/ARM64, Windows x64/ARM64 and macOS Intel/ARM64; native ARM host builds and tests pass. Six-target artifacts are signed with a project-local Ed25519 key and verified. This is a release candidate, not a 1.0.0 production certification: natural Arabic/English corpus validation and an external audit remain open. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
+> **Status: 1.0.0-rc.1 release candidate.** CI is green on Linux x64/ARM64, Windows x64/ARM64 and macOS Intel/ARM64; native ARM host builds and tests pass. Six-target artifacts are signed with a project-local Ed25519 key and verified, and the [pre-release assets](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1) are published. This is a release candidate, not a 1.0.0 production certification: natural Arabic/English corpus validation and an external audit remain open. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
 
 OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
@@ -51,7 +51,7 @@ Completion is built on the MIT-licensed [opencode-quill](https://github.com/ozan
 
 ### From a release
 
-Download the archive for your platform from the [`ocx-v1.0.0-rc.1` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1), then extract it. If the release page has no assets yet, use the source build below.
+Download the archive for your platform from the [`ocx-v1.0.0-rc.1` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1), then extract it. The release includes `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, the public key and the SBOM.
 
 Windows:
 

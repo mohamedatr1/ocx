@@ -2,9 +2,11 @@
 
 **Target:** OCX `1.0.0` production release  
 **Current source version:** `1.0.0-rc.1`  
-**Status:** release candidate. CI is green on six native runner targets; the
-final `1.0.0` certification still needs a human-verified natural speech corpus
-and an external audit.
+**Status:** `1.0.0-rc.1` published as a pre-release. CI is green on six native
+runner targets; the final `1.0.0` certification still needs a human-verified
+natural speech corpus and an external audit.
+
+Release: [ocx-v1.0.0-rc.1](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1)
 
 This document separates local engineering results from the gates that still need
 independent evidence. A green local test run is not a production-readiness claim.
@@ -36,9 +38,10 @@ independent evidence. A green local test run is not a production-readiness claim
 | Local latency, balanced decode | about 4–8 s for 8 s audio on the 4-core/8-thread CPU host |
 | AI polish, live TUI endpoint | not reliable: 404, `ECONNRESET`, or provider delay; disabled in the live config |
 | Repository checks | separation + repository check pass |
-| Signed six-target artifacts | regenerated from the voice code, checksum signature and manifest verified |
+| Signed six-target artifacts | `1.0.0-rc.1` archives and metadata published; checksum signature verified from the downloaded assets |
 | Native ARM CI | Linux ARM64, macOS ARM64 and Windows ARM64 host builds and tests pass |
 | CI | green on Linux x64/ARM64, Windows x64/ARM64, macOS Intel/ARM64, plus lint/typecheck/separation and security inventory |
+| GitHub release | 11 assets, pre-release, tag `ocx-v1.0.0-rc.1` |
 
 ## Gates still missing for 1.0.0
 
@@ -48,14 +51,12 @@ independent evidence. A green local test run is not a production-readiness claim
    corpus with human references. This is the largest quality risk.
 
 2. **Clean CI for the final commit.**
-   CI is green on the six native runner targets at the pre-version commit. The
-   `1.0.0-rc.1` version-only commit must produce the same result before tagging.
+   CI is green on the six native runner targets for `2d5d376`, the tagged
+   `1.0.0-rc.1` source. A final `1.0.0` version bump still needs its own run.
 
 3. **Regenerated six-target artifacts.**
-   Signed artifacts for the voice code are regenerated and verified
-   (`ocx-verify-release --release`: six artifacts, checksum signature and
-   manifest). The release-candidate build must be regenerated with version
-   `1.0.0-rc.1` from the tagged commit.
+   `1.0.0-rc.1` artifacts are built from `2d5d376`, signed, verified and
+   published. A final `1.0.0` tag still needs its own rebuild and signature.
 
 4. **Native ARM execution.**
    Native host builds and tests now pass on `ubuntu-24.04-arm`, `macos-15` and
