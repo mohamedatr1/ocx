@@ -20,6 +20,9 @@ export function polishArabic(transcript: string) {
     (_, prefix: string) => `${prefix}OCX`,
   )
   text = text.replace(/الكلام محلية/g, "الكلام محلياً")
+  // Small Whisper models often insert a spurious "أو" between an Arabic
+  // adverbial ending in tanween and a following Latin technical term.
+  text = text.replace(/(\p{Script=Arabic}+[\u064B-\u0652])\s+أو\s+([A-Z][A-Za-z0-9.+#-]*)\s+/gu, "$1. $2 ")
   text = text.replace(/\s+/g, " ").trim()
 
   // A clean Arabic prompt reads better with terminal punctuation, but never

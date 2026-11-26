@@ -85,7 +85,7 @@ Whisper's small models make repeatable Arabic mistakes. OCX repairs the unsafe, 
 
 ```text
 محباً هذا اختبار للتعروف على الكلام محلية أو سيقس يعمل دون ان ترنت
--> مرحباً، هذا اختبار للتعرف على الكلام محلياً أو OCX يعمل دون إنترنت.
+-> مرحباً، هذا اختبار للتعرف على الكلام محلياً. OCX يعمل دون إنترنت.
 ```
 
 The local pass repairs common greeting, `للتعرف`, split `إنترنت`, `OCX`, punctuation and spacing errors. It does not translate or rewrite ordinary prose. Technical terms and paths are left intact. Known hallucination phrases such as `شكراً لمشاهدة الفيديو`, `اشتركوا في القناة`, `Thank you for watching` and `Subtitles by` are discarded when they make up the entire transcript.

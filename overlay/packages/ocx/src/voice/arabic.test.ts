@@ -4,7 +4,7 @@ import { polishArabic, polishTranscript } from "./arabic.js"
 describe("Arabic transcript cleanup", () => {
   test("repairs common small-model errors without translating", () => {
     expect(polishArabic("محباً هذا اختبار للتعروف على الكلام محلية  أو سيقس يعمل دون انترنت")).toBe(
-      "مرحباً، هذا اختبار للتعرف على الكلام محلياً أو OCX يعمل دون إنترنت.",
+      "مرحباً، هذا اختبار للتعرف على الكلام محلياً. OCX يعمل دون إنترنت.",
     )
     expect(polishArabic("يعمل دون ان ترنت")).toBe("يعمل دون إنترنت.")
   })
