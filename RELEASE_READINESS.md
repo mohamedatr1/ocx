@@ -1,8 +1,10 @@
 # OCX 1.0.0 release readiness
 
 **Target:** OCX `1.0.0` production release  
-**Current source version:** `0.1.0`  
-**Status:** not production-ready. Do not publish this tree as `1.0.0`.
+**Current source version:** `1.0.0-rc.1`  
+**Status:** release candidate. CI is green on six native runner targets; the
+final `1.0.0` certification still needs a human-verified natural speech corpus
+and an external audit.
 
 This document separates local engineering results from the gates that still need
 independent evidence. A green local test run is not a production-readiness claim.
@@ -34,9 +36,9 @@ independent evidence. A green local test run is not a production-readiness claim
 | Local latency, balanced decode | about 4–8 s for 8 s audio on the 4-core/8-thread CPU host |
 | AI polish, live TUI endpoint | not reliable: 404, `ECONNRESET`, or provider delay; disabled in the live config |
 | Repository checks | separation + repository check pass |
-| Signed six-target artifacts | regenerated from `c6d2406`, checksum signature and manifest verified |
-| Native ARM CI | Linux ARM64, macOS ARM64 and Windows ARM64 host builds and tests passed on `1321c64` |
-| CI x64/security | pending final run on `538bf5c` |
+| Signed six-target artifacts | regenerated from the voice code, checksum signature and manifest verified |
+| Native ARM CI | Linux ARM64, macOS ARM64 and Windows ARM64 host builds and tests pass |
+| CI | green on Linux x64/ARM64, Windows x64/ARM64, macOS Intel/ARM64, plus lint/typecheck/separation and security inventory |
 
 ## Gates still missing for 1.0.0
 
@@ -46,14 +48,14 @@ independent evidence. A green local test run is not a production-readiness claim
    corpus with human references. This is the largest quality risk.
 
 2. **Clean CI for the final commit.**
-   The latest voice commits must pass Windows x64, Linux x64 and macOS Intel CI
-   with the new tests and build. The previous green CI predates these changes.
+   CI is green on the six native runner targets at the pre-version commit. The
+   `1.0.0-rc.1` version-only commit must produce the same result before tagging.
 
 3. **Regenerated six-target artifacts.**
-   Signed artifacts for the voice code at `c6d2406` are now regenerated and
-   verified (`ocx-verify-release --release`: six artifacts, checksum signature
-   and manifest). They are still version `0.1.0`; a 1.0.0 claim requires a final
-   version bump and a rebuild from the tagged commit.
+   Signed artifacts for the voice code are regenerated and verified
+   (`ocx-verify-release --release`: six artifacts, checksum signature and
+   manifest). The release-candidate build must be regenerated with version
+   `1.0.0-rc.1` from the tagged commit.
 
 4. **Native ARM execution.**
    Native host builds and tests now pass on `ubuntu-24.04-arm`, `macos-15` and
@@ -84,7 +86,12 @@ independent evidence. A green local test run is not a production-readiness claim
 
 ## Honest conclusion
 
-The voice path is materially better and locally verified, but `1.0.0` production
-readiness is blocked by missing natural-language evidence, clean CI, regenerated
-signed artifacts, native ARM validation and an independent audit. Keep the
-version at `0.1.0` until those gates are closed.
+The release engineering is now substantially complete: native ARM host tests
+pass, the six-target artifacts are signed and verified, and the CI dependency
+policy blocks critical findings while retaining the full inventory. The voice
+path is materially better and locally verified.
+
+`1.0.0` production readiness is still blocked by missing natural-language
+evidence, an independent human security/license audit, and a reliable AI polish
+provider. The `1.0.0-rc.1` release candidate carries those as documented
+limitations. Do not promote it to `1.0.0` until the remaining gates are closed.

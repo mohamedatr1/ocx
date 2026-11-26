@@ -47,9 +47,9 @@ The upstream CLI test suite on the Windows build host has known environment-sens
 
 ## Versioning
 
-- OCX version: `0.1.0`.
+- OCX version: `1.0.0-rc.1`.
 - Upstream version: `2.4.1`.
-- `ocx --version` prints `0.1.0 (OpenCode 2.4.1)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
+- `ocx --version` prints `1.0.0-rc.1 (OpenCode 2.4.1)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
 - OCX follows semantic versioning for its own surface. Upstream syncs are recorded in `upstream.lock` and `docs/upstream/local-patches.md`.
 
 ## Compatibility testing

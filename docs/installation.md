@@ -40,7 +40,7 @@ Verify:
 
 ## From a release
 
-Download the platform archive from the [`ocx-v0.1.0` GitHub release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v0.1.0), extract it, and run the binary directly, or install the extracted binary with the source installer:
+Download the platform archive from the [`ocx-v1.0.0-rc.1` GitHub release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1), extract it, and run the binary directly, or install the extracted binary with the source installer:
 
 ```sh
 ./overlay/packaging/install.sh --binary ./ocx-linux-x64/bin/ocx
@@ -53,11 +53,11 @@ Download the platform archive from the [`ocx-v0.1.0` GitHub release](https://git
 For a self-hosted HTTPS release endpoint, the installers can also fetch a release manifest and verify the artifact SHA-256:
 
 ```sh
-./overlay/packaging/install.sh --base-url https://your-release-host/ocx --version 0.1.0
+./overlay/packaging/install.sh --base-url https://your-release-host/ocx --version 1.0.0-rc.1
 ```
 
 ```powershell
-.\overlay\packaging\install.ps1 -BaseUrl https://your-release-host/ocx -Version 0.1.0
+.\overlay\packaging\install.ps1 -BaseUrl https://your-release-host/ocx -Version 1.0.0-rc.1
 ```
 
 The release base must contain `<version>/release-manifest.json` and the artifact paths listed there. A release directory produced by `script/ocx-package.ts` also contains `SHA256SUMS`, `SHA256SUMS.sig`, `update-manifest.json`, `release-signing-key.pub` and `sbom.cdx.json`. Set `OCX_RELEASE_BASE_URL` while packaging to generate a signed update manifest whose artifact URLs point at the release host. Verify a downloaded release directory and signed checksum file with:
@@ -66,7 +66,7 @@ The release base must contain `<version>/release-manifest.json` and the artifact
 bun run overlay/script/ocx-verify-release.ts artifacts [public-key.pem]
 ```
 
-Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set. The 0.1.0 artifacts are signed with a project-local Ed25519 key; it is not an externally audited identity or a public update-channel trust anchor. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
+Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set. The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key; it is not an externally audited identity or a public update-channel trust anchor. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
 
 Local binary install:
 

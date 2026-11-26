@@ -5,7 +5,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 0.1.0 engineering release.** CI passes on Linux x64, Windows x64 and macOS Intel. The Windows x64 binary is the primary locally exercised artifact; macOS ARM64, Windows ARM64 and Linux ARM64 are cross-built and not natively executed. The 0.1.0 artifacts are signed with a project-local Ed25519 key. This is not a v1.0 production-readiness claim. Read [reports/FINAL_REPORT.md](reports/FINAL_REPORT.md) and [reports/standalone-validation.md](reports/standalone-validation.md) before deploying it broadly.
+> **Status: 1.0.0-rc.1 release candidate.** CI runs on Linux x64/ARM64, Windows x64/ARM64 and macOS Intel/ARM64; native ARM host builds and tests pass. Six-target artifacts are signed with a project-local Ed25519 key and verified. This is a release candidate, not a 1.0.0 production certification: natural Arabic/English corpus validation and an external audit remain open. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
 
 OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
@@ -51,7 +51,7 @@ Completion is built on the MIT-licensed [opencode-quill](https://github.com/ozan
 
 ### From a release
 
-Download the archive for your platform from the [`ocx-v0.1.0` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v0.1.0), then extract it. If the release page has no assets yet, use the source build below.
+Download the archive for your platform from the [`ocx-v1.0.0-rc.1` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1), then extract it. If the release page has no assets yet, use the source build below.
 
 Windows:
 
@@ -192,7 +192,7 @@ ocx config set voice.language en
 
 ## Verify a release
 
-The 0.1.0 artifacts are signed with a project-local Ed25519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
+The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
 
 ```powershell
 Get-FileHash .\ocx-windows-x64\bin\ocx.exe -Algorithm SHA256
@@ -277,10 +277,10 @@ The release repository is [mohamedatr1/ocx](https://github.com/mohamedatr1/ocx).
 
 ```sh
 git push origin main
-git push origin ocx-v0.1.0
+git push origin ocx-v1.0.0-rc.1
 ```
 
-Then create a GitHub release for `ocx-v0.1.0` and attach the signed artifacts:
+Then create a GitHub pre-release for `ocx-v1.0.0-rc.1` and attach the signed artifacts:
 
 - the six platform binaries, packaged as `.zip` or `.tar.gz`
 - `SHA256SUMS`

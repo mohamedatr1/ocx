@@ -9,7 +9,7 @@ OCX release checksums and update manifests can be signed with an Ed25519 key.
 | Algorithm | Ed25519 |
 | Public key | `docs/release-signing-key.pub` |
 | Fingerprint (SHA-256 SPKI) | `c8:7b:14:e0:a0:4e:2d:5b:fa:29:8f:5b:1d:89:ce:9c:0e:8b:2e:74:24:ce:b5:53:de:99:4e:f3:ec:73:5e:3b` |
-| Private key | Not committed; generated for the 0.1.0 engineering release and stored at `%USERPROFILE%\.local\share\ocx\keys\ocx-release-private.pem` |
+| Private key | Not committed; generated for the 1.0.0-rc.1 release candidate and stored at `%USERPROFILE%\.local\share\ocx\keys\ocx-release-private.pem` |
 
 This is a project-local engineering key generated on 2026-11-25. It is not an externally audited identity and must not be described as an independent trust anchor.
 

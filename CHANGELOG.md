@@ -1,5 +1,25 @@
 # Changelog
 
+## OCX 1.0.0-rc.1 — 2026-11-26
+
+Release candidate for the first production-oriented OCX release.
+
+### Added
+
+- Arabic/English code-switching upgrade: concise bilingual Arabic prompt instead of a Latin-heavy project-path list, expanded Arabic-script loanword dictionary (`code`, `bug`, `build`, `task`, `event`, `route`, `config`, `package`, `module`, `interface`, `callback`, `async`, CPU/GPU, pull request, OCX), and Arabic definite-article removal before Latin replacements.
+- Per-segment whisper.cpp token-confidence capture; multi-word segments below `0.3` confidence are discarded and confidence is exposed in JSON.
+- Persistent TUI progress panel through audio preparation, speech detection, transcription, cleanup and optional AI polish, with elapsed time and a compact footer stage.
+- Optional AI transcript polish with technical-token preservation, refusal/translation rejection, timeout, retry and local fallback.
+- Native ARM CI coverage for Linux ARM64, Windows ARM64 and macOS ARM64 in addition to x64.
+- Signed six-target release artifacts regenerated from the final voice code, with checksum signature and manifest verification.
+- [RELEASE_READINESS.md](RELEASE_READINESS.md) records the remaining release-candidate limits.
+
+### Changed
+
+- Arabic cleanup repairs common small-model errors, split `إنترنت`, `OCX`, punctuation and spurious conjunctions before Latin acronyms.
+- Secret scanning in CI is scoped to OCX-owned paths; dependency inventory blocks critical findings and retains the full triaged OSV inventory.
+- Completion integration tests are split/portable across Linux, macOS and Windows runners.
+
 ## OCX 0.1.0 — 2026-11-24
 
 Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
