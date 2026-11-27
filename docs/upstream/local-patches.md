@@ -95,7 +95,7 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 ## 0010 - TUI remote pairing command
 
 - **Files:** `packages/tui/src/app.tsx`
-- **Change:** rename the upstream `/pair` command to `/native-pair` (alias `/web`) so OCX can own `/pair` for remote pairing.
+- **Change:** rename the upstream `/pair` command to `/native-pair` (alias `/web`) in OCX mode, restoring `/pair` when `OCX_NATIVE=1`.
 - **Reason:** slash names are global; OCX pairing must be reachable in the TUI without colliding with the upstream command.
 - **Verification:** TUI command registration tests, host build and pairing smoke test.
 - **Upstream status:** candidate for a namespaced host-command API.
@@ -156,7 +156,7 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 ## 0016 - OCX TUI logo
 
 - **File:** `packages/tui/src/logo.ts`
-- **Change:** replace the `OPENCODE` block-art splash wordmark with `OCX`; keep the Go upsell mark separate.
+- **Change:** replace the `OPENCODE` block-art splash wordmark with `OCX` in OCX mode; restore the upstream mark when `OCX_NATIVE=1`; keep the Go upsell mark separate.
 - **Reason:** the TUI must identify OCX, not upstream OpenCode, while preserving the existing block renderer contract.
 - **Verification:** TUI typecheck; 444 TUI tests; `ocx` host build smoke.
 - **Upstream status:** OCX-only branding patch.

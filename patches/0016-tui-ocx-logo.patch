@@ -1,14 +1,13 @@
 diff --git a/packages/tui/src/logo.ts b/packages/tui/src/logo.ts
-index 8c570fb..2686cce 100644
+index 8c570fb..bc1a29d 100644
 --- a/packages/tui/src/logo.ts
 +++ b/packages/tui/src/logo.ts
-@@ -1,8 +1,22 @@
+@@ -1,8 +1,30 @@
+-export const logo = {
 +// OCX splash mark. The TUI renderer treats `_`, `^`, `~` and `,` as block
 +// drawing shorthands, so keep the four-row monospace contract used by
 +// `component/logo.tsx`.
- export const logo = {
--  left: ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"],
--  right: ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"],
++const ocxLogo = {
 +  left: [
 +    "            ",
 +    "█▀▀█ █▀▀▀",
@@ -21,8 +20,16 @@ index 8c570fb..2686cce 100644
 +    "_██_",
 +    "█__█",
 +  ],
++}
++
++// Restore the upstream wordmark for the explicit native escape hatch.
++const nativeLogo = {
+   left: ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"],
+   right: ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"],
  }
  
++export const logo = process.env.OCX_NATIVE === "1" ? nativeLogo : ocxLogo
++
 +// Leave the Go upsell mark distinct from the product logo.
  export const go = {
    left: ["    ", "█▀▀▀", "█_^█", "▀▀▀▀"],

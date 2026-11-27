@@ -15,7 +15,7 @@ Intentional command-surface change:
 - `ocx update` is owned by OCX (release verification/staging).
 - `ocx upgrade` remains the native upgrade command.
 - The native `update` alias is available through `ocx native update`, which runs the same binary with OCX commands disabled and the core OCX plugin skipped.
-- `ocx native` is not full upstream parity: the shared TUI logo and `/pair` rename remain build-wide, so the escape hatch is best-effort rather than a separate native build. This is documented as a Phase 1 limitation.
+- `ocx native` restores upstream `/pair`, the upstream logo and no OCX TUI plugins through `OCX_NATIVE=1`. It is still not a separately compiled native build: a plain build from the patched source carries OCX branding unless launched with `OCX_NATIVE=1`. This remains a Phase 1 limitation.
 
 Unknown native flags/commands still go through the upstream parser. OCX does not rewrite them.
 

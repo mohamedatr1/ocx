@@ -6,7 +6,7 @@ diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
          name: "server.pair",
          title: "Pair device",
 -        slash: { name: "pair", aliases: ["web"] },
-+        slash: { name: "native-pair", aliases: ["web"] },
++        slash: process.env.OCX_NATIVE === "1" ? { name: "pair" } : { name: "native-pair", aliases: ["web"] },
          run: () => {
            dialog.replace(() => <DialogPair />)
          },

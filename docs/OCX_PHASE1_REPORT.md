@@ -58,9 +58,11 @@ The 17 previously accumulated fixture projects were removed.
 - Index reads are capped at 512 MiB total per build; excess files are skipped
   and the result is marked truncated. This is a guard, not the final worker/
   streaming design.
-- `OCX_NATIVE=1` skips the core OCX plugin (redaction/context/router) so the
-  `ocx native` escape hatch no longer applies those hooks. The shared TUI logo
-  and `/pair` patch still apply in all builds; native parity remains **PARTIAL**.
+- `OCX_NATIVE=1` skips the core OCX plugin (redaction/context/router), suppresses
+  OCX TUI plugins, restores upstream `/pair`, and restores the upstream
+  block-art logo. A plain build made from the patched source without
+  `OCX_NATIVE=1` still carries OCX branding; native parity remains **PARTIAL**
+  until a separate native build target exists.
 
 ## Verification
 

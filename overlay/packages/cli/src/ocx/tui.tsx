@@ -1208,7 +1208,7 @@ function forward(context: Plugin.Context, name: string, title: string, descripti
   }
 }
 
-export const ocxTuiPlugins = [
+export const ocxTuiPlugins = process.env.OCX_NATIVE === "1" ? [] : [
   Plugin.define({
     id: "opencode.ocx",
     setup(context) {

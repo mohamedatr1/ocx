@@ -31,7 +31,7 @@ previously hidden by the count.
 | Phase | Status | Notes |
 | --- | --- | --- |
 | 0 — Audit/evidence | DONE | Read-only audit; benchmarks recorded; no product code changed |
-| Phase 1 evidence | PARTIAL | `docs/OCX_PHASE1_REPORT.md`; remote commands disabled, context/watch/benchmark fixes tested |
+| Phase 1 evidence | PARTIAL | `docs/OCX_PHASE1_REPORT.md`; P0 remote/context/watch/benchmark fixes tested; native escape hatch improved |
 | 1 — Boundary/security remediation | IN PROGRESS | P0 remote command/context/watch fixes landed; native guard and remaining security hardening open |
 | 2 — Independent core ports | NOT STARTED | Contracts defined in architecture doc |
 | 3 — Performance/resource | NOT STARTED | 339 s / 1.2 GiB baseline |

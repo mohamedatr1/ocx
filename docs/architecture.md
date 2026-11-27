@@ -26,9 +26,10 @@ started; it is off unless the user runs `ocx remote start`.
 2. OCX command nodes registered in the same Effect CLI command tree;
 3. OCX services in the `@opencode/ocx` workspace package.
 
-Native-mode behavioral isolation is **not currently guaranteed**: the core
-plugin, TUI `/pair` rename and logo patch apply unconditionally. This is a Phase
-1 remediation item; see `docs/OCX_EVOLUTION_AUDIT.md`.
+`ocx native` restores upstream `/pair` and the upstream logo and skips OCX TUI
+plugins/core hooks via `OCX_NATIVE=1`. A plain build from the patched source is
+still an OCX build, not a separately compiled native artifact; the native-build
+decision remains a Phase 1 item. See `docs/OCX_PHASE1_REPORT.md`.
 
 OCX commands run in-process. They do not spawn a wrapper around a second copy of OpenCode. Commands that need the OpenCode server use the same `ServerConnection`/client path as native commands. Commands that need to run project tools spawn child processes with argument arrays.
 
