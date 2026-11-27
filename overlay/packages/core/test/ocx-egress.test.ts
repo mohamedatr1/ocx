@@ -25,6 +25,15 @@ describe("pre-provider egress redaction", () => {
     expect(await redactRequest(binary)).toBe(binary)
   })
 
+  test("does not rewrite body-signed provider requests", async () => {
+    const signed = new Request("https://provider.example/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-amz-content-sha256": "signed" },
+      body: JSON.stringify({ content: github }),
+    })
+    expect(await redactRequest(signed)).toBe(signed)
+  })
+
   test("leaves placeholders and ordinary prose unchanged", () => {
     expect(redactSecrets('api_key = "example-password-value"')).toBe('api_key = "example-password-value"')
     expect(redactSecrets("hello world")).toBe("hello world")

@@ -57,6 +57,9 @@ export async function redactRequest(request: Request) {
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? ""
   const textual = contentType.includes("json") || contentType.startsWith("text/")
   if (!textual || request.headers.has("content-encoding") || request.body === null) return request
+  // Body-signing providers (for example SigV4) would reject a rewritten body.
+  if (request.headers.get("authorization")?.startsWith("AWS4-HMAC-SHA256")) return request
+  if (["x-amz-content-sha256", "content-md5", "x-goog-content-sha256"].some((name) => request.headers.has(name))) return request
   const body = await request.clone().text()
   const redacted = redactSecrets(body)
   if (redacted === body) return request
