@@ -13,6 +13,6 @@ resources. They are not marked complete.
 
 ## Engineering work still open
 
-The remaining code tasks are a real-task full-context quality comparison and
-AST/call/test indexing. They are not external gates and were not marked
-complete. Bounded incremental refresh and cancellation are implemented.
+All four code tasks are implemented: model-priced context accounting,
+packed-vs-full context measurement, AST call/test indexing, and changed-path
+incremental refresh with cancellation.

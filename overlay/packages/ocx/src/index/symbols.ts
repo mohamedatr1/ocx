@@ -1,4 +1,5 @@
 import path from "node:path"
+import { parse } from "@babel/parser"
 import { toPosix } from "../util/fs.js"
 
 export type SymbolKind = "function" | "class" | "interface" | "type" | "enum" | "const" | "method" | "struct" | "trait" | "module" | "unknown"
@@ -17,10 +18,16 @@ export type ExtractedImport = {
   readonly kind: "import" | "export" | "require" | "use"
 }
 
+export type ExtractedCall = {
+  readonly name: string
+  readonly line: number
+}
+
 export type ExtractedFile = {
   readonly language: string
   readonly symbols: ExtractedSymbol[]
   readonly imports: ExtractedImport[]
+  readonly calls: ExtractedCall[]
   readonly tokens: Map<string, { count: number; firstLine: number }>
 }
 
@@ -107,6 +114,49 @@ export function detectLanguage(file: string): string | undefined {
   return undefined
 }
 
+function parseCalls(content: string): ExtractedCall[] {
+  let ast: unknown
+  try {
+    ast = parse(content, {
+      sourceType: "unambiguous",
+      errorRecovery: true,
+      plugins: ["typescript", "jsx", "decorators-legacy"],
+    })
+  } catch {
+    return []
+  }
+  const calls: ExtractedCall[] = []
+  const seen = new Set<string>()
+  const visit = (node: unknown) => {
+    if (!node || typeof node !== "object") return
+    const value = node as Record<string, unknown>
+    if ((value.type === "CallExpression" || value.type === "OptionalCallExpression" || value.type === "NewExpression") && value.callee) {
+      const callee = value.callee as Record<string, unknown>
+      const name =
+        callee.type === "Identifier"
+          ? callee.name
+          : callee.type === "MemberExpression" && callee.property && (callee.property as Record<string, unknown>).type === "Identifier"
+            ? (callee.property as Record<string, unknown>).name
+            : undefined
+      if (typeof name === "string" && /^[A-Za-z_$][\w$]*$/.test(name)) {
+        const line = ((value.loc as { start?: { line?: number } } | undefined)?.start?.line ?? 0) | 0
+        const key = `${name}:${line}`
+        if (!seen.has(key)) {
+          seen.add(key)
+          calls.push({ name, line })
+        }
+      }
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "loc" || key === "start" || key === "end" || key === "tokens" || key === "comments") continue
+      if (Array.isArray(child)) for (const item of child) visit(item)
+      else if (child && typeof child === "object") visit(child)
+    }
+  }
+  visit(ast)
+  return calls
+}
+
 export function extractFile(file: string, content: string): ExtractedFile {
   const language = detectLanguage(file) ?? "unknown"
   const lines = content.split(/\r?\n/)
@@ -179,7 +229,7 @@ export function extractFile(file: string, content: string): ExtractedFile {
     }
   }
 
-  return { language, symbols, imports, tokens }
+  return { language, symbols, imports, calls: language === "typescript" || language === "javascript" ? parseCalls(content) : [], tokens }
 }
 
 export function resolveImport(importer: string, specifier: string, files: ReadonlySet<string>): string | undefined {

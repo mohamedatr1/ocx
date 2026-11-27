@@ -67,8 +67,18 @@ describe("project index", () => {
     expect(deps.imports.some((item) => item.resolved === "src/math.ts")).toBe(true)
     const report = impact(opened.db, project.id, "src/math.ts")
     expect(report.directImporters).toContain("src/app.ts")
+    const appReport = impact(opened.db, project.id, "src/app.ts")
+    expect(appReport.relatedTests).toContain("test/app.test.ts")
     const details = explain(opened.db, project.id, "src/math.ts")
     expect(details.symbols.some((symbol) => symbol.name === "add")).toBe(true)
+    const call = opened.db
+      .query("SELECT callee_name FROM call_edges c JOIN files f ON f.id = c.from_file_id WHERE f.project_id = ? AND f.path = 'src/app.ts'")
+      .all(project.id) as { callee_name: string }[]
+    expect(call.some((item) => item.callee_name === "add")).toBe(true)
+    const links = opened.db
+      .query("SELECT target_path FROM test_links WHERE project_id = ? AND test_path = 'test/app.test.ts'")
+      .all(project.id) as { target_path: string }[]
+    expect(links.some((item) => item.target_path === "src/app.ts")).toBe(true)
   })
 
   test("full builds skip redundant per-file FTS scans", async () => {

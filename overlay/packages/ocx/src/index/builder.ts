@@ -152,6 +152,8 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     insertSymbolFts: options.db.prepare("INSERT INTO symbol_fts (project_id, name, kind, path) VALUES (?, ?, ?, ?)"),
     insertImport: options.db.prepare("INSERT INTO imports (project_id, from_file_id, specifier, resolved_path, line, kind) VALUES (?, ?, ?, ?, ?, ?)"),
     deleteRefs: options.db.prepare("DELETE FROM refs WHERE from_file_id = ?"),
+    deleteCalls: options.db.prepare("DELETE FROM call_edges WHERE from_file_id = ?"),
+    insertCall: options.db.prepare("INSERT INTO call_edges (project_id, from_file_id, callee_name, line, confidence) VALUES (?, ?, ?, ?, 'confirmed')"),
     insertRef: options.db.prepare("INSERT INTO refs (project_id, from_file_id, symbol_name, line, hits) VALUES (?, ?, ?, ?, ?)"),
     deleteSymbols: options.db.prepare("DELETE FROM symbols WHERE file_id = ?"),
     deleteImports: options.db.prepare("DELETE FROM imports WHERE from_file_id = ?"),
@@ -204,6 +206,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         statements.deleteSymbols.run(previous.id)
         statements.deleteImports.run(previous.id)
         statements.deleteRefs.run(previous.id)
+        statements.deleteCalls.run(previous.id)
       }
       if (!options.full) {
         statements.deleteFileFts.run(project.id, item.file)
@@ -219,6 +222,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       for (const imported of result.imports) {
         statements.insertImport.run(project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind)
       }
+      for (const call of result.calls) statements.insertCall.run(project.id, fileId, call.name, call.line)
       const content = item.content.length > 262_144 ? item.content.slice(0, 262_144) : item.content
       statements.insertFileFts.run(project.id, item.file, content)
       indexed++
@@ -240,6 +244,24 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         statements.insertRef.run(project.id, fileId, name, token.firstLine, token.count)
       }
     }
+
+    options.db.run("DELETE FROM test_links WHERE project_id = ?", [project.id])
+    const indexedPaths = (options.db.query("SELECT path FROM files WHERE project_id = ?").all(project.id) as { path: string }[]).map((row) => row.path)
+    const pathSet = new Set(indexedPaths)
+    const link = options.db.prepare("INSERT OR IGNORE INTO test_links (project_id, test_path, target_path) VALUES (?, ?, ?)")
+    for (const testPath of indexedPaths) {
+      if (!/\.(test|spec)\.[^.]+$/.test(testPath) && !/^test_.+\.py$/.test(path.posix.basename(testPath))) continue
+      for (const target of testTargets(testPath)) {
+        if (pathSet.has(target)) link.run(project.id, testPath, target)
+      }
+      const imported = options.db.query(
+        "SELECT i.resolved_path AS path FROM imports i JOIN files f ON f.id = i.from_file_id WHERE f.project_id = ? AND f.path = ? AND i.resolved_path IS NOT NULL",
+      ).all(project.id, testPath) as { path: string }[]
+      for (const item of imported) {
+        if (pathSet.has(item.path) && item.path !== testPath) link.run(project.id, testPath, item.path)
+      }
+    }
+    link.finalize()
 
     const fileCount = options.db.query("SELECT COUNT(*) AS count FROM files WHERE project_id = ?").get(project.id) as { count: number }
     const symbolCount = options.db.query("SELECT COUNT(*) AS count FROM symbols WHERE project_id = ?").get(project.id) as { count: number }
@@ -278,6 +300,23 @@ export async function changedSince(db: Database, root: string) {
 
 export async function gitChanged(root: string, staged = false) {
   return changedFiles(root, staged)
+}
+
+function testTargets(file: string): string[] {
+  const targets: string[] = []
+  const base = path.posix.basename(file)
+  const directory = path.posix.dirname(file)
+  const add = (value: string) => {
+    if (path.posix.isAbsolute(value) || value.startsWith("..") || value === file) return
+    targets.push(value)
+  }
+  const suffix = base.match(/^(.*)\.(test|spec)\.([^.]+)$/)
+  if (suffix) add(path.posix.join(directory, `${suffix[1]}.${suffix[3]}`))
+  const python = base.match(/^test_(.+)\.py$/)
+  if (python && directory !== ".") add(path.posix.join(directory, `${python[1]}.py`))
+  const pythonSuffix = base.match(/^(.+)_test\.py$/)
+  if (pythonSuffix && directory !== ".") add(path.posix.join(directory, `${pythonSuffix[1]}.py`))
+  return targets
 }
 
 function walk(root: string, ignore: ReturnType<typeof createIgnore>, maxFiles: number) {

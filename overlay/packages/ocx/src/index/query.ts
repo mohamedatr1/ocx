@@ -113,11 +113,19 @@ export function impact(db: Database, projectId: string, file: string): ImpactRep
     })
   }
   const base = path.basename(dependenciesReport.file).replace(/\.[^.]+$/, "")
-  const relatedTests = (
-    db
-      .query("SELECT path FROM files WHERE project_id = ? AND (path LIKE ? OR path LIKE ?) ORDER BY path LIMIT 25")
-      .all(projectId, `%${base}.test.%`, `%${base}.spec.%`) as { path: string }[]
-  ).map((item) => item.path)
+  const linkedTests = (
+    db.query("SELECT test_path FROM test_links WHERE project_id = ? AND target_path = ? ORDER BY test_path LIMIT 25").all(
+      projectId,
+      dependenciesReport.file,
+    ) as { test_path: string }[]
+  ).map((item) => item.test_path)
+  const relatedTests = linkedTests.length > 0
+    ? linkedTests
+    : (
+        db
+          .query("SELECT path FROM files WHERE project_id = ? AND (path LIKE ? OR path LIKE ?) ORDER BY path LIMIT 25")
+          .all(projectId, `%${base}.test.%`, `%${base}.spec.%`) as { path: string }[]
+      ).map((item) => item.path)
   const configFiles = (
     db
       .query(

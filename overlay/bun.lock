@@ -540,6 +540,7 @@
       "name": "@opencode/ocx",
       "version": "1.0.0-rc.1",
       "dependencies": {
+        "@babel/parser": "7.29.8",
         "jsonc-parser": "3.3.1",
         "minimatch": "10.2.5",
       },

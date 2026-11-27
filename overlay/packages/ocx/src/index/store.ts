@@ -71,6 +71,30 @@ export const INDEX_MIGRATIONS: readonly Migration[] = [
       `CREATE VIRTUAL TABLE symbol_fts USING fts5(project_id UNINDEXED, name, kind UNINDEXED, path UNINDEXED, tokenize='unicode61')`,
     ],
   },
+  {
+    version: 2,
+    name: "calls-and-tests",
+    statements: [
+      `CREATE TABLE call_edges (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        from_file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,
+        callee_name TEXT NOT NULL,
+        line INTEGER NOT NULL,
+        confidence TEXT NOT NULL
+      )`,
+      `CREATE INDEX call_edges_project_callee ON call_edges(project_id, callee_name)`,
+      `CREATE INDEX call_edges_file ON call_edges(from_file_id)`,
+      `CREATE TABLE test_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        test_path TEXT NOT NULL,
+        target_path TEXT NOT NULL,
+        UNIQUE(project_id, test_path, target_path)
+      )`,
+      `CREATE INDEX test_links_project_target ON test_links(project_id, target_path)`,
+    ],
+  },
 ]
 
 export function openIndex(paths: OcxPaths) {
