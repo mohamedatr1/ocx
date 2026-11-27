@@ -41,11 +41,15 @@ runs the compiled binary, and writes `.cache/ocx-bench.json`.
 | `ocx version --json` | P50 151 ms / P95 160 ms |
 | `ocx doctor --json` | P50 270 ms / P95 275 ms |
 | `ocx index status --json` | P50 203 ms / P95 210 ms |
-| Index build, 1,000 generated files | 1,192 ms |
-| Index update, one changed file | 839 ms |
-| Index peak sampled RSS | 174,188 KiB |
+| Index build, 1,000 generated files | 1,192 ms before / 1,849 ms after optimization |
+| Index update, one changed file | 839 ms before / 992 ms after optimization |
+| Index peak sampled RSS | 174,188 KiB before / 170,084 KiB after optimization |
 | Four concurrent `version --json` | 588 ms wall, all exit 0 |
 
 The fixture is intentionally small and generated; these numbers are a
 regression baseline for this Windows host, not a universal performance claim.
-Startup RSS and large real-repository behavior still need separate sampling.
+The optimization removes quadratic rename bookkeeping and bounds the remote
+catalog cache; the generated fixture has no renames, so the small timing
+difference is noise. A rename-heavy and real-repository comparison is still
+required before claiming a speedup. Startup RSS and large-repository behavior
+also need separate sampling.
