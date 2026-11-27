@@ -17,7 +17,7 @@
 | Proposal/evaluate/compare/approve/reject/apply | VERIFIED for CLI workflow | `memory_proposals`, proposal handlers/tests |
 | Export/import/delete/cleanup | VERIFIED | store functions/tests |
 | Adaptive extraction from successes/failures | MISSING | no automatic evidence pipeline |
-| Contradiction detection | MISSING | no duplicate/conflict check beyond exact title+content import dedupe |
+| Contradiction detection | **VERIFIED (review-only)** | same-category/title conflicts return `review` + `conflictOf`; no automatic overwrite |
 | Revalidation after code changes | MISSING | expiry cleanup only; no evidence-based recheck |
 | Measured learning quality | MISSING | no precision/recall or usefulness evaluation |
 | Semantic retrieval | MISSING | lexical FTS only |

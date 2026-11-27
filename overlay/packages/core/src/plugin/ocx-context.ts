@@ -14,6 +14,8 @@ export type ContextResult = {
   readonly tokenBasis: string
   readonly estimatedCostUsd: number | null
   readonly cacheHit: boolean
+  readonly contextLevel: "L1" | "L2" | "L3"
+  readonly omittedEvidence: number
 }
 
 /** Conservative provider profiles. These are estimates, not tokenizer output. */
@@ -39,6 +41,40 @@ export function contextCacheStats() {
 function dataRoot(env: NodeJS.ProcessEnv = process.env) {
   const base = env.OCX_HOME || os.homedir()
   return env.OCX_DATA_DIR || path.join(env.XDG_DATA_HOME || path.join(base, ".local", "share"), "ocx")
+}
+
+type Evidence = {
+  files: readonly { path: string; snippet: string }[]
+  symbols: readonly { name: string; kind: string; path: string; line: number }[]
+  memories: readonly { title: string; content: string }[]
+}
+
+function evidenceTokens(evidence: Evidence, provider: string, model?: string) {
+  const text = buildContextText(evidence)
+  return text ? estimateContextTokens(text, provider, model) : 0
+}
+
+function selectEvidence(evidence: Evidence, budget: number, provider: string, model?: string): { selected: Evidence; omitted: number; level: "L1" | "L2" | "L3" } {
+  const selected: { files: { path: string; snippet: string }[]; symbols: { name: string; kind: string; path: string; line: number }[]; memories: { title: string; content: string }[] } = { files: [], symbols: [], memories: [] }
+  let omitted = 0
+  const add = (kind: "memories" | "symbols" | "files", item: Evidence[typeof kind][number]) => {
+    const candidate = {
+      files: kind === "files" ? [...selected.files, item as Evidence["files"][number]] : selected.files,
+      symbols: kind === "symbols" ? [...selected.symbols, item as Evidence["symbols"][number]] : selected.symbols,
+      memories: kind === "memories" ? [...selected.memories, item as Evidence["memories"][number]] : selected.memories,
+    }
+    if (evidenceTokens(candidate, provider, model) <= budget) {
+      selected[kind] = candidate[kind] as never
+      return true
+    }
+    omitted++
+    return false
+  }
+  for (const memory of evidence.memories) add("memories", memory)
+  for (const symbol of evidence.symbols) add("symbols", symbol)
+  for (const file of evidence.files) add("files", file)
+  const level: "L1" | "L2" | "L3" = selected.files.length > 0 ? "L3" : selected.symbols.length > 0 ? "L2" : "L1"
+  return { selected, omitted, level }
 }
 
 function snippet(value: unknown, max = 700) {
@@ -86,8 +122,9 @@ export function contextFromDatabases(input: {
     return { ...hit, cacheHit: true }
   }
   cacheMetrics.misses++
-  const { files, symbols, memories } = readProjectEvidence({ indexDb: input.indexDb, memoryDb: input.memoryDb, root: input.root, terms })
-  let text = buildContextText({ files, symbols, memories })
+  const evidence = readProjectEvidence({ indexDb: input.indexDb, memoryDb: input.memoryDb, root: input.root, terms })
+  const selected = selectEvidence(evidence, budget, provider, model)
+  let text = buildContextText(selected.selected)
   if (!text) return null
   const maxChars = Math.max(500, Math.floor(budget * charsPerToken(provider)))
   if (text.length > maxChars) text = text.slice(0, maxChars) + "\n[context truncated to token budget]"
@@ -96,12 +133,14 @@ export function contextFromDatabases(input: {
   const estimatedCostUsd = typeof inputRate === "number" ? Math.round((estimatedTokens / 1_000_000) * inputRate * 1_000_000) / 1_000_000 : null
   const result = {
     text,
-    references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)],
+    references: [...selected.selected.files.map((f) => f.path), ...selected.selected.symbols.map((s) => `${s.path}:${s.line}`)],
     cacheKey: key,
     estimatedTokens,
     tokenBasis: `chars/${charsPerToken(provider, model)} estimate`,
     estimatedCostUsd,
     cacheHit: false,
+    contextLevel: selected.level,
+    omittedEvidence: selected.omitted,
   }
   if (cache.size >= MAX_CACHE) {
     cache.delete(cache.keys().next().value as string)

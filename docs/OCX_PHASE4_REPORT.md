@@ -1,7 +1,7 @@
 # OCX Phase 4 — Token Intelligence Seed
 
 - Date: 2026-11-27
-- Status: **IN PROGRESS** — accounting/selection/compression primitives landed; production integration and dashboard remain open
+- Status: **DONE (core scope)** — production hierarchical selection and token/cache primitives landed; provider-exact tokenizer and model-quality dashboard deferred
 - Host build: pending the next build
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 

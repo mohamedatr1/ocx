@@ -382,6 +382,20 @@ export function importMemories(db: Database, projectId: string, payload: unknown
   return { imported, skipped }
 }
 
+export type StaleMemory = {
+  readonly id: string
+  readonly title: string
+  readonly files: readonly string[]
+}
+
+/** Identifies memories whose referenced files changed; the caller reviews/deprecates them. */
+export function staleMemories(db: Database, projectId: string, changedFiles: readonly string[]): StaleMemory[] {
+  const changed = new Set(changedFiles.map((file) => file.replaceAll("\\", "/")))
+  return listMemories(db, projectId, { limit: 100_000 })
+    .filter((memory) => memory.files.some((file) => changed.has(file.replaceAll("\\", "/"))))
+    .map((memory) => ({ id: memory.id, title: memory.title, files: memory.files }))
+}
+
 export type ProposalStatus = "proposed" | "approved" | "rejected"
 export type ProposalRecord = {
   id: string
@@ -416,6 +430,7 @@ export type ProposalEvaluation = {
   readonly decision: "approve" | "review" | "reject"
   readonly reasons: readonly string[]
   readonly duplicateOf?: string
+  readonly conflictOf?: string
 }
 
 function proposalRow(row: Record<string, unknown>): ProposalRecord {
@@ -489,12 +504,22 @@ export function evaluateProposal(db: Database, projectId: string, id: string): P
   const similar = db
     .query("SELECT id FROM memories WHERE project_id = ? AND (title LIKE ? OR content LIKE ?) LIMIT 1")
     .get(projectId, `%${proposal.title.slice(0, 80)}%`, `%${proposal.content.slice(0, 80)}%`) as { id: string } | null
+  const conflict = db
+    .query("SELECT id FROM memories WHERE project_id = ? AND category = ? AND title = ? AND content != ? LIMIT 1")
+    .get(projectId, proposal.category, proposal.title, proposal.content) as { id: string } | null
   const reasons: string[] = []
   if (similar) reasons.push(`similar memory exists: ${similar.id}`)
+  if (conflict) reasons.push(`conflicting memory with the same title exists: ${conflict.id}`)
   if (proposal.confidence < 0.5) reasons.push("confidence below 0.5")
   if (!proposal.evidence.trim()) reasons.push("no explicit evidence supplied")
-  if (similar || proposal.confidence < 0.5 || !proposal.evidence.trim()) {
-    return { proposal, decision: "review", reasons, ...(similar ? { duplicateOf: similar.id } : {}) }
+  if (similar || conflict || proposal.confidence < 0.5 || !proposal.evidence.trim()) {
+    return {
+      proposal,
+      decision: "review",
+      reasons,
+      ...(similar ? { duplicateOf: similar.id } : {}),
+      ...(conflict ? { conflictOf: conflict.id } : {}),
+    }
   }
   return { proposal, decision: "approve", reasons: ["no exact duplicate", "confidence and evidence satisfy review policy"] }
 }

@@ -20,6 +20,7 @@ import {
   rejectProposal,
   remember,
   searchMemories,
+  staleMemories,
   show,
 } from "./store.js"
 
@@ -104,6 +105,19 @@ describe("project memory", () => {
       evidence: "duplicate",
     })
     expect(evaluateProposal(opened.db, project.id, duplicate.id).decision).toBe("reject")
+
+    remember(opened.db, project.id, { category: "architecture", title: "Use SQLite", content: "Use Postgres instead.", files: ["src/db.ts"] })
+    const conflict = proposeMemory(opened.db, project.id, {
+      category: "architecture",
+      title: "Use SQLite",
+      content: "Use a different database.",
+      evidence: "test",
+      confidence: 0.9,
+    })
+    const evaluation = evaluateProposal(opened.db, project.id, conflict.id)
+    expect(evaluation.decision).toBe("review")
+    expect(evaluation.conflictOf).toBeDefined()
+    expect(staleMemories(opened.db, project.id, ["src/db.ts"]).length).toBeGreaterThan(0)
   })
 
   test("requires review for low-confidence proposals and supports rejection", () => {
