@@ -1,4 +1,6 @@
-import { renderUnicodeCompact } from "@opencode/util/qr"
+import { renderSVG, renderUnicodeCompact } from "@opencode/util/qr"
+import fs from "node:fs"
+import path from "node:path"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { color, confirm, field, heading, isInteractive, line, printJson } from "@opencode/ocx/util/output"
@@ -38,26 +40,34 @@ function qrPayload(input: { publicUrl: string; code: string; fingerprint: string
   return `ocx://pair?${params.toString()}`
 }
 
-function printPairing(input: {
-  code: string
-  displayCode: string
-  expiresAt: string
-  publicUrl: string
-  fingerprint: string
-  publicKey?: string
-}) {
+function printPairing(
+  input: {
+    code: string
+    displayCode: string
+    expiresAt: string
+    publicUrl: string
+    fingerprint: string
+    publicKey?: string
+  },
+  paths: ReturnType<typeof resolvePaths>,
+) {
   const payload = qrPayload(input)
-  const rows = renderUnicodeCompact(payload, { border: 2 }).split("\n")
+  const imagePath = path.join(paths.state, "remote", "pairing-qr.svg")
+  fs.mkdirSync(path.dirname(imagePath), { recursive: true })
+  fs.writeFileSync(imagePath, renderSVG(payload, { border: 4 }), { mode: 0o600 })
+  const rows = renderUnicodeCompact(payload, { border: 4 }).split("\n")
   line("")
   line(color.bold("OCX Remote pairing"))
   field("Address", input.publicUrl)
   field("Code", input.displayCode)
   field("Expires", new Date(input.expiresAt).toLocaleString())
   field("Server", input.fingerprint)
+  field("QR image", imagePath)
   line("")
   for (const row of rows) line("  " + row)
   line("")
   line("Scan with OCX Remote. The code is single-use and expires automatically.")
+  line("If the terminal code is distorted, open the QR image above and scan that.")
   line("Manual fallback: open OCX Remote -> Add computer -> Enter address and code.")
   if (input.publicUrl.includes("127.0.0.1") || input.publicUrl.includes("localhost")) {
     line(color.yellow("This address is loopback-only; a phone cannot reach it. Use `ocx remote pair --remote` for cross-network pairing."))
@@ -236,7 +246,7 @@ export const pair = ocxHandler(Ocx.remote.commands.pair, async (input) => {
     publicUrl: offer.publicUrl,
     fingerprint: identity?.serverFingerprint ?? publicKey,
     publicKey: identity?.publicKey,
-  })
+  }, paths)
   if (input.json) printJson({ pairing: { ...offer, qr: payload } })
   await waitForPairing(paths, runtime, offer, input.yes, input.json)
 })

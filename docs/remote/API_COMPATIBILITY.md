@@ -66,6 +66,9 @@ revoke, revoke-all and shutdown. They are not part of the public `/v1` surface.
   host policy (`filesystem=host`). Folder creation validates the basename and
   creates one non-recursive directory under an existing allowed parent.
 - Host file reads are capped at 2 MiB per preview; binary files return base64.
+- Pairing prints both a terminal QR and a high-contrast SVG at
+  `~/.local/state/ocx/remote/pairing-qr.svg`; the SVG is overwritten for each
+  new single-use offer and is written with owner-only permissions.
 - Prompt: 1–100,000 characters; client message ID must match the upstream
   message format; attachments/mentions are rejected in protocol v1.
 - Permission decisions: `once`, `always` (requires `confirm: true`) or

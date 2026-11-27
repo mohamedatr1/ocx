@@ -119,7 +119,8 @@ gradle :app:testDebugUnitTest
 - canonical request string and body hash;
 - user/assistant/tool message parsing and unknown type skipping;
 - live host-wide filesystem root listing, directory listing and folder creation;
-- live agent/model switching and real `/preset` command output.
+- live agent/model switching and real `/preset` command output;
+- QR payload parsing and the pairing flow's manual fallback.
 
 `ScreenshotTest` renders real Compose screens through Robolectric native
 graphics. The final build also adds explicit QR parse/validation feedback,

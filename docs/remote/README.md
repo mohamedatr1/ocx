@@ -70,6 +70,11 @@ Host-wide filesystem browsing is **off by default**. Enable it explicitly with
 on every mounted disk. Disable it again with `--set filesystem=project`, or
 revoke the device/files scope.
 
+From the Android app: **Files → Computer** browses all enabled roots; the
+folder-plus action creates a directory in the current folder. **Sessions →
+New** creates a session in a selected project. Typing `/pair` opens the real
+QR/manual pairing flow.
+
 Not exposed: remote terminal, file content writes, Git mutations, worktree
 creation, attachments, push notifications and automatic prompt resend after an
 ambiguous network result.
