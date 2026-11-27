@@ -5,7 +5,7 @@ substantial working code and evidence, but several roadmap items were marked
 complete when only a standalone module, a document, or a synthetic benchmark
 existed. Those items are **not** production-complete.
 
-**Tracker: 60/69 complete, 9 open.**
+**Tracker: 60/69 complete, 9 open: 4 engineering and 5 externally blocked.**
 
 Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 **verified**, **partial**, **not implemented**, **blocked**.

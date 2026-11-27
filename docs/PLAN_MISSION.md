@@ -8,7 +8,7 @@ repository or an external gate is explicitly marked blocked.
 
 ## Current reality
 
-**60/69 tracker tasks complete; 9 open.** Context retrieval, explicit model
+**60/69 tracker tasks complete; 9 open: 4 engineering and 5 externally blocked.** Context retrieval, explicit model
 policy, durable CLI/TUI workflows, workflow result integration, memory proposal
 approval, capability enforcement, file-preview no-follow reads and license
 auditing are implemented and tested. Remaining gaps are exact token/cost and
