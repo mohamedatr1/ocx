@@ -8,13 +8,14 @@ repository or an external gate is explicitly marked blocked.
 
 ## Current reality
 
-OCX is a working overlay product with verified CLI/TUI completion, remote
-security controls, release identity, signed artifacts, indexing/memory
-foundations, and emulator remote validation. It is **not** yet a complete
-implementation of the mission. Standalone context, routing, and workflow
-modules exist but are not integrated into the agent runtime; project
-intelligence is heuristic; memory has no validated-learning loop; voice has no
-human corpus; physical Android and independent review remain blocked.
+**59/69 tracker tasks complete; 10 open.** Context retrieval, explicit model
+policy, durable CLI/TUI workflows, workflow result integration, memory proposal
+approval, capability enforcement, file-preview no-follow reads and license
+auditing are implemented and tested. Remaining gaps are exact token/cost and
+task-quality comparison, default routing quality gates, AST/call/test indexing,
+real-repository performance, human voice evidence, physical Android, hosted CI
+and independent review. Project intelligence remains heuristic; the product is
+not production-certified.
 
 ## Priority order
 
@@ -28,7 +29,7 @@ human corpus; physical Android and independent review remain blocked.
 **Acceptance:** every “complete” link has a reproducible command or an explicit
 blocker; a clean checkout runs the gate.
 
-### P1 — Context and token intelligence integration
+### P1 — Context and token intelligence integration (integration verified; cost/quality open)
 
 1. Wire `context/retrieveContext` + `packContext` into the core `context` hook
    with untrusted-source labelling.
@@ -43,7 +44,7 @@ blocker; a clean checkout runs the gate.
 **Acceptance:** an agent request demonstrably receives retrieved evidence;
 tokens/cost/quality are compared; no secret or private-root content is packed.
 
-### P2 — Adaptive router integration
+### P2 — Adaptive router integration (explicit policy integrated; default quality gate open)
 
 1. Consume `routeModel` in the session/model request path behind
    `models.autoSwitch` and explicit user overrides.
@@ -54,7 +55,7 @@ tokens/cost/quality are compared; no secret or private-root content is packed.
 **Acceptance:** routing changes request model only under configured policy;
 quality gate prevents a cheaper model from silently replacing a stronger one.
 
-### P3 — Project intelligence
+### P3 — Project intelligence (real benchmark recorded; AST/bounded watch open)
 
 1. Replace/augment heuristic extraction with an AST parser for supported
    languages; retain explicit unsupported-language behavior.
@@ -65,7 +66,7 @@ quality gate prevents a cheaper model from silently replacing a stronger one.
 **Acceptance:** traceable file/symbol references for every result; unsupported
 languages are labeled; no silent stale index.
 
-### P4 — Durable workflow and orchestration
+### P4 — Durable workflow and orchestration (CLI/TUI + result/ownership integrated)
 
 1. Integrate `workflow/state.ts` into CLI/TUI commands with resume/checkpoints.
 2. Enforce file ownership and conflict detection in multi-agent runs.

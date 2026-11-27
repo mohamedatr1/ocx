@@ -46,7 +46,7 @@ it is not a public publisher identity.
 ## 2b. Host binary
 
 The Windows x64 host artifact was built with the normal six-stage OCX build
-pipeline after applying overlay patch `0009`:
+pipeline after applying the 15-patch overlay series:
 
 ```text
 artifacts/ocx-windows-x64/bin/ocx.exe
@@ -78,6 +78,7 @@ processes may keep the old file mapped until the next host restart.
 | Pairing code TTL/single-use/reuse rejection | pass |
 | Unsigned/replayed/cross-project/traversal rejection | pass |
 | Signed control over external tunnel path | pass |
+| Emulator pairing/recovery/revocation/re-pair | pass (see docs/testing/android-emulator-validation.md) |
 | Phone on mobile data | **not tested** |
 | Tailscale private route on another device | **not tested** |
 | Android physical camera/Keystore/notifications | **not tested** |
