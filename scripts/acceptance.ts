@@ -27,6 +27,7 @@ run("remote auth and contract", ["bun", "test", "--cwd", "upstream/packages/cli"
 run("CLI contract and TUI", ["bun", "test", "--cwd", "upstream/packages/cli", "test/ocx-contract.test.ts", "test/ocx-tui.test.ts"])
 run("prompt completion", ["bun", "test", "--cwd", "upstream/packages/tui", "test/ocx-complete.test.tsx", "test/ocx-complete-next.test.tsx", "test/ocx-complete-next-word.test.tsx"])
 run("index benchmark", ["bun", "run", "bench", "--runs=1", "--files=1000"])
+run("context baseline", ["bun", "run", "context:bench"])
 
 const android = path.join(root, "remote/android")
 const gradle = Bun.which(process.platform === "win32" ? "gradle.bat" : "gradle") ?? Bun.which("gradle")

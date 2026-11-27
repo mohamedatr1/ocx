@@ -7,6 +7,7 @@ type Sample = { name: string; ms: number; code: number }
 const root = path.resolve(import.meta.dirname, "..")
 const runs = Number(process.argv.find((arg) => arg.startsWith("--runs="))?.slice(7) ?? 5)
 const files = Number(process.argv.find((arg) => arg.startsWith("--files="))?.slice(8) ?? 200)
+const unsupported = Number(process.argv.find((arg) => arg.startsWith("--unsupported="))?.slice(14) ?? 0)
 const binary =
   process.env.OCX_BIN ??
   (process.platform === "win32"
@@ -66,6 +67,10 @@ try {
       `import { value${next} } from "./module-${next}"\nexport const value${index} = ${index}\nexport function fn${index}(input: number) { return input + value${next} }\n`,
     )
   }
+  for (let index = 0; index < unsupported; index++) {
+    fs.writeFileSync(path.join(fixture, `unsupported-${index}.zzz`), `unsupported payload ${index}
+`)
+  }
   Bun.spawnSync({ cmd: ["git", "init", "-q"], cwd: fixture })
 
   const startup: Sample[] = []
@@ -92,6 +97,7 @@ try {
     peakRssKb: Math.max(indexBuild.peakRssKb, indexUpdate.peakRssKb),
   }
   results.concurrency = { commands: 4, wallMs: Math.round(concurrencyMs), maxCode: Math.max(...concurrent.map((item) => item.code)) }
+  results.unsupportedFiles = unsupported
   results.note = "peakRssKb is sampled while the index command runs; startup RSS is not sampled."
   const output = path.join(root, ".cache/ocx-bench.json")
   fs.mkdirSync(path.dirname(output), { recursive: true })
