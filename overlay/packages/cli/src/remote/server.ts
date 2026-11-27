@@ -266,10 +266,14 @@ async function handlePublic(
 
   if (!floodLimiter.check(address)) throw new HttpError(429, "Request rate limit exceeded.")
   const body = await readBody(request)
-  const device = authenticate(state, request, url, body)
-  if (!requestLimiter.check(device.id)) throw new HttpError(429, "Device request rate limit exceeded.")
+  const authenticatedDevice = authenticate(state, request, url, body)
+  if (!requestLimiter.check(authenticatedDevice.id)) throw new HttpError(429, "Device request rate limit exceeded.")
+  const effectiveScopes = authenticatedDevice.scopes.filter((item) => state.config.policy.scopes.includes(item))
+  // Enforce current host policy even on records paired before the policy was
+  // narrowed. The persisted device record is intentionally left untouched.
+  const device = { ...authenticatedDevice, scopes: effectiveScopes }
   const scope = routeScope(method, url.pathname)
-  if (!device.scopes.includes(scope)) throw new HttpError(403, `Device lacks the ${scope} permission`, "forbidden")
+  if (!effectiveScopes.includes(scope)) throw new HttpError(403, `Device lacks the ${scope} permission`, "forbidden")
 
   const projectMatch = /^\/v1\/projects\/([^/]+)(\/.*)?$/.exec(url.pathname)
   const sessionMatch = /^\/v1\/projects\/([^/]+)\/sessions\/([^/]+)(\/.*)?$/.exec(url.pathname)

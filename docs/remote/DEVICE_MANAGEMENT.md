@@ -34,7 +34,7 @@ Stored at `~/.local/state/ocx/remote/devices.json` (0600):
   "name": "Pixel 9",
   "platform": "Android 16",
   "publicKey": "<SPKI base64>",
-  "scopes": ["projects", "sessions", "chat", "files", "diff", "approvals", "models"],
+  "scopes": ["projects", "sessions", "chat", "files", "diff", "models"],
   "createdAt": "...",
   "lastSeenAt": "...",
   "expiresAt": "...",
@@ -42,7 +42,10 @@ Stored at `~/.local/state/ocx/remote/devices.json` (0600):
 }
 ```
 
-No private key and no bearer token are stored on the host.
+No private key and no bearer token are stored on the host. The default grant
+omits `approvals`; add it explicitly with `ocx remote config --set
+scopes=projects,sessions,chat,files,diff,approvals,models` only when the phone
+is trusted to authorize host tool execution.
 
 ## Policy
 

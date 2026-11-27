@@ -82,6 +82,7 @@ describe("OCX Remote live integration", () => {
       { method: "POST" },
     )
     expect(approved.device.scopes).not.toContain("terminal")
+    expect(approved.device.scopes).not.toContain("approvals")
     const status = (await (
       await fetch(`${publicUrl}/v1/pair/${pairing.pairingId}?token=${encodeURIComponent(pairing.pollToken)}`)
     ).json()) as { status: string; device: { id: string } }
@@ -128,8 +129,7 @@ describe("OCX Remote live integration", () => {
     const sessionList = (await sessionResponse.json()) as { sessions?: Array<{ id: string }> }
     if (sessionList.sessions?.[0]) {
       const forms = await signed("GET", `/v1/projects/${projectId}/sessions/${sessionList.sessions[0].id}/forms`)
-      expect(forms.status).toBe(200)
-      expect(Array.isArray(((await forms.json()) as { forms?: unknown[] }).forms)).toBe(true)
+      expect(forms.status).toBe(403)
     }
     const commands = await signed("GET", `/v1/projects/${projectId}/commands`)
     expect(commands.status).toBe(200)

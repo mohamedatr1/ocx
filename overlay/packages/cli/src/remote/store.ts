@@ -21,7 +21,9 @@ export const ALL_SCOPES = [
   "terminal",
 ] as const
 export type Scope = (typeof ALL_SCOPES)[number]
-export const DEFAULT_SCOPES: Scope[] = ["projects", "sessions", "chat", "files", "diff", "approvals", "models"]
+// Approval authority is opt-in: a paired phone must not be able to approve
+// its own host tool requests under the default policy.
+export const DEFAULT_SCOPES: Scope[] = ["projects", "sessions", "chat", "files", "diff", "models"]
 
 export type RemoteMode = "private" | "tunnel"
 export type ProxyMode = "private" | "tunnel" | "disabled"

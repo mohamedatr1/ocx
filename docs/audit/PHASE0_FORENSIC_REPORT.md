@@ -205,7 +205,7 @@ tested by CI, and no physical device is attached to this host.
    included in source/context sent to a model. This is the highest-priority
    security/product gap.
 2. **Capability granularity.** Remote device scopes are coarse (`projects`,
-   `sessions`, `chat`, `files`, `diff`, `approvals`, `models`, reserved
+   `sessions`, `chat`, `files`, `diff`, `models`; `approvals` is opt-in, reserved
    `terminal`). There is no distinct read/write/delete/shell/network capability,
    no per-root file grant and no step-up approval for destructive actions.
 3. **Host filesystem mode is broad.** `filesystem=host` permits reading all
@@ -374,7 +374,7 @@ or quality risk; **P2** important follow-up.
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
 | F04 | P0 | Android/remote not in CI; physical/network handoff untested | Android debug unit tests/APK now in CI; signed release and physical handoff remain open | **Partially fixed** |
 | F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | Open |
-| F06 | P1 | Capability scopes are coarse; host-filesystem broad | `remote/store.ts` scopes; `filesystem=host` all roots | Open |
+| F06 | P1 | Capability scopes are coarse; host-filesystem broad | `remote/store.ts` scopes; `filesystem=host` all roots | **Approvals now opt-in and host policy narrowed retroactively; fine-grained capabilities and host-root policy open** |
 | F07 | P1 | No OS sandbox | `security/sandbox.ts` capability detection only; docs admit | Open |
 | F08 | P1 | Index watch/full scan and large-repo latency | `index/handlers/watch` loops `buildIndex`; 41s/1,050 files historical | Open |
 | F09 | P1 | No token accounting/context cache/task construction | No context subsystem; eval only records nullable metrics | Open |
