@@ -14,8 +14,11 @@ import dev.ocx.remote.data.ConnectionStatus
 import dev.ocx.remote.data.ChatEntry
 import dev.ocx.remote.data.ChatState
 import dev.ocx.remote.data.DeliveryState
+import dev.ocx.remote.data.ModelRefDto
 import dev.ocx.remote.data.HealthDto
 import dev.ocx.remote.data.ToolPart
+import dev.ocx.remote.data.AgentOption
+import dev.ocx.remote.data.ModelOption
 import dev.ocx.remote.data.FormField
 import dev.ocx.remote.data.FormOption
 import dev.ocx.remote.data.QuestionForm
@@ -24,6 +27,7 @@ import dev.ocx.remote.data.SavedConnection
 import dev.ocx.remote.data.SessionDto
 import dev.ocx.remote.ui.screens.ChatContent
 import dev.ocx.remote.ui.screens.HomeContent
+import dev.ocx.remote.ui.screens.ModelAgentSheet
 import dev.ocx.remote.ui.screens.OnboardingScreen
 import dev.ocx.remote.ui.theme.OcxTheme
 import kotlinx.serialization.json.JsonPrimitive
@@ -140,6 +144,30 @@ class ScreenshotTest {
                 onSend = {},
                 onStop = {},
                 onReply = { _, _ -> },
+                onAgent = {},
+                onModel = {},
+            )
+        }
+    }
+
+    @Test
+    fun sessionConfiguration() {
+        render("session-config") {
+            ModelAgentSheet(
+                chat = sampleChat().copy(
+                    agents = listOf(
+                        AgentOption("build", "Build", "The default agent. Executes tools based on configured permissions."),
+                        AgentOption("plan", "Plan", "Read-only agent for exploring the codebase and planning work."),
+                        AgentOption("review", "Review", "Focused review agent for bugs and security."),
+                    ),
+                    models = listOf(
+                        ModelOption("opencode", "seaglass-alpha-free", "Seaglass Alpha Free"),
+                        ModelOption("openrouter", "anthropic/claude-sonnet-4", "Claude Sonnet 4"),
+                        ModelOption("openrouter", "openai/gpt-5", "GPT-5"),
+                    ),
+                    selectedAgent = "build",
+                    selectedModel = ModelRefDto("opencode", "seaglass-alpha-free"),
+                ),
                 onAgent = {},
                 onModel = {},
             )

@@ -173,7 +173,11 @@ export class Upstream {
     input: { method?: string; query?: Record<string, string | undefined>; body?: unknown; timeout?: number } = {},
   ) {
     const response = await this.request(input.method ?? "GET", pathname, input)
-    return (await response.json()) as T
+    // Several control endpoints (agent/model switch, command execution, form and
+    // permission replies) answer 204 No Content. `response.json()` throws there.
+    const body = await response.text()
+    if (!body) return undefined as T
+    return JSON.parse(body) as T
   }
 
   async raw(

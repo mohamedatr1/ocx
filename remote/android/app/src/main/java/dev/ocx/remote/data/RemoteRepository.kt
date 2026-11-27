@@ -290,9 +290,6 @@ class RemoteRepository(
         val messages = messagesJob.await()
         val approvals = approvalsJob.await()
         val forms = formsJob.await()
-        val agents = agentsJob?.await() ?: existing?.agents.orEmpty()
-        val models = modelsJob?.await() ?: existing?.models.orEmpty()
-        val commands = commandsJob?.await() ?: existing?.commands.orEmpty()
         val chatMessages = parseChatMessages(messages)
         _state.update { state ->
             val chat = state.chat ?: return@update state
@@ -303,16 +300,33 @@ class RemoteRepository(
                     messages = chatMessages,
                     approvals = approvals,
                     forms = forms,
-                    agents = agents,
-                    models = models,
-                    commands = commands,
-                    selectedAgent = session?.agent ?: chat.selectedAgent ?: agents.firstOrNull()?.id,
+                    agents = existing?.agents.orEmpty(),
+                    models = existing?.models.orEmpty(),
+                    commands = existing?.commands.orEmpty(),
+                    selectedAgent = session?.agent ?: chat.selectedAgent ?: existing?.agents?.firstOrNull()?.id,
                     selectedModel = session?.model ?: chat.selectedModel,
                     running = session?.isBusy == true,
                     loading = false,
                     syncing = false,
                     error = null,
                     lastSync = System.currentTimeMillis(),
+                ),
+            )
+        }
+        // Catalogs are slower than the transcript. Show the session first, then
+        // enrich controls when the host has built its provider registry.
+        val agents = agentsJob?.await() ?: existing?.agents.orEmpty()
+        val models = modelsJob?.await() ?: existing?.models.orEmpty()
+        val commands = commandsJob?.await() ?: existing?.commands.orEmpty()
+        _state.update { state ->
+            val chat = state.chat ?: return@update state
+            if (chat.sessionId != sessionId) return@update state
+            state.copy(
+                chat = chat.copy(
+                    agents = agents,
+                    models = models,
+                    commands = commands,
+                    selectedAgent = session?.agent ?: chat.selectedAgent ?: agents.firstOrNull()?.id,
                 ),
             )
         }
@@ -517,7 +531,21 @@ class RemoteRepository(
         if (clean.isEmpty()) return false
         return runCatching {
             _state.update { it.copy(chat = it.chat?.copy(running = true, error = null)) }
-            client.runCommand(chat.projectId, chat.sessionId, clean, text)
+            val output = client.runCommand(chat.projectId, chat.sessionId, clean, text)
+            if (!output.isNullOrBlank()) {
+                _state.update { state ->
+                    val current = state.chat ?: return@update state
+                    state.copy(
+                        chat = current.copy(
+                            messages = current.messages + ChatEntry.System(
+                                id = "cmd_${newMessageId()}",
+                                createdAt = System.currentTimeMillis(),
+                                text = output,
+                            ),
+                        ),
+                    )
+                }
+            }
             appendActivity(ActivityItem.Kind.Prompt, "/$clean", text.take(90), chat.projectId, chat.sessionId)
             scheduleReload(client, chat.projectId, chat.sessionId)
         }.onFailure { error ->

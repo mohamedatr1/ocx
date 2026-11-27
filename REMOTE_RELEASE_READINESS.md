@@ -33,8 +33,8 @@ release.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| release APK | 36,577,031 | `15986be56e595c4659a3e298545c186d3b94a7e0c869a820758da1589cdb7c90` |
-| release AAB | 24,273,434 | `b7d3ea39f325266a340793e0f500f0c3365ec99b7ca9cdebc1345ce885eb3e8f` |
+| release APK | 36,593,415 | `b8bf57f2b518b8b7ff7eb392b40d35397df892231a2b8140d6500f3cd5320817` |
+| release AAB | 24,286,308 | `2b380ad050cd69a4dde755eaacf56c2019fce0a87fde94bbd141feac4434c199` |
 | debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
 
 APK signature verified with `apksigner verify --print-certs`; signer certificate
@@ -81,7 +81,7 @@ rebuilt after the `/pair` command registration patch. It is installed at
 | Tailscale private route on another device | **not tested** |
 | Android physical camera/Keystore/notifications | **not tested** |
 | Android background/process death/network handoff | **not tested** |
-| Android UI screenshot review | onboarding/home/chat/empty/palette/question rendered |
+| Android UI screenshot review | onboarding/home/chat/empty/palette/question/configuration rendered |
 | Light theme | intentionally fixed to dark |
 | Landscape/tablet screenshots | not captured |
 | Independent security audit | **open** |

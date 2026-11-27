@@ -43,6 +43,9 @@ class SecureStore(context: Context) {
     private val active = MutableStateFlow(prefs.getString("active_connection", null))
     val activeId: StateFlow<String?> = active.asStateFlow()
 
+    private val voiceLanguage = MutableStateFlow(prefs.getString("voice_language", "") ?: "")
+    val voiceLanguageCode: StateFlow<String> = voiceLanguage.asStateFlow()
+
     private val notifyPrefs = MutableStateFlow(
         NotificationPreferences(
             approvals = prefs.getBoolean("notify_approvals", true),
@@ -75,6 +78,11 @@ class SecureStore(context: Context) {
     fun setActive(id: String?) {
         prefs.edit().putString("active_connection", id).apply()
         active.value = id
+    }
+
+    fun setVoiceLanguage(code: String) {
+        prefs.edit().putString("voice_language", code).apply()
+        voiceLanguage.value = code
     }
 
     fun setNotifications(preferences: NotificationPreferences) {

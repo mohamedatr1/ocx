@@ -129,15 +129,18 @@ class RemoteApi(
         )
     }
 
-    suspend fun runCommand(projectId: String, sessionId: String, name: String, text: String) {
-        requestJson(
-            "POST",
-            "/v1/projects/$projectId/sessions/$sessionId/command",
-            buildJsonObject {
-                put("name", JsonPrimitive(name))
-                if (text.isNotBlank()) put("text", JsonPrimitive(text))
-            },
-        )
+    suspend fun runCommand(projectId: String, sessionId: String, name: String, text: String): String? {
+        val response = Json.parseToJsonElement(
+            requestJson(
+                "POST",
+                "/v1/projects/$projectId/sessions/$sessionId/command",
+                buildJsonObject {
+                    put("name", JsonPrimitive(name))
+                    put("text", JsonPrimitive(text))
+                },
+            ),
+        ).jsonObject
+        return response["message"]?.let { runCatching { it.jsonPrimitive.content }.getOrNull() }?.takeIf { it.isNotBlank() }
     }
 
     suspend fun session(projectId: String, sessionId: String): SessionDto =

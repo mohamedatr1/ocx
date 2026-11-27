@@ -90,8 +90,7 @@ describe("OCX Remote live integration", () => {
     const identity = serverIdentity(paths)
     expect(verifyServerValue(identity.publicKey, proof, pairing.serverProof)).toBe(true)
 
-    async function signed(method: string, pathWithQuery: string, nonce = crypto.randomUUID()) {
-      const body = new Uint8Array()
+    function signedRequest(method: string, pathWithQuery: string, body: Uint8Array, nonce: string) {
       const timestamp = String(Date.now())
       const canonical = `OCX1\n${method}\n${pathWithQuery}\n${timestamp}\n${nonce}\n${crypto
         .createHash("sha256")
@@ -104,8 +103,18 @@ describe("OCX Remote live integration", () => {
           "x-ocx-timestamp": timestamp,
           "x-ocx-nonce": nonce,
           "x-ocx-signature": sign(deviceKeys.privateKey, canonical),
+          ...(body.length ? { "content-type": "application/json" } : {}),
         },
+        ...(body.length ? { body } : {}),
       })
+    }
+
+    async function signed(method: string, pathWithQuery: string, nonce = crypto.randomUUID()) {
+      return signedRequest(method, pathWithQuery, new Uint8Array(), nonce)
+    }
+
+    async function signedJson(method: string, pathWithQuery: string, payload: unknown) {
+      return signedRequest(method, pathWithQuery, new TextEncoder().encode(JSON.stringify(payload)), crypto.randomUUID())
     }
 
     const projectsResponse = await signed("GET", "/v1/projects")
@@ -124,6 +133,45 @@ describe("OCX Remote live integration", () => {
     const commands = await signed("GET", `/v1/projects/${projectId}/commands`)
     expect(commands.status).toBe(200)
     expect(Array.isArray(((await commands.json()) as { commands?: unknown[] }).commands)).toBe(true)
+    const agents = await signed("GET", `/v1/projects/${projectId}/agents`)
+    expect(agents.status).toBe(200)
+    const agentList = ((await agents.json()) as { agents?: unknown[] }).agents ?? []
+    expect(agentList.length).toBeGreaterThan(0)
+    const models = await signed("GET", `/v1/projects/${projectId}/models`)
+    expect(models.status).toBe(200)
+    const modelList = ((await models.json()) as { models?: Array<{ id?: string; providerID?: string; status?: string }> }).models ?? []
+    expect(modelList.length).toBeGreaterThan(0)
+
+    const project = (projects as { projects: Array<{ id: string; canonical?: string }> }).projects.find((item) => item.id === projectId)!
+    const projectCanonical = project.canonical ?? ""
+    const created = await signedJson("POST", `/v1/projects/${projectId}/sessions`, { title: "Remote integration controls" })
+    expect(created.status).toBe(201)
+    const createdSession = ((await created.json()) as { session: { id: string } }).session
+    try {
+      expect((await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/agent`, { agent: "plan" })).status).toBe(200)
+      const chosenModel = modelList.find((item) => item.status === "active") ?? modelList[0]!
+      expect(
+        (await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/model`, {
+          model: { providerID: chosenModel.providerID, id: chosenModel.id },
+        })).status,
+      ).toBe(200)
+      const switched = await signed("GET", `/v1/projects/${projectId}/sessions/${createdSession.id}`)
+      expect(switched.status).toBe(200)
+      const switchedSession = ((await switched.json()) as { session: { agent?: string; model?: { id?: string; providerID?: string } } }).session
+      expect(switchedSession.agent).toBe("plan")
+      expect(switchedSession.model?.id).toBe(chosenModel.id)
+
+      const realCommand = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/command`, { name: "preset", text: "opencode-go" })
+      expect(realCommand.status).toBe(200)
+      expect(((await realCommand.json()) as { message?: string }).message).toContain("Applied preset")
+    } finally {
+      if (projectCanonical) {
+        await upstream!.json(`/api/session/${createdSession.id}`, {
+          method: "DELETE",
+          query: { "location[directory]": projectCanonical },
+        }).catch(() => undefined)
+      }
+    }
     expect((await signed("GET", `/v1/projects/${projectId}/file?path=..%2F..%2Fetc%2Fpasswd`)).status).toBe(400)
     expect((await fetch(`${publicUrl}/v1/projects`)).status).toBe(401)
 
@@ -139,6 +187,13 @@ describe("OCX Remote live integration", () => {
       Bun.sleep(3000).then(() => "timeout"),
     ])
     expect(hello).toContain("event: hello")
+    // Closing the phone's event stream is a detach, not a host shutdown.
+    const detached = await signed("GET", `/v1/projects/${projectId}/events`)
+    const detachedReader = detached.body!.getReader()
+    await detachedReader.read()
+    await detachedReader.cancel()
+    await Bun.sleep(250)
+    expect((await signed("GET", "/v1/projects")).status).toBe(200)
     await adminRequest(companion.runtime, `/v1/admin/devices/${approved.device.id}/revoke`, { method: "POST" })
     const closed = await Promise.race([
       reader.read().then((chunk) => chunk.done).catch(() => true),

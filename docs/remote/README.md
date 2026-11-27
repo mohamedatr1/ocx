@@ -48,6 +48,7 @@ Rendered from the real Compose screens with Robolectric:
 ![Chat](screenshots/chat.png)
 ![Empty chat with command palette and prompt templates](screenshots/chat-empty.png)
 ![Host question card](screenshots/chat-question.png)
+![Searchable agents and models](screenshots/session-config.png)
 
 The interface is a forced-dark Geist/Vercel-style console: black canvas,
 white primary actions, graphite borders and restrained status hues. Geist and
@@ -75,3 +76,14 @@ network result.
 - Requests are signed and replay-protected; all projects/sessions/files are
   re-resolved server-side.
 - Default device scopes exclude terminal and file modification.
+
+### Host lifetime and offline reality
+
+The Android app is a signed console over the host; it has no route that shuts
+the host down. Closing the app cancels its event stream and leaves the detached
+`ocx remote` daemon and the OpenCode service running (covered by the live
+integration test). A later app launch reuses the paired device identity.
+
+Execution is host-bound. If the PC is powered off, no agent or tool can run;
+the app will show offline and reconnect when the host and tunnel return. OCX
+cannot honestly promise cloud continuation for a local OpenCode session.

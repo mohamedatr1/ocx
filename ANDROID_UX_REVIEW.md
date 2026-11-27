@@ -131,6 +131,8 @@ emulator is available; it is not runtime evidence of a session.
 
 ![Host question card](docs/remote/screenshots/chat-question.png)
 
+![Searchable agent and model configuration](docs/remote/screenshots/session-config.png)
+
 The onboarding screenshot is a non-fixture screen. Home and chat use explicitly
 labelled review fixtures.
 
@@ -145,8 +147,10 @@ labelled review fixtures.
   replaced by sentence-case labels, Geist sans UI type, 8–12 dp controls and a
   single hairline system.
 - Chat now carries professional outlined actions, four prompt templates, an
-  icon-led command palette with every registered host command, and structured
-  question cards with native-feeling selection marks.
+  icon-led command palette with every registered host command, structured
+  question cards, command output in the transcript, a persisted voice-language
+  picker, and a searchable agent/model sheet that scrolls every host catalog
+  entry instead of clipping after the first rows.
 - Chat cursor was invisible on dark background; set to near-white.
 - The boolean question field rendered its label twice; fixed and re-rendered.
 - Always-allow approval had a confirmation; once was a single tap. Both now

@@ -34,6 +34,11 @@ import {
 } from "./store"
 import { UpstreamError, type Upstream } from "./upstream"
 
+// OpenCode rebuilds the provider catalog on every request. The phone only
+// needs a small projection, so cache that projection briefly per project.
+const catalogCache = new Map<string, { agentsAt: number; agents: unknown[]; modelsAt: number; models: unknown[] }>()
+const CATALOG_TTL_MS = 60_000
+
 const MAX_BODY = 2 * 1024 * 1024
 const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
@@ -346,16 +351,52 @@ async function projectRoute(
     return json({ session: publicSession(result.data) }, 201)
   }
   if (method === "GET" && tail === "/agents") {
-    const result = await state.upstream.json<{ data: unknown[] }>("/api/agent", {
-      query: { "location[directory]": project.canonical },
-    })
-    return json({ agents: result.data })
+    let cached = catalogCache.get(project.id)
+    if (!cached?.agents?.length || Date.now() - cached.agentsAt > CATALOG_TTL_MS) {
+      const result = await state.upstream.json<{ data: unknown[] }>("/api/agent", {
+        query: { "location[directory]": project.canonical },
+      })
+      // Agent records include the full permission/ruleset payload. The phone only
+      // renders identity and description; sending the rest makes the tunnel slow.
+      const agents = result.data.flatMap((item) => {
+        if (!item || typeof item !== "object") return []
+        const value = item as Record<string, unknown>
+        if (typeof value.id !== "string") return []
+        return [{
+          id: value.id,
+          name: typeof value.name === "string" ? value.name : value.id,
+          description: typeof value.description === "string" ? value.description : undefined,
+          hidden: value.hidden === true,
+        }]
+      })
+      cached = { agentsAt: Date.now(), agents, modelsAt: cached?.modelsAt ?? 0, models: cached?.models ?? [] }
+      catalogCache.set(project.id, cached)
+    }
+    return json({ agents: cached.agents })
   }
   if (method === "GET" && tail === "/models") {
-    const result = await state.upstream.json<{ data: unknown[] }>("/api/model", {
-      query: { "location[directory]": project.canonical },
-    })
-    return json({ models: result.data })
+    let cached = catalogCache.get(project.id)
+    if (!cached?.models?.length || Date.now() - cached.modelsAt > CATALOG_TTL_MS) {
+      const result = await state.upstream.json<{ data: unknown[] }>("/api/model", {
+        query: { "location[directory]": project.canonical },
+      })
+      // Provider catalogs can be hundreds of kilobytes. Keep the switchable
+      // identity fields only; model settings and capability payloads are host-side.
+      const models = result.data.flatMap((item) => {
+        if (!item || typeof item !== "object") return []
+        const value = item as Record<string, unknown>
+        if (typeof value.id !== "string" || typeof value.providerID !== "string") return []
+        return [{
+          id: value.id,
+          name: typeof value.name === "string" ? value.name : value.id,
+          providerID: value.providerID,
+          status: typeof value.status === "string" ? value.status : undefined,
+        }]
+      })
+      cached = { agentsAt: cached?.agentsAt ?? 0, agents: cached?.agents ?? [], modelsAt: Date.now(), models }
+      catalogCache.set(project.id, cached)
+    }
+    return json({ models: cached.models })
   }
   if (method === "GET" && tail === "/commands") {
     const result = await state.upstream.json<{ data: unknown[] }>("/api/command", {
@@ -541,14 +582,26 @@ async function sessionRoute(
     const payload = parseJsonBody(body)
     const name = typeof payload.name === "string" ? payload.name.trim().replace(/^\//, "") : ""
     if (!name || name.length > 100 || /[\x00-\x1f]/.test(name)) throw new HttpError(400, "Invalid command name")
-    const text = typeof payload.text === "string" ? payload.text.slice(0, 100_000) : undefined
-    await state.upstream.json(`/api/session/${session.id}/command`, {
-      method: "POST",
-      query: { "location[directory]": location },
-      body: { name, ...(text ? { text } : {}), delivery: payload.delivery === "queue" ? "queue" : "steer" },
-    })
-    logRemote(state.paths, { event: "remote.command", deviceID: device.id, sessionID: session.id, name })
-    return json({ ok: true })
+    const text = typeof payload.text === "string" ? payload.text.slice(0, 100_000) : ""
+    try {
+      await state.upstream.json(`/api/session/${session.id}/command`, {
+        method: "POST",
+        query: { "location[directory]": location },
+        body: { name, text, delivery: payload.delivery === "queue" ? "queue" : "steer" },
+      })
+      logRemote(state.paths, { event: "remote.command", deviceID: device.id, sessionID: session.id, name })
+      return json({ ok: true })
+    } catch (error) {
+      if (!(error instanceof UpstreamError)) throw error
+      if (error.status === 404 || /^Command not found/i.test(error.message)) {
+        throw new HttpError(404, error.message, "command_not_found")
+      }
+      if (error.status >= 400 && error.status < 500) throw new HttpError(error.status, error.message, "command_rejected")
+      // OpenCode reports command text such as "Applied preset ..." as an
+      // execution error. It is output the TUI would show, not a transport failure.
+      logRemote(state.paths, { event: "remote.command.output", deviceID: device.id, sessionID: session.id, name })
+      return json({ ok: true, message: error.message })
+    }
   }
   if (method === "GET" && tail === "/forms") {
     const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {

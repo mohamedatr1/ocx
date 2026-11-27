@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ocx.remote.data.AppState
+import dev.ocx.remote.data.AppVisibility
 import dev.ocx.remote.data.ChatState
 import dev.ocx.remote.data.NotificationPreferences
 import dev.ocx.remote.data.PairingPayload
@@ -13,6 +14,7 @@ import dev.ocx.remote.data.QuestionForm
 import dev.ocx.remote.data.RemoteRepository
 import dev.ocx.remote.data.SavedConnection
 import dev.ocx.remote.data.SecureStore
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
@@ -25,9 +27,26 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
     val connections: StateFlow<List<SavedConnection>> = store.connectionList
     val activeId: StateFlow<String?> = store.activeId
     val notifications: StateFlow<NotificationPreferences> = store.notifications
+    val voiceLanguage: StateFlow<String> = store.voiceLanguageCode
 
     init {
         viewModelScope.launch { repository.connect() }
+        // Keep the console recoverable across host sleep, tunnel churn and phone
+        // network handoff. The daemon owns execution; this loop only reattaches.
+        viewModelScope.launch {
+            while (true) {
+                delay(if (state.value.status == dev.ocx.remote.data.ConnectionStatus.Online) 30_000 else 8_000)
+                val current = state.value
+                if (
+                    AppVisibility.foreground &&
+                    current.connection != null &&
+                    current.status != dev.ocx.remote.data.ConnectionStatus.Online &&
+                    current.status != dev.ocx.remote.data.ConnectionStatus.Connecting
+                ) {
+                    repository.connect()
+                }
+            }
+        }
     }
 
     fun connect() {
@@ -117,5 +136,6 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun sessionDiff(projectId: String, sessionId: String) = repository.sessionDiff(projectId, sessionId)
 
     fun setNotifications(preferences: NotificationPreferences) = store.setNotifications(preferences)
+    fun setVoiceLanguage(code: String) = store.setVoiceLanguage(code)
     fun draft(sessionId: String): String = store.draft(sessionId)
 }

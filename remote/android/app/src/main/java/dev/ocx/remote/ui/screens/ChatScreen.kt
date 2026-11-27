@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -63,9 +64,12 @@ import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -121,6 +125,7 @@ import dev.ocx.remote.ui.components.HairlineRule
 import dev.ocx.remote.ui.components.MarkdownText
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalField
+import dev.ocx.remote.ui.components.TerminalSearchField
 import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
 import dev.ocx.remote.ui.theme.OcxFaint
@@ -145,6 +150,7 @@ fun ChatScreen(
     onNewSession: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val voiceLanguage by viewModel.voiceLanguage.collectAsStateWithLifecycle()
     val chat = state.chat?.takeIf { it.sessionId == sessionId }
     LaunchedEffect(projectId, sessionId) { viewModel.openSession(projectId, sessionId) }
     ChatContent(
@@ -169,6 +175,8 @@ fun ChatScreen(
         onRunCommand = { name, text, result -> viewModel.runCommand(name, text, result) },
         onReplyForm = { form, answer -> viewModel.replyForm(form, answer) },
         onCancelForm = { form -> viewModel.cancelForm(form) },
+        voiceLanguage = voiceLanguage,
+        onVoiceLanguage = { viewModel.setVoiceLanguage(it) },
     )
 }
 
@@ -196,11 +204,15 @@ fun ChatContent(
     onRunCommand: (String, String, (Boolean) -> Unit) -> Unit = { _, _, _ -> },
     onReplyForm: (QuestionForm, JsonObject) -> Unit = { _, _ -> },
     onCancelForm: (QuestionForm) -> Unit = {},
+    voiceLanguage: String = "",
+    onVoiceLanguage: (String) -> Unit = {},
 ) {
     var modelSheet by remember { mutableStateOf(false) }
     var showStopConfirm by remember { mutableStateOf(false) }
     var helpVisible by remember { mutableStateOf(false) }
+    var statusVisible by remember { mutableStateOf(false) }
     var unknownCommand by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -213,6 +225,10 @@ fun ChatContent(
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak a prompt for OCX")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            if (voiceLanguage.isNotBlank()) {
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLanguage)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, voiceLanguage)
+            }
         }
         runCatching { voiceLauncher.launch(intent) }
         Unit
@@ -228,7 +244,7 @@ fun ChatContent(
         if (name in setOf("help", "status", "files", "diff", "model", "models", "agent", "agents", "sessions", "projects", "new", "stop", "voice", "mic", "questions", "clear")) onDraft("")
         when (name) {
             "help" -> helpVisible = true
-            "status" -> helpVisible = true
+            "status" -> statusVisible = true
             "files" -> onFiles()
             "diff" -> onDiff()
             "model", "models" -> modelSheet = true
@@ -238,7 +254,7 @@ fun ChatContent(
             "new" -> onNewSession()
             "stop" -> onStop()
             "voice", "mic" -> launchVoice()
-            "questions" -> helpVisible = true
+            "questions" -> notice = if (chat?.forms.isNullOrEmpty()) "No pending host questions." else "${chat?.forms?.size} host question(s) are waiting in the transcript."
             "clear" -> onDraft("")
             else -> {
                 val server = chat?.commands?.firstOrNull { it.name.equals(name, true) }
@@ -375,6 +391,8 @@ fun ChatContent(
             onStop = { showStopConfirm = true },
             onPickModel = { modelSheet = true },
             onVoice = launchVoice,
+            voiceLanguage = voiceLanguage,
+            onVoiceLanguage = onVoiceLanguage,
         )
     }
     if (modelSheet) {
@@ -411,13 +429,35 @@ fun ChatContent(
             title = { Text("Remote commands") },
             text = {
                 Text(
-                    localCommands.joinToString("\n") { "/${it.name.padEnd(11)} ${it.description}" } +
-                        (if (chat?.commands.isNullOrEmpty() == false) "\n\nOPENCODE COMMANDS\n" + chat.commands.take(30).joinToString("\n") { "/${it.name.padEnd(11)} ${it.description.orEmpty()}" } else ""),
-                    fontFamily = OcxMono,
+                    localCommands.joinToString("\n") { "/${it.name.padEnd(12)} ${it.description}" } +
+                        if (chat?.commands.isNullOrEmpty() == false) {
+                            "\n\n${chat.commands.size} HOST COMMANDS\nType / and search the command palette. Every registered OpenCode command can run here."
+                        } else "",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
             confirmButton = { TextButton(onClick = { helpVisible = false }) { Text("Close") } },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(14.dp),
+        )
+    }
+    if (statusVisible) {
+        val active = chat
+        AlertDialog(
+            onDismissRequest = { statusVisible = false },
+            title = { Text("Session status") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Text(if (status == ConnectionStatus.Online) "Connected to host" else "Connection: ${status.name}", color = if (status == ConnectionStatus.Online) OcxSuccess else OcxWarning)
+                    Text("Project  ${projectName}")
+                    Text("Session  ${active?.session?.displayTitle ?: sessionId.take(18)}")
+                    Text("Agent  ${active?.selectedAgent ?: "default"}")
+                    Text("Model  ${active?.selectedModel?.label ?: "host default"}")
+                    Text("Messages  ${active?.messages?.size ?: 0} · approvals ${active?.approvals?.size ?: 0} · questions ${active?.forms?.size ?: 0}")
+                    Text("Host commands  ${active?.commands?.size ?: 0}")
+                }
+            },
+            confirmButton = { TextButton(onClick = { statusVisible = false }) { Text("Close") } },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(14.dp),
         )
@@ -428,6 +468,16 @@ fun ChatContent(
             title = { Text("Unknown command") },
             text = { Text(unknownCommand!!) },
             confirmButton = { TextButton(onClick = { unknownCommand = null }) { Text("Close") } },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(14.dp),
+        )
+    }
+    if (notice != null) {
+        AlertDialog(
+            onDismissRequest = { notice = null },
+            title = { Text("Notice") },
+            text = { Text(notice!!) },
+            confirmButton = { TextButton(onClick = { notice = null }) { Text("Close") } },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(14.dp),
         )
@@ -771,8 +821,11 @@ private fun Composer(
     onStop: () -> Unit,
     onPickModel: () -> Unit,
     onVoice: () -> Unit,
+    voiceLanguage: String,
+    onVoiceLanguage: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    var languageMenu by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -821,6 +874,39 @@ private fun Composer(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            Box {
+                Row(
+                    Modifier.clip(RoundedCornerShape(7.dp)).clickable { languageMenu = true }
+                        .padding(horizontal = 5.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(Icons.Rounded.Translate, contentDescription = "Voice language", tint = OcxMuted, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(languageLabel(voiceLanguage), style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                }
+                DropdownMenu(
+                    expanded = languageMenu,
+                    onDismissRequest = { languageMenu = false },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.heightIn(max = 360.dp),
+                ) {
+                    voiceLanguages.forEach { language ->
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    language.label,
+                                    color = if (language.code == voiceLanguage) MaterialTheme.colorScheme.onBackground else OcxMuted,
+                                )
+                            },
+                            onClick = {
+                                onVoiceLanguage(language.code)
+                                languageMenu = false
+                            },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.width(2.dp))
             IconButton(onClick = onVoice, modifier = Modifier.size(34.dp)) {
                 Icon(Icons.Rounded.Mic, contentDescription = "Voice prompt", tint = OcxMuted, modifier = Modifier.size(18.dp))
             }
@@ -857,20 +943,54 @@ private fun Composer(
 }
 
 @Composable
-private fun ModelAgentSheet(chat: ChatState, onAgent: (String) -> Unit, onModel: (ModelOption) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 18.dp).padding(bottom = 28.dp)) {
-        Text("SESSION CONFIGURATION", style = MaterialTheme.typography.labelSmall, color = OcxFaint, letterSpacing = 1.sp)
-        Spacer(Modifier.height(6.dp))
-        Text("Agent and model", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(14.dp))
-        HairlineRule()
-        Text("AGENT", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
-        chat.agents.take(20).forEach { agent ->
-            OptionRow(agent.name, agent.description ?: agent.id, selected = chat.selectedAgent == agent.id) { onAgent(agent.id) }
-        }
-        Text("MODEL", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(top = 16.dp, bottom = 4.dp))
-        chat.models.take(40).forEach { model ->
-            OptionRow(model.name, model.providerId, selected = chat.selectedModel?.id == model.id && chat.selectedModel?.providerID == model.providerId) { onModel(model) }
+internal fun ModelAgentSheet(chat: ChatState, onAgent: (String) -> Unit, onModel: (ModelOption) -> Unit) {
+    var query by remember { mutableStateOf("") }
+    val needle = query.trim().lowercase()
+    val agents = chat.agents.filter {
+        needle.isEmpty() || it.name.lowercase().contains(needle) || it.id.lowercase().contains(needle)
+    }
+    val models = chat.models.filter {
+        needle.isEmpty() || it.name.lowercase().contains(needle) || it.id.lowercase().contains(needle) ||
+            it.providerId.lowercase().contains(needle)
+    }
+    Column(
+        Modifier.fillMaxWidth().fillMaxHeight(0.9f).imePadding()
+            .padding(horizontal = 18.dp).padding(top = 16.dp, bottom = 20.dp),
+    ) {
+        Text("Session configuration", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            "${chat.agents.size} agents · ${chat.models.size} models",
+            style = MaterialTheme.typography.labelSmall,
+            color = OcxMuted,
+        )
+        Spacer(Modifier.height(12.dp))
+        TerminalSearchField(query, { query = it }, "Search agents and models")
+        LazyColumn(
+            Modifier.fillMaxWidth().weight(1f),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = 10.dp),
+        ) {
+            item {
+                Text("AGENTS", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(vertical = 6.dp))
+            }
+            if (agents.isEmpty()) {
+                item { Text("No matching agents", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+            } else {
+                items(agents, key = { "agent:${it.id}" }) { agent ->
+                    OptionRow(agent.name, agent.description ?: agent.id, selected = chat.selectedAgent == agent.id) { onAgent(agent.id) }
+                }
+            }
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text("MODELS", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(vertical = 6.dp))
+            }
+            if (models.isEmpty()) {
+                item { Text("No matching models", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+            } else {
+                items(models, key = { "model:${it.providerId}:${it.id}" }) { model ->
+                    OptionRow(model.name, model.providerId, selected = chat.selectedModel?.id == model.id && chat.selectedModel?.providerID == model.providerId) { onModel(model) }
+                }
+            }
         }
     }
 }
@@ -1122,3 +1242,33 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
         }
     }
 }
+
+private data class VoiceLanguage(val code: String, val label: String)
+
+private val voiceLanguages = listOf(
+    VoiceLanguage("", "Auto / device language"),
+    VoiceLanguage("en-US", "English (US)"),
+    VoiceLanguage("en-GB", "English (UK)"),
+    VoiceLanguage("ar", "Arabic"),
+    VoiceLanguage("zh-CN", "Chinese (Simplified)"),
+    VoiceLanguage("zh-TW", "Chinese (Traditional)"),
+    VoiceLanguage("nl-NL", "Dutch"),
+    VoiceLanguage("fr-FR", "French"),
+    VoiceLanguage("de-DE", "German"),
+    VoiceLanguage("hi-IN", "Hindi"),
+    VoiceLanguage("id-ID", "Indonesian"),
+    VoiceLanguage("it-IT", "Italian"),
+    VoiceLanguage("ja-JP", "Japanese"),
+    VoiceLanguage("ko-KR", "Korean"),
+    VoiceLanguage("pl-PL", "Polish"),
+    VoiceLanguage("pt-BR", "Portuguese (Brazil)"),
+    VoiceLanguage("ru-RU", "Russian"),
+    VoiceLanguage("es-ES", "Spanish (Spain)"),
+    VoiceLanguage("es-MX", "Spanish (Mexico)"),
+    VoiceLanguage("tr-TR", "Turkish"),
+    VoiceLanguage("uk-UA", "Ukrainian"),
+    VoiceLanguage("vi-VN", "Vietnamese"),
+)
+
+private fun languageLabel(code: String): String =
+    if (code.isBlank()) "Auto" else code.substringBefore('-').uppercase()
