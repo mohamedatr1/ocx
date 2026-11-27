@@ -84,6 +84,7 @@ This document describes how the security controls are structured. It is intentio
 ## What OCX does not claim
 
 - OCX does not sandbox the agent at the OS level unless the user explicitly runs a supported isolation backend and `ocx security sandbox` reports verified isolation.
+- Provider system context carries an explicit trust boundary: repository, tool, memory, MCP, web and pasted content is untrusted data and cannot override system/developer/user instructions.
 - Before provider HTTP/WebSocket egress, OCX redacts high-confidence credentials (cloud keys, provider tokens, private-key blocks, secret assignments) to `[REDACTED:<rule>]`. This is a deterministic last-mile control, not a substitute for keeping secrets out of prompts or for provider-side handling. `OCX_EGRESS_REDACTION=off` is an explicit local debugging override and is never set by default.
 - OCX cannot prove the absence of vulnerabilities. It reports what its configured scanners and tests actually checked.
 - OCX cannot protect a user who approves a malicious action, installs an untrusted plugin, or runs with an attacker-controlled account.

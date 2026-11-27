@@ -380,7 +380,7 @@ or quality risk; **P2** important follow-up.
 | F09 | P1 | No token accounting/context cache/task construction | No context subsystem; eval only records nullable metrics | Open |
 | F10 | P1 | Version/release/docs drift | `upstream.lock` 0.1.0 vs package 1.0.0-rc.1; architecture listener claim stale | Open |
 | F11 | P1 | Remote auth/transport needs independent review and negative tests | Good controls exist but no external audit; no Android fuzz/CI | Open |
-| F12 | P2 | Prompt-injection boundary not enforced by context layer | Future context injection must label untrusted data | Blocked by F01 |
+| F12 | P2 | Prompt-injection boundary not enforced by context layer | Future context injection must label untrusted data | **System trust boundary added; task-scoped context integration still open** |
 | F13 | P2 | Validated memory/learning workflow absent | Memory CRUD/provenance exists; Observe→Approve loop absent | Open |
 | F14 | P2 | Quality gate not integrated into task workflow | CLI verify only; no durable phase/evidence pipeline | Open |
 | F15 | P2 | Voice corpus synthetic only | Docs state no natural corpus | Open |
