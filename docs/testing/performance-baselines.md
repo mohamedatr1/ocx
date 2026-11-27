@@ -60,3 +60,12 @@ also need separate sampling.
 `OCX_HOME` completed in **233.9 s**: 8,775 indexed files, 179,693 symbols. This is
 functional but too slow for the mission target; see `reports/real-repo-benchmark.md`.
 An earlier run under heavier load exceeded the 600 s harness deadline.
+
+
+## Prepared-statement attempt
+
+Prepared high-volume SQLite statements were added to the index builder and all
+index tests pass. A 1,000-file fixture measured 3,081 ms build / 1,693 ms update
+under current host load; this is not presented as an improvement over the
+earlier 1,192/839 ms run. The real 8,775-file fixture still needs a comparative
+rerun before claiming a speedup.
