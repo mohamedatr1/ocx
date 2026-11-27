@@ -20,7 +20,7 @@ Do not publish the APK/AAB externally without owner authorization.
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
 | SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and installed `install/bin/ocx.exe` | built and exercised (`remote --help`, `remote start`, `remote doctor`, `remote pair`); embedded build `bc0ca22` |
+| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and stable `~/.local/bin/ocx-remote.exe` | built and exercised (`remote start`, `remote doctor`); embedded build `02ab26dfbe`; login autostart entry installed |
 | Screenshots | `docs/remote/screenshots/` | Robolectric renders |
 | Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
 | Signing properties | `remote/android/keystore.properties` | local, gitignored |
@@ -63,10 +63,11 @@ ocx remote start --host 127.0.0.1 --json
 ocx remote doctor
 ```
 
-The installed Windows x64 binary reports embedded build `bc0ca22` and was
-rebuilt after the `/pair` command registration patch. It is installed at
-`install/bin/ocx.exe` and the built artifact remains at
-`artifacts/ocx-windows-x64/bin/ocx.exe`.
+The final Windows x64 binary reports embedded build `02ab26dfbe`. It is copied
+to `~/.local/bin/ocx-remote.exe`, and a per-user login startup entry
+(`OCX Remote.cmd`) runs `ocx-remote remote start`. The built artifact remains
+at `artifacts/ocx-windows-x64/bin/ocx.exe`. Existing `ocx.exe` service
+processes may keep the old file mapped until the next host restart.
 
 ## 3. Gates
 

@@ -87,3 +87,8 @@ integration test). A later app launch reuses the paired device identity.
 Execution is host-bound. If the PC is powered off, no agent or tool can run;
 the app will show offline and reconnect when the host and tunnel return. OCX
 cannot honestly promise cloud continuation for a local OpenCode session.
+
+On this Windows host, `~/.local/bin/ocx-remote.exe` is installed as a login
+startup entry so the tunnel and detached companion return after a reboot or
+sign-in. Pairing survives; the QR code is not needed again. While the machine
+is off or logged out, execution is impossible.
