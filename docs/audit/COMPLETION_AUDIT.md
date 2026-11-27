@@ -26,7 +26,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 | Context retrieval integration | **Verified (integrated)** | Core context hook now queries project-scoped index/memory evidence, labels it untrusted and caches by database mtimes; provider-aware character/token estimates and model-version cache keys are integrated; exact tokenizer/cost and task-quality comparison remain open. |
 | Context compression/cache | **Partial** | Deterministic packer exists; no provider-aware tokenizer, semantic cache, or task-quality comparison. |
 | Adaptive router | **Partial** | `model route` CLI policy exists; `models.autoSwitch` still does not affect request routing. |
-| Durable workflow | **Partial** | `workflow/state.ts` has tests but no CLI/TUI integration, resume command, or agent ownership enforcement. |
+| Durable workflow | **Partial** | Workflow state is now exposed through `ocx workflow start/checkpoint/done/cancel/resume`; TUI surface and agent-runner ownership enforcement remain open. |
 | AST/test index | **Partial** | Heuristic symbol extraction; no AST parser, call graph, or persisted test-to-code table. |
 | Large-repository performance | **Partial** | Synthetic 1,000-file benchmark; no real large repository, low-resource, or cold/warm idle-RAM measurement. |
 | Memory validated learning | **Partial** | Explicit CRUD and provenance exist; no Observe → Propose → Evaluate → Compare → Approve → Apply loop. |
