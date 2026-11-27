@@ -15,6 +15,8 @@ export type BuildOptions = {
   readonly full?: boolean
   /** OCX/OpenCode private roots that must never enter project intelligence. */
   readonly privateRoots?: readonly string[]
+  /** Cooperative cancellation for long scans. */
+  readonly signal?: AbortSignal
 }
 
 export type BuildStats = {
@@ -88,6 +90,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   for (const file of capped) {
+    if (options.signal?.aborted) throw new Error("index build cancelled")
     const normalized = toPosix(file)
     if (seen.has(normalized)) continue
     const previous = existing.get(normalized)
@@ -129,6 +132,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const extracted = new Map<string, ReturnType<typeof extractFile>>()
   const fileIds = new Map<string, number>()
 
+  if (options.signal?.aborted) throw new Error("index build cancelled")
   const transaction = options.db.transaction(() => {
     if (options.full) {
       options.db.run("DELETE FROM file_fts WHERE project_id = ?", [project.id])

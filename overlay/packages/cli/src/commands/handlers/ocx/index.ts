@@ -208,14 +208,16 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
   const config = (await loadConfig(paths)).config
   const opened = openIndex(paths)
   let running = true
+  const controller = new AbortController()
   const stop = () => {
     running = false
+    controller.abort()
   }
   process.on("SIGINT", stop)
   process.on("SIGTERM", stop)
   try {
     while (running) {
-      const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
+      const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
       if (input.json) printJson(stats)
       else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
       await Bun.sleep(Math.max(250, input.interval))

@@ -28,7 +28,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 | Adaptive router | **Partial** | `model route` CLI policy exists; `models.autoSwitch` still does not affect request routing. |
 | Durable workflow | **Partial** | Workflow state is now exposed through `ocx workflow start/checkpoint/done/cancel/resume`; CLI ownership conflict rejection is tested; TUI surface, result integration and agent-runner enforcement remain open. |
 | AST/test index | **Partial** | Heuristic symbol extraction; no AST parser, call graph, or persisted test-to-code table. |
-| Large-repository performance | **Partial** | Synthetic 1,000-file benchmark; no real large repository, low-resource, or cold/warm idle-RAM measurement. |
+| Large-repository performance | **Partial** | Synthetic 1,000-file benchmark passes; a real pinned-upstream index build exceeded 600s. Cold/warm idle-RAM and low-resource measurements remain open. |
 | Memory validated learning | **Partial** | Proposal/evaluate/compare/approve/apply/reject workflow is now implemented in the library and CLI; automatic observation signals and richer evaluation remain open. |
 | Capability model | **Partial** | Explicit project/session/fs/diff/approval/model capabilities are enforced server-side with a deny-by-default matrix; per-device capability grants and shell/network routes remain open. |
 | Sandbox | **Blocked** | No OS backend; docs correctly avoid a sandbox claim. |
