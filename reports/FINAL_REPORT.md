@@ -48,8 +48,8 @@ Host companion was rebuilt from `bb4e668383`, is running through the OpenTunnel 
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| Release APK | 36,626,183 | `f16dd029e207f841df98a110da78ce1e1b2c616c71893872ed6527eaac906677` |
-| Release AAB | 24,312,327 | `1a6b8f1cb07a1cca8c8f220e5e6fd136b335ec3412435efd2bf390585561c8e8` |
+| Release APK | 36,626,183 | `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c` |
+| Release AAB | 24,312,780 | `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2` |
 
 Verification for this pass: 7 backend unit tests, live integration with 40
 assertions (including agent/model switching, real command execution, host
@@ -116,7 +116,7 @@ in the archived reports and `docs/voice/BENCHMARK_RESULTS.md`.
 | CLI/TUI typecheck | pass in CI |
 | Full monorepo lint/typecheck | pass in CI |
 | `bun run check` | pass; separation + repository check |
-| Final host binary | `1.0.0-rc.1`, build `e2ad66e070` |
+| Final host binary | `1.0.0-rc.1`, build `ed907dc68e` |
 | Signed artifacts | 6 checksums + Ed25519 signature verified |
 | Downloaded release metadata | signature verified from published assets |
 | Upstream CLI/TUI suites | still environment-sensitive; not claimed clean |

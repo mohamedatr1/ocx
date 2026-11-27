@@ -46,6 +46,23 @@ bun run package
 
 The manifest URL and artifact URLs must use HTTPS. The updater rejects redirects, mismatched hosts, unsafe file names, invalid sizes and invalid hashes. Set `OCX_UPDATE_PUBLIC_KEY` to the public key PEM contents (not a file path) when checking a signed channel.
 
+## Rotation and revocation
+
+The release key is project-local and has no public revocation service. To
+rotate it:
+
+1. Generate a new Ed25519 keypair on an offline/admin host and update
+   `docs/release-signing-key.pub` plus the fingerprint table in this document.
+2. Re-sign `SHA256SUMS`, every update manifest, and a release note that names
+   the old and new fingerprints.
+3. Publish the new public key and release note together. Clients must fail
+   closed when the pinned key changes; do not auto-accept a replacement key.
+4. Retain the old public key and signatures for verification of already
+   published artifacts, but stop signing new releases with it.
+5. If the private key is exposed, mark the release channel compromised, stop
+   publishing, rotate the key, and require users to obtain the new public key
+   through an independently verified channel before updating.
+
 ## Status
 
 - Signed artifacts: verified on the build host.

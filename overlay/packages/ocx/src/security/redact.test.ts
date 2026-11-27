@@ -47,6 +47,20 @@ describe("secret redaction", () => {
     expect(JSON.stringify(findings)).not.toContain("ghp_")
   })
 
+  test("deterministic fuzz never leaks a matched secret value", () => {
+    let seed = 0x5eed
+    const next = () => (seed = (seed * 1664525 + 1013904223) >>> 0)
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+    for (let index = 0; index < 200; index++) {
+      const length = 36 + (next() % 40)
+      let value = "ghp_"
+      for (let offset = 0; offset < length; offset++) value += alphabet[next() % alphabet.length]
+      const output = redact(`prefix ${value} suffix`)
+      expect(output).not.toContain(value)
+      expect(output).toContain("[REDACTED:github-token]")
+    }
+  })
+
   test("ignores obvious placeholders", () => {
     expect(scanText('password = "example-password-value"', "x")).toHaveLength(0)
     expect(scanText('api_key = "your_api_key_here_12345"', "x")).toHaveLength(0)

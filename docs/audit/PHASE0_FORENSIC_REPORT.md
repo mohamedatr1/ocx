@@ -258,7 +258,7 @@ Historical, dated evidence (not re-run during this audit):
 
 | Scenario | Result |
 | --- | --- |
-| OCX tests | 157 pass / 1,000 expect / 39 files (current audit) |
+| OCX tests | 158 pass / 1,400 expect / 39 files (current audit) |
 | CLI contract/TUI | 6 pass / 56 assertions (current audit) |
 | Index build, 71 files | 312 ms |
 | Index build, 305 files | 5.9 s |
@@ -373,7 +373,7 @@ or quality risk; **P2** important follow-up.
 | F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
 | F04 | P0 | Android/remote not in CI; physical/network handoff untested | Android debug unit tests/APK now in CI; signed release and physical handoff remain open | **Partially fixed** |
-| F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | **Redirects disabled, saved URLs revalidated, QR/health checks unchanged; global cleartext exception remains for private HTTP** |
+| F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | **Redirects disabled, saved URLs revalidated, expired credentials pruned; global cleartext exception remains for private HTTP** |
 | F06 | P1 | Capability scopes are coarse; host-filesystem broad | `remote/store.ts` scopes; `filesystem=host` all roots | **Approvals now opt-in and host policy narrowed retroactively; fine-grained capabilities and host-root policy open** |
 | F07 | P1 | No OS sandbox | `security/sandbox.ts` capability detection only; docs admit | Open |
 | F08 | P1 | Index watch/full scan and large-repo latency | `index/handlers/watch` loops `buildIndex`; 41s/1,050 files historical | Open |
@@ -406,7 +406,7 @@ bun run check
   verify:repo        passed across 346 tracked files
 
 bun test --cwd upstream/packages/ocx
-  157 pass, 0 fail, 1,000 expectations, 39 files
+  158 pass, 0 fail, 1,400 expectations, 39 files
 
 bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts
   6 pass, 0 fail, 56 expectations

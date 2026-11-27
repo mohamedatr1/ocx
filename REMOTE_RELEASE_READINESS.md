@@ -33,8 +33,8 @@ release.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| release APK | 36,626,183 | `f16dd029e207f841df98a110da78ce1e1b2c616c71893872ed6527eaac906677` |
-| release AAB | 24,312,327 | `1a6b8f1cb07a1cca8c8f220e5e6fd136b335ec3412435efd2bf390585561c8e8` |
+| release APK | 36,626,183 | `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c` |
+| release AAB | 24,312,780 | `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2` |
 | debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
 
 APK signature verified with `apksigner verify --print-certs`; signer certificate
@@ -63,7 +63,7 @@ ocx remote start --host 127.0.0.1 --json
 ocx remote doctor
 ```
 
-The final Windows x64 binary reports embedded build `e2ad66e070`. It is copied
+The final Windows x64 binary reports embedded build `ed907dc68e`. It is copied
 to `~/.local/bin/ocx-remote.exe`, and a per-user login startup entry
 (`OCX Remote.cmd`) runs `ocx-remote remote start`. The built artifact remains
 at `artifacts/ocx-windows-x64/bin/ocx.exe`. Existing `ocx.exe` service

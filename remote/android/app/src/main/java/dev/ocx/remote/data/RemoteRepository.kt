@@ -116,6 +116,22 @@ class RemoteRepository(
     private val deltaBuffer = mutableMapOf<String, StringBuilder>()
     private var deltaFlush: Job? = null
 
+    init {
+        pruneExpiredConnections()
+        _state.value = _state.value.copy(connection = activeConnection())
+    }
+
+    private fun pruneExpiredConnections() {
+        val now = System.currentTimeMillis()
+        for (connection in connections()) {
+            val expiry = connection.expiresAt ?: continue
+            val parsed = runCatching { java.time.Instant.parse(expiry).toEpochMilli() }.getOrNull() ?: continue
+            if (parsed > now) continue
+            runCatching { keyStore.delete(connection.id) }
+            store.removeConnection(connection.id)
+        }
+    }
+
     fun activeConnection(): SavedConnection? {
         val active = store.activeId.value ?: return null
         return store.loadConnections().firstOrNull { it.id == active }

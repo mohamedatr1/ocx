@@ -75,7 +75,7 @@ jobs:
       - run: bun run check
       - run: bun run --cwd upstream/packages/cli typecheck
       - run: bun run --cwd upstream/packages/tui typecheck
-      - run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts src/ocx/complete
+      - run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts test/remote-auth.test.ts src/ocx/complete
       - run: bun test --cwd upstream/packages/tui test/ocx-complete.test.tsx test/ocx-complete-next.test.tsx test/ocx-complete-next-word.test.tsx
       - run: bash upstream/packaging/uninstall.test.sh
 

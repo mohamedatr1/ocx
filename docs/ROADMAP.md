@@ -70,7 +70,7 @@ and “green” claims are unreliable.
       release job.
 - [ ] M0.6 Add a release evidence manifest containing host and Android artifacts,
       hashes, signature verification and test/benchmark reports.
-- [ ] M0.7 Record the current baseline (157 OCX tests, 6 CLI contract tests, 42
+- [ ] M0.7 Record the current baseline (158 OCX tests, 6 CLI contract tests, 42
       remote assertions, 7+7 Android tests, startup measurements) with environment
       metadata.
 - [ ] M0.8 Add artifact-retention/cleanup rules; current `install/bin` retains
@@ -118,27 +118,27 @@ and do not affect runtime.
 - [ ] M1.5 Harden Android transport: replace global cleartext permission with a
       documented private-mode policy or TLS; disable/validate redirects; verify
       every URL path; add network-security tests and a release checklist.
-- [ ] M1.6 Harden remote filesystem operations against TOCTOU/symlink races:
+- [x] M1.6 Harden remote filesystem operations against TOCTOU/symlink races:
       syntax/policy tests, realpath recheck, no write/delete without explicit
       capabilities; keep project-only default.
-- [ ] M1.7 Make sandbox capability reporting actionable: verified backend,
+- [x] M1.7 Make sandbox capability reporting actionable: verified backend,
       unsupported backend, or explicit `unavailable`; prohibit sandbox claims in
       CLI/UI when isolation is not verified.
-- [ ] M1.8 Add a signer/update trust design and revocation/rotation procedure;
+- [x] M1.8 Add a signer/update trust design and revocation/rotation procedure;
       do not publish a public trust claim until the key/channel exists.
-- [ ] M1.9 Add secret-redaction fuzz cases and remote negative/security tests to CI.
+- [x] M1.9 Add secret-redaction fuzz cases and remote negative/security tests to CI.
 - [x] M1.10 Fix `/events` scope to require `sessions`; add per-route scope-matrix
       tests (event leakage currently possible for a projects-only device).
 - [x] M1.11 Make policy reload/scope narrowing retroactive for existing devices;
       explicitly invalidate or re-authorize devices; test host-mode escalation.
 - [x] M1.12 Bound request bodies before read/authentication and cap pending
       pairings, SSE streams, buffers and pre-auth flood behavior.
-- [ ] M1.13 Reject invalid/missing device expiry, make `devices.json` writes
+- [x] M1.13 Reject invalid/missing device expiry, make `devices.json` writes
       atomic, sanitize device names, surface Keystore encryption warnings and
       remove paired-secret artifacts after expiry.
-- [ ] M1.14 Exclude OCX/OpenCode config/data/state/cache/tmp roots from indexing
+- [x] M1.14 Exclude OCX/OpenCode config/data/state/cache/tmp roots from indexing
       when a project root contains them; add a private-state fixture test.
-- [ ] M1.15 Make `config set` validate before persistence and either implement or
+- [x] M1.15 Make `config set` validate before persistence and either implement or
       remove dead controls (`models.autoSwitch`, `security.audit`,
       `eval.timeoutMs`, `index.include`); add invalid-config round-trip tests.
 - [x] M1.16 Run verification child processes with a documented minimal,
