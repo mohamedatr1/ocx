@@ -33,3 +33,10 @@ is not physical-phone or cellular evidence.
 
 These remain explicit release limitations; no physical-device claim is made.
 The emulator evidence closes the approved substitute gate only.
+
+
+## Acceptance after emulator validation
+
+The clean worktree acceptance gate passed after the emulator run; Android JVM
+tests were skipped locally because Gradle is not on PATH and are covered by the
+Android CI job definition. Physical/cellular validation is still not performed.

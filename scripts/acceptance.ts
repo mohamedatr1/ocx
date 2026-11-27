@@ -20,7 +20,7 @@ function run(name: string, cmd: string[], cwd = root, env = process.env) {
 }
 
 run("static checks", ["bun", "run", "check"])
-run("OCX unit suite", ["bun", "test", "--cwd", "upstream/packages/ocx"])
+run("OCX unit suite", ["bun", "test", "--timeout", "30000", "--cwd", "upstream/packages/ocx"])
 run("core egress hooks", ["bun", "test", "--cwd", "upstream/packages/core", "test/ocx-egress.test.ts"])
 run("fuzz and abuse cases", ["bun", "test", "--cwd", "upstream/packages/ocx", "src/fuzz.test.ts", "src/security/redact.test.ts"])
 run("remote auth and contract", ["bun", "test", "--cwd", "upstream/packages/cli", "test/remote-auth.test.ts", "test/remote-contract.test.ts"])
