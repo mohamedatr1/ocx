@@ -133,6 +133,21 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const fileIds = new Map<string, number>()
 
   if (options.signal?.aborted) throw new Error("index build cancelled")
+  const statements = {
+    updateMtime: options.db.prepare("UPDATE files SET mtime_ms = ? WHERE id = ?"),
+    deleteFileFts: options.db.prepare("DELETE FROM file_fts WHERE project_id = ? AND path = ?"),
+    deleteSymbolFts: options.db.prepare("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?"),
+    deleteFile: options.db.prepare("DELETE FROM files WHERE id = ?"),
+    insertFileFts: options.db.prepare("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)"),
+    insertSymbol: options.db.prepare("INSERT INTO symbols (project_id, file_id, name, kind, line, exported, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)"),
+    insertSymbolFts: options.db.prepare("INSERT INTO symbol_fts (project_id, name, kind, path) VALUES (?, ?, ?, ?)"),
+    insertImport: options.db.prepare("INSERT INTO imports (project_id, from_file_id, specifier, resolved_path, line, kind) VALUES (?, ?, ?, ?, ?, ?)"),
+    deleteRefs: options.db.prepare("DELETE FROM refs WHERE from_file_id = ?"),
+    insertRef: options.db.prepare("INSERT INTO refs (project_id, from_file_id, symbol_name, line, hits) VALUES (?, ?, ?, ?, ?)"),
+    deleteSymbols: options.db.prepare("DELETE FROM symbols WHERE file_id = ?"),
+    deleteImports: options.db.prepare("DELETE FROM imports WHERE from_file_id = ?"),
+    updateFile: options.db.prepare("UPDATE files SET language = ?, size = ?, mtime_ms = ?, hash = ?, indexed_at = ? WHERE id = ?"),
+  }
   const transaction = options.db.transaction(() => {
     if (options.full) {
       options.db.run("DELETE FROM file_fts WHERE project_id = ?", [project.id])
@@ -159,10 +174,10 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
           continue
         }
         if (!options.full) {
-          options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, file])
-          options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, file])
+          statements.deleteFileFts.run(project.id, file)
+          statements.deleteSymbolFts.run(project.id, file)
         }
-        options.db.run("DELETE FROM files WHERE id = ?", [row.id])
+        statements.deleteFile.run(row.id)
       }
     }
 
@@ -176,45 +191,27 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
             .query("INSERT INTO files (project_id, path, language, size, mtime_ms, hash, indexed_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id")
             .get(project.id, item.file, item.language, item.size, item.mtime, item.hash, Date.now()) as { id: number }).id
       if (previous) {
-        options.db.run("UPDATE files SET language = ?, size = ?, mtime_ms = ?, hash = ?, indexed_at = ? WHERE id = ?", [
-          item.language,
-          item.size,
-          item.mtime,
-          item.hash,
-          Date.now(),
-          previous.id,
-        ])
-        options.db.run("DELETE FROM symbols WHERE file_id = ?", [previous.id])
-        options.db.run("DELETE FROM imports WHERE from_file_id = ?", [previous.id])
-        options.db.run("DELETE FROM refs WHERE from_file_id = ?", [previous.id])
+        statements.updateFile.run(item.language, item.size, item.mtime, item.hash, Date.now(), previous.id)
+        statements.deleteSymbols.run(previous.id)
+        statements.deleteImports.run(previous.id)
+        statements.deleteRefs.run(previous.id)
       }
       if (!options.full) {
-        options.db.run("DELETE FROM file_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
-        options.db.run("DELETE FROM symbol_fts WHERE project_id = ? AND path = ?", [project.id, item.file])
+        statements.deleteFileFts.run(project.id, item.file)
+        statements.deleteSymbolFts.run(project.id, item.file)
       }
       const result = extractFile(item.file, item.content)
       extracted.set(item.file, result)
       fileIds.set(item.file, fileId)
       for (const symbol of result.symbols) {
-        options.db.run(
-          "INSERT INTO symbols (project_id, file_id, name, kind, line, exported, confidence) VALUES (?, ?, ?, ?, ?, ?, ?)",
-          [project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence],
-        )
-        options.db.run("INSERT INTO symbol_fts (project_id, name, kind, path) VALUES (?, ?, ?, ?)", [
-          project.id,
-          symbol.name,
-          symbol.kind,
-          item.file,
-        ])
+        statements.insertSymbol.run(project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence)
+        statements.insertSymbolFts.run(project.id, symbol.name, symbol.kind, item.file)
       }
       for (const imported of result.imports) {
-        options.db.run(
-          "INSERT INTO imports (project_id, from_file_id, specifier, resolved_path, line, kind) VALUES (?, ?, ?, ?, ?, ?)",
-          [project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind],
-        )
+        statements.insertImport.run(project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind)
       }
       const content = item.content.length > 262_144 ? item.content.slice(0, 262_144) : item.content
-      options.db.run("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)", [project.id, item.file, content])
+      statements.insertFileFts.run(project.id, item.file, content)
       indexed++
       symbols += result.symbols.length
     }
@@ -228,16 +225,10 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       const fileId = fileIds.get(item.file)
       const result = extracted.get(item.file)
       if (fileId === undefined || !result) continue
-      options.db.run("DELETE FROM refs WHERE from_file_id = ?", [fileId])
+      statements.deleteRefs.run(fileId)
       for (const [name, token] of result.tokens) {
         if (!known.has(name)) continue
-        options.db.run("INSERT INTO refs (project_id, from_file_id, symbol_name, line, hits) VALUES (?, ?, ?, ?, ?)", [
-          project.id,
-          fileId,
-          name,
-          token.firstLine,
-          token.count,
-        ])
+        statements.insertRef.run(project.id, fileId, name, token.firstLine, token.count)
       }
     }
 
@@ -249,7 +240,11 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       [project.id, Date.now(), Math.round(performance.now() - started), fileCount.count, symbolCount.count],
     )
   })
-  transaction()
+  try {
+    transaction()
+  } finally {
+    for (const statement of Object.values(statements)) statement.finalize()
+  }
 
   return {
     root: project.root,
