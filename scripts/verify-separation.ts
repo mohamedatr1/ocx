@@ -25,6 +25,7 @@ const allowed = new Set([
   "packages/core/src/models-dev.ts",
   "packages/core/src/plugin/internal.ts",
   "packages/tui/src/app.tsx",
+  "packages/tui/src/logo.ts",
   "packages/tui/src/plugin/context.tsx",
   "packages/tui/test/fixture/app.ts",
   "script/check-greys.ts",

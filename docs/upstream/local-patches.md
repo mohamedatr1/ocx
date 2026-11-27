@@ -152,3 +152,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX workflow owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+## 0016 - OCX TUI logo
+
+- **File:** `packages/tui/src/logo.ts`
+- **Change:** replace the `OPENCODE` block-art splash wordmark with `OCX`; keep the Go upsell mark separate.
+- **Reason:** the TUI must identify OCX, not upstream OpenCode, while preserving the existing block renderer contract.
+- **Verification:** TUI typecheck; 444 TUI tests; `ocx` host build smoke.
+- **Upstream status:** OCX-only branding patch.
+- **Owner:** OCX branding owner
+- **Removal condition:** the TUI exposes a supported logo/theme extension point.

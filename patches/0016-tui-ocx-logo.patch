@@ -1,0 +1,29 @@
+diff --git a/packages/tui/src/logo.ts b/packages/tui/src/logo.ts
+index 8c570fb..2686cce 100644
+--- a/packages/tui/src/logo.ts
++++ b/packages/tui/src/logo.ts
+@@ -1,8 +1,22 @@
++// OCX splash mark. The TUI renderer treats `_`, `^`, `~` and `,` as block
++// drawing shorthands, so keep the four-row monospace contract used by
++// `component/logo.tsx`.
+ export const logo = {
+-  left: ["                   ", "█▀▀█ █▀▀█ █▀▀█ █▀▀▄", "█__█ █__█ █^^^ █__█", "▀▀▀▀ █▀▀▀ ▀▀▀▀ ▀~~▀"],
+-  right: ["             ▄     ", "█▀▀▀ █▀▀█ █▀▀█ █▀▀█", "█___ █__█ █__█ █^^^", "▀▀▀▀ ▀▀▀▀ ▀▀▀▀ ▀▀▀▀"],
++  left: [
++    "            ",
++    "█▀▀█ █▀▀▀",
++    "█__█ █___",
++    "▀▀▀▀ ▀▀▀▀",
++  ],
++  right: [
++    "      ",
++    "█__█",
++    "_██_",
++    "█__█",
++  ],
+ }
+ 
++// Leave the Go upsell mark distinct from the product logo.
+ export const go = {
+   left: ["    ", "█▀▀▀", "█_^█", "▀▀▀▀"],
+   right: ["    ", "█▀▀█", "█__█", "▀▀▀▀"],

@@ -70,7 +70,7 @@ authoritative status/evidence documents are:
 
 | Check | Result |
 | --- | --- |
-| `bun run check` | pass; separation, repository identity and 15-patch ownership |
+| `bun run check` | pass; separation, repository identity and 16-patch ownership |
 | Core context/egress tests | 8 pass |
 | Memory tests | 10 pass |
 | Router tests | 4 pass |
