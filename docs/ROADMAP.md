@@ -73,6 +73,12 @@ and “green” claims are unreliable.
       metadata.
 - [ ] M0.8 Add artifact-retention/cleanup rules; current `install/bin` retains
       ~3.3 GB of stale binaries.
+- [ ] M0.9 Repair release verification: correct the release workflow command,
+      enforce `--release` signing/SBOM requirements, verify all six host targets,
+      enforce installer manifest signature chain, and add a failing-fixture test.
+- [ ] M0.10 Repair release truth defects: semver pre-release ordering
+      (`1.0.0-rc.1` → `1.0.0`), upstream status/changelog resolving the pinned
+      `upstream/` checkout, and version source consistency.
 
 **Acceptance**
 
@@ -128,6 +134,13 @@ and do not affect runtime.
 - [ ] M1.13 Reject invalid/missing device expiry, make `devices.json` writes
       atomic, sanitize device names, surface Keystore encryption warnings and
       remove paired-secret artifacts after expiry.
+- [ ] M1.14 Exclude OCX/OpenCode config/data/state/cache/tmp roots from indexing
+      when a project root contains them; add a private-state fixture test.
+- [ ] M1.15 Make `config set` validate before persistence and either implement or
+      remove dead controls (`models.autoSwitch`, `security.audit`,
+      `eval.timeoutMs`, `index.include`); add invalid-config round-trip tests.
+- [ ] M1.16 Run verification child processes with a documented minimal,
+      capability-scoped environment; test that provider/CI secrets are absent.
 
 **Acceptance**
 

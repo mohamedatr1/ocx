@@ -387,6 +387,14 @@ or quality risk; **P2** important follow-up.
 | F16 | P2 | Update public channel/signing trust not production | Local project key; no public channel | Open |
 | F17 | P2 | No AST-grade indexing for all languages | Heuristic extractor; confidence labels and limitations exist | Open |
 | F18 | P2 | TUI/Android UX regressions from recent fixes lack physical validation | QR/browser, interrupt, host filesystem UI only compiled/screenshot tested | Open |
+| F19 | P0 | Release verification command/path is broken; packaging does not enforce release signatures; only host target verified | `ocx-release.yml`, `scripts/package.ts`, `scripts/build.ts` | Open |
+| F20 | P1 | Updater cannot recognize stable after `1.0.0-rc.1` | `update/service.ts` semver parser | Open |
+| F21 | P1 | Upstream status/changelog resolves the OCX repo, not pinned upstream | `upstream/service.ts` | Open |
+| F22 | P0 | Index can ingest OCX/OpenCode private state | `index/builder.ts` missing own-root exclusion | Open |
+| F23 | P0 | Verification checks inherit full host environment | `quality/runner.ts`, `util/process.ts` | Open |
+| F24 | P1 | `config set` bypasses validation; dead controls appear operational | `handlers/ocx/config.ts`, `config.ts` | Open |
+| F25 | P1 | Installer/manifest signature chain not enforced | packaging/installers | Open |
+| F26 | P1 | Manual handler registration and TUI subprocess command duplication | command specs/patches; `tui.tsx` | Open |
 
 ## 9. Baseline evidence
 
@@ -487,15 +495,38 @@ report draft. Their findings are release blockers where marked P0/P1.
   (~3.3 GB). This is not a runtime defect but should be cleaned by distribution
   tooling.
 
+### Architecture addendum
+
+The architecture audit found release and ownership defects that are distinct
+from the runtime feature gaps:
+
+| Severity | Finding | Evidence |
+| --- | --- | --- |
+| P0 | Release verification command points at a non-existent root `script/`; packaging calls the verifier without `--release`; build verifies only the host target, not all six | `ocx-release.yml`, `scripts/package.ts`, `scripts/build.ts` |
+| P1 | Updater semver parsing treats `1.0.0-rc.1` and `1.0.0` as equal, so the published pre-release cannot discover stable | `overlay/packages/ocx/src/update/service.ts` |
+| P1 | `ocx upstream status/changelog` resolves the OCX repo instead of the pinned `upstream/` checkout | `overlay/packages/ocx/src/upstream/service.ts` |
+| P0 | Index can ingest OCX/OpenCode private state when the project root contains home/data/config/state paths; the documented exclusion is not implemented in `index/builder.ts` | index builder vs architecture doc |
+| P0 | `ocx verify` child checks inherit the full host environment, including provider/CI credentials | `quality/runner.ts`; `util/process.ts` |
+| P1 | TUI command families spawn a fresh OCX process with 8 KB output truncation, no cancellation and CLI/TUI behavioral divergence | `ocx/tui.tsx` |
+| P1 | Remote auth/integration tests are outside CI; some remote test claims are not backed by Android tests | `.github/workflows/ocx-ci.yml`; Android `ProtocolTest` |
+| P1 | Handler registration is manually duplicated across command specs and patches; contract tests check names, not handler coverage | `commands/ocx.ts`, patches 0004/0005/0009 |
+| P1 | `config set` persists arbitrary JSON without revalidation; dead controls (`models.autoSwitch`, `security.audit`, `eval.timeoutMs`, `index.include`) look operational | `handlers/ocx/config.ts`, `config.ts` |
+| P1 | Installer/manifest signature chain is not enforced; a compromised release base can replace manifest and artifact consistently | installers; release packaging |
+
+These are design/release blockers, not permissions to rewrite upstream. The
+roadmap assigns the release-truth fixes to M0, security/index/config fixes to
+M1/M2, and only then proceeds to context and routing.
+
 ## 11. Phase 0 conclusion
 
 The repository has a viable core and should not be rewritten. The next work
 must protect what already works while closing the P0 gaps in this order:
 
-1. baseline truth, CI and release guardrails;
-2. capability/secret/sandbox security boundaries;
-3. measurable performance and context architecture;
-4. only then adaptive routing, project intelligence, memory learning and
+1. Pairing identity-binding hotfix and release-verification truth;
+2. baseline/version/CI guardrails;
+3. capability, secret, environment-isolation and index privacy boundaries;
+4. measurable performance and context architecture;
+5. only then adaptive routing, project intelligence, memory learning and
    workflow features.
 
 The implementation plan, file scope, acceptance criteria, rollback strategy and
