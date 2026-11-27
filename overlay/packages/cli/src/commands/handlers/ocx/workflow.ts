@@ -7,6 +7,7 @@ import {
   createWorkflow,
   finishCheckpoint,
   loadWorkflow,
+  ownershipConflicts,
   resumeWorkflow,
   saveWorkflow,
   WORKFLOW_PHASES,
@@ -77,6 +78,14 @@ export const status = ocxHandler(Ocx.workflow.commands.status, async (input) => 
 
 export const checkpoint = ocxHandler(Ocx.workflow.commands.checkpoint, async (input) => {
   let state = load(input.id)
+  const claims = state.checkpoints
+    .filter((checkpoint) => checkpoint.status === "running")
+    .flatMap((checkpoint) => checkpoint.files.map((file) => ({ agent: checkpoint.agent, file, mode: "write" as const })))
+  const requested = [...(input.file ?? [])].map((file) => ({ agent: input.agent, file, mode: "write" as const }))
+  const conflicts = ownershipConflicts([...claims, ...requested])
+  if (conflicts.length > 0) {
+    throw new OcxError("workflow-ownership", `file ownership conflict: ${conflicts.map((item) => `${item.file} (${item.agents.join(", ")})`).join("; ")}`, 4)
+  }
   state = addCheckpoint(state, { phase: phase(input.phase), agent: input.agent, files: [...(input.file ?? [])], progress: optional(input.progress) })
   saveWorkflow(fileFor(state.id), state)
   if (input.json) return printJson(state)
