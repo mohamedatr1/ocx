@@ -32,7 +32,8 @@
 | 1,000-file peak RSS | 210,220 KiB | sampled |
 | 4 concurrent `version` | 1,720 ms wall | no failures |
 | Overlay-repo cold build (180 files) | 4,993 ms | peak 273,328 KiB |
-| Upstream cold build (8,778 files) | **339,150 ms** | 340,437 ms wall; peak 1,202,744 KiB |
+| Upstream cold build (8,778 files) | **339,150 ms** (earlier) | peak 1,202,744 KiB |
+| Upstream cold build (8,783 files, current host) | **441,885 ms** | 444,197 ms wall; peak 1,195,740 KiB; loaded host |
 | Upstream symbols | 179,773 | 20.5 symbols/file |
 | Context full estimate | 23,224 tokens | 200-file fixture |
 | Context packed estimate | 43 tokens | target recall 1.0 |

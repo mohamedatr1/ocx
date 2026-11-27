@@ -3,7 +3,7 @@
 Date: 2026-11-27  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Host build: `aaadddd0e3`  
+Host build: `f5baee1b16`  
 Android release APK SHA-256: `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c`  
 Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2`
 
@@ -88,7 +88,7 @@ Related documents:
 | Acceptance in current tree | pass; 167 OCX tests, egress, fuzz, remote auth/contract, CLI/TUI, completion, index/context baseline |
 | Live remote integration | passed 46 assertions in clean runs; intermittent `401 replayed nonce` under repeated host load |
 | Android unit/screenshot/protocol | 15 pass |
-| Host binary | `aaadddd0e3`; `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 |
+| Host binary | `f5baee1b16`; `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 |
 | Remote health | endpoint reachable; `/health` is auth-gated (401 without a token) |
 
 ### Real-repository benchmark
@@ -97,9 +97,11 @@ Pinned upstream checkout:
 
 | Metric | Value |
 | --- | ---: |
-| Eligible/indexed files | 8,775 |
-| Symbols | 179,693 |
-| Duration | 233.9 s |
+| Eligible/indexed files | 8,783 |
+| Symbols | 179,830 |
+| Duration | 441.9 s current loaded-host run |
+| Peak RSS | 1,195,740 KiB |
+| Earlier run | 233.9 s (different code/load; not comparable) |
 | Truncated | false |
 
 The build is functional but too slow for the mission target. A 1,000-file
@@ -112,7 +114,7 @@ does not change the cold-build time above.
 
 | Artifact | Path | Status |
 | --- | --- | --- |
-| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `aaadddd0e3` |
+| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `f5baee1b16` |
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | signed, SHA-256 above |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | signed, SHA-256 above |
 | Checksums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |

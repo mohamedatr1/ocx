@@ -1,7 +1,7 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-27 (Phase 0)
-- Baseline: `08820fc3bb`, host `aaadddd0e3`
+- Baseline: `08820fc3bb`, host `f5baee1b16`
 - Source audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 - Status vocabulary: **DONE**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
   **VERIFIED**, **NOT INDEPENDENTLY VERIFIED**.
@@ -36,7 +36,7 @@ previously hidden by the count.
 | Phase 3 evidence | IN PROGRESS | `docs/OCX_PHASE3_REPORT.md`; phase timings + 1k build/update |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
-| 3 — Performance/resource | IN PROGRESS | phase timings recorded; 1k build 4.39 s, update 1.91 s; 339 s / 1.2 GiB real baseline |
+| 3 — Performance/resource | IN PROGRESS | phase timings; update changed-only (enumerate 1,048→222 ms); real cold build 444 s / 1.2 GiB |
 | 4 — Token intelligence | NOT STARTED | Production path mismatch documented |
 | 5 — Memory/project intelligence | NOT STARTED | Existing CRUD/proposals partial |
 | 6 — Execution/orchestration | NOT STARTED | Existing workflow state partial |
@@ -49,7 +49,7 @@ previously hidden by the count.
 
 | Capability | Verified evidence |
 | --- | --- |
-| Host build/version identity | `bun run check`, `ocx version --json`, build `aaadddd0e3` |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `f5baee1b16` |
 | OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
 | Prompt completion core | predictor/ghost/keymap tests; 3 TUI end-to-end tests |
 | Index/memory/security/router/workflow unit suites | `bun run acceptance`; focused package tests |

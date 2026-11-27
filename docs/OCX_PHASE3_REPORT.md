@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27
 - Status: **IN PROGRESS**; instrumentation only, no speedup claim yet
-- Host build: `aaadddd0e3`
+- Host build: `f5baee1b16`
 - Baseline: [`performance/PERFORMANCE_BASELINE.md`](performance/PERFORMANCE_BASELINE.md)
 
 ## Landed
@@ -19,7 +19,7 @@
 `scripts/bench.ts` records `buildPhasesMs` and `updatePhasesMs` in
 `.cache/ocx-bench.json`.
 
-## Current 1,000-file run
+## Current 1,000-file run (instrumented host `aaadddd0e3`)
 
 | Measure | Build | Update |
 | --- | ---: | ---: |
@@ -33,14 +33,35 @@
 | Peak RSS | 206,580 KiB | — |
 
 Phases overlap: parse/refs/test links occur inside the transaction. Update
-enumerate is high because `index update` still enumerates/stats the whole tree;
-this is the first Phase 3 target.
+enumerate was high because `index update` enumerated/statted the whole tree;
+that path is now incremental.
+
+## Incremental update result (host `f5baee1b16`)
+
+`index update` now receives Git-changed paths (renames split into delete/add).
+The 1,000-file fixture update changed from whole-tree enumeration to:
+
+| Phase | Before | After |
+| --- | ---: | ---: |
+| Enumerate | 1,048 ms | 222 ms |
+| Read | 90 ms | 1 ms |
+| Parse | 7 ms | 6 ms |
+| Transaction | 19 ms | 29 ms |
+| Wall | 1,907 ms | 1,919 ms |
+
+The phase work is substantially smaller; the wall time is now dominated by
+process startup/CLI initialization rather than index scanning. Do not claim a
+wall-clock speedup from this run alone.
+
+Cold build on the same loaded host: 5,646 ms (enumerate 1,972, read 966,
+parse 887, transaction 1,601). Host load varied; no cold speedup claim.
 
 ## Next optimization slices
 
-1. Avoid duplicate `stat`/`lstat` and hash work on full builds.
-2. Make update/watch enumerate only changed paths and avoid the all-symbols/
-   all-test-link rebuild.
+1. Avoid duplicate `stat`/`lstat` and hash work on full builds. (lstat reuse
+   landed; hash reuse still open.)
+2. Update/watch now enumerate changed paths (landed); all-symbols/test-link
+   rebuilds remain.
 3. Batch/stream extraction with bounded workers; cap memory and add phase
    assertions to acceptance.
 4. Re-key FTS deletes by stable IDs; run `ANALYZE`/`PRAGMA optimize`.
@@ -49,3 +70,26 @@ this is the first Phase 3 target.
 
 No optimization is declared successful until the same protocol shows a
 measurable improvement without index-correctness regressions.
+
+
+## Real upstream cold build (current host `f5baee1b16`)
+
+Fresh `OCX_HOME`, pinned `upstream/` checkout, host TUI/remote running:
+
+| Metric | Value |
+| --- | ---: |
+| Files / symbols | 8,783 / 179,830 |
+| Wall | 444,197 ms |
+| Internal duration | 441,885 ms |
+| Peak RSS | 1,195,740 KiB |
+| Enumerate | 22,026 ms |
+| Read | 194,828 ms |
+| Parse | 54,580 ms |
+| Transaction | 225,024 ms |
+| Refs | 70,376 ms |
+| Test links | 41,494 ms |
+
+This is a loaded-host observation and is worse than the earlier 339 s run. It
+does not prove a regression or improvement; it does show that cold indexing and
+peak memory remain the dominant Phase 3 problem. Refs/test links occur inside
+the transaction and overlap its total.

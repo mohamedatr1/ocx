@@ -27,6 +27,12 @@
   API adapter; started index phase timing instrumentation.
 - Added `phasesMs` to index stats and benchmark output; recorded 1k build/update
   phase data.
+- Made `index update`/watch pass changed paths, split renames into delete/add,
+  reuse lstat, and run `PRAGMA optimize`.
+- Fixed the benchmark fixture to commit its baseline so update measures a real
+  delta.
+- Recorded a current real cold-index baseline: 8,783 files, 444 s, 1.2 GiB peak,
+  with enumerate/read/parse/transaction/refs/test-link phases.
 
 ### Evidence
 

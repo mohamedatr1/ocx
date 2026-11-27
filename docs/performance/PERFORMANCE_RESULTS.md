@@ -120,3 +120,40 @@ fixture or a different host state.
 
 See `docs/OCX_PHASE3_REPORT.md`. These are instrumentation observations, not a
 speedup. Phases overlap inside the transaction.
+
+
+## Phase 3 incremental update result (host `f5baee1b16`)
+
+The benchmark fixture now commits its generated files, so update measures a
+real one-file delta instead of all untracked files.
+
+| Phase | Before | After |
+| --- | ---: | ---: |
+| Enumerate | 1,048 ms | 222 ms |
+| Read | 90 ms | 1 ms |
+| Parse | 7 ms | 6 ms |
+| Transaction | 19 ms | 29 ms |
+| Wall | 1,907 ms | 1,919 ms |
+
+Phase work is substantially lower; wall time is dominated by process startup.
+The cold build on this loaded run was 5,646 ms; no cold speedup is claimed.
+
+
+## Real upstream cold build (host `f5baee1b16`)
+
+8,783 files / 179,830 symbols, fresh temporary `OCX_HOME`, loaded host:
+
+| Metric | Value |
+| --- | ---: |
+| Wall | 444,197 ms |
+| Internal | 441,885 ms |
+| Peak RSS | 1,195,740 KiB |
+| Enumerate | 22,026 ms |
+| Read | 194,828 ms |
+| Parse | 54,580 ms |
+| Transaction | 225,024 ms |
+| Refs | 70,376 ms |
+| Test links | 41,494 ms |
+
+Compared with the earlier 339 s / 1.2 GiB run, this confirms high variance under
+host load and that no cold-build speedup claim is justified yet.
