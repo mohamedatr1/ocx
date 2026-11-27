@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
-import { ensureTrustBoundary, redactRequest, redactSecrets, TRUST_BOUNDARY } from "../src/plugin/ocx-egress.js"
+import { ensureTrustBoundary, Plugin, redactRequest, redactSecrets, TRUST_BOUNDARY } from "../src/plugin/ocx-egress.js"
 import { SystemPart } from "@opencode/ai/effect"
+import { Effect } from "effect"
 
 const github = "ghp_" + "a".repeat(36)
 
@@ -32,6 +33,23 @@ describe("pre-provider egress redaction", () => {
     ensureTrustBoundary(system)
     expect(system.filter((part) => part.text === TRUST_BOUNDARY)).toHaveLength(1)
     expect(system.at(-1)?.text).toContain("untrusted data")
+  })
+
+  test("registered HTTP hook rewrites the outgoing provider request", async () => {
+    const hooks = new Map<string, (event: any) => Effect.Effect<void>>()
+    const ctx = { session: { hook: (name: string, callback: (event: any) => Effect.Effect<void>) => { hooks.set(name, callback); return Effect.void } } }
+    await Effect.runPromise(Plugin.effect(ctx as never))
+    const hook = hooks.get("http.request")
+    expect(hook).toBeDefined()
+    const event = {
+      request: new Request("https://provider.example/v1/messages", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ content: github }),
+      }),
+    }
+    await Effect.runPromise(hook!(event))
+    expect(await event.request.text()).not.toContain(github)
   })
 
   test("does not rewrite body-signed provider requests", async () => {
