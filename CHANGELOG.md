@@ -25,6 +25,8 @@
 - Added Phase 2 port contracts and an OCX service import-boundary gate.
 - Extracted the core project-store read adapter and a versioned remote upstream
   API adapter; started index phase timing instrumentation.
+- Added `phasesMs` to index stats and benchmark output; recorded 1k build/update
+  phase data.
 
 ### Evidence
 

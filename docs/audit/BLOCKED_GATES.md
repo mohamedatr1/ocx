@@ -1,6 +1,6 @@
 # Blocked external gates
 
-Recorded 2026-11-27 against source tracker 64/69 and host build `8776697ed5`.
+Recorded 2026-11-27 against source tracker 64/69 and host build `aaadddd0e3`.
 These gates cannot be completed from this repository/host without external
 resources. They are not marked complete.
 

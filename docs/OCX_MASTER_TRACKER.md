@@ -1,7 +1,7 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-27 (Phase 0)
-- Baseline: `08820fc3bb`, host `8776697ed5`
+- Baseline: `08820fc3bb`, host `aaadddd0e3`
 - Source audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 - Status vocabulary: **DONE**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
   **VERIFIED**, **NOT INDEPENDENTLY VERIFIED**.
@@ -33,9 +33,10 @@ previously hidden by the count.
 | 0 — Audit/evidence | DONE | Read-only audit; benchmarks recorded; no product code changed |
 | Phase 1 evidence | DONE | `docs/OCX_PHASE1_REPORT.md`; P0/P1 boundary/safety fixes tested; native escape hatch improved |
 | Phase 2 evidence | DONE (boundary slice) | `docs/OCX_PHASE2_REPORT.md`; ports/import gate/core-store/remote API adapter |
+| Phase 3 evidence | IN PROGRESS | `docs/OCX_PHASE3_REPORT.md`; phase timings + 1k build/update |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
-| 3 — Performance/resource | IN PROGRESS | phase timing instrumentation started; 339 s / 1.2 GiB baseline |
+| 3 — Performance/resource | IN PROGRESS | phase timings recorded; 1k build 4.39 s, update 1.91 s; 339 s / 1.2 GiB real baseline |
 | 4 — Token intelligence | NOT STARTED | Production path mismatch documented |
 | 5 — Memory/project intelligence | NOT STARTED | Existing CRUD/proposals partial |
 | 6 — Execution/orchestration | NOT STARTED | Existing workflow state partial |
@@ -48,7 +49,7 @@ previously hidden by the count.
 
 | Capability | Verified evidence |
 | --- | --- |
-| Host build/version identity | `bun run check`, `ocx version --json`, build `8776697ed5` |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `aaadddd0e3` |
 | OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
 | Prompt completion core | predictor/ghost/keymap tests; 3 TUI end-to-end tests |
 | Index/memory/security/router/workflow unit suites | `bun run acceptance`; focused package tests |

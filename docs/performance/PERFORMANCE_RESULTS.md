@@ -101,3 +101,22 @@ latency under a real session.
 
 The Phase 3 exit gate will compare the same protocol before/after, not a different
 fixture or a different host state.
+
+
+## Phase 3 instrumentation run (host `aaadddd0e3`)
+
+1,000-file synthetic fixture:
+
+| Measure | Build | Update |
+| --- | ---: | ---: |
+| Wall | 4,393 ms | 1,907 ms |
+| Enumerate | 1,484 ms | 1,048 ms |
+| Read | 545 ms | 90 ms |
+| Parse | 661 ms | 7 ms |
+| Transaction | 1,336 ms | 19 ms |
+| Refs | 124 ms | 2 ms |
+| Test links | 4 ms | 1 ms |
+| Peak RSS | 206,580 KiB | — |
+
+See `docs/OCX_PHASE3_REPORT.md`. These are instrumentation observations, not a
+speedup. Phases overlap inside the transaction.
