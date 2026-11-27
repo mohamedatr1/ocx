@@ -1,0 +1,19 @@
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -194,6 +194,15 @@
+     },
+   },
+   verify: () => import("./commands/handlers/ocx/verify").then((module) => ({ default: module.verify })),
++  workflow: {
++    start: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.start })),
++    list: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.list })),
++    status: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.status })),
++    checkpoint: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.checkpoint })),
++    done: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.done })),
++    cancel: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.cancel })),
++    resume: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.resume })),
++  },
+   model: {
+     list: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.list })),
+     recommend: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.recommend })),

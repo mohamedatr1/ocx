@@ -263,6 +263,38 @@ const Memory = Spec.make("memory", {
   ],
 })
 
+const Workflow = Spec.make("workflow", {
+  description: "Durable engineering workflow checkpoints",
+  commands: [
+    Spec.make("start", { description: "Start a durable workflow", params: { task: Argument.String("task").pipe(Argument.variadic({ min: 1 })), json } }),
+    Spec.make("list", { description: "List workflows", params: { json } }),
+    Spec.make("status", { description: "Show a workflow", params: { id: Argument.String("id"), json } }),
+    Spec.make("checkpoint", {
+      description: "Add a running checkpoint",
+      params: {
+        id: Argument.String("id"),
+        phase: Flag.String("phase").pipe(Flag.withDefault("implement")),
+        agent: Flag.String("agent").pipe(Flag.withDefault("primary")),
+        file: Flag.String("file").pipe(Flag.withDescription("Owned file (repeatable)"), Flag.atMost(50)),
+        progress: Flag.String("progress").pipe(Flag.optional),
+        json,
+      },
+    }),
+    Spec.make("done", {
+      description: "Complete a checkpoint and optionally advance the phase",
+      params: {
+        id: Argument.String("id"),
+        checkpoint: Argument.String("checkpoint"),
+        phase: Flag.String("phase").pipe(Flag.optional),
+        progress: Flag.String("progress").pipe(Flag.optional),
+        json,
+      },
+    }),
+    Spec.make("cancel", { description: "Cancel a workflow", params: { id: Argument.String("id"), json } }),
+    Spec.make("resume", { description: "Resume a cancelled workflow", params: { id: Argument.String("id"), phase: Flag.String("phase").pipe(Flag.withDefault("plan")), json } }),
+  ],
+})
+
 const Security = Spec.make("security", {
   description: "Security checks, policy profile and audit trail",
   commands: [
@@ -502,7 +534,7 @@ const Native = Spec.make("native", {
   },
 })
 
-export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Model, Eval, Config, Remote, Native] as const
+export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Workflow, Model, Eval, Config, Remote, Native] as const
 
 export const Ocx = {
   doctor: Doctor,
@@ -514,6 +546,7 @@ export const Ocx = {
   memory: Memory,
   security: Security,
   verify: Verify,
+  workflow: Workflow,
   model: Model,
   eval: Eval,
   config: Config,

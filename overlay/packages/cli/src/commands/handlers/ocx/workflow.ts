@@ -1,0 +1,110 @@
+import fs from "node:fs"
+import path from "node:path"
+import {
+  addCheckpoint,
+  advance,
+  cancelWorkflow,
+  createWorkflow,
+  finishCheckpoint,
+  loadWorkflow,
+  resumeWorkflow,
+  saveWorkflow,
+  WORKFLOW_PHASES,
+  type WorkflowPhase,
+  type WorkflowState,
+} from "@opencode/ocx/workflow/state"
+import { resolvePaths } from "@opencode/ocx/paths"
+import { OcxError } from "@opencode/ocx/util/errors"
+import { heading, line, printJson } from "@opencode/ocx/util/output"
+import { Ocx } from "../../ocx"
+import { ocxHandler, optional } from "./_run"
+
+function directory() {
+  const dir = path.join(resolvePaths().state, "workflows")
+  fs.mkdirSync(dir, { recursive: true })
+  return dir
+}
+
+function fileFor(id: string) {
+  if (!/^wf_[A-Za-z0-9]+$/.test(id)) throw new OcxError("workflow-id", `invalid workflow id: ${id}`, 2)
+  return path.join(directory(), `${id}.json`)
+}
+
+function load(id: string) {
+  const state = loadWorkflow(fileFor(id))
+  if (!state) throw new OcxError("workflow-not-found", `workflow not found: ${id}`, 3)
+  return state
+}
+
+function phase(value: string): WorkflowPhase {
+  if (!WORKFLOW_PHASES.includes(value as WorkflowPhase)) throw new OcxError("workflow-phase", `phase must be one of ${WORKFLOW_PHASES.join(", ")}`, 2)
+  return value as WorkflowPhase
+}
+
+export const start = ocxHandler(Ocx.workflow.commands.start, async (input) => {
+  const state = createWorkflow(input.task.join(" ").trim())
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  heading("Workflow started")
+  line(`ID       ${state.id}`)
+  line(`Phase    ${state.phase}`)
+  line(`Task     ${state.task}`)
+  line(`File     ${fileFor(state.id)}`)
+})
+
+export const list = ocxHandler(Ocx.workflow.commands.list, async (input) => {
+  const states: WorkflowState[] = []
+  for (const name of fs.readdirSync(directory()).filter((file) => file.endsWith(".json"))) {
+    const state = loadWorkflow(path.join(directory(), name))
+    if (state) states.push(state)
+  }
+  states.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  if (input.json) return printJson({ workflows: states })
+  heading("Workflows")
+  if (states.length === 0) return line("No workflows.")
+  for (const state of states) line(`${state.id}  ${state.phase.padEnd(10)} ${state.cancelled ? "cancelled" : "active"}  ${state.task}`)
+})
+
+export const status = ocxHandler(Ocx.workflow.commands.status, async (input) => {
+  const state = load(input.id)
+  if (input.json) return printJson(state)
+  heading(`Workflow ${state.id}`)
+  line(`Phase      ${state.phase}`)
+  line(`Cancelled  ${state.cancelled}`)
+  line(`Task       ${state.task}`)
+  for (const checkpoint of state.checkpoints) line(`  ${checkpoint.id}  ${checkpoint.phase}  ${checkpoint.status}  ${checkpoint.agent}  ${checkpoint.progress}`)
+})
+
+export const checkpoint = ocxHandler(Ocx.workflow.commands.checkpoint, async (input) => {
+  let state = load(input.id)
+  state = addCheckpoint(state, { phase: phase(input.phase), agent: input.agent, files: [...(input.file ?? [])], progress: optional(input.progress) })
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  line(`Checkpoint ${state.checkpoints.at(-1)?.id} added to ${state.id}.`)
+})
+
+export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
+  let state = load(input.id)
+  state = finishCheckpoint(state, input.checkpoint, "complete", optional(input.progress))
+  const next = optional(input.phase)
+  if (next) state = advance(state, phase(next))
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  line(`Checkpoint ${input.checkpoint} completed in ${state.id}.`)
+})
+
+export const cancel = ocxHandler(Ocx.workflow.commands.cancel, async (input) => {
+  let state = load(input.id)
+  state = cancelWorkflow(state)
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  line(`Workflow ${state.id} cancelled.`)
+})
+
+export const resume = ocxHandler(Ocx.workflow.commands.resume, async (input) => {
+  let state = load(input.id)
+  state = resumeWorkflow(state, phase(input.phase))
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  line(`Workflow ${state.id} resumed at ${state.phase}.`)
+})

@@ -61,6 +61,10 @@ export function advance(state: WorkflowState, phase: WorkflowPhase): WorkflowSta
   return { ...state, phase, updatedAt: new Date().toISOString() }
 }
 
+export function resumeWorkflow(state: WorkflowState, phase: WorkflowPhase = "plan"): WorkflowState {
+  return { ...state, cancelled: false, phase, updatedAt: new Date().toISOString() }
+}
+
 export function cancelWorkflow(state: WorkflowState): WorkflowState {
   return { ...state, cancelled: true, phase: "cancelled", updatedAt: new Date().toISOString() }
 }

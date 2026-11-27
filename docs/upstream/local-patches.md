@@ -122,3 +122,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX model owner
 - **Removal condition:** host command handlers can be registered without patching the CLI index.
+
+## 0013 - Workflow handler registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register durable workflow CLI handlers.
+- **Reason:** expose checkpoints/resume/cancel without a custom command loader.
+- **Verification:** CLI typecheck, workflow state tests and `ocx workflow --help`.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX workflow owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.
