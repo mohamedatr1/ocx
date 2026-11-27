@@ -1,5 +1,5 @@
 import fs from "node:fs"
-import { run, which } from "../util/process.js"
+import { run, safeEnvironment, which } from "../util/process.js"
 import type { Check } from "./detect.js"
 
 export type CheckStatus = "passed" | "failed" | "skipped" | "not-applicable" | "not-verified"
@@ -61,6 +61,7 @@ export async function runCheck(check: Check, options: RunChecksOptions): Promise
     cwd: options.cwd,
     timeoutMs: options.timeoutMs,
     maxOutputBytes: options.maxOutputBytes ?? 1_000_000,
+    env: safeEnvironment(),
   })
   return {
     ...base(check),
@@ -127,6 +128,7 @@ function spawnDiff(cwd: string) {
     stdout: "pipe",
     stderr: "ignore",
     timeout: 15_000,
+    env: safeEnvironment(),
   })
   if (child.exitCode !== 0) return ""
   return new TextDecoder().decode(child.stdout).slice(0, 40_000)

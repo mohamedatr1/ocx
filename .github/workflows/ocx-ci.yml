@@ -12,6 +12,7 @@ on:
       - "patches/**"
       - "scripts/**"
       - "docs/**"
+      - "remote/**"
       - "upstream.lock"
       - ".github/workflows/ocx-ci.yml"
   pull_request:
@@ -20,6 +21,7 @@ on:
       - "patches/**"
       - "scripts/**"
       - "docs/**"
+      - "remote/**"
       - "upstream.lock"
       - ".github/workflows/ocx-ci.yml"
 
@@ -92,6 +94,30 @@ jobs:
       - run: bun run check
       - run: bun run --cwd upstream lint
       - run: bun run --cwd upstream typecheck
+
+  android:
+    name: Android companion
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Unit tests and debug APK
+        run: gradle -p remote/android :app:testDebugUnitTest :app:assembleDebug --no-daemon --no-build-cache
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ocx-android-test-results
+          path: remote/android/app/build/test-results/testDebugUnitTest/**
 
   security:
     name: security inventory

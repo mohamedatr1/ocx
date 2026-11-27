@@ -40,6 +40,8 @@ const catalogCache = new Map<string, { agentsAt: number; agents: unknown[]; mode
 const CATALOG_TTL_MS = 60_000
 
 const MAX_BODY = 2 * 1024 * 1024
+const MAX_STREAMS_PER_DEVICE = 4
+const MAX_SSE_BUFFER = 1024 * 1024
 const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
 
@@ -1216,6 +1218,10 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
     for (const session of initial.data) sessions.add(session.id)
   } catch {}
   const projectLocationRoots = await projectRoots(state, project)
+  const activeStreams = state.streams.get(device.id)?.size ?? 0
+  if (activeStreams >= MAX_STREAMS_PER_DEVICE) {
+    throw new HttpError(429, "Too many concurrent event streams", "rate_limited")
+  }
   let upstreamResponse: Response
   try {
     upstreamResponse = await state.upstream.stream("/api/event", {})
@@ -1233,11 +1239,23 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
     new ReadableStream<Uint8Array>({
       start(controller) {
         const send = (data: string) => {
-          if (closed) return
+          if (closed) return false
+          const desired = controller.desiredSize
+          if (desired !== null && desired < -64) {
+            closed = true
+            clearInterval(interval)
+            reader.cancel().catch(() => {})
+            try {
+              controller.close()
+            } catch {}
+            return false
+          }
           try {
             controller.enqueue(encoder.encode(data))
+            return true
           } catch {
             closed = true
+            return false
           }
         }
         send(`retry: 3000\nevent: hello\ndata: ${JSON.stringify({ protocol: state.identity.protocolVersion, projectID: project.id, at: new Date().toISOString() })}\n\n`)
@@ -1266,6 +1284,11 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
               const chunk = await reader.read()
               if (chunk.done) break
               buffer += decoder.decode(chunk.value, { stream: true })
+              if (buffer.length > MAX_SSE_BUFFER) {
+                closed = true
+                reader.cancel().catch(() => {})
+                break
+              }
               let boundary = buffer.indexOf("\n\n")
               while (boundary !== -1) {
                 const frame = buffer.slice(0, boundary)
@@ -1342,8 +1365,31 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
 async function readBody(request: Request) {
   const declared = Number(request.headers.get("content-length") ?? 0)
   if (declared > MAX_BODY) throw new HttpError(413, "Request body too large")
-  const buffer = new Uint8Array(await request.arrayBuffer())
-  if (buffer.byteLength > MAX_BODY) throw new HttpError(413, "Request body too large")
+  const stream = request.body
+  if (!stream) return new Uint8Array()
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.byteLength
+      if (total > MAX_BODY) {
+        await reader.cancel().catch(() => {})
+        throw new HttpError(413, "Request body too large")
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  const buffer = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    buffer.set(chunk, offset)
+    offset += chunk.byteLength
+  }
   return buffer
 }
 

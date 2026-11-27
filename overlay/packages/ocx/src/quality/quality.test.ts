@@ -101,6 +101,22 @@ describe("quality gate", () => {
     }
   })
 
+  test("does not leak provider credentials into verification commands", async () => {
+    const previous = process.env.OCX_QUALITY_SECRET
+    process.env.OCX_QUALITY_SECRET = "must-not-leak"
+    try {
+      const result = await runCheck(
+        { name: "env", kind: "test", command: process.execPath, args: ["-e", "console.log(process.env.OCX_QUALITY_SECRET ?? 'absent')"], source: "test" },
+        { cwd: root, timeoutMs: 10_000 },
+      )
+      expect(result.status).toBe("passed")
+      expect(result.stdout.trim()).toBe("absent")
+    } finally {
+      if (previous === undefined) delete process.env.OCX_QUALITY_SECRET
+      else process.env.OCX_QUALITY_SECRET = previous
+    }
+  })
+
   test("times out instead of reporting a pass", async () => {
     const result = await runCheck(
       { name: "sleep", kind: "test", command: process.execPath, args: ["-e", "await Bun.sleep(5000)"], source: "test" },

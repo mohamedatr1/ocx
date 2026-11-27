@@ -22,6 +22,69 @@ export type RunResult = {
 
 const DEFAULT_MAX_OUTPUT = 2 * 1024 * 1024
 
+/**
+ * Environment allowlist for child processes. Verification commands must not
+ * inherit provider API keys, cloud credentials, SSH agents or other ambient
+ * secrets from the parent OCX process.
+ */
+const ENV_ALLOWLIST = new Set([
+  "PATH",
+  "PATHEXT",
+  "COMSPEC",
+  "SYSTEMROOT",
+  "SYSTEMDRIVE",
+  "WINDIR",
+  "PROCESSOR_ARCHITECTURE",
+  "NUMBER_OF_PROCESSORS",
+  "OS",
+  "TEMP",
+  "TMP",
+  "TMPDIR",
+  "HOME",
+  "USER",
+  "LOGNAME",
+  "TZ",
+  "PWD",
+  "XDG_CACHE_HOME",
+  "XDG_CONFIG_HOME",
+  "XDG_DATA_HOME",
+  "XDG_STATE_HOME",
+  "USERPROFILE",
+  "HOMEDRIVE",
+  "HOMEPATH",
+  "APPDATA",
+  "LOCALAPPDATA",
+  "PROGRAMDATA",
+  "PROGRAMFILES",
+  "PROGRAMFILES(X86)",
+  "COMMONPROGRAMFILES",
+  "SHELL",
+  "LANG",
+  "LANGUAGE",
+  "LC_ALL",
+  "LC_CTYPE",
+  "TERM",
+  "COLORTERM",
+  "NO_COLOR",
+  "CI",
+  "BUN_INSTALL",
+  "BUN_INSTALL_BIN",
+  "BUN_INSTALL_CACHE_DIR",
+  "PNPM_HOME",
+  "VOLTA_HOME",
+  "NVM_HOME",
+  "NVM_SYMLINK",
+])
+
+export function safeEnvironment(source: Record<string, string | undefined> = process.env) {
+  const result: Record<string, string> = {}
+  for (const key of Object.keys(source)) {
+    const normalized = key.toUpperCase()
+    if (ENV_ALLOWLIST.has(normalized) && source[key] !== undefined) result[key] = source[key]!
+  }
+  return result
+}
+
 export async function run(command: string, args: readonly string[], options: RunOptions = {}): Promise<RunResult> {
   const started = performance.now()
   const max = options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT

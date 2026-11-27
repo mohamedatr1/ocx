@@ -258,7 +258,7 @@ Historical, dated evidence (not re-run during this audit):
 
 | Scenario | Result |
 | --- | --- |
-| OCX tests | 154 pass / 991 expect / 39 files (current audit) |
+| OCX tests | 157 pass / 1,000 expect / 39 files (current audit) |
 | CLI contract/TUI | 6 pass / 56 assertions (current audit) |
 | Index build, 71 files | 312 ms |
 | Index build, 305 files | 5.9 s |
@@ -266,7 +266,7 @@ Historical, dated evidence (not re-run during this audit):
 | Full monorepo index | not completed after >30 min; stopped |
 | Voice base model, 6 synthetic samples | WER 0.153 / CER 0.061 / identifiers 0.722 |
 | Voice small model, same suite | WER 0.103 / CER 0.046 / identifiers 0.833 |
-| Host build | 252 MB historically; current 242 MB |
+| Host build | 252 MB historically; current artifact measured below |
 
 ### Hotspots
 
@@ -368,11 +368,11 @@ or quality risk; **P2** important follow-up.
 
 | ID | Severity | Finding | Evidence / impact | Status |
 | --- | --- | --- | --- | --- |
-| F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix implemented and Android tests pass; release rebuild pending** |
+| F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix implemented, Android tests pass, release APK rebuilt and signature-verified** |
 | F01 | P0 | Index/memory not connected to agent context | No imports of `index/query` or `memory/store` in prompt/agent paths; only CLI handlers | Open |
 | F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
-| F04 | P0 | Android/remote not in CI; physical/network handoff untested | CI has host tests only; release workflow lacks Android build | Open |
+| F04 | P0 | Android/remote not in CI; physical/network handoff untested | Android debug unit tests/APK now in CI; signed release and physical handoff remain open | **Partially fixed** |
 | F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | Open |
 | F06 | P1 | Capability scopes are coarse; host-filesystem broad | `remote/store.ts` scopes; `filesystem=host` all roots | Open |
 | F07 | P1 | No OS sandbox | `security/sandbox.ts` capability detection only; docs admit | Open |
@@ -387,12 +387,12 @@ or quality risk; **P2** important follow-up.
 | F16 | P2 | Update public channel/signing trust not production | Local project key; no public channel | Open |
 | F17 | P2 | No AST-grade indexing for all languages | Heuristic extractor; confidence labels and limitations exist | Open |
 | F18 | P2 | TUI/Android UX regressions from recent fixes lack physical validation | QR/browser, interrupt, host filesystem UI only compiled/screenshot tested | Open |
-| F19 | P0 | Release verification command/path is broken; packaging does not enforce release signatures; only host target verified | `ocx-release.yml`, `scripts/package.ts`, `scripts/build.ts` | Open |
-| F20 | P1 | Updater cannot recognize stable after `1.0.0-rc.1` | `update/service.ts` semver parser | Open |
-| F21 | P1 | Upstream status/changelog resolves the OCX repo, not pinned upstream | `upstream/service.ts` | Open |
-| F22 | P0 | Index can ingest OCX/OpenCode private state | `index/builder.ts` missing own-root exclusion | Open |
-| F23 | P0 | Verification checks inherit full host environment | `quality/runner.ts`, `util/process.ts` | Open |
-| F24 | P1 | `config set` bypasses validation; dead controls appear operational | `handlers/ocx/config.ts`, `config.ts` | Open |
+| F19 | P0 | Release verification command/path is broken; packaging does not enforce release signatures; only host target verified | `ocx-release.yml`, `scripts/package.ts`, `scripts/build.ts` | **Command/path/signing fixed; six-target CI verification open** |
+| F20 | P1 | Updater cannot recognize stable after `1.0.0-rc.1` | `update/service.ts` semver parser | **Fixed with regression tests** |
+| F21 | P1 | Upstream status/changelog resolves the OCX repo, not pinned upstream | `upstream/service.ts` | **Fixed with resolution tests** |
+| F22 | P0 | Index can ingest OCX/OpenCode private state | `index/builder.ts` missing own-root exclusion | **Fixed; private-root exclusion tested** |
+| F23 | P0 | Verification checks inherit full host environment | `quality/runner.ts`, `util/process.ts` | **Fixed; child env allowlist and leak test** |
+| F24 | P1 | `config set` bypasses validation; dead controls appear operational | `handlers/ocx/config.ts`, `config.ts` | **Fixed with validation tests** |
 | F25 | P1 | Installer/manifest signature chain not enforced | packaging/installers | Open |
 | F26 | P1 | Manual handler registration and TUI subprocess command duplication | command specs/patches; `tui.tsx` | Open |
 
@@ -403,19 +403,20 @@ Commands and results recorded for this audit:
 ```text
 bun run check
   verify:separation  passed
-  verify:repo        passed across 344 tracked files
+  verify:repo        passed across 346 tracked files
 
 bun test --cwd upstream/packages/ocx
-  154 pass, 0 fail, 991 expectations, 39 files, 5.49s
+  157 pass, 0 fail, 1,000 expectations, 39 files
 
 bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts
   6 pass, 0 fail, 56 expectations
 
 OCX Remote live integration
-  1 pass, 0 fail, 41 assertions
+  1 pass, 0 fail, 42 assertions
 
 Android app unit tests
   ProtocolTest 5 pass
+  PairingProofTest 2 pass
   ScreenshotTest 7 pass
 
 ocx version --json       194 ms

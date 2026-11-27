@@ -63,14 +63,15 @@ and “green” claims are unreliable.
 - [ ] M0.3 Add a benchmark harness (`scripts/bench`) for version/doctor/index
       status/startup P50/P95, host RSS where available, and fixture index builds.
 - [ ] M0.4 Add Android CI: compile debug/release, protocol tests, screenshot
-      tests, APK signature check and artifact hashes.
+      tests, APK signature check and artifact hashes. *Debug unit tests and APK
+      build are wired; release signing/hash verification remains.*
 - [ ] M0.5 Add remote live integration to CI behind a deterministic fake upstream
       or a documented self-hosted job; keep the real pinned test as a required
       release job.
 - [ ] M0.6 Add a release evidence manifest containing host and Android artifacts,
       hashes, signature verification and test/benchmark reports.
-- [ ] M0.7 Record the current baseline (154 OCX tests, 6 CLI contract tests, 41
-      remote assertions, 5+7 Android tests, startup measurements) with environment
+- [ ] M0.7 Record the current baseline (157 OCX tests, 6 CLI contract tests, 42
+      remote assertions, 7+7 Android tests, startup measurements) with environment
       metadata.
 - [ ] M0.8 Add artifact-retention/cleanup rules; current `install/bin` retains
       ~3.3 GB of stale binaries.
