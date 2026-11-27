@@ -1136,11 +1136,13 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
   }
   const offer = await createPairingOffer(paths, runtime)
   const identity = serverIdentity(paths)
-  const uri = `ocx://pair?v=1&u=${encodeURIComponent(offer.publicUrl)}&c=${offer.code}&f=${identity.fingerprint}&s=${encodeURIComponent(identity.publicKeyBase64)}`
+  // The optional public-key suffix makes the QR needlessly tall for a terminal.
+  // The fingerprint still pins the server; the app verifies the public key from health.
+  const uri = `ocx://pair?v=1&u=${encodeURIComponent(offer.publicUrl)}&c=${offer.code}&f=${identity.fingerprint}`
   const imagePath = path.join(paths.state, "remote", "pairing-qr.svg")
   fs.mkdirSync(path.dirname(imagePath), { recursive: true })
   fs.writeFileSync(imagePath, renderSVG(uri, { border: 4 }), { mode: 0o600 })
-  const qr = renderUnicodeCompact(uri, { border: 4 })
+  const qr = renderUnicodeCompact(uri, { border: 2 })
   await showWide(
     context,
     "OCX Remote pairing",
