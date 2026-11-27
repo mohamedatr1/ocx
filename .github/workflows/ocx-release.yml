@@ -73,6 +73,7 @@ jobs:
       - run: bun run apply
       - run: bun install --cwd upstream --frozen-lockfile
       - run: bun run check
+      - run: bun test --cwd upstream/packages/core test/ocx-egress.test.ts
       - run: bun run --cwd upstream/packages/cli typecheck
       - run: bun run --cwd upstream/packages/tui typecheck
       - run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts test/remote-auth.test.ts src/ocx/complete

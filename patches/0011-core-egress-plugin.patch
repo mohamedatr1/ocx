@@ -1,0 +1,20 @@
+diff --git a/packages/core/src/plugin/internal.ts b/packages/core/src/plugin/internal.ts
+index 69abf02..a45e94a 100644
+--- a/packages/core/src/plugin/internal.ts
++++ b/packages/core/src/plugin/internal.ts
+@@ -19,6 +19,7 @@ import { Config } from "../config.js"
+ import { Credential } from "../credential.js"
+ import { llmClient } from "../effect/app-node-platform.js"
+ import { ConfigAgentPlugin } from "../config/plugin/agent.js"
++import { OcxEgressPlugin } from "./ocx-egress.js"
+ import { ConfigCommandPlugin } from "../config/plugin/command.js"
+ import { ConfigCompactionPlugin } from "../config/plugin/compaction.js"
+ import { ConfigFormatterPlugin } from "../config/plugin/formatter.js"
+@@ -263,6 +264,7 @@ export const requirements = LayerNode.group([
+ export type InternalPlugin = Plugin<Requirements | Scope.Scope>
+ 
+ const pre = [
++  OcxEgressPlugin.Plugin,
+   ToolInputRepairPlugin.Plugin,
+   ConfigWorktreePlugin.Plugin,
+   ConfigMcpPlugin.Plugin,

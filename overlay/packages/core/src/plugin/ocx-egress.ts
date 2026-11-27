@@ -1,0 +1,92 @@
+export * as OcxEgressPlugin from "./ocx-egress.js"
+
+import { define } from "@opencode/plugin/effect/plugin"
+import type { SessionHooks } from "@opencode/plugin/effect/session"
+import { Effect } from "effect"
+
+type Rule = {
+  readonly id: string
+  readonly pattern: RegExp
+  readonly group?: number
+}
+
+const PLACEHOLDER = /^(?:example|sample|dummy|test|fake|placeholder|changeme|change-me|redacted|your[_-]|x{6,}|\*{4,}|0{6,}|\.{3,})/i
+
+const RULES: readonly Rule[] = [
+  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----|$)/g },
+  { id: "aws-access-key", pattern: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/g },
+  { id: "github-token", pattern: /\bgh[pousr]_[A-Za-z0-9]{36,255}\b/g },
+  { id: "github-pat", pattern: /\bgithub_pat_[A-Za-z0-9_]{60,255}\b/g },
+  { id: "gitlab-token", pattern: /\bglpat-[A-Za-z0-9_-]{20,255}\b/g },
+  { id: "slack-token", pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,255}\b/g },
+  { id: "stripe-live", pattern: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,255}\b/g },
+  { id: "google-api-key", pattern: /\bAIza[0-9A-Za-z_-]{35}\b/g },
+  { id: "openai-key", pattern: /\bsk-(?:proj-)?[A-Za-z0-9_-]{32,255}\b/g },
+  { id: "anthropic-key", pattern: /\bsk-ant-[A-Za-z0-9_-]{32,255}\b/g },
+  { id: "sendgrid-key", pattern: /\bSG\.[A-Za-z0-9_-]{16,128}\.[A-Za-z0-9_-]{16,128}\b/g },
+  { id: "npm-token", pattern: /\bnpm_[A-Za-z0-9]{36,255}\b/g },
+  { id: "jwt", pattern: /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g },
+  {
+    id: "secret-assignment",
+    pattern: /(?:api[_-]?key|apikey|secret|token|password|passwd|pwd|client[_-]?secret)\s*[:=]\s*["']([^"'\s]{16,256})["']/gi,
+    group: 1,
+  },
+]
+
+function replaceValue(text: string, value: string, id: string) {
+  if (PLACEHOLDER.test(value)) return text
+  const index = text.indexOf(value)
+  if (index < 0) return text
+  return text.slice(0, index) + `[REDACTED:${id}]` + text.slice(index + value.length)
+}
+
+export function redactSecrets(text: string) {
+  let output = text
+  for (const rule of RULES) {
+    output = output.replace(rule.pattern, (match, ...groups) => {
+      if (rule.group === undefined) return `[REDACTED:${rule.id}]`
+      const value = groups[rule.group - 1]
+      return typeof value === "string" ? replaceValue(match, value, rule.id) : match
+    })
+  }
+  return output
+}
+
+export async function redactRequest(request: Request) {
+  if (process.env.OCX_EGRESS_REDACTION === "off") return request
+  const contentType = request.headers.get("content-type")?.toLowerCase() ?? ""
+  const textual = contentType.includes("json") || contentType.startsWith("text/")
+  if (!textual || request.headers.has("content-encoding") || request.body === null) return request
+  const body = await request.clone().text()
+  const redacted = redactSecrets(body)
+  if (redacted === body) return request
+  const headers = new Headers(request.headers)
+  headers.delete("content-length")
+  return new Request(request.url, {
+    method: request.method,
+    headers,
+    body: redacted,
+    signal: request.signal,
+  })
+}
+
+export const Plugin = define({
+  id: "ocx.egress.redaction",
+  effect: Effect.fn("OcxEgressPlugin")(function* (ctx) {
+    yield* ctx.session.hook("http.request", (event: SessionHooks["http.request"]) =>
+      Effect.promise(() => redactRequest(event.request)).pipe(
+        Effect.tap((request) =>
+          Effect.sync(() => {
+            event.request = request
+          }),
+        ),
+        Effect.catch(() => Effect.void),
+      ),
+    )
+    yield* ctx.session.hook("experimental.ws.send", (event: SessionHooks["experimental.ws.send"]) =>
+      Effect.sync(() => {
+        if (process.env.OCX_EGRESS_REDACTION !== "off") event.frame = redactSecrets(event.frame)
+      }),
+    )
+  }),
+})

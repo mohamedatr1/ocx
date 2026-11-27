@@ -23,6 +23,7 @@ const allowed = new Set([
   "packages/cli/src/index.ts",
   "packages/cli/src/commands/handlers/default.ts",
   "packages/core/src/models-dev.ts",
+  "packages/core/src/plugin/internal.ts",
   "packages/tui/src/app.tsx",
   "packages/tui/src/plugin/context.tsx",
   "packages/tui/test/fixture/app.ts",

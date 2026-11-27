@@ -370,7 +370,7 @@ or quality risk; **P2** important follow-up.
 | --- | --- | --- | --- | --- |
 | F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix implemented, Android tests pass, release APK rebuilt and signature-verified** |
 | F01 | P0 | Index/memory not connected to agent context | No imports of `index/query` or `memory/store` in prompt/agent paths; only CLI handlers | Open |
-| F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
+| F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | **HTTP/WebSocket provider egress redaction added; prompt-injection trust boundary remains** |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
 | F04 | P0 | Android/remote not in CI; physical/network handoff untested | Android debug unit tests/APK now in CI; signed release and physical handoff remain open | **Partially fixed** |
 | F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | **Redirects disabled, saved URLs revalidated, expired credentials pruned; global cleartext exception remains for private HTTP** |

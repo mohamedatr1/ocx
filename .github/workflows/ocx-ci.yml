@@ -55,6 +55,8 @@ jobs:
         run: bun run --cwd upstream/packages/ocx typecheck
       - name: Test OCX services
         run: bun run --cwd upstream/packages/ocx test
+      - name: Test provider egress redaction
+        run: bun test --cwd upstream/packages/core test/ocx-egress.test.ts
       - name: Typecheck CLI and TUI
         run: |
           bun run --cwd upstream/packages/cli typecheck
