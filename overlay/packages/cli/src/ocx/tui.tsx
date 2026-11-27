@@ -12,7 +12,7 @@ import { buildPolishPrompt, technicalTokens, validatePolish } from "@opencode/oc
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe, transcriptionTimeout } from "@opencode/ocx/voice/whisper"
 import { createMemo, createSignal, onCleanup, Show } from "solid-js"
-import { renderUnicodeCompact } from "@opencode/util/qr"
+import { renderSVG, renderUnicodeCompact } from "@opencode/util/qr"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
 import { spawnCompanion, createPairingOffer, listPending, approvePairing, rejectPairing, enableTunnel, waitForTunnel, liveRuntime, stopCompanion } from "../remote/service"
@@ -151,6 +151,15 @@ function output(value: string) {
 
 async function show(context: Plugin.Context, title: string, value: string) {
   await context.ui.dialog.alert({ title, message: output(value) })
+}
+
+async function showWide(context: Plugin.Context, title: string, value: string) {
+  context.ui.dialog.set({ size: "xlarge", centered: true })
+  try {
+    await context.ui.dialog.alert({ title, message: output(value) })
+  } finally {
+    context.ui.dialog.set({ size: "medium", centered: false })
+  }
 }
 
 type PromptEditor = {
@@ -1128,8 +1137,11 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
   const offer = await createPairingOffer(paths, runtime)
   const identity = serverIdentity(paths)
   const uri = `ocx://pair?v=1&u=${encodeURIComponent(offer.publicUrl)}&c=${offer.code}&f=${identity.fingerprint}&s=${encodeURIComponent(identity.publicKeyBase64)}`
-  const qr = renderUnicodeCompact(uri, { border: 2 })
-  await show(
+  const imagePath = path.join(paths.state, "remote", "pairing-qr.svg")
+  fs.mkdirSync(path.dirname(imagePath), { recursive: true })
+  fs.writeFileSync(imagePath, renderSVG(uri, { border: 4 }), { mode: 0o600 })
+  const qr = renderUnicodeCompact(uri, { border: 4 })
+  await showWide(
     context,
     "OCX Remote pairing",
     [
@@ -1137,9 +1149,11 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
       `Code:    ${offer.displayCode}`,
       `Expires: ${new Date(offer.expiresAt).toLocaleString()}`,
       `Server:  ${identity.fingerprint}`,
+      `QR image: ${imagePath}`,
       "",
       qr,
       "",
+      "If the terminal QR is distorted, open the QR image on the computer and scan that.",
       "Scan with OCX Remote, then run /pair pending and /pair approve.",
     ].join("\n"),
   )
