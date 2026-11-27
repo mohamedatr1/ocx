@@ -6,6 +6,8 @@ import { detectProject } from "@opencode/ocx/quality/detect"
 import { reportMarkdown, summarize, verificationOk, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
 import { displayCommand, runChecks, runFixes } from "@opencode/ocx/quality/runner"
 import { createIgnore } from "@opencode/ocx/index/ignore"
+import { openIndex } from "@opencode/ocx/index/store"
+import { impact, resolveProject } from "@opencode/ocx/index/query"
 import { repoSecretAllowlist } from "@opencode/ocx/security/allowlist"
 import { appendAudit } from "@opencode/ocx/security/audit-log"
 import { scanDependencies } from "@opencode/ocx/security/deps"
@@ -18,13 +20,15 @@ import { Ocx } from "../../ocx"
 import { ocxHandler, optional } from "./_run"
 
 export const verify = ocxHandler(Ocx.verify, async (input) => {
-  if (input.changed && input.staged) throw new OcxError("verify-mode", "--changed and --staged cannot be combined", 2)
+  if ([input.changed, input.staged, input.impact].filter(Boolean).length > 1) {
+    throw new OcxError("verify-mode", "--changed, --staged and --impact are mutually exclusive", 2)
+  }
   const paths = resolvePaths()
   const config = (await loadConfig(paths)).config
   const cwd = process.cwd()
   const root = (await topLevel(cwd)) ?? cwd
   const detection = await detectProject(root)
-  const mode = input.staged ? "staged" : input.changed ? "changed" : "all"
+  const mode = input.staged ? "staged" : input.impact ? "impact" : input.changed ? "changed" : "all"
   const files = mode === "all" ? [] : await changedFiles(root, mode === "staged")
 
   if (input.dryRun) {
@@ -65,6 +69,27 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
 
   const timeoutMs = optional(input.timeout) ?? config.quality.timeoutMs
   const notes = [...detection.notes]
+  if (input.impact) {
+    const opened = openIndex(paths)
+    try {
+      const project = resolveProject(opened.db, root)
+      for (const file of files.slice(0, 40)) {
+        try {
+          const report = impact(opened.db, project.id, file)
+          const tests = report.relatedTests.slice(0, 3).join(", ")
+          notes.push(
+            `impact ${file}: ${report.directImporters.length} direct importer(s), ${report.referencedSymbols.length} referenced symbol(s)${tests ? `; related tests: ${tests}` : ""}`,
+          )
+        } catch {
+          notes.push(`impact ${file}: not indexed or unreadable`)
+        }
+      }
+    } catch (error) {
+      notes.push(`impact analysis unavailable: ${error instanceof Error ? error.message : String(error)}`)
+    } finally {
+      opened.db.close()
+    }
+  }
   if (input.fix) {
     const fixes = await runFixes(detection.checks, { cwd: root, timeoutMs }, config.quality.autoFixRetries)
     for (const fix of fixes) {
@@ -84,7 +109,7 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
       const staged = new Map<string, string | undefined>()
       for (const file of files) staged.set(file, await stagedContent(root, file))
       content = (file) => staged.get(file)
-    } else if (mode === "changed") {
+    } else if (mode === "changed" || mode === "impact") {
       scanFilesList = files
     } else if (gitRoot) {
       scanFilesList = await trackedFiles(gitRoot)

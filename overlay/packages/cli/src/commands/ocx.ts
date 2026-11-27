@@ -326,6 +326,7 @@ const Verify = Spec.make("verify", {
   params: {
     changed: Flag.Boolean("changed").pipe(Flag.withDefault(false)),
     staged: Flag.Boolean("staged").pipe(Flag.withDefault(false)),
+    impact: Flag.Boolean("impact").pipe(Flag.withDescription("Use changed files and their indexed impact to annotate verification"), Flag.withDefault(false)),
     security: Flag.Boolean("security").pipe(Flag.withDescription("Include secret and dependency checks"), Flag.withDefault(false)),
     format: Flag.Literals("format", ["default", "json", "markdown"]).pipe(Flag.withDefault("default")),
     report: Flag.String("report").pipe(Flag.withDescription("Write the report to a file"), Flag.optional),

@@ -11,7 +11,7 @@ export type VerifyReport = {
   readonly version: 1
   readonly generatedAt: string
   readonly root: string
-  readonly mode: "all" | "changed" | "staged"
+  readonly mode: "all" | "changed" | "staged" | "impact"
   readonly changedFiles: string[]
   readonly checks: CheckResult[]
   readonly security?: SecuritySummary

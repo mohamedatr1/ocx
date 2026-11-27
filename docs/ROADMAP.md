@@ -390,9 +390,9 @@ schema with backups.
 
 - [ ] M9.1 Define configurable checks for tests/typecheck/lint/format/security/
       secrets/dependency/diff/build/docs.
-- [ ] M9.2 Changed-file and impact-aware selection with explicit omissions and
+- [x] M9.2 Changed-file and impact-aware selection with explicit omissions and
       “not verified” status.
-- [ ] M9.3 Machine-readable evidence reports with timings, commands, hashes and
+- [x] M9.3 Machine-readable evidence reports with timings, commands, hashes and
       environment.
 - [ ] M9.4 Integrate approvals and do not run destructive tests or auto-commit.
 - [ ] M9.5 Add regression tests for false “passed” outcomes.
