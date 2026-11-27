@@ -196,6 +196,9 @@ fun OcxApp(
                         onBack = { nav.popBackStack() },
                         onFiles = { nav.navigate("files/$projectId") },
                         onDiff = { nav.navigate("diffSession/$projectId/$sessionId") },
+                        onSessions = { nav.navigate("sessions") },
+                        onProjects = { nav.navigate("projects") },
+                        onNewSession = { nav.navigate("project/$projectId") },
                     )
                 }
                 composable(

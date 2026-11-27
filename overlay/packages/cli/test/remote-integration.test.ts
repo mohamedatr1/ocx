@@ -113,7 +113,17 @@ describe("OCX Remote live integration", () => {
     const projects = (await projectsResponse.json()) as { projects: Array<{ id: string }> }
     expect(projects.projects.length).toBeGreaterThan(0)
     const projectId = projects.projects[0]!.id
-    expect((await signed("GET", `/v1/projects/${projectId}/sessions?limit=2`)).status).toBe(200)
+    const sessionResponse = await signed("GET", `/v1/projects/${projectId}/sessions?limit=2`)
+    expect(sessionResponse.status).toBe(200)
+    const sessionList = (await sessionResponse.json()) as { sessions?: Array<{ id: string }> }
+    if (sessionList.sessions?.[0]) {
+      const forms = await signed("GET", `/v1/projects/${projectId}/sessions/${sessionList.sessions[0].id}/forms`)
+      expect(forms.status).toBe(200)
+      expect(Array.isArray(((await forms.json()) as { forms?: unknown[] }).forms)).toBe(true)
+    }
+    const commands = await signed("GET", `/v1/projects/${projectId}/commands`)
+    expect(commands.status).toBe(200)
+    expect(Array.isArray(((await commands.json()) as { commands?: unknown[] }).commands)).toBe(true)
     expect((await signed("GET", `/v1/projects/${projectId}/file?path=..%2F..%2Fetc%2Fpasswd`)).status).toBe(400)
     expect((await fetch(`${publicUrl}/v1/projects`)).status).toBe(401)
 

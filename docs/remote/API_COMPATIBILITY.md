@@ -25,6 +25,7 @@ preview.
 | `POST /v1/projects/:id/sessions` | sessions | `POST /api/session` |
 | `GET /v1/projects/:id/agents` | sessions | `GET /api/agent` |
 | `GET /v1/projects/:id/models` | sessions | `GET /api/model` |
+| `GET /v1/projects/:id/commands` | chat | `GET /api/command` |
 | `GET /v1/projects/:id/files?path=` | files | `GET /api/fs/list` |
 | `GET /v1/projects/:id/file?path=` | files | `GET /api/fs/read/*` |
 | `GET /v1/projects/:id/git/status` | diff | `GET /api/vcs/status` |
@@ -35,6 +36,10 @@ preview.
 | `GET /v1/projects/:id/sessions/:sid/messages` | sessions | `GET /api/session/:sid/message` |
 | `POST /v1/projects/:id/sessions/:sid/prompt` | chat | `POST /api/session/:sid/prompt` |
 | `POST /v1/projects/:id/sessions/:sid/interrupt` | chat | `POST /api/session/:sid/interrupt` |
+| `POST /v1/projects/:id/sessions/:sid/command` | chat | `POST /api/session/:sid/command` |
+| `GET /v1/projects/:id/sessions/:sid/forms` | approvals | `GET /api/session/:sid/form` |
+| `POST /v1/projects/:id/sessions/:sid/forms/:fid/reply` | approvals | `POST /api/session/:sid/form/:fid/reply` |
+| `DELETE /v1/projects/:id/sessions/:sid/forms/:fid` | approvals | `DELETE /api/session/:sid/form/:fid` |
 | `POST /v1/projects/:id/sessions/:sid/agent` | models | `POST /api/session/:sid/agent` |
 | `POST /v1/projects/:id/sessions/:sid/model` | models | `POST /api/session/:sid/model` |
 | `POST /v1/projects/:id/sessions/:sid/fork` | sessions | `POST /api/session/:sid/fork` |

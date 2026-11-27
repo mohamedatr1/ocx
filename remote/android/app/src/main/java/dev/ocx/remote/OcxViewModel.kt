@@ -9,6 +9,7 @@ import dev.ocx.remote.data.ChatState
 import dev.ocx.remote.data.NotificationPreferences
 import dev.ocx.remote.data.PairingPayload
 import dev.ocx.remote.data.PairingStage
+import dev.ocx.remote.data.QuestionForm
 import dev.ocx.remote.data.RemoteRepository
 import dev.ocx.remote.data.SavedConnection
 import dev.ocx.remote.data.SecureStore
@@ -68,6 +69,18 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
 
     fun sendPrompt(text: String, delivery: String = "steer", onResult: (Boolean) -> Unit = {}) {
         viewModelScope.launch { onResult(repository.sendPrompt(text, delivery)) }
+    }
+
+    fun runCommand(name: String, text: String = "", onResult: (Boolean) -> Unit = {}) {
+        viewModelScope.launch { onResult(repository.runCommand(name, text)) }
+    }
+
+    fun replyForm(form: QuestionForm, answer: kotlinx.serialization.json.JsonObject) {
+        viewModelScope.launch { repository.replyForm(form, answer) }
+    }
+
+    fun cancelForm(form: QuestionForm, message: String? = null) {
+        viewModelScope.launch { repository.cancelForm(form, message) }
     }
 
     fun saveDraft(text: String) = repository.saveDraft(text)

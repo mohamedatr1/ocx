@@ -10,7 +10,7 @@ Backend: Bun 1.4.5, pinned OpenCode 2.4.1
 | --- | --- |
 | Backend unit tests | 7 pass, 0 fail |
 | Combined backend run | 8 tests, 43 assertions, 0 fail |
-| Live integration against real pinned OpenCode | 1 pass, 0 fail, 18 assertions |
+| Live integration against real pinned OpenCode | 1 pass, 0 fail, 22 assertions |
 | Manual private-mode pairing/control | pass |
 | External-network tunnel control via HTTP proxy | pass |
 | Revocation over external route | 401 |
@@ -49,6 +49,8 @@ real OpenCode service registration and API. It verifies:
 - default scopes exclude terminal;
 - signed project list succeeds;
 - signed session list succeeds;
+- commands endpoint succeeds against the real server;
+- forms endpoint succeeds for a real session;
 - unsigned project list is 401;
 - path traversal is 400;
 - replayed nonce is 401 on the second request;
@@ -134,8 +136,8 @@ Outputs: `docs/remote/screenshots/`.
 Final artifacts:
 
 ```text
-artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk          36,293,759 bytes
-artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          23,980,314 bytes
+artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk          36,326,527 bytes
+artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          24,020,001 bytes
 artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1-debug.apk    43,982,344 bytes
 artifacts/remote-1.0.0-rc.1/SHA256SUMS
 ```

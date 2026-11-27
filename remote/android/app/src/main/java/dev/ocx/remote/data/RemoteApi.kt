@@ -102,6 +102,44 @@ class RemoteApi(
             ),
         ).sessions
 
+    suspend fun commands(projectId: String): List<CommandDto> =
+        OcxJson.decodeFromString<CommandListDto>(requestJson("GET", "/v1/projects/$projectId/commands")).commands
+
+    suspend fun forms(projectId: String, sessionId: String): List<QuestionForm> {
+        val response = Json.parseToJsonElement(
+            requestJson("GET", "/v1/projects/$projectId/sessions/$sessionId/forms"),
+        ).jsonObject
+        val raw = response["forms"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty()
+        return parseForms(raw, sessionId)
+    }
+
+    suspend fun replyForm(projectId: String, sessionId: String, formId: String, answer: JsonObject) {
+        requestJson(
+            "POST",
+            "/v1/projects/$projectId/sessions/$sessionId/forms/$formId/reply",
+            buildJsonObject { put("answer", answer) },
+        )
+    }
+
+    suspend fun cancelForm(projectId: String, sessionId: String, formId: String, message: String? = null) {
+        requestJson(
+            "DELETE",
+            "/v1/projects/$projectId/sessions/$sessionId/forms/$formId",
+            query = if (message.isNullOrBlank()) emptyMap() else mapOf("message" to message),
+        )
+    }
+
+    suspend fun runCommand(projectId: String, sessionId: String, name: String, text: String) {
+        requestJson(
+            "POST",
+            "/v1/projects/$projectId/sessions/$sessionId/command",
+            buildJsonObject {
+                put("name", JsonPrimitive(name))
+                if (text.isNotBlank()) put("text", JsonPrimitive(text))
+            },
+        )
+    }
+
     suspend fun session(projectId: String, sessionId: String): SessionDto =
         OcxJson.decodeFromString<SingleSessionDto>(requestJson("GET", "/v1/projects/$projectId/sessions/$sessionId")).session
 

@@ -357,6 +357,12 @@ async function projectRoute(
     })
     return json({ models: result.data })
   }
+  if (method === "GET" && tail === "/commands") {
+    const result = await state.upstream.json<{ data: unknown[] }>("/api/command", {
+      query: { "location[directory]": project.canonical },
+    })
+    return json({ commands: result.data })
+  }
   if (method === "GET" && tail === "/files") {
     const relative = safeRelative(url.searchParams.get("path") ?? "")
     const roots = await projectRoots(state, project)
@@ -530,6 +536,59 @@ async function sessionRoute(
     const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/diff`, { query })
     return json({ files: result.data })
   }
+  if (method === "POST" && tail === "/command") {
+    if (!device.scopes.includes("chat")) throw new HttpError(403, "Device lacks chat permission")
+    const payload = parseJsonBody(body)
+    const name = typeof payload.name === "string" ? payload.name.trim().replace(/^\//, "") : ""
+    if (!name || name.length > 100 || /[\x00-\x1f]/.test(name)) throw new HttpError(400, "Invalid command name")
+    const text = typeof payload.text === "string" ? payload.text.slice(0, 100_000) : undefined
+    await state.upstream.json(`/api/session/${session.id}/command`, {
+      method: "POST",
+      query: { "location[directory]": location },
+      body: { name, ...(text ? { text } : {}), delivery: payload.delivery === "queue" ? "queue" : "steer" },
+    })
+    logRemote(state.paths, { event: "remote.command", deviceID: device.id, sessionID: session.id, name })
+    return json({ ok: true })
+  }
+  if (method === "GET" && tail === "/forms") {
+    const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {
+      query: { "location[directory]": location },
+    })
+    return json({ forms: result.data })
+  }
+  const formMatch = /^\/forms\/([^/]+)(\/reply)?$/.exec(tail)
+  if (formMatch) {
+    const formID = decodeURIComponent(formMatch[1]!)
+    if (method === "POST" && formMatch[2]) {
+      if (!device.scopes.includes("approvals")) throw new HttpError(403, "Device lacks approval permission")
+      const payload = parseJsonBody(body)
+      if (!payload.answer || typeof payload.answer !== "object" || Array.isArray(payload.answer)) {
+        throw new HttpError(400, "A form answer object is required")
+      }
+      await state.upstream.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}/reply`, {
+        method: "POST",
+        query: { "location[directory]": location },
+        body: { answer: payload.answer },
+      })
+      logRemote(state.paths, { event: "remote.form.reply", deviceID: device.id, sessionID: session.id, formID })
+      return json({ ok: true })
+    }
+    if (method === "DELETE" && !formMatch[2]) {
+      if (!device.scopes.includes("approvals")) throw new HttpError(403, "Device lacks approval permission")
+      const message = url.searchParams.get("message") ?? undefined
+      await state.upstream.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
+        method: "DELETE",
+        query: { "location[directory]": location, ...(message ? { message } : {}) },
+      })
+      return json({ ok: true })
+    }
+    if (method === "GET" && !formMatch[2]) {
+      const result = await state.upstream.json<{ data: unknown }>(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
+        query: { "location[directory]": location },
+      })
+      return json({ form: result.data })
+    }
+  }
   if (method === "GET" && tail === "/permissions") {
     const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/permission`, {
       query: { "location[directory]": location },
@@ -589,6 +648,8 @@ function authenticate(state: CompanionState, request: Request, url: URL, body: U
 }
 
 function routeScope(method: string, pathname: string): Scope {
+  if (pathname.endsWith("/commands") || pathname.endsWith("/command")) return "chat"
+  if (pathname.includes("/forms")) return "approvals"
   if (pathname.includes("/diff")) return "diff"
   if (/\/(agent|model)$/.test(pathname)) return "models"
   if (pathname.includes("/git/status")) return "diff"

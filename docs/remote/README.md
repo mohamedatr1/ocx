@@ -50,8 +50,10 @@ Rendered from the real Compose screens with Robolectric:
 ## Supported functions
 
 Projects and worktrees, sessions, live chat streaming, tool cards, permission
-approvals, agent/model switching, file browsing and previews, working-tree and
-session diffs, local notifications, multiple saved computers and device removal.
+approvals, host questions/forms, slash-command palette for registered host
+commands, agent/model switching, Android voice dictation into the composer,
+file browsing and previews, working-tree and session diffs, local
+notifications, multiple saved computers and device removal.
 
 Not exposed: remote terminal, file writes, Git mutations, worktree creation,
 attachments, push notifications and automatic prompt resend after an ambiguous

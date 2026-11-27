@@ -97,8 +97,12 @@ Navigation:
 - Delivery state is visible under the user prompt (`SENDING`, `ACCEPTED`,
   `UNCONFIRMED / CHECK SESSION`), satisfying the no-silent-resend rule.
 - Composer is a bordered command line with a `>` prefix, mono agent/model
-  context and a square send/stop control. There is no decorative gradient or
+  context, voice input, and a square send/stop control. Typing `/` opens a
+  filtered command sheet with icons; it mixes local navigation/actions with
+  the host's registered OpenCode commands. There is no decorative gradient or
   oversized chat input.
+- Host questions arrive as structured question cards with string, number,
+  boolean, choice, multiselect and conditional fields.
 
 ### Files, diff, activity, settings
 

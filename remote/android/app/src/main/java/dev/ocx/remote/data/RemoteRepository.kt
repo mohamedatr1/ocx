@@ -3,6 +3,9 @@ package dev.ocx.remote.data
 import android.os.Build
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +39,8 @@ data class ChatState(
     val approvals: List<Approval> = emptyList(),
     val agents: List<AgentOption> = emptyList(),
     val models: List<ModelOption> = emptyList(),
+    val commands: List<CommandDto> = emptyList(),
+    val forms: List<QuestionForm> = emptyList(),
     val selectedAgent: String? = null,
     val selectedModel: ModelRefDto? = null,
     val draft: String = "",
@@ -110,6 +115,9 @@ class RemoteRepository(
     private var eventGeneration = 0
     private var reloadJob: Job? = null
     @Volatile private var eventsEnabled = false
+    private val deltaLock = Any()
+    private val deltaBuffer = mutableMapOf<String, StringBuilder>()
+    private var deltaFlush: Job? = null
 
     fun activeConnection(): SavedConnection? {
         val active = store.activeId.value ?: return null
@@ -269,12 +277,22 @@ class RemoteRepository(
         connectEvents(client, projectId, sessionId, eventGeneration)
     }
 
-    private suspend fun refreshSession(client: RemoteApi, projectId: String, sessionId: String) {
-        val session = runCatching { client.session(projectId, sessionId) }.getOrNull()
-        val messages = runCatching { client.messages(projectId, sessionId) }.getOrDefault(emptyList<JsonElement>())
-        val approvals = runCatching { client.approvals(projectId, sessionId) }.getOrDefault(emptyList())
-        val agents = runCatching { client.agents(projectId) }.getOrDefault(emptyList())
-        val models = runCatching { client.models(projectId) }.getOrDefault(emptyList())
+    private suspend fun refreshSession(client: RemoteApi, projectId: String, sessionId: String) = coroutineScope {
+        val existing = _state.value.chat?.takeIf { it.sessionId == sessionId }
+        val sessionJob = async { runCatching { client.session(projectId, sessionId) }.getOrNull() }
+        val messagesJob = async { runCatching { client.messages(projectId, sessionId, limit = 150) }.getOrDefault(emptyList<JsonElement>()) }
+        val approvalsJob = async { runCatching { client.approvals(projectId, sessionId) }.getOrDefault(emptyList()) }
+        val formsJob = async { runCatching { client.forms(projectId, sessionId) }.getOrDefault(emptyList()) }
+        val agentsJob: Deferred<List<AgentOption>>? = if (existing?.agents.isNullOrEmpty()) async { runCatching { client.agents(projectId) }.getOrDefault(emptyList()) } else null
+        val modelsJob: Deferred<List<ModelOption>>? = if (existing?.models.isNullOrEmpty()) async { runCatching { client.models(projectId) }.getOrDefault(emptyList()) } else null
+        val commandsJob: Deferred<List<CommandDto>>? = if (existing?.commands.isNullOrEmpty()) async { runCatching { client.commands(projectId) }.getOrDefault(emptyList()) } else null
+        val session = sessionJob.await()
+        val messages = messagesJob.await()
+        val approvals = approvalsJob.await()
+        val forms = formsJob.await()
+        val agents = agentsJob?.await() ?: existing?.agents.orEmpty()
+        val models = modelsJob?.await() ?: existing?.models.orEmpty()
+        val commands = commandsJob?.await() ?: existing?.commands.orEmpty()
         val chatMessages = parseChatMessages(messages)
         _state.update { state ->
             val chat = state.chat ?: return@update state
@@ -284,8 +302,10 @@ class RemoteRepository(
                     session = session ?: chat.session,
                     messages = chatMessages,
                     approvals = approvals,
-                    agents = if (agents.isEmpty()) chat.agents else agents,
-                    models = if (models.isEmpty()) chat.models else models,
+                    forms = forms,
+                    agents = agents,
+                    models = models,
+                    commands = commands,
                     selectedAgent = session?.agent ?: chat.selectedAgent ?: agents.firstOrNull()?.id,
                     selectedModel = session?.model ?: chat.selectedModel,
                     running = session?.isBusy == true,
@@ -348,11 +368,12 @@ class RemoteRepository(
             "session.text.delta" -> {
                 val messageId = data["assistantMessageID"]?.jsonPrimitive?.contentOrNull ?: return
                 val delta = data["delta"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                updateAssistant(messageId) { copy(text = text + delta, streaming = true) }
+                queueTextDelta(messageId, delta)
             }
             "session.text.ended" -> {
                 val messageId = data["assistantMessageID"]?.jsonPrimitive?.contentOrNull ?: return
                 val text = data["text"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                flushDeltas()
                 updateAssistant(messageId) { copy(text = text, streaming = false) }
             }
             "session.reasoning.delta" -> {
@@ -405,6 +426,22 @@ class RemoteRepository(
                 notifications.notifyApproval(client, projectId, sessionId, approval, _state.value.chat?.session?.displayTitle ?: "Session")
                 appendActivity(ActivityItem.Kind.Approval, "Approval requested", approval.action, projectId, sessionId)
             }
+            "form.created" -> {
+                val form = (data["form"] as? JsonObject)?.let { parseForms(listOf(it), sessionId).firstOrNull() }
+                if (form != null) {
+                    _state.update { it.copy(chat = it.chat?.let { chat -> chat.copy(forms = chat.forms.filterNot { f -> f.id == form.id } + form) }) }
+                    appendActivity(ActivityItem.Kind.Approval, "Question requested", form.title, projectId, sessionId)
+                } else {
+                    scheduleReload(client, projectId, sessionId)
+                }
+            }
+            "form.replied", "form.cancelled" -> {
+                val formId = data["id"]?.jsonPrimitive?.contentOrNull
+                if (formId != null) {
+                    _state.update { it.copy(chat = it.chat?.copy(forms = it.chat.forms.filterNot { f -> f.id == formId })) }
+                }
+                scheduleReload(client, projectId, sessionId)
+            }
             "permission.replied" -> {
                 val requestId = data["requestID"]?.jsonPrimitive?.contentOrNull ?: return
                 _state.update { state ->
@@ -441,6 +478,70 @@ class RemoteRepository(
             if (_state.value.chat?.sessionId != sessionId) return@launch
             runCatching { refreshSession(client, projectId, sessionId) }
         }
+    }
+
+    private fun queueTextDelta(messageId: String, delta: String) {
+        synchronized(deltaLock) {
+            deltaBuffer.getOrPut(messageId) { StringBuilder() }.append(delta)
+            if (deltaFlush?.isActive != true) {
+                deltaFlush = scope.launch {
+                    delay(35)
+                    flushDeltas()
+                }
+            }
+        }
+    }
+
+    private fun flushDeltas() {
+        val pending = synchronized(deltaLock) {
+            val copy = deltaBuffer.mapValues { it.value.toString() }
+            deltaBuffer.clear()
+            copy
+        }
+        if (pending.isEmpty()) return
+        _state.update { state ->
+            val chat = state.chat ?: return@update state
+            val messages = chat.messages.map { entry ->
+                if (entry is ChatEntry.Assistant && pending.containsKey(entry.id)) {
+                    entry.copy(text = entry.text + pending.getValue(entry.id), streaming = true)
+                } else entry
+            }
+            state.copy(chat = chat.copy(messages = messages))
+        }
+    }
+
+    suspend fun runCommand(name: String, text: String = ""): Boolean {
+        val client = api ?: return false
+        val chat = _state.value.chat ?: return false
+        val clean = name.trim().removePrefix("/")
+        if (clean.isEmpty()) return false
+        return runCatching {
+            _state.update { it.copy(chat = it.chat?.copy(running = true, error = null)) }
+            client.runCommand(chat.projectId, chat.sessionId, clean, text)
+            appendActivity(ActivityItem.Kind.Prompt, "/$clean", text.take(90), chat.projectId, chat.sessionId)
+            scheduleReload(client, chat.projectId, chat.sessionId)
+        }.onFailure { error ->
+            _state.update { it.copy(chat = it.chat?.copy(running = false, error = error.message)) }
+        }.isSuccess
+    }
+
+    suspend fun replyForm(form: QuestionForm, answer: JsonObject): Boolean {
+        val client = api ?: return false
+        val chat = _state.value.chat ?: return false
+        return runCatching {
+            client.replyForm(chat.projectId, chat.sessionId, form.id, answer)
+            _state.update { it.copy(chat = it.chat?.copy(forms = it.chat.forms.filterNot { f -> f.id == form.id })) }
+            appendActivity(ActivityItem.Kind.Approval, "Question answered", form.title, chat.projectId, chat.sessionId)
+        }.onFailure { error -> _state.update { it.copy(chat = it.chat?.copy(error = error.message)) } }.isSuccess
+    }
+
+    suspend fun cancelForm(form: QuestionForm, message: String? = null): Boolean {
+        val client = api ?: return false
+        val chat = _state.value.chat ?: return false
+        return runCatching {
+            client.cancelForm(chat.projectId, chat.sessionId, form.id, message)
+            _state.update { it.copy(chat = it.chat?.copy(forms = it.chat.forms.filterNot { f -> f.id == form.id })) }
+        }.isSuccess
     }
 
     suspend fun sendPrompt(text: String, delivery: String = "steer"): Boolean {

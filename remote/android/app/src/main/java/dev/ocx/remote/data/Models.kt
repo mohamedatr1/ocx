@@ -452,3 +452,118 @@ fun parseModels(raw: List<JsonElement>): List<ModelOption> = raw.mapNotNull { el
         },
     )
 }
+
+@Serializable
+data class CommandDto(val name: String, val description: String? = null)
+
+@Serializable
+data class CommandListDto(val commands: List<CommandDto> = emptyList())
+
+@Serializable
+data class FormListDto(val forms: List<JsonElement> = emptyList())
+
+@Serializable
+data class FormDetailDto(val form: JsonElement? = null)
+
+data class FormOption(val value: String, val label: String, val description: String? = null)
+
+data class FormCondition(val key: String, val op: String, val value: JsonElement)
+
+data class FormField(
+    val key: String,
+    val type: String,
+    val title: String,
+    val description: String? = null,
+    val required: Boolean = false,
+    val placeholder: String? = null,
+    val defaultValue: JsonElement? = null,
+    val options: List<FormOption> = emptyList(),
+    val custom: Boolean = false,
+    val minItems: Int? = null,
+    val maxItems: Int? = null,
+    val minimum: Double? = null,
+    val maximum: Double? = null,
+    val format: String? = null,
+    val whenConditions: List<FormCondition> = emptyList(),
+) {
+    val isExternal: Boolean get() = type == "external"
+    val isChoice: Boolean get() = options.isNotEmpty()
+}
+
+data class QuestionForm(
+    val id: String,
+    val sessionId: String,
+    val title: String,
+    val description: String? = null,
+    val fields: List<FormField> = emptyList(),
+    val status: String = "pending",
+)
+
+fun parseForms(raw: List<JsonElement>, sessionId: String): List<QuestionForm> = raw.mapNotNull { element ->
+    val obj = element as? JsonObject ?: return@mapNotNull null
+    val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+    val status = obj["state"]?.let { if (it is JsonObject) it["status"]?.jsonPrimitive?.contentOrNull else null } ?: "pending"
+    if (status != "pending") return@mapNotNull null
+    val fields = obj["fields"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { parseFormField(it) }
+    QuestionForm(
+        id = id,
+        sessionId = obj["sessionID"]?.jsonPrimitive?.contentOrNull ?: sessionId,
+        title = obj["title"]?.jsonPrimitive?.contentOrNull ?: "Question",
+        description = obj["description"]?.jsonPrimitive?.contentOrNull,
+        fields = fields,
+        status = status,
+    )
+}
+
+fun parseFormField(element: JsonElement): FormField? {
+    val obj = element as? JsonObject ?: return null
+    val key = obj["key"]?.jsonPrimitive?.contentOrNull ?: return null
+    val type = obj["type"]?.jsonPrimitive?.contentOrNull ?: return null
+    if (type == "external") {
+        return FormField(key, type, obj["title"]?.jsonPrimitive?.contentOrNull ?: "External question", obj["description"]?.jsonPrimitive?.contentOrNull)
+    }
+    val options = obj["options"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { option ->
+        val item = option as? JsonObject ?: return@mapNotNull null
+        val value = item["value"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+        FormOption(value, item["label"]?.jsonPrimitive?.contentOrNull ?: value, item["description"]?.jsonPrimitive?.contentOrNull)
+    }
+    val conditions = obj["when"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { condition ->
+        val item = condition as? JsonObject ?: return@mapNotNull null
+        val conditionKey = item["key"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+        FormCondition(
+            key = conditionKey,
+            op = item["op"]?.jsonPrimitive?.contentOrNull ?: "eq",
+            value = item["value"] ?: JsonNull,
+        )
+    }
+    return FormField(
+        key = key,
+        type = type,
+        title = obj["title"]?.jsonPrimitive?.contentOrNull ?: key,
+        description = obj["description"]?.jsonPrimitive?.contentOrNull,
+        required = obj["required"]?.jsonPrimitive?.booleanOrNull ?: false,
+        placeholder = obj["placeholder"]?.jsonPrimitive?.contentOrNull,
+        defaultValue = obj["default"],
+        options = options,
+        custom = obj["custom"]?.jsonPrimitive?.booleanOrNull ?: false,
+        minItems = obj["minItems"]?.jsonPrimitive?.intOrNull,
+        maxItems = obj["maxItems"]?.jsonPrimitive?.intOrNull,
+        minimum = obj["minimum"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+        maximum = obj["maximum"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
+        format = obj["format"]?.jsonPrimitive?.contentOrNull,
+        whenConditions = conditions,
+    )
+}
+
+fun formFieldActive(field: FormField, answers: Map<String, JsonElement>): Boolean {
+    if (field.whenConditions.isEmpty()) return true
+    return field.whenConditions.all { condition ->
+        val answer = answers[condition.key] ?: return@all false
+        val actual = if (answer is kotlinx.serialization.json.JsonArray) answer.mapNotNull { it.jsonPrimitive.contentOrNull } else listOf(answer.jsonPrimitive.contentOrNull)
+        val expected = condition.value.jsonPrimitive.contentOrNull
+        when (condition.op) {
+            "neq" -> actual.none { it == expected }
+            else -> actual.any { it == expected }
+        }
+    }
+}
