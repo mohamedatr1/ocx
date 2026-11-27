@@ -1,0 +1,31 @@
+{
+  "protocol": 1,
+  "basePath": "/v1",
+  "auth": "x-ocx-device + x-ocx-timestamp + x-ocx-nonce + x-ocx-signature",
+  "routes": [
+    { "method": "GET", "path": "/v1/me", "scope": "projects" },
+    { "method": "GET", "path": "/v1/diagnostics", "scope": "projects" },
+    { "method": "GET", "path": "/v1/projects", "scope": "projects" },
+    { "method": "GET", "path": "/v1/projects/p", "scope": "projects" },
+    { "method": "GET", "path": "/v1/projects/p/sessions", "scope": "sessions" },
+    { "method": "GET", "path": "/v1/projects/p/agents", "scope": "sessions" },
+    { "method": "GET", "path": "/v1/projects/p/models", "scope": "sessions" },
+    { "method": "GET", "path": "/v1/projects/p/commands", "scope": "chat" },
+    { "method": "GET", "path": "/v1/projects/p/files", "scope": "files" },
+    { "method": "GET", "path": "/v1/projects/p/file", "scope": "files" },
+    { "method": "GET", "path": "/v1/projects/p/host/files", "scope": "files" },
+    { "method": "POST", "path": "/v1/projects/p/host/folder", "scope": "files" },
+    { "method": "GET", "path": "/v1/projects/p/git/status", "scope": "diff" },
+    { "method": "GET", "path": "/v1/projects/p/git/diff", "scope": "diff" },
+    { "method": "GET", "path": "/v1/projects/p/approvals", "scope": "approvals" },
+    { "method": "GET", "path": "/v1/projects/p/events", "scope": "sessions" },
+    { "method": "GET", "path": "/v1/projects/p/sessions/s", "scope": "sessions" },
+    { "method": "POST", "path": "/v1/projects/p/sessions/s/prompt", "scope": "chat" },
+    { "method": "POST", "path": "/v1/projects/p/sessions/s/interrupt", "scope": "chat" },
+    { "method": "GET", "path": "/v1/projects/p/sessions/s/forms", "scope": "approvals" },
+    { "method": "GET", "path": "/v1/projects/p/sessions/s/permissions", "scope": "approvals" },
+    { "method": "POST", "path": "/v1/projects/p/sessions/s/agent", "scope": "models" },
+    { "method": "POST", "path": "/v1/projects/p/sessions/s/model", "scope": "models" },
+    { "method": "GET", "path": "/v1/projects/p/sessions/s/diff", "scope": "diff" }
+  ]
+}

@@ -62,7 +62,7 @@ jobs:
           bun run --cwd upstream/packages/cli typecheck
           bun run --cwd upstream/packages/tui typecheck
       - name: CLI contract and TUI command tests
-        run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts test/remote-auth.test.ts src/ocx/complete
+        run: bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test.ts test/ocx-complete-tui.test.ts test/remote-auth.test.ts test/remote-contract.test.ts src/ocx/complete
       - name: Prompt completion ghost text
         run: bun test --cwd upstream/packages/tui test/ocx-complete.test.tsx test/ocx-complete-next.test.tsx test/ocx-complete-next-word.test.tsx
       - name: Installer purge tests

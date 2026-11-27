@@ -801,14 +801,14 @@ function authenticate(state: CompanionState, request: Request, url: URL, body: U
   return device
 }
 
-function routeScope(method: string, pathname: string): Scope {
+export function routeScope(method: string, pathname: string): Scope {
   if (pathname.endsWith("/commands") || pathname.endsWith("/command")) return "chat"
   if (pathname.includes("/forms")) return "approvals"
   if (pathname.includes("/diff")) return "diff"
   if (/\/(agent|model)$/.test(pathname)) return "models"
   if (pathname.includes("/git/status")) return "diff"
   if (pathname.includes("/permissions") || pathname.endsWith("/approvals")) return "approvals"
-  if (pathname.includes("/file") || pathname.includes("/files")) return "files"
+  if (pathname.includes("/file") || pathname.includes("/files") || pathname.endsWith("/folder")) return "files"
   if (pathname.includes("/prompt") || pathname.includes("/interrupt")) return "chat"
   if (pathname.endsWith("/events")) return "sessions"
   if (pathname.includes("/sessions") || pathname.includes("/agents") || pathname.includes("/models")) return "sessions"

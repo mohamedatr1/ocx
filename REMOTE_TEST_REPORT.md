@@ -10,6 +10,7 @@ Backend: Bun 1.4.5, pinned OpenCode 2.4.1
 | --- | --- |
 | Backend unit tests | 7 pass, 0 fail |
 | Live integration against real pinned OpenCode | 1 pass, 0 fail, 46 assertions |
+| Remote protocol contract | 2 pass, 0 fail |
 | Manual private-mode pairing/control | pass |
 | External-network tunnel control via HTTP proxy | pass |
 | Revocation over external route | 401 |
