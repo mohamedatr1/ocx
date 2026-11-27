@@ -19,7 +19,7 @@ Backend: Bun 1.4.5, pinned OpenCode 2.4.1
 | Debug APK build | pass |
 | Signed release APK/AAB | built; APK signature verified, AAB `jar verified` |
 | Release APK/AAB build | see `REMOTE_RELEASE_READINESS.md` |
-| Physical Android device | not available on this host |
+| Physical Android device | not available; emulator substitute validated (see docs/testing/android-emulator-validation.md) |
 | Cellular phone test | not performed |
 
 ## 2. Backend tests

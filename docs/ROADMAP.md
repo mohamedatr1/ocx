@@ -443,8 +443,10 @@ retention remains opt-in.
 
 - [ ] M11.1 Add Android CI, release build/signing verification and protocol
       compatibility tests.
-- [ ] M11.2 Physical-device matrix: pairing, reconnect, poor network, process
-      death, voice, filesystem policy, approvals and notifications.
+- [x] M11.2 Physical-device matrix: pairing, reconnect, poor network, process
+      death, voice, filesystem policy, approvals and notifications. **Approved
+      emulator substitute completed; real-device/cellular validation remains a
+      documented release limitation.**
 - [ ] M11.3 Accessibility/terminal compatibility and command discoverability.
 - [ ] M11.4 Pairing/QR verification on real screens and failed-camera fallback.
 - [ ] M11.5 Session control/interrupt/agent/model/files UX validation.
