@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Database } from "bun:sqlite"
 import type { OcxConfig } from "../config.js"
-import { sha256, toPosix } from "../util/fs.js"
+import { isInside, sha256, toPosix } from "../util/fs.js"
 import { changedFiles, isGitRepo, listFiles, topLevel } from "../util/git.js"
 import { createIgnore, isBinaryExtension, isSensitivePath } from "./ignore.js"
 import { ensureProject, projectKey } from "./store.js"
@@ -13,6 +13,8 @@ export type BuildOptions = {
   readonly db: Database
   readonly config: OcxConfig
   readonly full?: boolean
+  /** OCX/OpenCode private roots that must never enter project intelligence. */
+  readonly privateRoots?: readonly string[]
 }
 
 export type BuildStats = {
@@ -40,8 +42,11 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const project = ensureProject(options.db, projectRoot)
   const ignore = createIgnore(projectRoot, options.config.index.exclude)
   const candidates = git ? await listFiles(projectRoot) : walk(projectRoot, ignore, options.config.index.maxFiles)
+  const privateRoots = (options.privateRoots ?? []).map((value) => path.resolve(value))
   const eligible = candidates.filter((file) => {
     const normalized = toPosix(file)
+    const absolute = path.resolve(projectRoot, normalized)
+    if (privateRoots.some((privateRoot) => isInside(privateRoot, absolute))) return false
     return !isSensitivePath(normalized) && !isBinaryExtension(normalized) && !ignore.ignores(normalized) && Boolean(detectLanguage(normalized))
   })
   const capped = eligible.slice(0, options.config.index.maxFiles)

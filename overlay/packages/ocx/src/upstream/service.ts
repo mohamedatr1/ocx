@@ -63,13 +63,19 @@ export type UpstreamStatus = {
   notes: string[]
 }
 
+export async function upstreamSourceRoot(lockFile: string): Promise<string | undefined> {
+  const pinned = path.join(path.dirname(lockFile), "upstream")
+  if (fs.existsSync(path.join(pinned, ".git"))) return path.resolve(pinned)
+  return topLevel(path.dirname(lockFile))
+}
+
 export async function upstreamStatus(start = process.cwd()): Promise<UpstreamStatus> {
   const lockFile = findUpstreamLock(start)
   if (!lockFile) {
     throw new OcxError("upstream-lock", "upstream.lock was not found in this directory or any parent", 3)
   }
   const lock = readUpstreamLock(lockFile)
-  const root = await topLevel(path.dirname(lockFile))
+  const root = await upstreamSourceRoot(lockFile)
   const notes: string[] = []
   if (!root) {
     return {
@@ -142,7 +148,7 @@ export async function upstreamChangelog(start = process.cwd(), limit = 100) {
   const lockFile = findUpstreamLock(start)
   if (!lockFile) throw new OcxError("upstream-lock", "upstream.lock was not found", 3)
   const lock = readUpstreamLock(lockFile)
-  const root = await topLevel(path.dirname(lockFile))
+  const root = await upstreamSourceRoot(lockFile)
   if (!root) throw new OcxError("upstream-changelog", "not a source checkout", 3)
   return log(root, `${lock.upstream.commit}..HEAD`, limit)
 }

@@ -194,6 +194,14 @@ describe("OCX Remote live integration", () => {
     expect((await signed("GET", `/v1/projects/${projectId}/file?path=..%2F..%2Fetc%2Fpasswd`)).status).toBe(400)
     expect((await fetch(`${publicUrl}/v1/projects`)).status).toBe(401)
 
+    // An event stream reveals session content; it must require the sessions scope,
+    // not merely the projects scope used to resolve the URL.
+    const eventDevice = companion!.state.devices.find((item) => item.id === approved.device.id)!
+    const eventScopes = [...eventDevice.scopes]
+    eventDevice.scopes = eventScopes.filter((scope) => scope !== "sessions")
+    expect((await signed("GET", `/v1/projects/${projectId}/events`)).status).toBe(403)
+    eventDevice.scopes = eventScopes
+
     const nonce = crypto.randomUUID()
     expect((await signed("GET", "/v1/projects", nonce)).status).toBe(200)
     expect((await signed("GET", "/v1/projects", nonce)).status).toBe(401)

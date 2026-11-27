@@ -71,6 +71,30 @@ describe("project index", () => {
     }
   })
 
+  test("never indexes OCX/OpenCode private roots", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-private-"))
+    const db = openIndex({ root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") } as never)
+    try {
+      fs.mkdirSync(path.join(repo, "src"), { recursive: true })
+      fs.mkdirSync(path.join(repo, "private"), { recursive: true })
+      fs.writeFileSync(path.join(repo, "src", "public.ts"), "export function publicApi() { return 1 }\n")
+      fs.writeFileSync(path.join(repo, "private", "secret-note.ts"), "export const privateNote = true\n")
+      const stats = await buildIndex({
+        root: repo,
+        db: db.db,
+        config,
+        full: true,
+        privateRoots: [path.join(repo, "private")],
+      })
+      const pathsInIndex = db.db.query("SELECT path FROM files WHERE project_id = ?").all(stats.projectId) as { path: string }[]
+      expect(pathsInIndex.some((row) => row.path === "private/secret-note.ts")).toBe(false)
+      expect(pathsInIndex.some((row) => row.path === "src/public.ts")).toBe(true)
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
+  })
+
   test("does not delete rows when enumeration is capped", async () => {
     const original = config.index.maxFiles
     config.index.maxFiles = 1

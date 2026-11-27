@@ -51,10 +51,11 @@ and “green” claims are unreliable.
 
 **Tasks**
 
-- [ ] M0.0 **Security hotfix before CI work:** recompute the server fingerprint
+- [x] M0.0 **Security hotfix before CI work:** recompute the server fingerprint
       from the SPKI in Android pairing, require or pin `s` for non-TLS pairing,
-      reject mismatches, and add a malicious-key test vector. This is a P0 fix,
-      not a feature.
+      reject mismatches, and add a malicious-key test vector. Implemented in
+      `PairingProof.kt` with passing substitution tests; release evidence remains
+      part of M0.
 - [ ] M0.1 Add a single machine-readable version manifest covering OCX, upstream,
       Android `versionCode`/`versionName`, protocol version, and release source.
 - [ ] M0.2 Reconcile `upstream.lock`, package versions, README, final report and

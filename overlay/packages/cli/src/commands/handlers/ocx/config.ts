@@ -1,4 +1,4 @@
-import { loadConfig, configPath, configExists, defaultConfig, saveConfig, updateConfig } from "@opencode/ocx/config"
+import { loadConfig, configPath, configExists, defaultConfig, saveConfig, updateConfig, validateConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { confirm, field, heading, line, printJson } from "@opencode/ocx/util/output"
@@ -44,6 +44,7 @@ export const set = ocxHandler(Ocx.config.commands.set, async (input) => {
     const last = parts.at(-1)
     if (!last) throw new OcxError("config-key", "config key is empty", 2)
     cursor[last] = value
+    validateConfig(next, configPath(paths))
     return next as unknown as typeof current
   })
   if (input.json) printJson({ key: input.key, value })

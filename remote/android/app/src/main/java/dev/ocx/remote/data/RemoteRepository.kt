@@ -23,10 +23,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Response
 import okhttp3.sse.EventSource
 import okhttp3.sse.EventSourceListener
-import java.security.KeyFactory
-import java.security.Signature
-import java.security.spec.X509EncodedKeySpec
-import java.util.Base64
 import java.util.UUID
 import kotlin.random.Random
 
@@ -766,6 +762,7 @@ class RemoteRepository(
                 deviceId = device.id,
                 devicePublicKey = signer.publicKeyBase64,
                 serverPublicKey = payload.serverPublicKey.ifBlank { pair.server.publicKey },
+                expectedFingerprint = payload.fingerprint,
             )
             val connection = SavedConnection(
                 id = connectionId,
@@ -795,17 +792,28 @@ class RemoteRepository(
         }
     }
 
-    private fun verifyServerProof(pair: PairingResponse, code: String, deviceId: String, devicePublicKey: String, serverPublicKey: String) {
+    private fun verifyServerProof(
+        pair: PairingResponse,
+        code: String,
+        deviceId: String,
+        devicePublicKey: String,
+        serverPublicKey: String,
+        expectedFingerprint: String,
+    ) {
+        val expected = expectedFingerprint
         if (serverPublicKey.isBlank() || pair.serverProof.isNullOrBlank() || pair.serverProofTimestamp == null) {
             throw RemoteApiException("The computer did not provide an identity proof", code = "identity")
         }
-        val der = Base64.getDecoder().decode(serverPublicKey)
-        val key = KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(der))
-        val canonical = "OCX-PAIR1\n$code\n$deviceId\n$devicePublicKey\n${pair.serverProofTimestamp}"
-        val verifier = Signature.getInstance("SHA256withECDSA")
-        verifier.initVerify(key)
-        verifier.update(canonical.toByteArray(Charsets.UTF_8))
-        if (!verifier.verify(Base64.getDecoder().decode(pair.serverProof))) {
+        if (!PairingProof.verify(
+                code = code,
+                deviceId = deviceId,
+                devicePublicKey = devicePublicKey,
+                serverPublicKey = serverPublicKey,
+                expectedFingerprint = expected,
+                responseFingerprint = pair.server.fingerprint,
+                serverProof = pair.serverProof,
+                timestamp = pair.serverProofTimestamp,
+            )) {
             throw RemoteApiException("The computer identity proof is invalid", code = "identity")
         }
     }

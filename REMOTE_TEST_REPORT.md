@@ -9,11 +9,11 @@ Backend: Bun 1.4.5, pinned OpenCode 2.4.1
 | Area | Result |
 | --- | --- |
 | Backend unit tests | 7 pass, 0 fail |
-| Live integration against real pinned OpenCode | 1 pass, 0 fail, 41 assertions |
+| Live integration against real pinned OpenCode | 1 pass, 0 fail, 42 assertions |
 | Manual private-mode pairing/control | pass |
 | External-network tunnel control via HTTP proxy | pass |
 | Revocation over external route | 401 |
-| Android protocol unit tests | 5 pass |
+| Android protocol unit tests | 7 pass |
 | Android Compose screenshot tests | 7 pass |
 | Debug APK build | pass |
 | Signed release APK/AAB | built; APK signature verified, AAB `jar verified` |
@@ -143,7 +143,7 @@ Final artifacts:
 
 ```text
 artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk          36,626,183 bytes
-artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          24,311,381 bytes
+artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          24,312,163 bytes
 artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1-debug.apk    43,982,344 bytes
 artifacts/remote-1.0.0-rc.1/SHA256SUMS
 ```

@@ -368,7 +368,7 @@ or quality risk; **P2** important follow-up.
 
 | ID | Severity | Finding | Evidence / impact | Status |
 | --- | --- | --- | --- | --- |
-| F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix required before M0** |
+| F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix implemented and Android tests pass; release rebuild pending** |
 | F01 | P0 | Index/memory not connected to agent context | No imports of `index/query` or `memory/store` in prompt/agent paths; only CLI handlers | Open |
 | F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |

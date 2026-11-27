@@ -222,7 +222,13 @@ export function readDevices(paths: OcxPaths): DeviceRecord[] {
   try {
     const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as { devices?: DeviceRecord[] }
     if (!Array.isArray(parsed.devices)) return []
-    return parsed.devices.filter((device) => device && typeof device.id === "string")
+    return parsed.devices.filter((device) => {
+      if (!device || typeof device.id !== "string") return false
+      if (typeof device.publicKey !== "string" || typeof device.expiresAt !== "string") return false
+      if (!Number.isFinite(Date.parse(device.expiresAt))) return false
+      if (!Array.isArray(device.scopes)) return false
+      return true
+    })
   } catch {
     return []
   }
@@ -231,10 +237,15 @@ export function readDevices(paths: OcxPaths): DeviceRecord[] {
 export function writeDevices(paths: OcxPaths, devices: DeviceRecord[]) {
   const file = remotePaths(paths).devices
   ensureDir(path.dirname(file))
-  fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, devices }, null, 2) + "\n", { mode: 0o600 })
+  const temporary = `${file}.${process.pid}.${crypto.randomUUID()}.tmp`
+  fs.writeFileSync(temporary, JSON.stringify({ schemaVersion: 1, devices }, null, 2) + "\n", { mode: 0o600 })
   try {
+    fs.renameSync(temporary, file)
     fs.chmodSync(file, 0o600)
-  } catch {}
+  } catch (error) {
+    try { fs.rmSync(temporary, { force: true }) } catch {}
+    throw error
+  }
 }
 
 export function readRuntime(paths: OcxPaths): RemoteRuntime | undefined {

@@ -33,8 +33,8 @@ release.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| release APK | 36,626,183 | `8e90b1fd1704feb238effc88f6d256d27fb7ddbca1154c4fb54f1cbd8e6861e1` |
-| release AAB | 24,311,381 | `76b76bdf0ef0a25425b4380c2b7af76ddef58292fdcbf50ba88304f628af351c` |
+| release APK | 36,626,183 | `774bebb43e3586f3ec4e763ae048c872afb9ee302cf725228587c0dc1ea772d8` |
+| release AAB | 24,312,163 | `d60ba258b904077b40e8d1686cf66312cad21bc3186b5b3d54f65cec858445c0` |
 | debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
 
 APK signature verified with `apksigner verify --print-certs`; signer certificate

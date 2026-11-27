@@ -28,6 +28,12 @@ for (const entry of fs.readdirSync(artifacts, { withFileTypes: true })) {
 }
 
 run(["bun", "run", "script/ocx-package.ts", "--verify"])
-run(["bun", "run", "script/ocx-verify-release.ts", "packages/cli/dist-ocx"])
+run([
+  "bun",
+  "run",
+  "script/ocx-verify-release.ts",
+  "packages/cli/dist-ocx",
+  ...(process.env.OCX_RELEASE_REQUIRE_SIGNING === "1" ? ["--release"] : []),
+])
 fs.cpSync(dist, artifacts, { recursive: true, force: true })
 console.log(`packaged OCX artifacts in ${artifacts}`)

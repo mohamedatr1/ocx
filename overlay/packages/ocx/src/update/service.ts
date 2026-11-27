@@ -315,12 +315,38 @@ export async function rollbackUpdate(options: { executable?: string }) {
 }
 
 export function compareVersions(a: string, b: string) {
-  const parse = (value: string) => value.split(/[.+-]/).slice(0, 3).map((part) => Number(part) || 0)
+  const parse = (value: string) => {
+    const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(value.trim())
+    if (!match) throw new Error(`invalid semantic version: ${value}`)
+    return {
+      core: [Number(match[1]), Number(match[2]), Number(match[3])] as const,
+      prerelease: match[4]?.split(".") ?? [],
+    }
+  }
   const left = parse(a)
   const right = parse(b)
   for (let index = 0; index < 3; index++) {
-    const diff = (left[index] ?? 0) - (right[index] ?? 0)
+    const diff = left.core[index]! - right.core[index]!
     if (diff !== 0) return diff
+  }
+  // A release outranks a pre-release with the same core. Pre-release
+  // identifiers compare numerically when both are numeric, otherwise
+  // lexically, matching Semantic Versioning 2.0.0.
+  if (left.prerelease.length === 0 && right.prerelease.length === 0) return 0
+  if (left.prerelease.length === 0) return 1
+  if (right.prerelease.length === 0) return -1
+  for (let index = 0; index < Math.max(left.prerelease.length, right.prerelease.length); index++) {
+    const x = left.prerelease[index]
+    const y = right.prerelease[index]
+    if (x === undefined) return -1
+    if (y === undefined) return 1
+    const nx = /^\d+$/.test(x) ? Number(x) : undefined
+    const ny = /^\d+$/.test(y) ? Number(y) : undefined
+    if (nx !== undefined && ny !== undefined) {
+      if (nx !== ny) return nx < ny ? -1 : 1
+    } else if (nx !== undefined) return -1
+    else if (ny !== undefined) return 1
+    else if (x !== y) return x < y ? -1 : 1
   }
   return 0
 }

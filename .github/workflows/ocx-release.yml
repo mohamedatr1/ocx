@@ -102,7 +102,7 @@ jobs:
         run: |
           bun run upstream
           bun run package
-          bun run script/ocx-verify-release.ts packages/cli/dist-ocx packages/cli/dist-ocx/release-signing-key.pub --release
+          bun run overlay/script/ocx-verify-release.ts upstream/packages/cli/dist-ocx upstream/packages/cli/dist-ocx/release-signing-key.pub --release
           find artifacts -maxdepth 2 -type f | sort
       - uses: actions/upload-artifact@v4
         with:

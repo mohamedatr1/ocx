@@ -30,7 +30,7 @@ export const build = ocxHandler(Ocx.index.commands.build, async (input) => {
   const config = (await loadConfig(paths)).config
   const opened = openIndex(paths)
   try {
-    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: true })
+    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: true, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
     appendAudit(paths, { event: "index.build", root: stats.root, files: stats.files, indexed: stats.indexed })
     if (input.json) return printJson(stats)
     heading("Index built")
@@ -50,7 +50,7 @@ export const update = ocxHandler(Ocx.index.commands.update, async (input) => {
   const config = (await loadConfig(paths)).config
   const opened = openIndex(paths)
   try {
-    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false })
+    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
     appendAudit(paths, { event: "index.update", root: stats.root, indexed: stats.indexed, removed: stats.removed })
     if (input.json) return printJson(stats)
     heading("Index updated")
@@ -215,7 +215,7 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
   process.on("SIGTERM", stop)
   try {
     while (running) {
-      const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false })
+      const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
       if (input.json) printJson(stats)
       else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
       await Bun.sleep(Math.max(250, input.interval))

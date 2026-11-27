@@ -2,7 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
-import { readUpstreamLock } from "./service.js"
+import { readUpstreamLock, upstreamSourceRoot } from "./service.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-upstream-"))
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
@@ -34,5 +34,11 @@ describe("upstream lock", () => {
   test("rejects an option-shaped repository that could reach git arguments", () => {
     expect(() => readUpstreamLock(write("--upload-pack=calc.exe"))).toThrow(/unsupported repository/)
     expect(() => readUpstreamLock(write("http://example.com/repo"))).toThrow(/unsupported repository/)
+  })
+
+  test("resolves the pinned upstream checkout rather than the OCX repository", async () => {
+    const pinned = path.join(root, "upstream")
+    fs.mkdirSync(path.join(pinned, ".git"), { recursive: true })
+    await expect(upstreamSourceRoot(path.join(root, "upstream.lock"))).resolves.toBe(pinned)
   })
 })

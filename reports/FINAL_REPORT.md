@@ -48,12 +48,12 @@ Host companion was rebuilt from `bb4e668383`, is running through the OpenTunnel 
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
-| Release APK | 36,626,183 | `8e90b1fd1704feb238effc88f6d256d27fb7ddbca1154c4fb54f1cbd8e6861e1` |
-| Release AAB | 24,311,381 | `76b76bdf0ef0a25425b4380c2b7af76ddef58292fdcbf50ba88304f628af351c` |
+| Release APK | 36,626,183 | `774bebb43e3586f3ec4e763ae048c872afb9ee302cf725228587c0dc1ea772d8` |
+| Release AAB | 24,312,163 | `d60ba258b904077b40e8d1686cf66312cad21bc3186b5b3d54f65cec858445c0` |
 
 Verification for this pass: 7 backend unit tests, live integration with 40
 assertions (including agent/model switching, real command execution, host
-folder creation and detach), 5 Android protocol tests and 7 Robolectric
+folder creation and detach), 7 Android protocol tests and 7 Robolectric
 screenshot tests. The physical-device and independent-audit gates remain
 open; this is not a claim of absolute production readiness.
 

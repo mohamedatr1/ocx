@@ -480,8 +480,20 @@ async function projectRoute(
         if (code === "EEXIST") throw new HttpError(409, "A folder with that name already exists")
         throw new HttpError(403, "Cannot create this folder")
       }
-      logRemote(state.paths, { event: "remote.folder.created", deviceID: device.id, path: target })
-      return json({ path: target }, 201)
+      // Re-check the created directory after mkdir. A parent replaced by a
+      // symlink/junction after the lexical check must not escape host roots.
+      let created: string
+      try {
+        created = fs.realpathSync.native(target)
+      } catch {
+        throw new HttpError(403, "Created folder could not be verified")
+      }
+      if (!hostFilesystemRoots().some((root) => isInside(root, created))) {
+        try { fs.rmdirSync(created) } catch {}
+        throw new HttpError(403, "Folder is outside allowed roots")
+      }
+      logRemote(state.paths, { event: "remote.folder.created", deviceID: device.id, path: created })
+      return json({ path: created }, 201)
     }
     throw new HttpError(404, "Unknown host filesystem endpoint", "not_found")
   }
@@ -762,7 +774,8 @@ function authenticate(state: CompanionState, request: Request, url: URL, body: U
   if ("error" in parsed) throw new HttpError(401, parsed.error, "unauthorized")
   const device = state.devices.find((item) => item.id === parsed.deviceID && !item.revokedAt)
   if (!device) throw new HttpError(401, "Unknown or revoked device", "unauthorized")
-  if (Date.parse(device.expiresAt) <= Date.now()) throw new HttpError(401, "Device credential expired", "unauthorized")
+  const expiresAt = Date.parse(device.expiresAt)
+  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw new HttpError(401, "Device credential expired", "unauthorized")
   const signature = verifyRequestSignature({
     method: request.method,
     pathWithQuery: `${url.pathname}${url.search}`,
@@ -790,6 +803,7 @@ function routeScope(method: string, pathname: string): Scope {
   if (pathname.includes("/permissions") || pathname.endsWith("/approvals")) return "approvals"
   if (pathname.includes("/file") || pathname.includes("/files")) return "files"
   if (pathname.includes("/prompt") || pathname.includes("/interrupt")) return "chat"
+  if (pathname.endsWith("/events")) return "sessions"
   if (pathname.includes("/sessions") || pathname.includes("/agents") || pathname.includes("/models")) return "sessions"
   if (pathname === "/v1/projects" || pathname.startsWith("/v1/projects/")) return "projects"
   if (pathname.startsWith("/v1/me") || pathname.startsWith("/v1/diagnostics")) return "projects"
@@ -810,8 +824,9 @@ async function pairRequest(state: CompanionState, body: Json, address: string, s
   }
   offer.used = true
   const device = body.device && typeof body.device === "object" ? (body.device as Json) : {}
-  const name = typeof device.name === "string" ? device.name.trim().slice(0, 80) : ""
-  const platform = typeof device.platform === "string" ? device.platform.trim().slice(0, 40) : "Android"
+  const cleanLabel = (value: string, limit: number) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit)
+  const name = typeof device.name === "string" ? cleanLabel(device.name, 80) : ""
+  const platform = typeof device.platform === "string" ? cleanLabel(device.platform, 40) || "Android" : "Android"
   const publicKeyInput = typeof device.publicKey === "string" ? device.publicKey : ""
   if (!name) throw new HttpError(400, "Device name is required")
   let publicKey: string
