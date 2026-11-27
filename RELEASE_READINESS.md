@@ -2,9 +2,13 @@
 
 **Target:** OCX `1.0.0` production release  
 **Current source version:** `1.0.0-rc.1`  
-**Status:** `1.0.0-rc.1` published as a pre-release. CI is green on six native
-runner targets; the final `1.0.0` certification still needs a human-verified
-natural speech corpus and an external audit.
+**Status:** `1.0.0-rc.1` published as a pre-release. CI was green on six native
+runner targets for the tagged source; the current source has local acceptance
+and host build `466b2f99b4` evidence, not a retained hosted run. The tracker is
+**64/69 complete with 5 externally blocked gates**; final `1.0.0` still needs
+hosted CI for the final commit, a human-verified natural speech corpus, physical
+device/cellular validation, accessibility review, and an independent
+security/speech audit plus public trust channel.
 
 Release: [ocx-v1.0.0-rc.1](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1)
 
@@ -71,18 +75,33 @@ Do not treat the remote add-on as production-certified merely because the host
    corpus with human references. This is the largest quality risk.
 
 2. **Clean CI for the final commit.**
-   CI is green on the six native runner targets for `2d5d376`, the tagged
-   `1.0.0-rc.1` source. A final `1.0.0` version bump still needs its own run.
+   CI was green on the six native runner targets for `2d5d376`, the tagged
+   `1.0.0-rc.1` source. A final `1.0.0` version bump still needs its own hosted
+   run and retained logs.
 
 3. **Regenerated six-target artifacts.**
    `1.0.0-rc.1` artifacts are built from `2d5d376`, signed, verified and
    published. A final `1.0.0` tag still needs its own rebuild and signature.
 
-4. **Native ARM execution.**
+4. **Accessibility and Android UX review.**
+   No accessibility audit or independent Android UX validation exists.
+
+5. **Physical Android/cellular validation.**
+   Emulator pairing/recovery/revocation passed; no physical phone, cellular SIM,
+   or poor real-network run exists.
+
+6. **Independent security/speech review and public trust channel.**
+   The signing key is project-local; no independent review, public key owner,
+   revocation service, or trademark/naming review exists.
+
+Exact blockers and unblock criteria are in
+[docs/audit/BLOCKED_GATES.md](docs/audit/BLOCKED_GATES.md).
+
+7. **Native ARM execution.**
    Native host builds and tests now pass on `ubuntu-24.04-arm`, `macos-15` and
    `windows-11-arm` in CI. This gate is closed for the tested commit.
 
-5. **Independent security and license audit.**
+8. **Independent security and license audit.**
    No external human security or license review has been completed. Local
    scanners do not prove the absence of vulnerabilities. The online OSV scan
    currently reports 59 findings (25 high, 29 medium, 5 low, 0 critical); the
@@ -91,16 +110,16 @@ Do not treat the remote add-on as production-certified merely because the host
    inventory and blocks on critical findings; an external audit is still
    required before a production claim.
 
-6. **AI polish provider readiness.**
+9. **AI polish provider readiness.**
    The TUI's active generation endpoint is not reliable in this environment.
    Shipping AI polish as a production feature requires a supported,
    deterministic provider path and a privacy review for transcript sharing.
 
-7. **Large-project voice/index performance.**
+10. **Large-project voice/index performance.**
    Full monorepo indexing and long mixed-language recordings are not yet
    benchmarked on the release matrix.
 
-8. **Documented residual hallucination rate.**
+11. **Documented residual hallucination rate.**
    The guard rejects known boilerplate and low-confidence segments, but it does
    not guarantee zero hallucinations. A measured false-positive/false-negative
    rate on natural speech is required before a production claim.

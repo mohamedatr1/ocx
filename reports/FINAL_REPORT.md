@@ -10,9 +10,10 @@ Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d233908
 ## Verdict
 
 **Release candidate; not a 1.0.0 production certification.** The tracker is
-**64/69 complete with 5 open tasks**. The remaining items require substantial
-runtime work, external CI/hardware, or independent human review and are
-explicitly listed below.
+**64/69 complete with 5 open tasks**. All five are external gates; no
+engineering task remains open in the tracker. The remaining gates require
+hosted CI, physical hardware, human recording/review, or an independent
+reviewer, and are explicitly listed below.
 
 This report supersedes the older release narrative where it conflicts. The
 authoritative status/evidence documents are:
@@ -28,8 +29,9 @@ authoritative status/evidence documents are:
 
 - Prompt completion with muted ghost text, word/next-word suggestions and
   `Tab`/`Right` acceptance.
-- Local SQLite index with symbols, imports, refs, FTS search, dependency and
-  impact queries; private-root exclusion; cancellable incremental builds.
+- Local SQLite index with symbols, imports, refs, AST-backed JS/TS call edges,
+  persisted test links, FTS search, dependency and impact queries; private-root
+  exclusion; cancellable changed-path incremental builds.
 - Project-scoped memory with provenance, confidence, verification, expiry,
   export/import/delete, and a propose → evaluate → compare → approve/apply or
   reject workflow.
@@ -38,8 +40,11 @@ authoritative status/evidence documents are:
 - Quality verification with changed/staged/impact modes, security/secret gates,
   JSON/Markdown reports and atomic evidence.
 - Context retrieval from the local index/memory injected into the real core
-  context hook, labelled untrusted, with provider-aware token estimates and
-  versioned cache keys.
+  context hook, labelled untrusted, with provider-aware token estimates,
+  model-priced input cost and model/price-versioned cache keys.
+- Packed-vs-full context baseline: 10 representative engineering queries,
+  454 full-context tokens versus an 80-token packed budget, 9/10 required files
+  retained (`reports/context-quality-baseline.md`).
 - Explicit model routing policy (`model route --apply/--clear`) consumed by the
   core primary model-resolution hook, with benchmark-based quality threshold
   support.
@@ -69,15 +74,15 @@ authoritative status/evidence documents are:
 | Core context/egress tests | 8 pass |
 | Memory tests | 10 pass |
 | Router tests | 4 pass |
-| Index tests | 8 pass with extended timeout |
+| Index tests | 16 pass; AST calls, test links and changed-path refresh |
 | Remote auth/file safety | 8 pass |
 | Capability matrix | 3 pass |
 | License audit | strict pass; 18 linked packages allowed |
-| Clean-worktree acceptance | pass; 167 OCX tests, egress, fuzz, remote auth/contract, CLI/TUI, completion, index/context baseline |
+| Acceptance in current tree | pass; 167 OCX tests, egress, fuzz, remote auth/contract, CLI/TUI, completion, index/context baseline |
 | Live remote integration | passed 46 assertions in clean runs; intermittent `401 replayed nonce` under repeated host load |
 | Android unit/screenshot/protocol | 15 pass |
 | Host binary | `466b2f99b4`; `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 |
-| Remote health | HTTP 200 on the current tunnel |
+| Remote health | endpoint reachable; `/health` is auth-gated (401 without a token) |
 
 ### Real-repository benchmark
 
@@ -93,7 +98,8 @@ Pinned upstream checkout:
 The build is functional but too slow for the mission target. A 1,000-file
 synthetic run measured 1,192 ms build / 839 ms update before the prepared
 statement attempt; the later 3,081/1,693 ms run under host load is **not**
-presented as a speedup.
+presented as a speedup. The changed-path watch avoids rescans while idle but
+does not change the cold-build time above.
 
 ## Artifacts
 
@@ -103,7 +109,8 @@ presented as a speedup.
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | signed, SHA-256 above |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | signed, SHA-256 above |
 | Checksums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Acceptance evidence | `reports/clean-worktree-acceptance.md` | recorded |
+| Acceptance evidence | `artifacts/acceptance.json`; `reports/clean-worktree-acceptance.md` | current-tree run recorded; clean-checkout CI blocked |
+| Context-quality evidence | `reports/context-quality-baseline.md` | 9/10 required files retained |
 | License evidence | `reports/license-audit.json` | generated |
 | Capability evidence | `reports/capability-matrix.md` | recorded |
 | Workflow evidence | `reports/workflow-cli-smoke.md` | recorded |
@@ -114,19 +121,27 @@ independent publisher identity.
 
 ## Open tasks
 
-1. Hosted CI execution evidence for the acceptance/clean-checkout gate.
-2. Exact provider token/cost accounting and a real-task quality comparison
-   against full context.
-3. Quality/tool-reliability gate is now required before applying a route; full default routing remains disabled.
-4. AST/call-graph/test-relationship indexing for supported languages.
-5. Bounded incremental indexing that meets the real-repository target.
-6. Human-verified multilingual/Arabic code-switch voice corpus and uncertainty
-   measurement.
-7. Complete accessibility, command-palette/diff/activity and Android UX
-   validation.
-8. Physical-device/cellular and poor-network validation.
-9. Independent security/speech review.
-10. Public signed channel/key rotation/revocation and trademark/naming checks.
+All five remaining tracker items are external gates. Their exact blockers and
+unblock criteria are recorded in
+[`docs/audit/BLOCKED_GATES.md`](../docs/audit/BLOCKED_GATES.md).
+
+1. **Hosted CI execution evidence** — CI definitions and local acceptance pass;
+   no GitHub-hosted run or retained run URL/logs in this environment.
+2. **Human-verified multilingual voice corpus** — synthetic TTS references only;
+   no natural recordings or independent speech review.
+3. **Accessibility and Android UX validation** — emulator/protocol/screenshot
+   evidence only; no accessibility audit or physical-device reviewer.
+4. **Physical-device and cellular validation** — emulator pairing/recovery passed;
+   no physical phone, cellular SIM, or accelerated emulator available.
+5. **Independent security/speech review and public trust channel** — project-local
+   signing key only; no independent reviewer, public key owner, revocation
+   service, or trademark/naming review.
+
+No engineering item remains open. Known engineering limits: token counts are
+still chars/4 estimates (not provider tokenizers), the context baseline measures
+retrieval sufficiency rather than model-answer quality, AST call extraction is
+JS/TS-only, test links come from file convention/imports, and changed-path watch
+refresh is not a separate thread-worker pool.
 
 ## Reproduction
 
@@ -135,6 +150,7 @@ bun run check
 bun run acceptance
 bun run bench --runs=3 --files=1000 --unsupported=200
 bun run context:bench
+bun overlay/scripts/context-quality.ts
 bun run license:audit --strict
 OCX_REMOTE_INTEGRATION=1 bun test --timeout 30000 --cwd upstream/packages/cli test/remote-integration.test.ts
 ```

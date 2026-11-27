@@ -12,7 +12,7 @@ Current tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`.
 | Remote companion | auth, contract, live pinned-OpenCode integration 46 assertions | tunnel depends on external relay |
 | Android companion | unit/screenshot/protocol tests; emulator pairing, recovery, revocation and re-pair | emulator only; no physical phone/cellular run |
 | Release identity | `version.json`, `verify:identity`, signed APK/AAB | signing key is project-local |
-| Index/memory | unit tests, synthetic benchmark, 1,000-file fixture | no real large-repo or low-resource completion claim |
+| Index/memory | unit tests (16 index tests), synthetic benchmark, 1,000-file fixture, 8,775-file cold-build measurement | real cold build 233.9 s; changed-path watch reduces idle rescans only |
 
 ## Cross-built but not natively exercised
 
@@ -27,13 +27,18 @@ surfaces without a native run.
 - No independent security or natural-speech review has been performed.
 - No public update channel, public revocation service, or independently
   published trust anchor exists.
-- Provider-aware token counting and full-context task-quality comparison are not
-  complete.
-- Automatic model routing and durable workflow integration are not complete.
+- Provider token counts remain chars/4 estimates; model-priced input cost is
+  estimated from router-policy prices. The packed-context baseline measures
+  retrieval sufficiency, not model-answer quality.
+- AST call extraction is JS/TS-only; other languages retain heuristic symbol
+  extraction. Test links use file conventions/imports, not coverage.
+- Automatic model routing and durable workflow integration remain partial
+  roadmap items, not production claims.
 - Physical Android pairing, camera QR, cellular handoff, and poor-network
   behavior are not verified.
-- Large real-repository performance and low-resource behavior are not measured
-  beyond the synthetic fixture.
+- The 8,775-file real index cold build measured 233.9 s; low-resource and
+  warm/idle-RAM behavior are not fully measured. Changed-path watch avoids
+  rescans while idle but is not a separate thread-worker pool.
 
 ## Verification commands
 
@@ -42,6 +47,7 @@ bun run check
 bun run acceptance
 bun run bench --runs=3 --files=1000 --unsupported=200
 bun run context:bench
+bun overlay/scripts/context-quality.ts
 OCX_REMOTE_INTEGRATION=1 bun test --cwd upstream/packages/cli test/remote-integration.test.ts
 ```
 

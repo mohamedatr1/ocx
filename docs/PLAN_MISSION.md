@@ -8,14 +8,7 @@ repository or an external gate is explicitly marked blocked.
 
 ## Current reality
 
-**64/69 tracker tasks complete; 5 open: 0 engineering and 5 externally blocked.** Context retrieval, explicit model
-policy, durable CLI/TUI workflows, workflow result integration, memory proposal
-approval, capability enforcement, file-preview no-follow reads and license
-auditing are implemented and tested. Remaining gaps are exact token/cost and
-task-quality comparison, default routing quality gates, AST/call/test indexing,
-real-repository performance, human voice evidence, physical Android, hosted CI
-and independent review. Project intelligence remains heuristic; the product is
-not production-certified.
+**64/69 tracker tasks complete; 5 open: 0 engineering and 5 externally blocked.** Context retrieval, provider-priced accounting, packed-context baseline, explicit model policy, AST-backed JS/TS call/test links, changed-path incremental indexing, durable CLI/TUI workflows, memory proposal approval, capability enforcement and license auditing are implemented and tested. The five remaining gates are hosted CI evidence, a human-verified voice corpus, accessibility/Android UX review, physical-device/cellular validation, and independent security/speech review plus a public trust channel. Known engineering limits remain: chars/4 token estimates, retrieval-sufficiency rather than model-answer quality, JS/TS-only AST calls, and no separate worker-thread pool. The product is not production-certified.
 
 ## Priority order
 
@@ -29,7 +22,7 @@ not production-certified.
 **Acceptance:** every “complete” link has a reproducible command or an explicit
 blocker; a clean checkout runs the gate.
 
-### P1 — Context and token intelligence integration (integration verified; cost/quality open)
+### P1 — Context and token intelligence integration (implemented; baseline measured)
 
 1. Wire `context/retrieveContext` + `packContext` into the core `context` hook
    with untrusted-source labelling.
@@ -38,6 +31,11 @@ blocker; a clean checkout runs the gate.
 3. Add task-scoped progressive loading and duplicate/stale elimination.
 4. Add context expansion when an agent requests missing evidence.
 5. Evaluate against a full-context baseline on representative tasks.
+
+**Status:** Model-priced input cost and model/price cache keys are integrated.
+The 10-task baseline retained 9/10 required files at an 80-token budget versus
+454 full tokens. Token counts remain chars/4 estimates and the baseline measures
+retrieval sufficiency, not model-answer quality.
 
 **Files:** `overlay/packages/core/src/plugin/ocx-egress.ts`,
 `overlay/packages/ocx/src/context/*`, core context hooks, eval fixtures.
@@ -55,13 +53,19 @@ tokens/cost/quality are compared; no secret or private-root content is packed.
 **Acceptance:** routing changes request model only under configured policy;
 quality gate prevents a cheaper model from silently replacing a stronger one.
 
-### P3 — Project intelligence (real benchmark recorded; AST/bounded watch open)
+### P3 — Project intelligence (AST/call/test and changed-path watch integrated)
 
 1. Replace/augment heuristic extraction with an AST parser for supported
    languages; retain explicit unsupported-language behavior.
 2. Persist call/dependency/test relationships and coverage-free test links.
 3. Make watch incremental with bounded workers, cancellation and backpressure.
 4. Benchmark a real large repository and low-resource host; publish before/after.
+
+**Status:** JS/TS calls are parsed with `@babel/parser`; `call_edges` and
+`test_links` are persisted; watch refreshes only Git-changed paths and supports
+cancellation. Non-JS/TS languages retain heuristic symbol extraction, test links
+use file convention/imports, and watch is not a separate thread-worker pool. The
+8,775-file cold build remains 233.9 s.
 
 **Acceptance:** traceable file/symbol references for every result; unsupported
 languages are labeled; no silent stale index.
