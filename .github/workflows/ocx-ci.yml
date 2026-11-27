@@ -81,6 +81,8 @@ jobs:
           "$bin" version --json
           "$bin" doctor --json > /dev/null
           "$bin" security secrets --json > /dev/null || true
+      - name: Acceptance suite
+        run: bun run acceptance
 
   checks:
     name: lint, typecheck and separation
