@@ -20,7 +20,7 @@ Do not publish the APK/AAB externally without owner authorization.
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
 | SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Host companion | `ocx remote ...` from the OCX binary | source integrated |
+| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` | built and exercised (`remote --help`, `remote start`, `remote doctor`); embedded build label `34cb76c` because it was built before the feature commit, source commit `d3511eb` |
 | Screenshots | `docs/remote/screenshots/` | Robolectric renders |
 | Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
 | Signing properties | `remote/android/keystore.properties` | local, gitignored |
@@ -42,6 +42,34 @@ SHA-256: `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`.
 AAB `jarsigner -verify` reports `jar verified` (AAB JarInputStream warnings are
 normal for the bundle format). The signing key is project-local and gitignored;
 it is not a public publisher identity.
+
+## 2b. Host binary
+
+The Windows x64 host artifact was built with the normal six-stage OCX build
+pipeline after applying overlay patch `0009`:
+
+```text
+artifacts/ocx-windows-x64/bin/ocx.exe
+OCX 1.0.0-rc.1 / OpenCode 2.4.1
+```
+
+Exercised:
+
+```text
+ocx version --json
+ocx remote --help
+ocx remote status --json
+ocx remote start --host 127.0.0.1 --json
+ocx remote doctor
+```
+
+The binary reports embedded build `34cb76c`; the feature source is commit
+`d3511eb` / screenshot follow-up `8bd47e4`. A rebuild at the final commit was
+attempted but the Bun compiler hit the host's 8 GB memory ceiling while linking
+the 242 MB standalone binary. The already-built binary contains the remote
+commands and was exercised. This provenance mismatch is recorded rather than
+hidden; rebuild on a less memory-constrained machine before distributing the
+host binary.
 
 ## 3. Gates
 
