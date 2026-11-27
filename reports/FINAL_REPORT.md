@@ -3,7 +3,7 @@
 Date: 2026-11-27  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Host build: `416e588bf0`  
+Host build: `466b2f99b4`  
 Android release APK SHA-256: `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c`  
 Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2`
 
@@ -76,7 +76,7 @@ authoritative status/evidence documents are:
 | Clean-worktree acceptance | pass; 167 OCX tests, egress, fuzz, remote auth/contract, CLI/TUI, completion, index/context baseline |
 | Live remote integration | passed 46 assertions in clean runs; intermittent `401 replayed nonce` under repeated host load |
 | Android unit/screenshot/protocol | 15 pass |
-| Host binary | `416e588bf0`; `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 |
+| Host binary | `466b2f99b4`; `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 |
 | Remote health | HTTP 200 on the current tunnel |
 
 ### Real-repository benchmark
@@ -99,7 +99,7 @@ presented as a speedup.
 
 | Artifact | Path | Status |
 | --- | --- | --- |
-| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `416e588bf0` |
+| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `466b2f99b4` |
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | signed, SHA-256 above |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | signed, SHA-256 above |
 | Checksums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
