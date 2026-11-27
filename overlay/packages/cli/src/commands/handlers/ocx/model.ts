@@ -129,6 +129,11 @@ export const route = Runtime.handler(
     if (result.note) errorLine(result.note)
     const paths = resolvePaths()
     const config = (yield* Effect.promise(() => loadConfig(paths))).config
+    const minSuccess = optional(input.minSuccess)
+    const minSuccessRate = minSuccess === undefined ? undefined : Number(minSuccess)
+    if (minSuccessRate !== undefined && (!Number.isFinite(minSuccessRate) || minSuccessRate < 0 || minSuccessRate > 1)) {
+      throw new Error("--min-success must be between 0 and 1")
+    }
     const decision = routeModel(result.models, input.task as TaskCategory, {
       profiles: config.models.profiles,
       benchmarks: loadBenchmarks(paths),
@@ -136,6 +141,7 @@ export const route = Runtime.handler(
       blockedProviders: [...input.block],
       override: optional(input.override),
       limit: input.limit,
+      minSuccessRate,
     })
     if (input.apply && !config.models.autoSwitch && !input.force) {
       throw new Error("model routing is disabled; enable models.autoSwitch or pass --override")

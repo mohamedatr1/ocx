@@ -20,6 +20,14 @@ describe("model routing policy", () => {
     expect(override.explanation[0]).toContain("explicit override")
   })
 
+  test("requires measured success when a quality gate is set", () => {
+    const benchmarks = [{ model: "q/large", runs: 4, successes: 3, avgLatencyMs: 100, updatedAt: "now", source: "measured" as const }]
+    const decision = routeModel(models, "debugging", { minSuccessRate: 0.8, benchmarks })
+    expect(decision.primary).toBeNull()
+    const passing = routeModel(models, "debugging", { minSuccessRate: 0.7, benchmarks })
+    expect(passing.primary?.model).toBe("q/large")
+  })
+
   test("returns a fallback and limitations", () => {
     const decision = routeModel(models, "debugging")
     expect(decision.fallback?.model).toBeDefined()

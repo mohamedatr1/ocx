@@ -16,6 +16,7 @@ export type RouteOptions = {
   readonly blockedProviders?: readonly string[]
   readonly override?: string
   readonly limit?: number
+  readonly minSuccessRate?: number
 }
 
 export type RouteDecision = {
@@ -59,20 +60,30 @@ export function routeModel(models: readonly ModelInfo[], task: TaskCategory, opt
   const override = options.override
   const overrideIndex = override ? recommendations.findIndex((item) => item.model === override) : -1
   if (overrideIndex > 0) recommendations.unshift(recommendations.splice(overrideIndex, 1)[0]!)
-  const primary = recommendations[0] ?? null
-  const fallback = recommendations[1] ?? null
+  const qualified = options.minSuccessRate === undefined
+    ? recommendations
+    : recommendations.filter((item) => {
+        if (!item.benchmark || item.benchmark.runs <= 0) return false
+        return item.benchmark.successes / item.benchmark.runs >= options.minSuccessRate!
+      })
+  const primary = qualified[0] ?? null
+  const fallback = qualified[1] ?? null
   const explanation: string[] = []
   if (override) explanation.push(overrideIndex >= 0 ? `explicit override ${override}` : `override ${override} is unavailable; using ranked policy`)
   if (allowed.size > 0) explanation.push(`provider allowlist: ${[...allowed].join(", ")}`)
   if (blocked.size > 0) explanation.push(`provider denylist: ${[...blocked].join(", ")}`)
   if (!primary) explanation.push("no model matched the provider policy")
-  else explanation.push(`selected ${primary.model} for ${task} from ${recommendations.length} eligible model(s)`)
-  const limitations = ["scores use catalog metadata and recorded OCX benchmarks, not a fresh task evaluation", "no automatic switch is performed unless the caller acts on this decision"]
+  else explanation.push(`selected ${primary.model} for ${task} from ${qualified.length} eligible model(s)`)
+  const limitations = [
+    "scores use catalog metadata and recorded OCX benchmarks, not a fresh task evaluation",
+    "no automatic switch is performed unless the caller acts on this decision",
+    ...(options.minSuccessRate === undefined ? [] : [`quality gate requires measured success ≥ ${options.minSuccessRate}`]),
+  ]
   return {
     task,
     primary,
     fallback,
-    candidates: recommendations,
+    candidates: qualified,
     capabilities: capabilityRegistry(filtered),
     policy: { allowedProviders: [...allowed], blockedProviders: [...blocked], override: override ?? null },
     explanation,

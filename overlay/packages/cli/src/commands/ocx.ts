@@ -445,6 +445,7 @@ const Model = Spec.make("model", {
         block: Flag.String("block").pipe(Flag.withDescription("Blocked provider (repeatable)"), Flag.atMost(20)),
         override: Flag.String("override").pipe(Flag.withDescription("Explicit provider/model override"), Flag.optional),
         limit: Flag.Int("limit").pipe(Flag.withDefault(5)),
+        minSuccess: Flag.String("min-success").pipe(Flag.withDescription("Require measured success rate 0..1 before routing"), Flag.optional),
         apply: Flag.Boolean("apply").pipe(Flag.withDescription("Persist this decision as the primary model policy"), Flag.withDefault(false)),
         clear: Flag.Boolean("clear").pipe(Flag.withDescription("Clear the persisted model policy"), Flag.withDefault(false)),
         force: Flag.Boolean("force").pipe(Flag.withDescription("Apply even when models.autoSwitch is disabled"), Flag.withDefault(false)),
