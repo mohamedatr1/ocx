@@ -1,7 +1,7 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-27 (Phase 0)
-- Baseline: `08820fc3bb`, host `40ddf93a0d`
+- Baseline: `08820fc3bb`, host `8776697ed5`
 - Source audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 - Status vocabulary: **DONE**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
   **VERIFIED**, **NOT INDEPENDENTLY VERIFIED**.
@@ -47,7 +47,7 @@ previously hidden by the count.
 
 | Capability | Verified evidence |
 | --- | --- |
-| Host build/version identity | `bun run check`, `ocx version --json`, build `40ddf93a0d` |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `8776697ed5` |
 | OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
 | Prompt completion core | predictor/ghost/keymap tests; 3 TUI end-to-end tests |
 | Index/memory/security/router/workflow unit suites | `bun run acceptance`; focused package tests |
