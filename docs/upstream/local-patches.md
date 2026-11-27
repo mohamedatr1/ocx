@@ -84,8 +84,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 
 ## 0009 - Remote command registration
 
-- **Files:** `packages/cli/src/commands/commands.ts`
-- **Change:** register the OCX Remote command family in OCX mode.
+- **Files:** `packages/cli/src/index.ts`
+- **Change:** register the OCX Remote command family in the CLI handler map.
 - **Reason:** is the CLI entrypoint for pairing, policy and supervision.
 - **Verification:** `test/remote-auth.test.ts`, `test/remote-contract.test.ts`, and the host build.
 - **Upstream status:** OCX-only.
@@ -94,13 +94,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 
 ## 0010 - TUI remote pairing command
 
-- **Files:** `packages/tui/src/app.tsx`, `packages/tui/src/plugin/context.tsx`
-- **Change:** expose the `/remote` pairing command to the OCX TUI.
-- **Reason:** pairing must be reachable without leaving the terminal.
-- **Verification:** TUI build, `/remote --help`, and remote pairing smoke test.
-- **Upstream status:** candidate for a generic host-command API.
+- **Files:** `packages/tui/src/app.tsx`
+- **Change:** rename the upstream `/pair` command to `/native-pair` (alias `/web`) so OCX can own `/pair` for remote pairing.
+- **Reason:** slash names are global; OCX pairing must be reachable in the TUI without colliding with the upstream command.
+- **Verification:** TUI command registration tests, host build and pairing smoke test.
+- **Upstream status:** candidate for a namespaced host-command API.
 - **Owner:** OCX remote TUI owner
-- **Removal condition:** host commands can be registered without patching the TUI.
+- **Removal condition:** host commands can be namespaced without patching the TUI.
 
 ## 0011 - Core provider egress plugin
 

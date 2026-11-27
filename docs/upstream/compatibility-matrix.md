@@ -12,7 +12,7 @@
 | MCP/plugins/skills | core/plugin | not managed by OCX; reported only | no | upstream suite |
 | LSP | core | unchanged | no | upstream suite |
 | TUI | tui | host-builtin plugin hook; `/complete`, `/voice` and `/ocx` commands; focused-editor insertion; ghost-text completion via renderer post-process | yes | `plugin-builtins.test.tsx`, `plugin-keymap.test.tsx`, prompt-completion TUI tests, PTY smoke |
-| Server | server | no new listener; inspection only | no | upstream suite + `ocx security server` |
+| Server | server | OCX adds no listener for ordinary commands; optional `ocx remote` starts an explicitly requested signed listener | no | upstream suite + `ocx security server` |
 | Global paths | util | OCX uses its own namespace | no | path tests |
 | Database | core/cli | separate OCX databases | no | migration/integrity tests |
 | Build | cli/script | second binary name + defines | yes | build + package smoke |

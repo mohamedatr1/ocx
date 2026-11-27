@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased — OCX Evolution Phase 0 (2026-11-27)
+
+### Added
+
+- `docs/OCX_EVOLUTION_AUDIT.md` with evidence-backed feature classifications,
+  performance/security/UX findings and a prioritized remediation plan.
+- Independent architecture and migration-plan documents with target module ports.
+- Performance baseline/results, token-intelligence, adaptive-memory, security
+  hardening, TUI design-system and release-readiness phase documents.
+- `docs/OCX_MASTER_TRACKER.md` distinguishing done, in progress, blocked, not
+  started and independently verified work.
+
+### Findings
+
+- Reopened the remote command path as a P0 security blocker: default `chat`
+  scope can reach host command-template shell interpolation.
+- Reopened production context retrieval: symbol queries target a non-existent
+  `line` column and errors are swallowed; the benchmarked packer is not the
+  shipped path.
+- Reopened index watch correctness: tracked deletions are not refreshed.
+- Recorded a current loaded-host cold-index baseline of 339 s / 1.2 GiB RSS for
+  8,778 files, and benchmark index-DB pollution.
+
+No product code behavior was changed in Phase 0; the OCX splash logo patch from
+the preceding change remains included in host build `86825981af`.
+
 ## OCX 1.0.0-rc.1 — 2026-11-26
 
 Release candidate for the first production-oriented OCX release.

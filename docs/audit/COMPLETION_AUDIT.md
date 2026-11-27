@@ -7,6 +7,13 @@ existed. Those items are **not** production-complete.
 
 **Tracker: 64/69 complete, 5 open: 0 engineering and 5 externally blocked.**
 
+> Phase 0 evolution audit (2026-11-27) reopened P0/P1 engineering defects after
+> this count was recorded, including remote command authorization, production
+> context symbol retrieval, watch deletion handling and large-repository resource
+> bounds. See [`../OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md) and
+> [`../OCX_MASTER_TRACKER.md`](../OCX_MASTER_TRACKER.md). The count is not a
+> production-readiness claim.
+
 Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 **verified**, **partial**, **not implemented**, **blocked**.
 

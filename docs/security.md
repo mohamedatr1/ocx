@@ -57,7 +57,7 @@ Detection alone is never reported as isolation. Windows native isolation is not 
 
 ## Server exposure
 
-The upstream server defaults to `127.0.0.1`. `ocx security server` checks the configured service state, whether `OPENCODE_SERVER_PASSWORD` is set, and (with `--live`) listening TCP sockets. Non-loopback listeners and unauthenticated remote binds are findings. OCX adds no listener.
+The upstream server defaults to `127.0.0.1`. `ocx security server` checks the configured service state, whether `OPENCODE_SERVER_PASSWORD` is set, and (with `--live`) listening TCP sockets. Non-loopback listeners and unauthenticated remote binds are findings. The optional `ocx remote` companion adds a signed remote listener plus a loopback admin listener when explicitly started; it is not active by default.
 
 ## Audit log
 

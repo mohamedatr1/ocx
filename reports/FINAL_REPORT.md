@@ -15,8 +15,15 @@ engineering task remains open in the tracker. The remaining gates require
 hosted CI, physical hardware, human recording/review, or an independent
 reviewer, and are explicitly listed below.
 
-This report supersedes the older release narrative where it conflicts. The
-authoritative status/evidence documents are:
+This report supersedes the older release narrative where it conflicts. Phase 0
+of the product-evolution audit (2026-11-27) reopened P0/P1 defects after this
+tracker count was recorded, including remote command authorization and the
+production context symbol query. The authoritative engineering status for the
+next work is [`docs/OCX_EVOLUTION_AUDIT.md`](../docs/OCX_EVOLUTION_AUDIT.md) and
+[`docs/OCX_MASTER_TRACKER.md`](../docs/OCX_MASTER_TRACKER.md); 64/69 is not a
+production-readiness claim.
+
+Related documents:
 
 - [`docs/audit/COMPLETION_AUDIT.md`](../docs/audit/COMPLETION_AUDIT.md)
 - [`docs/PLAN_MISSION.md`](../docs/PLAN_MISSION.md)

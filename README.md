@@ -6,6 +6,8 @@
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
 > **Status: 1.0.0-rc.1 release candidate.** Published six-target artifacts are signed with a project-local Ed25519 key and verified; the [pre-release assets](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1) are published. The current source adds AST-backed JS/TS calls/test links, model-priced context accounting, a packed-context baseline and changed-path index refresh; local host build `86825981af` and `bun run acceptance` pass. The release tracker is **64/69 complete with 5 externally blocked gates** (hosted CI evidence, human-verified voice corpus, accessibility/Android UX, physical-device/cellular validation, independent security/speech review plus public trust channel). This is a release candidate, not a 1.0.0 production certification. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
+>
+> **Phase 0 evolution audit (2026-11-27):** P0/P1 engineering defects were reopened, including remote command authorization and production context symbol retrieval. See [docs/OCX_EVOLUTION_AUDIT.md](docs/OCX_EVOLUTION_AUDIT.md). The tracker count is not a production claim.
 
 OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 

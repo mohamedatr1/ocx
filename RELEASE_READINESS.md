@@ -8,7 +8,9 @@ and host build `86825981af` evidence, not a retained hosted run. The tracker is
 **64/69 complete with 5 externally blocked gates**; final `1.0.0` still needs
 hosted CI for the final commit, a human-verified natural speech corpus, physical
 device/cellular validation, accessibility review, and an independent
-security/speech audit plus public trust channel.
+security/speech audit plus public trust channel. Phase 0 evolution audit reopened
+P0/P1 engineering defects; see
+[docs/OCX_EVOLUTION_AUDIT.md](docs/OCX_EVOLUTION_AUDIT.md).
 
 Release: [ocx-v1.0.0-rc.1](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1)
 

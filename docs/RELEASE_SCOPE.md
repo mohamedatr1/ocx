@@ -2,6 +2,8 @@
 
 This document prevents checkmarks from becoming unsupported release claims.
 Current tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`.
+Phase 0 evolution audit reopens P0/P1 engineering defects; see
+`docs/OCX_EVOLUTION_AUDIT.md`. The count is not a production-readiness claim.
 
 ## Supported and exercised
 

@@ -10,6 +10,14 @@ repository or an external gate is explicitly marked blocked.
 
 **64/69 tracker tasks complete; 5 open: 0 engineering and 5 externally blocked.** Context retrieval, provider-priced accounting, packed-context baseline, explicit model policy, AST-backed JS/TS call/test links, changed-path incremental indexing, durable CLI/TUI workflows, memory proposal approval, capability enforcement and license auditing are implemented and tested. The five remaining gates are hosted CI evidence, a human-verified voice corpus, accessibility/Android UX review, physical-device/cellular validation, and independent security/speech review plus a public trust channel. Known engineering limits remain: chars/4 token estimates, retrieval-sufficiency rather than model-answer quality, JS/TS-only AST calls, and no separate worker-thread pool. The product is not production-certified.
 
+**Phase 0 evolution audit correction (2026-11-27):** the audit reopened P0/P1
+defects not represented in the checkmark count, including remote command
+authorization, the production context symbol query, watch deletion handling and
+large-repository resource bounds. Use
+[`docs/OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md) and
+[`docs/OCX_MASTER_TRACKER.md`](OCX_MASTER_TRACKER.md) as the current engineering
+status.
+
 ## Priority order
 
 ### P0 — Truth, reproducibility and guardrails

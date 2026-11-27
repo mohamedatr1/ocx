@@ -1,0 +1,91 @@
+# OCX Master Tracker
+
+- Updated: 2026-11-27 (Phase 0)
+- Baseline: `08820fc3bb`, host `86825981af`
+- Source audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
+- Status vocabulary: **DONE**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
+  **VERIFIED**, **NOT INDEPENDENTLY VERIFIED**.
+
+The existing 64/69 tracker count is retained for continuity but is **not** a
+production-readiness percentage. Phase 0 reopened P0/P1 defects that were
+previously hidden by the count.
+
+## Deliverables
+
+| Deliverable | Status | Evidence |
+| --- | --- | --- |
+| Evolution audit | DONE | `docs/OCX_EVOLUTION_AUDIT.md` |
+| Independent architecture assessment | DONE | `docs/architecture/OCX_INDEPENDENT_ARCHITECTURE.md` |
+| Migration plan | DONE | `docs/architecture/OCX_MIGRATION_PLAN.md` |
+| Performance baseline/results | DONE | `docs/performance/PERFORMANCE_BASELINE.md`, `PERFORMANCE_RESULTS.md` |
+| Token intelligence assessment | DONE | `docs/intelligence/TOKEN_INTELLIGENCE.md` |
+| Adaptive memory assessment | DONE | `docs/intelligence/ADAPTIVE_MEMORY.md` |
+| Security hardening assessment | DONE | `docs/security/SECURITY_HARDENING.md` |
+| TUI design system | DONE (target) | `docs/ux/TUI_DESIGN_SYSTEM.md` |
+| Release readiness phase doc | DONE | `docs/release/RELEASE_READINESS.md` |
+| Master tracker | DONE | this file |
+| CHANGELOG entry | DONE | `CHANGELOG.md` |
+
+## Work status
+
+| Phase | Status | Notes |
+| --- | --- | --- |
+| 0 — Audit/evidence | DONE | Read-only audit; benchmarks recorded; no product code changed |
+| 1 — Boundary/security remediation | NOT STARTED | Remote command execution, context/index bugs, native guards |
+| 2 — Independent core ports | NOT STARTED | Contracts defined in architecture doc |
+| 3 — Performance/resource | NOT STARTED | 339 s / 1.2 GiB baseline |
+| 4 — Token intelligence | NOT STARTED | Production path mismatch documented |
+| 5 — Memory/project intelligence | NOT STARTED | Existing CRUD/proposals partial |
+| 6 — Execution/orchestration | NOT STARTED | Existing workflow state partial |
+| 7 — Security hardening | NOT STARTED | P0 findings documented |
+| 8 — TUI/branding | NOT STARTED | Logo already changed; redesign not started |
+| 9 — Voice/remote validation | NOT STARTED | External evidence blocked |
+| 10 — Certification | NOT STARTED | Requires hosted CI/review |
+
+## Verified baseline capabilities
+
+| Capability | Verified evidence |
+| --- | --- |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `86825981af` |
+| OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
+| Prompt completion core | predictor/ghost/keymap tests; 3 TUI end-to-end tests |
+| Index/memory/security/router/workflow unit suites | `bun run acceptance`; focused package tests |
+| License policy | `bun run license:audit --strict`: 18 allowed |
+| OCX splash logo | patch 0016, TUI 444 tests, host build smoke |
+| Context/cost baseline | synthetic context bench and 10-task retrieval baseline |
+
+## Reopened / broken
+
+| Item | Severity | Evidence |
+| --- | --- | --- |
+| Remote command → host shell interpolation | P0 High | audit §8, `remote/server.ts`, upstream command template |
+| Production context symbol query | P0 | `ocx-context.ts` selects absent `line` from `symbol_fts` |
+| Watch misses tracked deletions | P0 | `changedFiles` uses `ACMR`; stale index entries |
+| Benchmark index pollution | P1 | `scripts/bench.ts` no temp `OCX_HOME`; cleanup no-op |
+| Large-repo build/RSS | P1 | 339 s / 1.2 GiB loaded-host baseline |
+| Native-mode leaks | P1 | unconditional core plugin, `/pair` rename, logo |
+| Documentation claims | P1 | “no listener”, native unchanged, stale patch file lists |
+| Android voice/accessibility | P1/P7 | system recognizer, no semantics/dynamic type |
+| Human voice corpus/hosted CI/physical device/review | BLOCKED | external resources |
+
+## External gates
+
+| Gate | Status | Blocking reason |
+| --- | --- | --- |
+| Hosted CI retained run | BLOCKED | no runner/credentials |
+| Human-verified multilingual voice | BLOCKED | no recordings/reviewer |
+| Physical Android/cellular | BLOCKED | no device/SIM/accelerated emulator |
+| Accessibility/Android UX review | BLOCKED | no reviewer |
+| Independent security/speech review + public trust | BLOCKED | no external reviewer/key owner |
+
+## Next action
+
+Do **not** start Phase 2-10 feature work. Execute Phase 1 in this order:
+
+1. remote command authorization fix + tests;
+2. production context query/root/cache fix + tests;
+3. watch deletion + benchmark isolation fixes;
+4. native guards and documentation truth;
+5. total-byte/RSS resource guard.
+
+Every item must link to a test/artifact before status becomes DONE.

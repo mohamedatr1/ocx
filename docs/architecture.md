@@ -14,15 +14,21 @@ OCX is a thin, independently maintained extension layer around the upstream Open
 - model recommendations and an evaluation harness;
 - diagnostics and upstream tracking.
 
-OCX never adds a GUI, a web dashboard, or a network listener.
+OCX does not add a GUI or web dashboard. The optional OCX Remote companion adds
+a signed remote-control listener plus a loopback admin listener when explicitly
+started; it is off unless the user runs `ocx remote start`.
 
 ## Process model
 
 `ocx` is a compiled Bun executable containing:
 
-1. the upstream CLI and TUI (unchanged behavior for native commands);
+1. the upstream CLI and TUI, plus OCX-injected core/plugin/branding changes;
 2. OCX command nodes registered in the same Effect CLI command tree;
 3. OCX services in the `@opencode/ocx` workspace package.
+
+Native-mode behavioral isolation is **not currently guaranteed**: the core
+plugin, TUI `/pair` rename and logo patch apply unconditionally. This is a Phase
+1 remediation item; see `docs/OCX_EVOLUTION_AUDIT.md`.
 
 OCX commands run in-process. They do not spawn a wrapper around a second copy of OpenCode. Commands that need the OpenCode server use the same `ServerConnection`/client path as native commands. Commands that need to run project tools spawn child processes with argument arrays.
 
@@ -34,6 +40,8 @@ packages/cli
   src/commands/ocx.ts             OCX spec definitions (adapters only)
   src/commands/handlers/ocx/*     OCX command handlers (adapters only)
   src/ocx/complete/*              builtin TUI prompt-completion plugin and predictors
+  src/ocx/tui.tsx                 OCX TUI plugin/commands (voice, pairing, palette)
+  src/remote/*                    signed remote server, service, store, tunnel
   src/index.ts                    handler bindings
 
 packages/ocx
@@ -77,7 +85,9 @@ OpenCode paths are discovered for diagnostics and optional integration only:
 - cache: `~/.cache/opencode`, bin under `cache/bin`;
 - CLI/TUI settings: `<opencode config>/cli.json`, plugin list key `plugins`.
 
-OCX never writes these unless an explicit integration command is added in the future.
+OCX does not generally write OpenCode configuration, data or state. It may read
+these paths for diagnostics/integration and migrates legacy completion-learning
+state; that exception is documented in the evolution audit.
 
 ## Storage
 
@@ -110,7 +120,9 @@ FTS5 is probed at initialization; if unavailable, the command fails with an acti
    - imports/exports (language-specific patterns);
    - declarations (function, class, interface, type, enum, const, def, func, fn, struct, impl, trait, method);
    - lexical references to known identifier names;
-   - heuristic call relationships only when the callee name matches a symbol and the target file is unambiguous.
+   - JS/TS calls are parsed with Babel; other languages use heuristic call
+     relationships only when the callee name matches a symbol and the target file
+     is unambiguous.
 7. Store relationships with `confidence = confirmed | inferred | unknown`.
 8. Write content to FTS for files under the cap.
 9. On deletions: remove rows; on renames: reuse rows when the content hash matches a missing path.
@@ -130,7 +142,9 @@ Memory is opt-in. A memory record has: id, project key, category, title, content
 - The optional security profile is expressed in OpenCode's existing `policies` and `permissions` keys, installed additively with a backup.
 - Audit logging is local JSONL, redacted, rotated and bounded.
 - Sandbox detection reports `verified`, `unavailable`, `misconfigured`, or `not-requested`; verification requires an actual OS-level check.
-- Server checks inspect configuration and bind information; OCX adds no listeners.
+- Server checks inspect configuration and bind information. The optional OCX
+  Remote command starts its own signed listener and a loopback admin listener
+  only when explicitly requested; other OCX commands add no listeners.
 
 ## Quality gate
 
