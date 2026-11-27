@@ -30,3 +30,22 @@ Measurements below are from the build host only (Windows x64, Bun 1.4.4, AMD64).
 ## Method
 
 Use `ocx index status` for real counts/duration, `ocx verify --format json` for check durations, and `ocx doctor --json` for environment. Record CPU, disk, OS and Bun version with any claim. Do not claim an improvement without a before/after measurement on the same fixture.
+
+## Reproducible harness (2026-11-27)
+
+`bun run bench --runs=3 --files=1000` creates a temporary TypeScript fixture,
+runs the compiled binary, and writes `.cache/ocx-bench.json`.
+
+| Scenario | Result |
+| --- | ---: |
+| `ocx version --json` | P50 151 ms / P95 160 ms |
+| `ocx doctor --json` | P50 270 ms / P95 275 ms |
+| `ocx index status --json` | P50 203 ms / P95 210 ms |
+| Index build, 1,000 generated files | 1,192 ms |
+| Index update, one changed file | 839 ms |
+| Index peak sampled RSS | 174,188 KiB |
+| Four concurrent `version --json` | 588 ms wall, all exit 0 |
+
+The fixture is intentionally small and generated; these numbers are a
+regression baseline for this Windows host, not a universal performance claim.
+Startup RSS and large real-repository behavior still need separate sampling.
