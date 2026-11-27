@@ -447,6 +447,7 @@ const Model = Spec.make("model", {
         limit: Flag.Int("limit").pipe(Flag.withDefault(5)),
         apply: Flag.Boolean("apply").pipe(Flag.withDescription("Persist this decision as the primary model policy"), Flag.withDefault(false)),
         clear: Flag.Boolean("clear").pipe(Flag.withDescription("Clear the persisted model policy"), Flag.withDefault(false)),
+        force: Flag.Boolean("force").pipe(Flag.withDescription("Apply even when models.autoSwitch is disabled"), Flag.withDefault(false)),
         json,
       },
     }),

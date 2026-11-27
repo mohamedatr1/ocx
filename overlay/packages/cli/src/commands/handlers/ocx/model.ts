@@ -137,6 +137,9 @@ export const route = Runtime.handler(
       override: optional(input.override),
       limit: input.limit,
     })
+    if (input.apply && !config.models.autoSwitch && !input.force) {
+      throw new Error("model routing is disabled; enable models.autoSwitch or pass --override")
+    }
     if (input.apply) {
       const target = path.join(paths.data, "router-policy.json")
       const primary = decision.primary
