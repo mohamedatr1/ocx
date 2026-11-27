@@ -10,7 +10,7 @@ Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d233908
 ## Verdict
 
 **Release candidate; not a 1.0.0 production certification.** The tracker is
-**59/69 complete with 10 open tasks**. The remaining items require substantial
+**60/69 complete with 9 open tasks**. The remaining items require substantial
 runtime work, external CI/hardware, or independent human review and are
 explicitly listed below.
 
@@ -117,7 +117,7 @@ independent publisher identity.
 1. Hosted CI execution evidence for the acceptance/clean-checkout gate.
 2. Exact provider token/cost accounting and a real-task quality comparison
    against full context.
-3. Quality/tool-reliability gate enforced by default before routing changes.
+3. Quality/tool-reliability gate is now required before applying a route; full default routing remains disabled.
 4. AST/call-graph/test-relationship indexing for supported languages.
 5. Bounded incremental indexing that meets the real-repository target.
 6. Human-verified multilingual/Arabic code-switch voice corpus and uncertainty

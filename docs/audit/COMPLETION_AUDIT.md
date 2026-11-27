@@ -5,7 +5,7 @@ substantial working code and evidence, but several roadmap items were marked
 complete when only a standalone module, a document, or a synthetic benchmark
 existed. Those items are **not** production-complete.
 
-**Tracker: 59/69 complete, 10 open.**
+**Tracker: 60/69 complete, 9 open.**
 
 Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 **verified**, **partial**, **not implemented**, **blocked**.
@@ -42,7 +42,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 
 ## Consequence
 
-The tracker is **59/69 complete with 10 open tasks**, not a production
+The tracker is **60/69 complete with 9 open tasks**, not a production
 certification. Do not report the product as production-ready or fully audited.
 The authoritative plan is `docs/PLAN_MISSION.md`; release scope is
 `docs/RELEASE_SCOPE.md`.
