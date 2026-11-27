@@ -1,16 +1,37 @@
-# Real-repository index benchmark attempt
+# Real-repository index benchmark
 
 Date: 2026-11-27  
-Host build under test: `bd800e649b`  
-Repository: pinned `upstream/` OpenCode checkout  
-Command: `ocx index build --json` with a temporary `OCX_HOME`
+Host: Windows x64, Bun 1.4.5, ~8 GiB RAM  
+Repository: pinned `upstream/` OpenCode checkout (`git ls-files`: 14,029 paths)
 
-Result: the build **did not finish within 600 seconds** and was terminated by
-the harness deadline. No completion JSON was produced. This is a measured
-failure, not a performance claim. It confirms that the current synchronous
-full-repository build is not acceptable for real large repositories.
+## Result
 
-Next required work:
-- identify the dominant cost (walk, read, SQLite writes, FTS, reference resolution);
-- implement bounded/incremental processing with cancellation;
-- rerun on the same fixture and record completion time, peak RSS and file counts.
+A fresh index build completed successfully with a temporary `OCX_HOME`:
+
+| Metric | Value |
+| --- | ---: |
+| Eligible files | 8,775 |
+| Indexed files | 8,775 |
+| Skipped | 1 |
+| Symbols | 179,693 |
+| Duration | 233,872 ms |
+| Truncated | false |
+
+Command:
+
+```text
+cd upstream
+OCX_HOME=<temporary> ocx index build --json
+```
+
+An earlier attempt under heavier host load exceeded the 600 s harness deadline;
+that attempt is not a completion claim. The successful run demonstrates that
+the current synchronous build is **functional but too slow** for the mission's
+large-repository target. Warm/incremental timing, peak RSS, CPU utilization and
+a representative rebuild after edits still need measurement.
+
+## Required remediation
+
+- Add bounded worker-based extraction and prepared SQLite statements.
+- Avoid rescanning unchanged files and avoid per-row statement preparation.
+- Measure cold and warm build, update-after-edit and memory on the same fixture.

@@ -317,6 +317,15 @@ const Workflow = Spec.make("workflow", {
         json,
       },
     }),
+    Spec.make("integrate", {
+      description: "Complete a checkpoint with its result artifact and advance to review",
+      params: {
+        id: Argument.String("id"),
+        checkpoint: Argument.String("checkpoint"),
+        result: Flag.String("result").pipe(Flag.withDescription("Result text or artifact path"), Flag.optional),
+        json,
+      },
+    }),
     Spec.make("cancel", { description: "Cancel a workflow", params: { id: Argument.String("id"), json } }),
     Spec.make("resume", { description: "Resume a cancelled workflow", params: { id: Argument.String("id"), phase: Flag.String("phase").pipe(Flag.withDefault("plan")), json } }),
   ],

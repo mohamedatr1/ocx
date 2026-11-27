@@ -142,3 +142,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX memory owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+## 0015 - Workflow integrate registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register `ocx workflow integrate`.
+- **Reason:** complete a checkpoint with its result artifact and advance to review.
+- **Verification:** CLI typecheck and workflow smoke.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX workflow owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.

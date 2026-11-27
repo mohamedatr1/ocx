@@ -1,0 +1,14 @@
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -204,7 +204,9 @@
+     list: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.list })),
+     status: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.status })),
+     checkpoint: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.checkpoint })),
+-    done: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.done })),    cancel: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.cancel })),
++    done: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.done })),
++    integrate: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.integrate })),
++    cancel: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.cancel })),
+     resume: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.resume })),
+   },
+   model: {

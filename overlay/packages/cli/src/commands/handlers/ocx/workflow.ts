@@ -102,6 +102,20 @@ export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
   line(`Checkpoint ${input.checkpoint} completed in ${state.id}.`)
 })
 
+export const integrate = ocxHandler(Ocx.workflow.commands.integrate, async (input) => {
+  let state = load(input.id)
+  const result = optional(input.result)
+  if (result) {
+    const target = path.join(directory(), `${state.id}-${input.checkpoint}.result.txt`)
+    fs.writeFileSync(target, result + "\n", { mode: 0o600 })
+  }
+  state = finishCheckpoint(state, input.checkpoint, "complete", result ? `integrated: ${result.slice(0, 300)}` : "integrated")
+  state = advance(state, "review")
+  saveWorkflow(fileFor(state.id), state)
+  if (input.json) return printJson(state)
+  line(`Integrated ${input.checkpoint} into ${state.id}; phase ${state.phase}.`)
+})
+
 export const cancel = ocxHandler(Ocx.workflow.commands.cancel, async (input) => {
   let state = load(input.id)
   state = cancelWorkflow(state)

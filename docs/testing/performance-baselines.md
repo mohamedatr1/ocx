@@ -57,5 +57,6 @@ also need separate sampling.
 ## Real pinned-upstream attempt
 
 `ocx index build --json` against the pinned `upstream/` checkout with a temporary
-`OCX_HOME` did **not complete within 600 seconds** on this host. The harness
-terminated it; no result is claimed. See `reports/real-repo-benchmark.md`.
+`OCX_HOME` completed in **233.9 s**: 8,775 indexed files, 179,693 symbols. This is
+functional but too slow for the mission target; see `reports/real-repo-benchmark.md`.
+An earlier run under heavier load exceeded the 600 s harness deadline.
