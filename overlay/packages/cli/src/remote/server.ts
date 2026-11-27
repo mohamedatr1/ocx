@@ -470,7 +470,7 @@ async function projectRoute(
       if (stat.size > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
       let buffer: Buffer
       try {
-        buffer = fs.readFileSync(target)
+        buffer = readFileNoFollow(target)
       } catch {
         throw new HttpError(403, "Cannot read this file")
       }
@@ -1211,6 +1211,19 @@ function safeRelative(input: string) {
   const normalized = input.replaceAll("\\", "/").replace(/^\/+/, "")
   if (normalized.split("/").some((segment) => segment === "..")) throw new HttpError(400, "Path traversal is not allowed")
   return normalized
+}
+
+function readFileNoFollow(file: string) {
+  const nofollow = typeof fs.constants.O_NOFOLLOW === "number" ? fs.constants.O_NOFOLLOW : 0
+  const fd = fs.openSync(file, fs.constants.O_RDONLY | nofollow)
+  try {
+    const stat = fs.fstatSync(fd)
+    if (!stat.isFile()) throw new Error("not a regular file")
+    if (stat.size > MAX_FILE) throw new Error("file too large")
+    return fs.readFileSync(fd)
+  } finally {
+    fs.closeSync(fd)
+  }
 }
 
 function assertExistingPath(roots: string[], relative: string) {
