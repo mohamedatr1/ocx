@@ -23,7 +23,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 
 | Item | Actual state | Gap |
 | --- | --- | --- |
-| Context retrieval integration | **Partial** | `context/pack.ts` is not imported by the runtime; no agent prompt consumes index/memory candidates. |
+| Context retrieval integration | **Verified (integrated)** | Core context hook now queries project-scoped index/memory evidence, labels it untrusted and caches by database mtimes; provider-aware accounting and quality comparison remain open. |
 | Context compression/cache | **Partial** | Deterministic packer exists; no provider-aware tokenizer, semantic cache, or task-quality comparison. |
 | Adaptive router | **Partial** | `model route` CLI policy exists; `models.autoSwitch` still does not affect request routing. |
 | Durable workflow | **Partial** | `workflow/state.ts` has tests but no CLI/TUI integration, resume command, or agent ownership enforcement. |
