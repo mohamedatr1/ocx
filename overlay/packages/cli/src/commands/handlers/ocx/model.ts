@@ -5,13 +5,14 @@ import { bundledSnapshotText, decodeSnapshot } from "@opencode/core/models-dev"
 import { loadConfig } from "@opencode/ocx/config"
 import { benchmarkModels } from "@opencode/ocx/models/bench"
 import { loadBenchmarks, recommendModels, TASK_CATEGORIES, type ModelInfo, type TaskCategory } from "@opencode/ocx/models/recommend"
+import { routeModel } from "@opencode/ocx/models/router"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { color, errorLine, field, heading, line, printJson } from "@opencode/ocx/util/output"
 import { ServerConnection } from "../../../services/server-connection"
 import { waitForPlugins } from "../../../services/plugin-startup"
 import { Runtime } from "../../../framework/runtime"
 import { Ocx } from "../../ocx"
-import { ocxHandler } from "./_run"
+import { ocxHandler, optional } from "./_run"
 
 function modelsFor(cwd: string) {
   return Effect.gen(function* () {
@@ -116,6 +117,31 @@ export const recommend = Runtime.handler(
     line("")
     line(color.dim("Recommendations are based on catalog metadata and recorded OCX benchmarks, not marketing claims."))
     line(color.dim("Automatic switching is off unless you explicitly enable it."))
+  }),
+)
+
+export const route = Runtime.handler(
+  Ocx.model.commands.route,
+  Effect.fn("cli.ocx.model.route")(function* (input) {
+    const result = yield* modelsWithFallback(process.cwd())
+    if (result.note) errorLine(result.note)
+    const paths = resolvePaths()
+    const config = (yield* Effect.promise(() => loadConfig(paths))).config
+    const decision = routeModel(result.models, input.task as TaskCategory, {
+      profiles: config.models.profiles,
+      benchmarks: loadBenchmarks(paths),
+      allowedProviders: [...input.allow],
+      blockedProviders: [...input.block],
+      override: optional(input.override),
+      limit: input.limit,
+    })
+    if (input.json) return printJson({ source: result.source, note: result.note, decision })
+    heading(`Model route: ${decision.task}`)
+    if (decision.primary) line(color.bold(decision.primary.model) + `  score ${decision.primary.score}`)
+    else line("No eligible model.")
+    if (decision.fallback) line(`fallback: ${decision.fallback.model}`)
+    for (const reason of decision.explanation) line(color.dim(`  ${reason}`))
+    for (const limitation of decision.limitations) line(color.dim(`  limitation: ${limitation}`))
   }),
 )
 

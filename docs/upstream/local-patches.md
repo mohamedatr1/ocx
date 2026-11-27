@@ -111,3 +111,14 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** candidate for a supported core plugin/middleware API.
 - **Owner:** OCX security owner
 - **Removal condition:** core exposes a supported provider egress middleware.
+
+
+## 0012 - Model route handler registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register the `ocx model route` handler.
+- **Reason:** expose the capability policy without altering the native model list.
+- **Verification:** `bun run --cwd upstream/packages/cli typecheck` and `ocx model route --help`.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX model owner
+- **Removal condition:** host command handlers can be registered without patching the CLI index.

@@ -359,6 +359,27 @@ const Model = Spec.make("model", {
         json,
       },
     }),
+    Spec.make("route", {
+      description: "Choose a primary and fallback model with an explicit capability policy",
+      params: {
+        task: Flag.Literals("task", [
+          "explanation",
+          "exploration",
+          "refactoring",
+          "architecture",
+          "debugging",
+          "tests",
+          "security",
+          "documentation",
+          "large-context",
+        ]).pipe(Flag.withDefault("refactoring")),
+        allow: Flag.String("allow").pipe(Flag.withDescription("Allowed provider (repeatable)"), Flag.atMost(20)),
+        block: Flag.String("block").pipe(Flag.withDescription("Blocked provider (repeatable)"), Flag.atMost(20)),
+        override: Flag.String("override").pipe(Flag.withDescription("Explicit provider/model override"), Flag.optional),
+        limit: Flag.Int("limit").pipe(Flag.withDefault(5)),
+        json,
+      },
+    }),
     Spec.make("profiles", { description: "Show configured model profiles", params: { json } }),
     Spec.make("benchmark", {
       description: "Measure real latency and success with a trivial prompt",
