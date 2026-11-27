@@ -8,7 +8,7 @@ import { resolvePaths } from "@opencode/ocx/paths"
 import { appendAudit } from "@opencode/ocx/security/audit-log"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { safeRemove } from "@opencode/ocx/util/fs"
-import { topLevel } from "@opencode/ocx/util/git"
+import { changedFiles, topLevel } from "@opencode/ocx/util/git"
 import { color, confirm, field, heading, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
 import { ocxHandler } from "./_run"
@@ -216,10 +216,18 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
   process.on("SIGINT", stop)
   process.on("SIGTERM", stop)
   try {
+    const watchRoot = await root()
+    let signature = ""
+    let first = true
     while (running) {
-      const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
-      if (input.json) printJson(stats)
-      else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
+      const current = (await changedFiles(watchRoot)).sort().join("\0")
+      if (first || current !== signature) {
+        const stats = await buildIndex({ root: watchRoot, db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
+        if (input.json) printJson(stats)
+        else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
+        signature = current
+        first = false
+      }
       await Bun.sleep(Math.max(250, input.interval))
     }
   } finally {
