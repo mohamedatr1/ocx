@@ -81,7 +81,10 @@ Work:
 **Exit gate:** real-repo cold build and peak RSS materially improve against the
 recorded 339 s / 1.15 GiB loaded-host baseline; no correctness regression.
 
-## Phase 4 — Token intelligence
+## Phase 4 — Token intelligence (IN PROGRESS)
+
+Started: provider profiles, token ledger, LRU cache, hierarchical selector and
+structured compression primitives.
 
 Work:
 

@@ -3,7 +3,7 @@ import { Database } from "bun:sqlite"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { contextFromDatabases } from "../src/plugin/ocx-context.js"
+import { contextCacheStats, contextFromDatabases } from "../src/plugin/ocx-context.js"
 import crypto from "node:crypto"
 
 describe("OCX workspace context retrieval", () => {
@@ -31,6 +31,8 @@ describe("OCX workspace context retrieval", () => {
       expect(first?.estimatedTokens).toBeGreaterThan(0)
       const second = contextFromDatabases({ indexDb: dbFile, root: process.cwd(), query: "validateUser auth" })
       expect(second?.cacheKey).toBe(first?.cacheKey)
+      expect(second?.cacheHit).toBe(true)
+      expect(contextCacheStats().hits).toBeGreaterThan(0)
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }

@@ -34,10 +34,11 @@ previously hidden by the count.
 | Phase 1 evidence | DONE | `docs/OCX_PHASE1_REPORT.md`; P0/P1 boundary/safety fixes tested; native escape hatch improved |
 | Phase 2 evidence | DONE (boundary slice) | `docs/OCX_PHASE2_REPORT.md`; ports/import gate/core-store/remote API adapter |
 | Phase 3 evidence | IN PROGRESS | `docs/OCX_PHASE3_REPORT.md`; phase timings + 1k build/update |
+| Phase 4 evidence | IN PROGRESS | `docs/OCX_PHASE4_REPORT.md`; tokenizer/ledger/cache/hierarchy/compression tests |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
 | 3 — Performance/resource | IN PROGRESS | phase timings; update changed-only (enumerate 1,048→222 ms); real cold build 444 s / 1.2 GiB |
-| 4 — Token intelligence | NOT STARTED | Production path mismatch documented |
+| 4 — Token intelligence | IN PROGRESS | provider profiles, token ledger, LRU cache, hierarchical selector and structured compression primitives landed; production wiring/dashboard open |
 | 5 — Memory/project intelligence | NOT STARTED | Existing CRUD/proposals partial |
 | 6 — Execution/orchestration | NOT STARTED | Existing workflow state partial |
 | 7 — Security hardening | NOT STARTED | P0 findings documented |

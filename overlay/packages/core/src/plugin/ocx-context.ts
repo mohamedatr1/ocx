@@ -13,22 +13,28 @@ export type ContextResult = {
   readonly estimatedTokens: number
   readonly tokenBasis: string
   readonly estimatedCostUsd: number | null
+  readonly cacheHit: boolean
 }
 
 /** Conservative provider profiles. These are estimates, not tokenizer output. */
-function charsPerToken(provider: string) {
-  if (provider.includes("anthropic")) return 3.6
-  if (provider.includes("google") || provider.includes("gemini")) return 4.0
-  if (provider.includes("openai")) return 4.0
+function charsPerToken(provider: string, model?: string) {
+  const id = `${provider}/${model ?? ""}`.toLowerCase()
+  if (id.includes("anthropic") || id.includes("claude")) return 3.6
+  if (id.includes("google") || id.includes("gemini")) return 4.0
+  if (id.includes("openai") || id.includes("gpt") || id.includes("o1") || id.includes("o3") || id.includes("o4")) return 4.0
   return 4.0
 }
 
-export function estimateContextTokens(text: string, provider = "default") {
-  return Math.ceil(text.length / charsPerToken(provider))
+export function estimateContextTokens(text: string, provider = "default", model?: string) {
+  return Math.ceil(text.length / charsPerToken(provider, model))
 }
 
 const cache = new Map<string, ContextResult>()
 const MAX_CACHE = 64
+const cacheMetrics = { hits: 0, misses: 0, evictions: 0 }
+export function contextCacheStats() {
+  return { size: cache.size, ...cacheMetrics }
+}
 
 function dataRoot(env: NodeJS.ProcessEnv = process.env) {
   const base = env.OCX_HOME || os.homedir()
@@ -60,6 +66,7 @@ export function contextFromDatabases(input: {
   root: string
   query: string
   provider?: string
+  model?: string
   budgetTokens?: number
 }): ContextResult | null {
   if (process.env.OCX_CONTEXT_RETRIEVAL === "off") return null
@@ -67,17 +74,24 @@ export function contextFromDatabases(input: {
   if (terms.length === 0) return null
   const vitals = [input.indexDb, input.memoryDb].filter((file): file is string => Boolean(file)).map((file) => dbMtime(file))
   const provider = input.provider ?? "default"
+  const model = input.model
   const budget = input.budgetTokens ?? 6000
   const policy = loadRouterPolicy()
-  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, budget, policy?.id, policy?.inputCostPerMillion])).digest("hex")
+  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, model, budget, policy?.id, policy?.inputCostPerMillion])).digest("hex")
   const hit = cache.get(key)
-  if (hit) return hit
+  if (hit) {
+    cacheMetrics.hits++
+    cache.delete(key)
+    cache.set(key, hit)
+    return { ...hit, cacheHit: true }
+  }
+  cacheMetrics.misses++
   const { files, symbols, memories } = readProjectEvidence({ indexDb: input.indexDb, memoryDb: input.memoryDb, root: input.root, terms })
   let text = buildContextText({ files, symbols, memories })
   if (!text) return null
   const maxChars = Math.max(500, Math.floor(budget * charsPerToken(provider)))
   if (text.length > maxChars) text = text.slice(0, maxChars) + "\n[context truncated to token budget]"
-  const estimatedTokens = estimateContextTokens(text, provider)
+  const estimatedTokens = estimateContextTokens(text, provider, model)
   const inputRate = policy?.inputCostPerMillion
   const estimatedCostUsd = typeof inputRate === "number" ? Math.round((estimatedTokens / 1_000_000) * inputRate * 1_000_000) / 1_000_000 : null
   const result = {
@@ -85,15 +99,19 @@ export function contextFromDatabases(input: {
     references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)],
     cacheKey: key,
     estimatedTokens,
-    tokenBasis: `chars/${charsPerToken(provider)} estimate`,
+    tokenBasis: `chars/${charsPerToken(provider, model)} estimate`,
     estimatedCostUsd,
+    cacheHit: false,
   }
-  if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value as string)
+  if (cache.size >= MAX_CACHE) {
+    cache.delete(cache.keys().next().value as string)
+    cacheMetrics.evictions++
+  }
   cache.set(key, result)
   return result
 }
 
-export function workspaceContext(root: string, query: string, provider?: string) {
+export function workspaceContext(root: string, query: string, provider?: string, model?: string) {
   const data = dataRoot()
-  return contextFromDatabases({ indexDb: path.join(data, "index.db"), memoryDb: path.join(data, "memory.db"), root, query, provider })
+  return contextFromDatabases({ indexDb: path.join(data, "index.db"), memoryDb: path.join(data, "memory.db"), root, query, provider, model })
 }

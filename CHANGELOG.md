@@ -33,6 +33,9 @@
   delta.
 - Recorded a current real cold-index baseline: 8,783 files, 444 s, 1.2 GiB peak,
   with enumerate/read/parse/transaction/refs/test-link phases.
+- Added Phase 4 token profiles, token ledger, LRU context cache, hierarchical
+  selection and structured session compression primitives; added model-aware
+  core context cache telemetry.
 
 ### Evidence
 

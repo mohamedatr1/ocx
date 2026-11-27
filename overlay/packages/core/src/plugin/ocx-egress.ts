@@ -115,7 +115,7 @@ export const Plugin = define({
           const last = [...event.messages].reverse().find((message) => message.role === "user")
           const query = last?.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n") ?? ""
           if (!query.trim()) return
-          const context = workspaceContext(ctx.location.directory, query, event.model.providerID)
+          const context = workspaceContext(ctx.location.directory, query, event.model.providerID, event.model.id)
           if (context) event.system.push(SystemPart.make(context.text))
         }),
       )
