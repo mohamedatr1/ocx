@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,24 +64,36 @@ fun PairingFlowScreen(viewModel: OcxViewModel, onBack: () -> Unit) {
     var mode by remember { mutableStateOf(Mode.Choose) }
     var error by remember { mutableStateOf<String?>(null) }
     var scanner by remember { mutableStateOf(false) }
+    var scannerError by remember { mutableStateOf<String?>(null) }
     val stage = state.pairing
+
+    BackHandler(enabled = scanner) { scanner = false }
 
     LaunchedEffect(Unit) { viewModel.resetPairing() }
 
     if (scanner) {
         QrScannerScreen(
             onBack = { scanner = false },
+            error = scannerError,
+            onManual = { scanner = false; mode = Mode.Manual },
             onPayload = { raw ->
                 runCatching { PairingPayload.parse(raw) }
                     .onSuccess { payload ->
                         scanner = false
+                        scannerError = null
                         mode = Mode.Waiting
                         error = null
                         viewModel.pair(payload)
                     }
-                    .onFailure { error = it.message ?: "Invalid pairing code" }
+                    .onFailure {
+                        scannerError = when {
+                            raw.trim().startsWith("http://") || raw.trim().startsWith("https://") ->
+                                "This is an OpenCode pairing link, not an OCX Remote code. Run `ocx remote pair` on the computer and scan that QR."
+                            else -> it.message ?: "This QR code is not an OCX Remote pairing code."
+                        }
+                    }
             },
-            onInvalid = { error = it },
+            onInvalid = { scannerError = it },
         )
         return
     }

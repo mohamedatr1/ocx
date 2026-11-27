@@ -20,3 +20,5 @@ remote/android/keystore/
 
 # JVM crash logs
 hs_err_pid*.log
+
+remote/android/.kotlin/

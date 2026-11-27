@@ -119,7 +119,9 @@ gradle :app:testDebugUnitTest
 - user/assistant/tool message parsing and unknown type skipping.
 
 `ScreenshotTest` renders real Compose screens through Robolectric native
-graphics:
+graphics. The final build also adds explicit QR parse/validation feedback,
+manual-entry fallback from the scanner, and system-back handling for pairing,
+the scanner, chat and file preview:
 
 - Onboarding;
 - Home with fixture state;
@@ -133,7 +135,7 @@ Final artifacts:
 
 ```text
 artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk          36,293,759 bytes
-artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          23,978,746 bytes
+artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab          23,980,314 bytes
 artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1-debug.apk    43,982,344 bytes
 artifacts/remote-1.0.0-rc.1/SHA256SUMS
 ```

@@ -13,7 +13,10 @@ ocx remote pair --yes            # approve the next device non-interactively
 ```
 
 `ocx remote pair` prints the reachable address, a 12-character code, expiry and
-the host fingerprint. Scan the QR from **OCX Remote → Add computer → Scan QR**.
+the host fingerprint. In the TUI, `/pair` does the same without blocking; after
+the phone scans, `/pair pending` / `/pair approve` completes approval. If no
+private route exists, the interactive command offers to enable the secure
+tunnel (otherwise use `--remote`). Scan the QR from **OCX Remote → Add computer → Scan QR**.
 Then approve the device on the computer.
 
 ## QR contents

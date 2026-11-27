@@ -58,6 +58,7 @@ function printPairing(input: {
   for (const row of rows) line("  " + row)
   line("")
   line("Scan with OCX Remote. The code is single-use and expires automatically.")
+  line("Manual fallback: open OCX Remote -> Add computer -> Enter address and code.")
   if (input.publicUrl.includes("127.0.0.1") || input.publicUrl.includes("localhost")) {
     line(color.yellow("This address is loopback-only; a phone cannot reach it. Use `ocx remote pair --remote` for cross-network pairing."))
   }
@@ -203,8 +204,12 @@ export const pair = ocxHandler(Ocx.remote.commands.pair, async (input) => {
   if (config.mode === "private" && !host && !input.remote) {
     const binding = resolveBind(config)
     if (!binding.reachable) {
-      line(color.yellow("No private-network address was detected. This pairing will be loopback-only."))
-      line("Use a Tailscale address with `ocx remote pair --host <address>` or use `ocx remote pair --remote`.")
+      line(color.yellow("No private-network address was detected. This pairing would be loopback-only."))
+      line("A phone cannot reach 127.0.0.1. Use `--host <tailscale-or-lan-address>` or enable the secure tunnel.")
+      if (isInteractive() && !input.yes && (await confirm("Enable the secure OpenTunnel route now so the phone can connect?", false))) {
+        config = await enableTunnel(paths)
+        await stopCompanion(paths)
+      }
     }
   }
   let runtime = await spawnCompanion(paths)

@@ -21,7 +21,7 @@ A working remote-control ecosystem is implemented end to end:
   single copper signal colour. No green or purple accents, no neon, no
   decorative gradients, no generic chat bubbles.
 
-This is a release candidate, not a 1.0 production certification. The remaining
+This is a release candidate, not a 1.0 production certification. The latest Android build includes QR scanner error feedback and explicit system-back handling on pairing, scanner, chat and file-preview surfaces. The remaining
 gates are listed in `REMOTE_RELEASE_READINESS.md` and
 `REMOTE_REMAINING_WORK.md`.
 

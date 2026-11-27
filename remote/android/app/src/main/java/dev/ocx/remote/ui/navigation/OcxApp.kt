@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +73,7 @@ fun OcxApp(
     var onboardingPairing by remember { mutableStateOf(false) }
 
     if (state.connection == null) {
+        BackHandler(enabled = onboardingPairing) { onboardingPairing = false }
         if (onboardingPairing) {
             PairingFlowScreen(viewModel, onBack = { onboardingPairing = false })
         } else {
@@ -84,6 +86,9 @@ fun OcxApp(
     val backStack by nav.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val bottomVisible = currentRoute in tabs.map { it.route }
+    BackHandler(enabled = currentRoute != null && currentRoute != "home") {
+        nav.popBackStack()
+    }
 
     LaunchedEffect(deepLink, state.connection) {
         val link = deepLink

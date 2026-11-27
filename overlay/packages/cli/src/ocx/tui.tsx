@@ -12,8 +12,12 @@ import { buildPolishPrompt, technicalTokens, validatePolish } from "@opencode/oc
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe, transcriptionTimeout } from "@opencode/ocx/voice/whisper"
 import { createMemo, createSignal, onCleanup, Show } from "solid-js"
+import { renderUnicodeCompact } from "@opencode/util/qr"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
+import { spawnCompanion, createPairingOffer, listPending, approvePairing, rejectPairing, enableTunnel, waitForTunnel, liveRuntime, stopCompanion } from "../remote/service"
+import { readConfig, serverIdentity } from "../remote/store"
+import { resolveBind } from "../remote/service"
 import { completionPlugin } from "./complete/plugin"
 
 type CommandResult = { code: number; stdout: string; stderr: string }
@@ -1070,6 +1074,77 @@ async function modelList(context: Plugin.Context) {
   )
 }
 
+async function handlePair(context: Plugin.Context, input: string | undefined) {
+  const args = splitArgs(input ?? "")
+  const paths = resolvePaths()
+  const action = args[0] ?? "show"
+  if (action === "tunnel") {
+    await enableTunnel(paths)
+    await stopCompanion(paths)
+    context.ui.toast.show({ message: "Starting secure OpenTunnel route…", variant: "info", duration: 4000 })
+    await spawnCompanion(paths)
+    const runtime = await waitForTunnel(paths)
+    await show(context, "OCX Remote tunnel", `Address: ${runtime.publicUrl}\n\nRun /pair to create a device code.`)
+    return
+  }
+  if (action === "pending" || action === "approve" || action === "reject") {
+    const runtime = await liveRuntime(paths)
+    if (!runtime) {
+      context.ui.toast.show({ message: "Remote companion is not running. Run /pair first.", variant: "warning" })
+      return
+    }
+    const pending = await listPending(runtime)
+    if (pending.length === 0) {
+      context.ui.toast.show({ message: "No device is waiting for approval.", variant: "info" })
+      return
+    }
+    const choice = args[1] ?? (await context.ui.dialog.select({
+      title: "Pending OCX Remote devices",
+      options: pending.map((item) => ({ title: `${item.deviceName} (${item.platform})`, value: item.id, description: item.id })),
+    }))
+    if (!choice) return
+    const request = pending.find((item) => item.id === choice)
+    if (!request) return
+    if (action === "pending") {
+      await show(context, "Pending device", `${request.deviceName}\n${request.platform}\n${request.id}\nRun /pair approve ${request.id} to approve.`)
+      return
+    }
+    if (action === "reject") {
+      await rejectPairing(runtime, request.id)
+      context.ui.toast.show({ message: "Pairing rejected.", variant: "info" })
+      return
+    }
+    if (!(await context.ui.dialog.confirm({ title: `Approve ${request.deviceName}?`, message: `${request.platform} · ${request.address ?? "unknown address"}\nThis grants the device its configured OCX Remote scopes.`, label: { confirm: "Approve" } }))) return
+    const approved = await approvePairing(runtime, request.id)
+    await show(context, "OCX Remote device paired", `${approved.device.name}\n${approved.device.id}\nScopes: ${approved.device.scopes.join(", ")}`)
+    return
+  }
+  let config = await readConfig(paths)
+  let runtime = await liveRuntime(paths)
+  if (!runtime) runtime = await spawnCompanion(paths)
+  if (config.mode === "private" && !resolveBind(config).reachable) {
+    context.ui.toast.show({ message: "Pairing address is loopback-only. Use /pair tunnel or configure a private address.", variant: "warning", duration: 7000 })
+  }
+  const offer = await createPairingOffer(paths, runtime)
+  const identity = serverIdentity(paths)
+  const uri = `ocx://pair?v=1&u=${encodeURIComponent(offer.publicUrl)}&c=${offer.code}&f=${identity.fingerprint}&s=${encodeURIComponent(identity.publicKeyBase64)}`
+  const qr = renderUnicodeCompact(uri, { border: 2 })
+  await show(
+    context,
+    "OCX Remote pairing",
+    [
+      `Address: ${offer.publicUrl}`,
+      `Code:    ${offer.displayCode}`,
+      `Expires: ${new Date(offer.expiresAt).toLocaleString()}`,
+      `Server:  ${identity.fingerprint}`,
+      "",
+      qr,
+      "",
+      "Scan with OCX Remote, then run /pair pending and /pair approve.",
+    ].join("\n"),
+  )
+}
+
 async function handleOcx(context: Plugin.Context, input: string | undefined) {
   const args = splitArgs(input ?? "")
   if (args.length === 0) {
@@ -1077,6 +1152,8 @@ async function handleOcx(context: Plugin.Context, input: string | undefined) {
       context,
       "OCX commands",
       [
+        "/pair                          Show a phone pairing code, address and QR",
+        "/pair pending|approve|reject    Review or approve a scanned device",
         "/voice                         Start/stop recording, choose microphone and language",
         "/ocx doctor                    Diagnose the installation",
         "/ocx index build|status|search Build or query the project index",
@@ -1140,6 +1217,15 @@ export const ocxTuiPlugins = [
             palette: true,
             slash: { name: "voice", arguments: true },
             run: (input) => voice.handle(input),
+          },
+          {
+            id: "ocx.pair",
+            title: "OCX Remote pairing",
+            description: "Show the phone pairing address, code and QR",
+            group: "OCX",
+            palette: true,
+            slash: { name: "pair", arguments: true },
+            run: (input) => handlePair(context, input),
           },
           {
             id: "ocx.command",

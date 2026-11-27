@@ -2,6 +2,7 @@ package dev.ocx.remote.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -17,11 +18,14 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,6 +65,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import dev.ocx.remote.ui.components.OcxPrimaryButton
 import dev.ocx.remote.ui.theme.OcxAccent
+import dev.ocx.remote.ui.theme.OcxError
 import dev.ocx.remote.ui.theme.OcxInk
 import java.util.concurrent.Executors
 
@@ -69,7 +74,10 @@ fun QrScannerScreen(
     onBack: () -> Unit,
     onPayload: (String) -> Unit,
     onInvalid: (String) -> Unit,
+    error: String? = null,
+    onManual: () -> Unit = {},
 ) {
+    BackHandler(onBack = onBack)
     val context = LocalContext.current
     var permission by remember {
         mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
@@ -107,14 +115,30 @@ fun QrScannerScreen(
             Text("SCAN PAIRING CODE", color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.labelSmall)
         }
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(24.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (error != null) {
+                Text(
+                    error,
+                    color = OcxError,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.8f), RoundedCornerShape(3.dp)).padding(10.dp),
+                )
+                Spacer(Modifier.height(8.dp))
+            }
             Text(
                 "Scan the QR code shown by `ocx remote pair` on your computer.",
                 color = Color.White.copy(alpha = 0.8f),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(3.dp)).padding(10.dp),
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "[ ENTER ADDRESS AND CODE MANUALLY ]",
+                color = OcxAccent,
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier.clickable(onClick = onManual).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(3.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
             )
         }
     }

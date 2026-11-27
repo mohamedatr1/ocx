@@ -252,6 +252,9 @@ ocx service start
 ocx remote start
 ocx remote pair                 # scan and approve
 ocx remote pair --remote        # cross-network tunnel after explicit consent
+# in the TUI: /pair              show address, code and QR without blocking
+#             /pair pending      list scanned devices
+#             /pair approve      approve a device after scanning
 ```
 
 The companion exposes a narrow, project-scoped `/v1` API and filters the

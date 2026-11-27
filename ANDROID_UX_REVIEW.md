@@ -69,6 +69,10 @@ Navigation:
 - Camera view uses copper scan corners and a restrained overlay.
 - Approval step explicitly says to check the computer.
 - Failure states are plain, actionable and explain expiry/identity mismatch.
+- The scanner now surfaces parse/validation/camera errors below the frame and
+  offers manual entry; it no longer silently ignores a scanned code.
+- System back closes the scanner/file preview or returns through navigation
+  instead of leaving the whole app.
 - Manual entry includes address, code and optional fingerprint; no password
   fields.
 

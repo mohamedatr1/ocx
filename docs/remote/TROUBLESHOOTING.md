@@ -17,13 +17,25 @@ connection, verify the host fingerprint, then pair again.
 
 **The phone scans but the desktop shows no request**  
 Check `ocx remote logs` and that the QR address opens `/v1/health` from the
-phone. A loopback address is not reachable from a phone. The tunnel may still be
-starting; wait for the printed public URL.
+phone. A loopback address is not reachable from a phone. Use
+`ocx remote pair --remote` (or `--host <tailscale-or-lan-address>`) so the QR
+contains a reachable address. The app now keeps the scanner open and displays
+the parse/validation error instead of silently ignoring the scan.
+
+**The scanner stays on the camera view**  
+The app now shows the reason below the frame: an expired/used code, a
+non-`ocx://pair` QR, an HTTP address outside the allowed private ranges, or a
+camera decode error. You can switch to manual entry from that message. The
+legacy OpenCode `/auth/connect/...` link is not an OCX Remote pairing code; run
+`ocx remote pair` and scan the QR it prints. If the host printed a loopback
+address, the phone cannot connect; pair again with `--remote`.
 
 **Pairing approval button is missing**  
 The code must still be valid and the device request pending. The CLI prompts
 only in an interactive terminal; pass `--yes` for automation or run
-`ocx remote pair` interactively.
+`ocx remote pair` interactively. In the TUI, `/pair` creates and displays the
+address/code/QR without blocking; after the phone scans it, run
+`/pair pending` and `/pair approve`.
 
 ## Connectivity
 
