@@ -1,0 +1,15 @@
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -168,6 +168,11 @@
+     list: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.list })),
+     search: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.search })),
+     show: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.showHandler })),
++    propose: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.propose })),
++    proposals: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.proposals })),
++    evaluate: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.evaluate })),
++    approve: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.approve })),
++    reject: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.reject })),
+     edit: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.edit })),
+     delete: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.deleteHandler })),
+     export: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.exportHandler })),

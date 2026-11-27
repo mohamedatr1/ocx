@@ -56,6 +56,29 @@ export const MEMORY_MIGRATIONS: readonly Migration[] = [
       `CREATE VIRTUAL TABLE memories_fts USING fts5(memory_id UNINDEXED, project_id UNINDEXED, title, content, category, tokenize='unicode61')`,
     ],
   },
+  {
+    version: 2,
+    name: "memory-proposals",
+    statements: [
+      `CREATE TABLE memory_proposals (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        category TEXT NOT NULL,
+        title TEXT NOT NULL,
+        content TEXT NOT NULL,
+        files_json TEXT NOT NULL DEFAULT '[]',
+        commit_hash TEXT,
+        source TEXT NOT NULL,
+        confidence REAL NOT NULL,
+        evidence TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'proposed',
+        created_at INTEGER NOT NULL,
+        reviewed_at INTEGER,
+        review_note TEXT
+      )`,
+      `CREATE INDEX memory_proposals_project_status ON memory_proposals(project_id, status, created_at DESC)`,
+    ],
+  },
 ]
 
 export type MemoryRecord = {
@@ -357,4 +380,155 @@ export function importMemories(db: Database, projectId: string, payload: unknown
     imported++
   }
   return { imported, skipped }
+}
+
+export type ProposalStatus = "proposed" | "approved" | "rejected"
+export type ProposalRecord = {
+  id: string
+  projectId: string
+  category: MemoryCategory
+  title: string
+  content: string
+  files: string[]
+  commit: string | null
+  source: string
+  confidence: number
+  evidence: string
+  status: ProposalStatus
+  createdAt: number
+  reviewedAt: number | null
+  reviewNote: string | null
+}
+
+export type ProposeInput = {
+  category: MemoryCategory
+  title: string
+  content: string
+  files?: string[]
+  commit?: string
+  source?: string
+  confidence?: number
+  evidence?: string
+}
+
+export type ProposalEvaluation = {
+  readonly proposal: ProposalRecord
+  readonly decision: "approve" | "review" | "reject"
+  readonly reasons: readonly string[]
+  readonly duplicateOf?: string
+}
+
+function proposalRow(row: Record<string, unknown>): ProposalRecord {
+  return {
+    id: String(row.id),
+    projectId: String(row.project_id),
+    category: String(row.category) as MemoryCategory,
+    title: String(row.title),
+    content: String(row.content),
+    files: JSON.parse(String(row.files_json ?? "[]")) as string[],
+    commit: row.commit_hash ? String(row.commit_hash) : null,
+    source: String(row.source),
+    confidence: Number(row.confidence),
+    evidence: String(row.evidence ?? ""),
+    status: String(row.status) as ProposalStatus,
+    createdAt: Number(row.created_at),
+    reviewedAt: row.reviewed_at === null || row.reviewed_at === undefined ? null : Number(row.reviewed_at),
+    reviewNote: row.review_note === null || row.review_note === undefined ? null : String(row.review_note),
+  }
+}
+
+const PROPOSAL_COLUMNS =
+  "id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at, reviewed_at, review_note"
+
+export function proposeMemory(db: Database, projectId: string, input: ProposeInput) {
+  if (!MEMORY_CATEGORIES.includes(input.category)) throw new OcxError("memory-category", `unknown category: ${input.category}`, 2)
+  if (!input.title.trim()) throw new OcxError("memory-title", "title is required", 2)
+  if (!input.content.trim()) throw new OcxError("memory-content", "content is required", 2)
+  assertNoSecrets(input.title + "\n" + input.content + "\n" + (input.evidence ?? ""), "memory proposal")
+  const id = "prop_" + crypto.randomUUID().replaceAll("-", "").slice(0, 24)
+  const now = Date.now()
+  db.run(
+    `INSERT INTO memory_proposals (id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'proposed', ?)`,
+    [
+      id,
+      projectId,
+      input.category,
+      input.title.trim(),
+      input.content.trim(),
+      JSON.stringify((input.files ?? []).map((file) => file.replaceAll("\\", "/"))),
+      input.commit ?? null,
+      input.source ?? "proposal",
+      Math.max(0, Math.min(1, input.confidence ?? 0.5)),
+      input.evidence?.trim() ?? "",
+      now,
+    ],
+  )
+  return showProposal(db, projectId, id)
+}
+
+export function listProposals(db: Database, projectId: string, status?: ProposalStatus) {
+  const rows = status
+    ? db.query(`SELECT ${PROPOSAL_COLUMNS} FROM memory_proposals WHERE project_id = ? AND status = ? ORDER BY created_at DESC`).all(projectId, status)
+    : db.query(`SELECT ${PROPOSAL_COLUMNS} FROM memory_proposals WHERE project_id = ? ORDER BY created_at DESC`).all(projectId)
+  return (rows as Record<string, unknown>[]).map(proposalRow)
+}
+
+export function showProposal(db: Database, projectId: string, id: string) {
+  const row = db.query(`SELECT ${PROPOSAL_COLUMNS} FROM memory_proposals WHERE project_id = ? AND id = ?`).get(projectId, id) as Record<string, unknown> | null
+  if (!row) throw new OcxError("memory-proposal-not-found", `memory proposal not found in this project: ${id}`, 3)
+  return proposalRow(row)
+}
+
+export function evaluateProposal(db: Database, projectId: string, id: string): ProposalEvaluation {
+  const proposal = showProposal(db, projectId, id)
+  const exact = db
+    .query("SELECT id FROM memories WHERE project_id = ? AND title = ? AND content = ? LIMIT 1")
+    .get(projectId, proposal.title, proposal.content) as { id: string } | null
+  if (exact) return { proposal, decision: "reject", reasons: ["an identical memory already exists"], duplicateOf: exact.id }
+  const similar = db
+    .query("SELECT id FROM memories WHERE project_id = ? AND (title LIKE ? OR content LIKE ?) LIMIT 1")
+    .get(projectId, `%${proposal.title.slice(0, 80)}%`, `%${proposal.content.slice(0, 80)}%`) as { id: string } | null
+  const reasons: string[] = []
+  if (similar) reasons.push(`similar memory exists: ${similar.id}`)
+  if (proposal.confidence < 0.5) reasons.push("confidence below 0.5")
+  if (!proposal.evidence.trim()) reasons.push("no explicit evidence supplied")
+  if (similar || proposal.confidence < 0.5 || !proposal.evidence.trim()) {
+    return { proposal, decision: "review", reasons, ...(similar ? { duplicateOf: similar.id } : {}) }
+  }
+  return { proposal, decision: "approve", reasons: ["no exact duplicate", "confidence and evidence satisfy review policy"] }
+}
+
+export function approveProposal(db: Database, projectId: string, id: string, note?: string) {
+  const evaluation = evaluateProposal(db, projectId, id)
+  if (evaluation.decision === "reject") throw new OcxError("memory-proposal-rejected", "proposal duplicates an existing memory", 4)
+  const proposal = evaluation.proposal
+  const record = remember(db, projectId, {
+    category: proposal.category,
+    title: proposal.title,
+    content: proposal.content,
+    files: proposal.files,
+    commit: proposal.commit ?? undefined,
+    source: `proposal:${proposal.id}`,
+    verification: "verified",
+    confidence: proposal.confidence,
+  })
+  db.run("UPDATE memory_proposals SET status = 'approved', reviewed_at = ?, review_note = ? WHERE project_id = ? AND id = ?", [
+    Date.now(),
+    note ?? evaluation.reasons.join("; "),
+    projectId,
+    id,
+  ])
+  return { proposal: showProposal(db, projectId, id), memory: record, evaluation }
+}
+
+export function rejectProposal(db: Database, projectId: string, id: string, note?: string) {
+  showProposal(db, projectId, id)
+  db.run("UPDATE memory_proposals SET status = 'rejected', reviewed_at = ?, review_note = ? WHERE project_id = ? AND id = ?", [
+    Date.now(),
+    note ?? "rejected by owner",
+    projectId,
+    id,
+  ])
+  return showProposal(db, projectId, id)
 }

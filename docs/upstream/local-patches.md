@@ -132,3 +132,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX workflow owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+## 0014 - Memory proposal registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register memory propose/proposals/evaluate/approve/reject handlers.
+- **Reason:** expose the validated proposal workflow without a custom loader.
+- **Verification:** memory store tests, CLI typecheck and `ocx memory --help`.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX memory owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.

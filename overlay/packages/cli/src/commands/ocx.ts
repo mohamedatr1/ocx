@@ -212,6 +212,33 @@ const Memory = Spec.make("memory", {
         json,
       },
     }),
+    Spec.make("propose", {
+      description: "Propose a memory for evaluation and owner approval",
+      params: {
+        content: Argument.String("content").pipe(Argument.withDescription("Proposed memory text"), Argument.variadic({ min: 1 })),
+        title: Flag.String("title").pipe(Flag.withDescription("Short title"), Flag.optional),
+        category: Flag.Literals("category", [
+          "architecture", "convention", "constraint", "bug", "defect", "dependency", "deployment", "testing", "fact", "discovery", "other",
+        ]).pipe(Flag.withDefault("fact")),
+        file: Flag.String("file").pipe(Flag.withDescription("Related project file (repeatable)"), Flag.atMost(100)),
+        confidence: Flag.String("confidence").pipe(Flag.withDescription("0..1 confidence"), Flag.optional),
+        evidence: Flag.String("evidence").pipe(Flag.withDescription("Why this is trustworthy"), Flag.optional),
+        json,
+      },
+    }),
+    Spec.make("proposals", {
+      description: "List memory proposals",
+      params: { status: Flag.String("status").pipe(Flag.optional), json },
+    }),
+    Spec.make("evaluate", { description: "Evaluate a memory proposal", params: { id: Argument.String("id"), json } }),
+    Spec.make("approve", {
+      description: "Approve a proposal and apply it",
+      params: { id: Argument.String("id"), note: Flag.String("note").pipe(Flag.optional), yes, json },
+    }),
+    Spec.make("reject", {
+      description: "Reject a proposal",
+      params: { id: Argument.String("id"), note: Flag.String("note").pipe(Flag.optional), yes, json },
+    }),
     Spec.make("list", {
       description: "List memories in the current project",
       params: {

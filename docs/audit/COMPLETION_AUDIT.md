@@ -29,7 +29,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 | Durable workflow | **Partial** | Workflow state is now exposed through `ocx workflow start/checkpoint/done/cancel/resume`; TUI surface and agent-runner ownership enforcement remain open. |
 | AST/test index | **Partial** | Heuristic symbol extraction; no AST parser, call graph, or persisted test-to-code table. |
 | Large-repository performance | **Partial** | Synthetic 1,000-file benchmark; no real large repository, low-resource, or cold/warm idle-RAM measurement. |
-| Memory validated learning | **Partial** | Explicit CRUD and provenance exist; no Observe → Propose → Evaluate → Compare → Approve → Apply loop. |
+| Memory validated learning | **Partial** | Proposal/evaluate/compare/approve/apply/reject workflow is now implemented in the library and CLI; automatic observation signals and richer evaluation remain open. |
 | Capability model | **Partial** | Route scopes enforce actions; no fine-grained `fs.read/write/delete`, `shell.exec`, `network.fetch` capability objects. |
 | Sandbox | **Blocked** | No OS backend; docs correctly avoid a sandbox claim. |
 | Voice corpus | **Partial** | Reproducible TTS references, but no human-verified Arabic/Algerian/code-switch corpus. |

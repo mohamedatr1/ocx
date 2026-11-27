@@ -12,6 +12,11 @@ import {
   memoryProject,
   memoryStats,
   openMemory,
+  proposeMemory,
+  listProposals,
+  evaluateProposal,
+  approveProposal,
+  rejectProposal,
   remember,
   searchMemories,
   show,
@@ -70,6 +75,83 @@ export const rememberHandler = ocxHandler(Ocx.memory.commands.remember, async (i
     field("ID", record.id)
     field("Category", record.category)
     field("Title", record.title)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const propose = ocxHandler(Ocx.memory.commands.propose, async (input) => {
+  const ctx = await context(true)
+  try {
+    const content = input.content.join(" ").trim()
+    const confidence = optional(input.confidence) === undefined ? 0.5 : Number(optional(input.confidence))
+    if (!Number.isFinite(confidence) || confidence < 0 || confidence > 1) throw new OcxError("memory-confidence", "confidence must be between 0 and 1", 2)
+    const proposal = proposeMemory(ctx.opened.db, ctx.project.id, {
+      category: input.category as MemoryCategory,
+      title: optional(input.title)?.trim() || content.slice(0, 72),
+      content,
+      files: [...input.file],
+      confidence,
+      evidence: optional(input.evidence),
+    })
+    appendAudit(ctx.paths, { event: "memory.proposed", id: proposal.id, category: proposal.category })
+    if (input.json) return printJson(proposal)
+    line(`Proposal ${proposal.id} recorded. Review it with "ocx memory evaluate ${proposal.id}".`)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const proposals = ocxHandler(Ocx.memory.commands.proposals, async (input) => {
+  const ctx = await context()
+  try {
+    const statusValue = optional(input.status)
+    const status = statusValue === undefined ? undefined : (["proposed", "approved", "rejected"].includes(statusValue) ? statusValue as "proposed" | "approved" | "rejected" : undefined)
+    if (statusValue && !status) throw new OcxError("memory-status", "status must be proposed, approved or rejected", 2)
+    const rows = listProposals(ctx.opened.db, ctx.project.id, status)
+    if (input.json) return printJson({ proposals: rows })
+    heading("Memory proposals")
+    if (rows.length === 0) return line("No proposals.")
+    for (const row of rows) line(`${row.id}  ${row.status.padEnd(9)} ${row.confidence.toFixed(2)}  ${row.title}`)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const evaluate = ocxHandler(Ocx.memory.commands.evaluate, async (input) => {
+  const ctx = await context()
+  try {
+    const result = evaluateProposal(ctx.opened.db, ctx.project.id, input.id)
+    if (input.json) return printJson(result)
+    heading(`Proposal ${result.proposal.id}`)
+    field("Decision", result.decision)
+    for (const reason of result.reasons) line(`  ${reason}`)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const approve = ocxHandler(Ocx.memory.commands.approve, async (input) => {
+  const ctx = await context(true)
+  try {
+    if (!input.yes && !(await confirm(`Approve and apply ${input.id}?`, false))) return
+    const result = approveProposal(ctx.opened.db, ctx.project.id, input.id, optional(input.note))
+    appendAudit(ctx.paths, { event: "memory.approved", proposal: input.id, memory: result.memory.id })
+    if (input.json) return printJson(result)
+    line(`Approved ${input.id} as memory ${result.memory.id}.`)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const reject = ocxHandler(Ocx.memory.commands.reject, async (input) => {
+  const ctx = await context()
+  try {
+    if (!input.yes && !(await confirm(`Reject ${input.id}?`, false))) return
+    const proposal = rejectProposal(ctx.opened.db, ctx.project.id, input.id, optional(input.note))
+    appendAudit(ctx.paths, { event: "memory.rejected", proposal: input.id })
+    if (input.json) return printJson(proposal)
+    line(`Rejected ${input.id}.`)
   } finally {
     ctx.opened.db.close()
   }

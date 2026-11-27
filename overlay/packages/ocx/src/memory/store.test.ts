@@ -13,6 +13,11 @@ import {
   memoryProject,
   memoryStats,
   openMemory,
+  proposeMemory,
+  evaluateProposal,
+  approveProposal,
+  listProposals,
+  rejectProposal,
   remember,
   searchMemories,
   show,
@@ -76,6 +81,46 @@ describe("project memory", () => {
     const record = remember(opened.db, project.id, { category: "fact", title: "private", content: "only for this project" })
     expect(() => show(opened.db, other, record.id)).toThrow(/not found/)
     expect(searchMemories(opened.db, other, "private")).toHaveLength(0)
+  })
+
+  test("runs propose/evaluate/approve and rejects duplicates", () => {
+    const proposed = proposeMemory(opened.db, project.id, {
+      category: "convention",
+      title: "Use explicit errors",
+      content: "Return typed errors instead of throwing strings.",
+      files: ["src/errors.ts"],
+      confidence: 0.9,
+      evidence: "Reviewed in the architecture decision.",
+    })
+    expect(evaluateProposal(opened.db, project.id, proposed.id).decision).toBe("approve")
+    const approved = approveProposal(opened.db, project.id, proposed.id)
+    expect(approved.memory.title).toBe("Use explicit errors")
+    expect(approved.proposal.status).toBe("approved")
+    const duplicate = proposeMemory(opened.db, project.id, {
+      category: "convention",
+      title: "Use explicit errors",
+      content: "Return typed errors instead of throwing strings.",
+      confidence: 0.9,
+      evidence: "duplicate",
+    })
+    expect(evaluateProposal(opened.db, project.id, duplicate.id).decision).toBe("reject")
+  })
+
+  test("requires review for low-confidence proposals and supports rejection", () => {
+    const proposed = proposeMemory(opened.db, project.id, { category: "fact", title: "Low confidence", content: "Maybe true." })
+    expect(evaluateProposal(opened.db, project.id, proposed.id).decision).toBe("review")
+    expect(rejectProposal(opened.db, project.id, proposed.id, "not enough evidence").status).toBe("rejected")
+    expect(listProposals(opened.db, project.id, "proposed").some((item) => item.id === proposed.id)).toBe(false)
+  })
+
+  test("rejects secrets in proposals", () => {
+    expect(() =>
+      proposeMemory(opened.db, project.id, {
+        category: "fact",
+        title: "leak",
+        content: "token = 'ghp_" + "d".repeat(36) + "'",
+      }),
+    ).toThrow(/secret/)
   })
 
   test("exports and imports without overwriting duplicates", () => {
