@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
 import { eventNeedsApprovals, REMOTE_COMMAND_EXECUTION, routeScope } from "../src/remote/server"
+import { REMOTE_UPSTREAM_API_VERSION } from "../src/remote/upstream-api"
 import { capabilitiesForScopes, requiredCapabilities } from "../src/remote/capabilities"
 
 const fixture = JSON.parse(
@@ -11,6 +12,10 @@ const fixture = JSON.parse(
 describe("remote protocol v1 contract", () => {
   test("remote command execution stays disabled until host-approved execution exists", () => {
     expect(REMOTE_COMMAND_EXECUTION).toBe("disabled")
+  })
+
+  test("remote upstream API adapter exposes a versioned boundary", () => {
+    expect(REMOTE_UPSTREAM_API_VERSION).toBe(1)
   })
 
   test("approval events are classified for scope filtering", () => {

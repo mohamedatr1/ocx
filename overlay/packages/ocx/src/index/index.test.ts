@@ -38,6 +38,9 @@ describe("project index", () => {
     const stats = await buildIndex({ root, db: opened.db, config, full: true })
     expect(stats.files).toBeGreaterThanOrEqual(3)
     expect(stats.symbols).toBeGreaterThanOrEqual(3)
+    expect(stats.phasesMs.enumerate).toBeGreaterThanOrEqual(0)
+    expect(stats.phasesMs.read).toBeGreaterThanOrEqual(0)
+    expect(stats.phasesMs.transaction).toBeGreaterThanOrEqual(0)
     const status = indexStatus(opened.db, stats.projectId)
     expect(status.files).toBeGreaterThanOrEqual(3)
     const pathsInIndex = opened.db.query("SELECT path FROM files WHERE project_id = ?").all(stats.projectId) as { path: string }[]

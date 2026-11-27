@@ -90,12 +90,19 @@ try {
 
   const byName = Object.fromEntries([...new Set(startup.map((sample) => sample.name))].map((name) => [name, stats(startup.filter((sample) => sample.name === name).map((sample) => sample.ms))]))
   results.startup = byName
+  const readStats = (text: string) => {
+    try { return JSON.parse(text) as Record<string, unknown> } catch { return undefined }
+  }
+  const buildStats = readStats(indexBuild.stdout)
+  const updateStats = readStats(indexUpdate.stdout)
   results.index = {
     buildMs: Math.round(indexBuild.ms),
     buildCode: indexBuild.code,
     updateMs: Math.round(indexUpdate.ms),
     updateCode: indexUpdate.code,
     peakRssKb: Math.max(indexBuild.peakRssKb, indexUpdate.peakRssKb),
+    buildPhasesMs: buildStats?.phasesMs,
+    updatePhasesMs: updateStats?.phasesMs,
   }
   results.concurrency = { commands: 4, wallMs: Math.round(concurrencyMs), maxCode: Math.max(...concurrent.map((item) => item.code)) }
   results.unsupportedFiles = unsupported

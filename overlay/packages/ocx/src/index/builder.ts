@@ -33,6 +33,14 @@ export type BuildStats = {
   readonly durationMs: number
   readonly git: boolean
   readonly truncated: boolean
+  readonly phasesMs: {
+    readonly enumerate: number
+    readonly read: number
+    readonly parse: number
+    readonly transaction: number
+    readonly refs: number
+    readonly testLinks: number
+  }
 }
 
 type FileRow = { id: number; path: string; size: number; mtime_ms: number; hash: string }
@@ -57,6 +65,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   let truncated = eligible.length > options.config.index.maxFiles || (!git && candidates.length >= options.config.index.maxFiles * 2)
   const maxTotalBytes = 512 * 1024 * 1024
   let totalBytes = 0
+  const enumerateMs = Math.round(performance.now() - started)
 
   const existing = new Map<string, FileRow>()
   for (const row of options.db.query("SELECT id, path, size, mtime_ms, hash FROM files WHERE project_id = ?").all(project.id) as FileRow[]) {
@@ -100,6 +109,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     }
   }
 
+  const readStarted = performance.now()
   for (const file of capped) {
     if (options.signal?.aborted) throw new Error("index build cancelled")
     const normalized = toPosix(file)
@@ -140,6 +150,11 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       hash,
     })
   }
+
+  const readMs = Math.round(performance.now() - readStarted)
+  let parseMs = 0
+  let refsMs = 0
+  let testLinksMs = 0
 
   // Reuse rows for renames: a new path with the same content hash as a removed path.
   const removed = truncated ? [] : [...existing.keys()].filter((file) => !allSeen.has(file))
@@ -220,7 +235,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         statements.deleteFileFts.run(project.id, item.file)
         statements.deleteSymbolFts.run(project.id, item.file)
       }
+      const parseStarted = performance.now()
       const result = extractFile(item.file, item.content)
+      parseMs += performance.now() - parseStarted
       extracted.set(item.file, result)
       fileIds.set(item.file, fileId)
       for (const symbol of result.symbols) {
@@ -238,6 +255,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     }
 
     // Resolve references for changed files after all symbols for this project are known.
+    const refsStarted = performance.now()
     const known = new Set(
       (options.db.query("SELECT DISTINCT name FROM symbols WHERE project_id = ?").all(project.id) as { name: string }[]).map((row) => row.name),
     )
@@ -253,6 +271,8 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       }
     }
 
+    refsMs = Math.round(performance.now() - refsStarted)
+    const testLinksStarted = performance.now()
     options.db.run("DELETE FROM test_links WHERE project_id = ?", [project.id])
     const indexedPaths = (options.db.query("SELECT path FROM files WHERE project_id = ?").all(project.id) as { path: string }[]).map((row) => row.path)
     const pathSet = new Set(indexedPaths)
@@ -270,6 +290,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       }
     }
     link.finalize()
+    testLinksMs = Math.round(performance.now() - testLinksStarted)
 
     const fileCount = options.db.query("SELECT COUNT(*) AS count FROM files WHERE project_id = ?").get(project.id) as { count: number }
     const symbolCount = options.db.query("SELECT COUNT(*) AS count FROM symbols WHERE project_id = ?").get(project.id) as { count: number }
@@ -279,6 +300,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       [project.id, Date.now(), Math.round(performance.now() - started), fileCount.count, symbolCount.count],
     )
   })
+  const transactionStarted = performance.now()
   try {
     transaction()
   } finally {
@@ -297,6 +319,14 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     durationMs: Math.round(performance.now() - started),
     git,
     truncated,
+    phasesMs: {
+      enumerate: enumerateMs,
+      read: readMs,
+      parse: Math.round(parseMs),
+      transaction: Math.round(performance.now() - transactionStarted),
+      refs: refsMs,
+      testLinks: testLinksMs,
+    },
   }
 }
 

@@ -32,9 +32,10 @@ previously hidden by the count.
 | --- | --- | --- |
 | 0 — Audit/evidence | DONE | Read-only audit; benchmarks recorded; no product code changed |
 | Phase 1 evidence | DONE | `docs/OCX_PHASE1_REPORT.md`; P0/P1 boundary/safety fixes tested; native escape hatch improved |
+| Phase 2 evidence | DONE (boundary slice) | `docs/OCX_PHASE2_REPORT.md`; ports/import gate/core-store/remote API adapter |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
-| 2 — Independent core ports | IN PROGRESS | versioned `ports/contracts.ts` and import-boundary gate landed; adapters not yet migrated |
-| 3 — Performance/resource | NOT STARTED | 339 s / 1.2 GiB baseline |
+| 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
+| 3 — Performance/resource | IN PROGRESS | phase timing instrumentation started; 339 s / 1.2 GiB baseline |
 | 4 — Token intelligence | NOT STARTED | Production path mismatch documented |
 | 5 — Memory/project intelligence | NOT STARTED | Existing CRUD/proposals partial |
 | 6 — Execution/orchestration | NOT STARTED | Existing workflow state partial |

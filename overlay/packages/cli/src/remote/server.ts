@@ -35,6 +35,7 @@ import {
 } from "./store"
 import { capabilitiesForScopes, requiredCapabilities } from "./capabilities"
 import { UpstreamError, type Upstream } from "./upstream"
+import { RemoteUpstreamApi } from "./upstream-api"
 
 // OpenCode rebuilds the provider catalog on every request. The phone only
 // needs a small projection, so cache that projection briefly per project.
@@ -146,6 +147,7 @@ export type CompanionState = {
   paths: OcxPaths
   config: RemoteConfig
   upstream: Upstream
+  api: RemoteUpstreamApi
   identity: PublicIdentity
   devices: DeviceRecord[]
   offers: Map<string, PairingOffer>
@@ -169,6 +171,7 @@ export function createCompanion(options: CompanionOptions): Companion {
     paths,
     config,
     upstream,
+    api: new RemoteUpstreamApi(upstream),
     identity,
     devices: readDevices(paths),
     offers: new Map(),
@@ -262,7 +265,7 @@ async function handlePublic(
       serverFingerprint: state.identity.fingerprint,
       publicKey: state.identity.publicKey,
       pairing: state.config.pairingEnabled,
-      upstream: state.upstream.endpoint.version,
+      upstream: state.api.version,
     })
   }
 
@@ -298,7 +301,7 @@ async function handlePublic(
   const sessionMatch = /^\/v1\/projects\/([^/]+)\/sessions\/([^/]+)(\/.*)?$/.exec(url.pathname)
 
   if (method === "GET" && url.pathname === "/v1/me") {
-    return json({ device: publicDevice(device), server: state.identity, upstream: state.upstream.endpoint.version })
+    return json({ device: publicDevice(device), server: state.identity, upstream: state.api.version })
   }
 
   if (method === "GET" && url.pathname === "/v1/projects") {
@@ -324,7 +327,7 @@ async function handlePublic(
   if (method === "GET" && url.pathname === "/v1/diagnostics") {
     return json({
       connected: true,
-      upstream: state.upstream.endpoint.version,
+      upstream: state.api.version,
       projects: (await listProjects(state)).length,
       sessions: state.devices.length,
       protocol: state.identity.protocolVersion,
@@ -363,7 +366,7 @@ async function projectRoute(
     const textTitle = typeof payload.title === "string" ? payload.title.slice(0, 200) : undefined
     const agent = typeof payload.agent === "string" && /^[A-Za-z0-9._-]{1,100}$/.test(payload.agent) ? payload.agent : undefined
     const model = parseModelRef(payload.model)
-    const result = await state.upstream.json<{ data: PublicSession }>("/api/session", {
+    const result = await state.api.json<{ data: PublicSession }>("/api/session", {
       method: "POST",
       body: {
         ...(textTitle ? { title: textTitle } : {}),
@@ -378,7 +381,7 @@ async function projectRoute(
   if (method === "GET" && tail === "/agents") {
     let cached = catalogCache.get(project.id)
     if (!cached?.agents?.length || Date.now() - cached.agentsAt > CATALOG_TTL_MS) {
-      const result = await state.upstream.json<{ data: unknown[] }>("/api/agent", {
+      const result = await state.api.json<{ data: unknown[] }>("/api/agent", {
         query: { "location[directory]": project.canonical },
       })
       // Agent records include the full permission/ruleset payload. The phone only
@@ -406,7 +409,7 @@ async function projectRoute(
   if (method === "GET" && tail === "/models") {
     let cached = catalogCache.get(project.id)
     if (!cached?.models?.length || Date.now() - cached.modelsAt > CATALOG_TTL_MS) {
-      const result = await state.upstream.json<{ data: unknown[] }>("/api/model", {
+      const result = await state.api.json<{ data: unknown[] }>("/api/model", {
         query: { "location[directory]": project.canonical },
       })
       // Provider catalogs can be hundreds of kilobytes. Keep the switchable
@@ -432,7 +435,7 @@ async function projectRoute(
     return json({ models: cached.models })
   }
   if (method === "GET" && tail === "/commands") {
-    const result = await state.upstream.json<{ data: unknown[] }>("/api/command", {
+    const result = await state.api.json<{ data: unknown[] }>("/api/command", {
       query: { "location[directory]": project.canonical },
     })
     return json({ commands: result.data })
@@ -536,7 +539,7 @@ async function projectRoute(
     const roots = await projectRoots(state, project)
     assertExistingPath(roots, relative)
     logRemote(state.paths, { event: "remote.files.read", deviceID: device.id, projectID: project.id, path: relative })
-    const result = await state.upstream.json<{ location: Json; data: unknown[] }>("/api/fs/list", {
+    const result = await state.api.json<{ location: Json; data: unknown[] }>("/api/fs/list", {
       query: { "location[directory]": project.canonical, path: relative },
     })
     return json({ location: result.location, entries: filterEntries(result.data, roots) })
@@ -548,7 +551,7 @@ async function projectRoute(
     const absolute = assertExistingPath(roots, relative)
     if (!fs.statSync(absolute).isFile()) throw new HttpError(400, "Requested path is not a file")
     const encoded = relative.split("/").map(encodeURIComponent).join("/")
-    const result = await state.upstream.raw(`/api/fs/read/${encoded}`, {
+    const result = await state.api.raw(`/api/fs/read/${encoded}`, {
       query: { "location[directory]": project.canonical },
     })
     if (result.buffer.byteLength > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
@@ -565,7 +568,7 @@ async function projectRoute(
     })
   }
   if (method === "GET" && tail === "/git/status") {
-    const result = await state.upstream.json<{ location: Json; data: unknown[] }>("/api/vcs/status", {
+    const result = await state.api.json<{ location: Json; data: unknown[] }>("/api/vcs/status", {
       query: { "location[directory]": project.canonical },
     })
     return json({ location: result.location, changes: result.data })
@@ -573,7 +576,7 @@ async function projectRoute(
   if (method === "GET" && tail === "/git/diff") {
     const mode = url.searchParams.get("mode") ?? "working"
     if (!["working", "branch", "committed"].includes(mode)) throw new HttpError(400, "Invalid diff mode")
-    const result = await state.upstream.json<{ location: Json; data: unknown[] }>("/api/vcs/diff", {
+    const result = await state.api.json<{ location: Json; data: unknown[] }>("/api/vcs/diff", {
       query: {
         "location[directory]": project.canonical,
         mode,
@@ -584,7 +587,7 @@ async function projectRoute(
     return json({ location: result.location, files: result.data })
   }
   if (method === "GET" && tail === "/approvals") {
-    const result = await state.upstream.json<unknown>("/api/permission/request", {
+    const result = await state.api.json<unknown>("/api/permission/request", {
       query: { "location[directory]": project.canonical },
     })
     return json(result)
@@ -619,7 +622,7 @@ async function sessionRoute(
       order,
     }
     if (url.searchParams.get("cursor")) query.cursor = url.searchParams.get("cursor")!
-    const result = await state.upstream.json<unknown>(`/api/session/${session.id}/message`, { query })
+    const result = await state.api.json<unknown>(`/api/session/${session.id}/message`, { query })
     return json(result)
   }
   if (method === "POST" && tail === "/prompt") {
@@ -633,7 +636,7 @@ async function sessionRoute(
     const id = typeof payload.id === "string" ? payload.id : undefined
     if (id && !/^msg_[0-9a-f]{12}[0-9A-Za-z]{14}$/.test(id)) throw new HttpError(400, "Invalid client message ID")
     try {
-      const result = await state.upstream.json<{ data: Json }>(`/api/session/${session.id}/prompt`, {
+      const result = await state.api.json<{ data: Json }>(`/api/session/${session.id}/prompt`, {
         method: "POST",
         query: { "location[directory]": location },
         body: {
@@ -659,7 +662,7 @@ async function sessionRoute(
   }
   if (method === "POST" && tail === "/interrupt") {
     if (!device.scopes.includes("chat")) throw new HttpError(403, "Device lacks chat permission")
-    const result = await state.upstream.json<{ interrupted: boolean }>(`/api/session/${session.id}/interrupt`, {
+    const result = await state.api.json<{ interrupted: boolean }>(`/api/session/${session.id}/interrupt`, {
       method: "POST",
       query: { "location[directory]": location },
     })
@@ -672,7 +675,7 @@ async function sessionRoute(
     if (typeof payload.agent !== "string" || !/^[A-Za-z0-9._-]{1,100}$/.test(payload.agent)) {
       throw new HttpError(400, "Invalid agent")
     }
-    await state.upstream.json(`/api/session/${session.id}/agent`, {
+    await state.api.json(`/api/session/${session.id}/agent`, {
       method: "POST",
       query: { "location[directory]": location },
       body: { agent: payload.agent },
@@ -683,7 +686,7 @@ async function sessionRoute(
     if (!device.scopes.includes("models")) throw new HttpError(403, "Device lacks model permission")
     const model = parseModelRef(parseJsonBody(body).model)
     if (!model) throw new HttpError(400, "Invalid model")
-    await state.upstream.json(`/api/session/${session.id}/model`, {
+    await state.api.json(`/api/session/${session.id}/model`, {
       method: "POST",
       query: { "location[directory]": location },
       body: { model },
@@ -693,7 +696,7 @@ async function sessionRoute(
   if (method === "POST" && tail === "/fork") {
     if (!device.scopes.includes("sessions")) throw new HttpError(403, "Device lacks session permission")
     const payload = parseJsonBody(body)
-    const result = await state.upstream.json<{ data: PublicSession }>(`/api/session/${session.id}/fork`, {
+    const result = await state.api.json<{ data: PublicSession }>(`/api/session/${session.id}/fork`, {
       method: "POST",
       query: { "location[directory]": location },
       body: typeof payload.before === "string" ? { before: payload.before } : {},
@@ -704,7 +707,7 @@ async function sessionRoute(
     const query: Record<string, string | undefined> = { "location[directory]": location }
     for (const key of ["from", "to"]) if (url.searchParams.get(key)) query[key] = url.searchParams.get(key)!
     query.context = String(clampInt(url.searchParams.get("context"), 0, 20, 3))
-    const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/diff`, { query })
+    const result = await state.api.json<{ data: unknown[] }>(`/api/session/${session.id}/diff`, { query })
     return json({ files: result.data })
   }
   if (method === "POST" && tail === "/command") {
@@ -716,7 +719,7 @@ async function sessionRoute(
     )
   }
   if (method === "GET" && tail === "/forms") {
-    const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {
+    const result = await state.api.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {
       query: { "location[directory]": location },
     })
     return json({ forms: result.data })
@@ -730,7 +733,7 @@ async function sessionRoute(
       if (!payload.answer || typeof payload.answer !== "object" || Array.isArray(payload.answer)) {
         throw new HttpError(400, "A form answer object is required")
       }
-      await state.upstream.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}/reply`, {
+      await state.api.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}/reply`, {
         method: "POST",
         query: { "location[directory]": location },
         body: { answer: payload.answer },
@@ -741,21 +744,21 @@ async function sessionRoute(
     if (method === "DELETE" && !formMatch[2]) {
       if (!device.scopes.includes("approvals")) throw new HttpError(403, "Device lacks approval permission")
       const message = url.searchParams.get("message") ?? undefined
-      await state.upstream.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
+      await state.api.json(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
         method: "DELETE",
         query: { "location[directory]": location, ...(message ? { message } : {}) },
       })
       return json({ ok: true })
     }
     if (method === "GET" && !formMatch[2]) {
-      const result = await state.upstream.json<{ data: unknown }>(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
+      const result = await state.api.json<{ data: unknown }>(`/api/session/${session.id}/form/${encodeURIComponent(formID)}`, {
         query: { "location[directory]": location },
       })
       return json({ form: result.data })
     }
   }
   if (method === "GET" && tail === "/permissions") {
-    const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/permission`, {
+    const result = await state.api.json<{ data: unknown[] }>(`/api/session/${session.id}/permission`, {
       query: { "location[directory]": location },
     })
     return json({ approvals: result.data })
@@ -771,7 +774,7 @@ async function sessionRoute(
     if (decision === "always" && payload.confirm !== true) {
       throw new HttpError(400, "Always-allow requires explicit confirmation")
     }
-    await state.upstream.json(`/api/session/${session.id}/permission/${encodeURIComponent(decodeURIComponent(replyMatch[1]!))}/reply`, {
+    await state.api.json(`/api/session/${session.id}/permission/${encodeURIComponent(decodeURIComponent(replyMatch[1]!))}/reply`, {
       method: "POST",
       query: { "location[directory]": location },
       body: { decision },
@@ -932,7 +935,7 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
       status: "running",
       protocol: state.identity.protocolVersion,
       version: OCX_VERSION,
-      upstream: state.upstream.endpoint.version,
+      upstream: state.api.version,
       publicUrl: state.publicUrl,
       tunnelUrl: state.tunnelUrl,
       devices: state.devices.map(publicDevice),
@@ -1045,7 +1048,7 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
 }
 
 async function listProjects(state: CompanionState): Promise<PublicProject[]> {
-  const projects = await state.upstream.json<PublicProject[]>("/api/project")
+  const projects = await state.api.json<PublicProject[]>("/api/project")
   const allowed = state.config.policy.allowedProjects
   return allowed.length ? projects.filter((project) => allowed.includes(project.id)) : projects
 }
@@ -1058,7 +1061,7 @@ async function getProject(state: CompanionState, id: string) {
 
 async function worktreeDirectories(state: CompanionState, project: PublicProject) {
   try {
-    const list = await state.upstream.json<Array<{ directory: string; strategy?: string }>>(`/api/worktree`, {
+    const list = await state.api.json<Array<{ directory: string; strategy?: string }>>(`/api/worktree`, {
       query: { projectID: project.id },
     })
     return list.map((item) => item.directory).filter((directory) => isInside(project.canonical, directory))
@@ -1081,7 +1084,7 @@ async function upstreamSessions(state: CompanionState, project: PublicProject, u
     const value = url.searchParams.get(key)
     if (value) query[key] = value
   }
-  const result = await state.upstream.json<{ data: PublicSession[] }>("/api/session", { query })
+  const result = await state.api.json<{ data: PublicSession[] }>("/api/session", { query })
   // Subagent sessions are implementation detail of their parent turn. The app
   // renders their tool activity in the parent transcript, so do not surface
   // them as independent sessions in the session index.
@@ -1092,12 +1095,12 @@ async function getSession(state: CompanionState, project: PublicProject, session
   if (!/^ses_[0-9A-Za-z]{1,64}$/.test(sessionID)) throw new HttpError(400, "Invalid session ID")
   let session: PublicSession | undefined
   try {
-    const result = await state.upstream.json<{ data: PublicSession }>(`/api/session/${sessionID}`, {
+    const result = await state.api.json<{ data: PublicSession }>(`/api/session/${sessionID}`, {
       query: { "location[directory]": project.canonical },
     })
     session = result.data
   } catch {
-    const result = await state.upstream.json<{ data: PublicSession[] }>("/api/session", {
+    const result = await state.api.json<{ data: PublicSession[] }>("/api/session", {
       query: { "location[directory]": project.canonical, project: project.id, limit: "200" },
     })
     session = result.data.find((item) => item.id === sessionID)
@@ -1249,7 +1252,7 @@ function assertExistingPath(roots: string[], relative: string) {
 async function proxyEvents(state: CompanionState, request: Request, project: PublicProject, device: DeviceRecord) {
   const sessions = new Set<string>()
   try {
-    const initial = await state.upstream.json<{ data: PublicSession[] }>("/api/session", {
+    const initial = await state.api.json<{ data: PublicSession[] }>("/api/session", {
       query: { "location[directory]": project.canonical, project: project.id, limit: "200" },
     })
     for (const session of initial.data) sessions.add(session.id)
@@ -1261,7 +1264,7 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
   }
   let upstreamResponse: Response
   try {
-    upstreamResponse = await state.upstream.stream("/api/event", {})
+    upstreamResponse = await state.api.stream("/api/event", {})
   } catch (error) {
     throw new HttpError(502, error instanceof Error ? error.message : "Upstream event stream unavailable", "upstream_unavailable")
   }
