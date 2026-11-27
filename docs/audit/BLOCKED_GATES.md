@@ -13,6 +13,6 @@ resources. They are not marked complete.
 
 ## Engineering work still open
 
-The remaining code tasks are exact token/cost accounting, a real-task
-full-context quality comparison, AST/call/test indexing, and complete bounded
-incremental indexing. They are not external gates and were not marked complete.
+The remaining code tasks are a real-task full-context quality comparison,
+AST/call/test indexing, and complete bounded incremental indexing. They are not
+external gates and were not marked complete.
