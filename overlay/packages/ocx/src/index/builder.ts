@@ -123,13 +123,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
 
   // Reuse rows for renames: a new path with the same content hash as a removed path.
   const removed = truncated ? [] : [...existing.keys()].filter((file) => !seen.has(file))
-  const removedByHash = new Map<string, string>()
-  for (const file of removed) {
-    const row = existing.get(file)
-    if (row) removedByHash.set(row.hash, file)
-  }
   let renamed = 0
   const parsedByHash = new Map(parsed.map((item) => [item.hash, item]))
+  const consumed = new Set<string>()
   const extracted = new Map<string, ReturnType<typeof extractFile>>()
   const fileIds = new Map<string, number>()
 
@@ -153,8 +149,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
           ])
           options.db.run("UPDATE file_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
           options.db.run("UPDATE symbol_fts SET path = ? WHERE project_id = ? AND path = ?", [replacement.file, project.id, file])
-          const index = parsed.indexOf(replacement)
-          if (index >= 0) parsed.splice(index, 1)
+          consumed.add(replacement.file)
           parsedByHash.delete(row.hash)
           renamed++
           continue
@@ -169,6 +164,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
 
     const allFiles = new Set([...existing.keys(), ...seen])
     for (const item of parsed) {
+      if (consumed.has(item.file)) continue
       const previous = existing.get(item.file)
       const fileId = previous
         ? previous.id
@@ -224,6 +220,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       (options.db.query("SELECT DISTINCT name FROM symbols WHERE project_id = ?").all(project.id) as { name: string }[]).map((row) => row.name),
     )
     for (const item of parsed) {
+      if (consumed.has(item.file)) continue
       const fileId = fileIds.get(item.file)
       const result = extracted.get(item.file)
       if (fileId === undefined || !result) continue

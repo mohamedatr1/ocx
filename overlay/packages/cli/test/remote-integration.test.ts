@@ -107,7 +107,7 @@ describe("OCX Remote live integration", () => {
           "x-ocx-signature": sign(deviceKeys.privateKey, canonical),
           ...(body.length ? { "content-type": "application/json" } : {}),
         },
-        ...(body.length ? { body } : {}),
+        ...(body.length ? { body: body as unknown as BodyInit } : {}),
       })
     }
 

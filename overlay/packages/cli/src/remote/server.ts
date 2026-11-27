@@ -36,6 +36,7 @@ import { UpstreamError, type Upstream } from "./upstream"
 
 // OpenCode rebuilds the provider catalog on every request. The phone only
 // needs a small projection, so cache that projection briefly per project.
+const MAX_CATALOG_CACHE = 64
 const catalogCache = new Map<string, { agentsAt: number; agents: unknown[]; modelsAt: number; models: unknown[] }>()
 const CATALOG_TTL_MS = 60_000
 
@@ -377,6 +378,10 @@ async function projectRoute(
         }]
       })
       cached = { agentsAt: Date.now(), agents, modelsAt: cached?.modelsAt ?? 0, models: cached?.models ?? [] }
+      if (catalogCache.size >= MAX_CATALOG_CACHE && !catalogCache.has(project.id)) {
+        const oldest = catalogCache.keys().next().value
+        if (oldest !== undefined) catalogCache.delete(oldest)
+      }
       catalogCache.set(project.id, cached)
     }
     return json({ agents: cached.agents })
@@ -401,6 +406,10 @@ async function projectRoute(
         }]
       })
       cached = { agentsAt: cached?.agentsAt ?? 0, agents: cached?.agents ?? [], modelsAt: Date.now(), models }
+      if (catalogCache.size >= MAX_CATALOG_CACHE && !catalogCache.has(project.id)) {
+        const oldest = catalogCache.keys().next().value
+        if (oldest !== undefined) catalogCache.delete(oldest)
+      }
       catalogCache.set(project.id, cached)
     }
     return json({ models: cached.models })
