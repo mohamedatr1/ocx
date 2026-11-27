@@ -10,6 +10,20 @@ export type ContextResult = {
   readonly text: string
   readonly references: readonly string[]
   readonly cacheKey: string
+  readonly estimatedTokens: number
+  readonly tokenBasis: string
+}
+
+/** Conservative provider profiles. These are estimates, not tokenizer output. */
+function charsPerToken(provider: string) {
+  if (provider.includes("anthropic")) return 3.6
+  if (provider.includes("google") || provider.includes("gemini")) return 4.0
+  if (provider.includes("openai")) return 4.0
+  return 4.0
+}
+
+export function estimateContextTokens(text: string, provider = "default") {
+  return Math.ceil(text.length / charsPerToken(provider))
 }
 
 const cache = new Map<string, ContextResult>()
@@ -52,6 +66,8 @@ export function contextFromDatabases(input: {
   memoryDb?: string
   root: string
   query: string
+  provider?: string
+  budgetTokens?: number
 }): ContextResult | null {
   if (process.env.OCX_CONTEXT_RETRIEVAL === "off") return null
   const queryTerms = terms(input.query)
@@ -59,7 +75,9 @@ export function contextFromDatabases(input: {
   const vitals = [input.indexDb, input.memoryDb].filter((file): file is string => Boolean(file)).map((file) => {
     try { return fs.statSync(file).mtimeMs } catch { return 0 }
   })
-  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals])).digest("hex")
+  const provider = input.provider ?? "default"
+  const budget = input.budgetTokens ?? 6000
+  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, budget])).digest("hex")
   const hit = cache.get(key)
   if (hit) return hit
   const projectId = projectID(input.root)
@@ -84,15 +102,18 @@ export function contextFromDatabases(input: {
       } finally { db.close() }
     } catch {}
   }
-  const text = buildContextText({ files, symbols, memories })
+  let text = buildContextText({ files, symbols, memories })
   if (!text) return null
-  const result = { text, references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)], cacheKey: key }
+  const maxChars = Math.max(500, Math.floor(budget * charsPerToken(provider)))
+  if (text.length > maxChars) text = text.slice(0, maxChars) + "\n[context truncated to token budget]"
+  const estimatedTokens = estimateContextTokens(text, provider)
+  const result = { text, references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)], cacheKey: key, estimatedTokens, tokenBasis: `chars/${charsPerToken(provider)} estimate` }
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value as string)
   cache.set(key, result)
   return result
 }
 
-export function workspaceContext(root: string, query: string) {
+export function workspaceContext(root: string, query: string, provider?: string) {
   const data = dataRoot()
-  return contextFromDatabases({ indexDb: path.join(data, "index.db"), memoryDb: path.join(data, "memory.db"), root, query })
+  return contextFromDatabases({ indexDb: path.join(data, "index.db"), memoryDb: path.join(data, "memory.db"), root, query, provider })
 }

@@ -22,6 +22,7 @@ describe("OCX workspace context retrieval", () => {
       const first = contextFromDatabases({ indexDb: dbFile, root: process.cwd(), query: "validateUser auth" })
       expect(first?.text).toContain("src/auth.ts")
       expect(first?.references).toContain("src/auth.ts")
+      expect(first?.estimatedTokens).toBeGreaterThan(0)
       const second = contextFromDatabases({ indexDb: dbFile, root: process.cwd(), query: "validateUser auth" })
       expect(second?.cacheKey).toBe(first?.cacheKey)
     } finally {
