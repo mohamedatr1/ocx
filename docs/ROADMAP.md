@@ -177,7 +177,7 @@ preserves the safe default, never by silently ignoring a failed check.
       plugin hooks, model catalog, event stream and compaction hooks.
 - [ ] M2.4 Add compatibility tests for supported upstream minor and patch policy;
       minimize each patch with an owner and removal condition.
-- [ ] M2.5 Define migration/rollback policy for config, index, memory, session
+- [x] M2.5 Define migration/rollback policy for config, index, memory, session
       metadata and remote device records.
 - [ ] M2.6 Add contract tests that fail on undocumented upstream command/file
       changes.
