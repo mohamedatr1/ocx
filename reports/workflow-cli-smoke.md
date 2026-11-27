@@ -22,3 +22,9 @@ file ownership conflict: src/a.ts (coder, reviewer)
 ```
 
 Remaining: result integration and a TUI workflow surface.
+
+## Result integration
+
+Build `1f6e65dcfb`: `workflow integrate <id> <checkpoint> --result ...`
+completed the checkpoint, wrote a private result artifact and advanced the
+workflow to `review`.
