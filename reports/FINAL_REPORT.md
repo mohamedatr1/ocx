@@ -116,7 +116,7 @@ in the archived reports and `docs/voice/BENCHMARK_RESULTS.md`.
 | CLI/TUI typecheck | pass in CI |
 | Full monorepo lint/typecheck | pass in CI |
 | `bun run check` | pass; separation + repository check |
-| Final host binary | `1.0.0-rc.1`, build `76a761d114` |
+| Final host binary | `1.0.0-rc.1`, build `0b0430a078` |
 | Signed artifacts | 6 checksums + Ed25519 signature verified |
 | Downloaded release metadata | signature verified from published assets |
 | Upstream CLI/TUI suites | still environment-sensitive; not claimed clean |
