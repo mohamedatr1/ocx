@@ -3,8 +3,10 @@ export * as OcxEgressPlugin from "./ocx-egress.js"
 import { define } from "@opencode/plugin/effect/plugin"
 import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { SystemPart } from "@opencode/ai/effect"
+import { Model } from "@opencode/schema/model"
 import { Effect } from "effect"
 import { workspaceContext } from "./ocx-context.js"
+import { loadRouterPolicy } from "./ocx-router-policy.js"
 
 type Rule = {
   readonly id: string
@@ -113,6 +115,14 @@ export const Plugin = define({
         }),
       )
     }
+    yield* ctx.session.hook("experimental.model.resolve", (event: SessionHooks["experimental.model.resolve"]) =>
+      Effect.sync(() => {
+        if (event.kind !== "primary") return
+        const policy = loadRouterPolicy()
+        if (!policy) return
+        event.model = Model.Ref.parse(`${policy.providerID}/${policy.id}`)
+      }),
+    )
     yield* ctx.session.hook("experimental.ws.send", (event: SessionHooks["experimental.ws.send"]) =>
       Effect.sync(() => {
         if (process.env.OCX_EGRESS_REDACTION !== "off") event.frame = redactSecrets(event.frame)

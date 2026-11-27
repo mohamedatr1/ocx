@@ -445,6 +445,8 @@ const Model = Spec.make("model", {
         block: Flag.String("block").pipe(Flag.withDescription("Blocked provider (repeatable)"), Flag.atMost(20)),
         override: Flag.String("override").pipe(Flag.withDescription("Explicit provider/model override"), Flag.optional),
         limit: Flag.Int("limit").pipe(Flag.withDefault(5)),
+        apply: Flag.Boolean("apply").pipe(Flag.withDescription("Persist this decision as the primary model policy"), Flag.withDefault(false)),
+        clear: Flag.Boolean("clear").pipe(Flag.withDescription("Clear the persisted model policy"), Flag.withDefault(false)),
         json,
       },
     }),

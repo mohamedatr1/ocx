@@ -1,3 +1,5 @@
+import fs from "node:fs"
+import path from "node:path"
 import { Effect, Result } from "effect"
 import { OpenCode } from "@opencode/client"
 import { Service } from "@opencode/client/effect/service"
@@ -135,6 +137,21 @@ export const route = Runtime.handler(
       override: optional(input.override),
       limit: input.limit,
     })
+    if (input.apply) {
+      const target = path.join(paths.data, "router-policy.json")
+      const primary = decision.primary
+      if (!primary) throw new Error("no eligible model to apply")
+      const [providerID, ...rest] = primary.model.split("/")
+      fs.mkdirSync(paths.data, { recursive: true })
+      fs.writeFileSync(target, JSON.stringify({ providerID, id: rest.join("/"), task: input.task, appliedAt: new Date().toISOString() }, null, 2) + "\n")
+      if (input.json) return printJson({ source: result.source, note: result.note, decision, applied: target })
+      line(`Applied route ${primary.model} for ${input.task}.`)
+    }
+    if (input.clear) {
+      fs.rmSync(path.join(paths.data, "router-policy.json"), { force: true })
+      if (input.json) return printJson({ cleared: true })
+      return line("Router policy cleared.")
+    }
     if (input.json) return printJson({ source: result.source, note: result.note, decision })
     heading(`Model route: ${decision.task}`)
     if (decision.primary) line(color.bold(decision.primary.model) + `  score ${decision.primary.score}`)
