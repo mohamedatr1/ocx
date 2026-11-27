@@ -192,7 +192,7 @@ ocx config set voice.language en
 
 ## Verify a release
 
-See [release evidence and rollback](docs/release-evidence.md) and the [optional asset policy](docs/optional-assets.md). Read [release scope and evidence limits](docs/RELEASE_SCOPE.md) before treating any artifact as production-supported.
+See [release evidence and rollback](docs/release-evidence.md), [license policy](docs/security/license-policy.md) and the [optional asset policy](docs/optional-assets.md). Read [release scope and evidence limits](docs/RELEASE_SCOPE.md) before treating any artifact as production-supported.
 
 The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
 

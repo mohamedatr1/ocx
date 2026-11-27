@@ -12,6 +12,7 @@
     "verify:patches": "bun run scripts/verify-patches.ts",
     "verify:identity": "bun run scripts/verify-identity.ts",
     "bench": "bun run scripts/bench.ts",
+    "license:audit": "bun run scripts/license-audit.ts",
     "acceptance": "bun run scripts/acceptance.ts",
     "context:bench": "bun run scripts/context-bench.ts",
     "build": "bun run scripts/build.ts",
