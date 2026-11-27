@@ -144,7 +144,10 @@ export const route = Runtime.handler(
       minSuccessRate,
     })
     if (input.apply && !config.models.autoSwitch && !input.force) {
-      throw new Error("model routing is disabled; enable models.autoSwitch or pass --override")
+      throw new Error("model routing is disabled; enable models.autoSwitch or pass --force")
+    }
+    if (input.apply && minSuccessRate === undefined && !input.force) {
+      throw new Error("a quality gate is required before applying a route; pass --min-success or --force")
     }
     if (input.apply) {
       const target = path.join(paths.data, "router-policy.json")
