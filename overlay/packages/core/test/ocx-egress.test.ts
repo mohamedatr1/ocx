@@ -52,6 +52,13 @@ describe("pre-provider egress redaction", () => {
     expect(await event.request.text()).not.toContain(github)
   })
 
+  test("redacts AWS secret-key assignments and canonical token forms", () => {
+    const aws = "AWS_SECRET_ACCESS_KEY=" + "a".repeat(40)
+    expect(redactSecrets(aws)).toContain("[REDACTED:")
+    expect(redactSecrets(aws)).not.toContain("a".repeat(40))
+    expect(redactSecrets("https://hooks.slack.com/services/" + "T".repeat(10) + "/" + "B".repeat(10) + "/" + "x".repeat(20))).toContain("[REDACTED:slack-webhook]")
+  })
+
   test("does not rewrite body-signed provider requests", async () => {
     const signed = new Request("https://provider.example/v1/messages", {
       method: "POST",

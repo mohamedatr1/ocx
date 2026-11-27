@@ -53,7 +53,17 @@ Files: `overlay/packages/ocx/src/util/git.ts`,
 fixture. A 100-file run left **0** `ocx-bench-*` projects in the user index DB.
 The 17 previously accumulated fixture projects were removed.
 
-### 5. Resource and native partial fixes
+### 5. Remote file and egress hardening (partial)
+
+- Project `/file` previews now reject sensitive paths (`.env*`, keys,
+  credentials, SSH/AWS/GnuPG state) with `sensitive_file`; file list/read events
+  are written to the remote audit log.
+- Core egress rules now include AWS secret-key, Slack webhook, Stripe test and
+  environment-secret patterns; test coverage added.
+- Remaining: SSE project/scope filtering, fail-closed policy for unsupported
+  egress bodies, host-mode file policy, and broader audit coverage.
+
+### 6. Resource and native partial fixes
 
 - Index reads are capped at 512 MiB total per build; excess files are skipped
   and the result is marked truncated. This is a guard, not the final worker/
@@ -79,14 +89,16 @@ The 17 previously accumulated fixture projects were removed.
 
 ## Still open after this slice
 
-- Canonical egress rules still diverge from the scanner (AWS secret-key and
-  other rules); fail-closed body policy.
-- Remote project file reads lack redaction/audit; SSE scope/project filtering.
-- Full native build guard (logo/`/pair`) and a decision on native support.
+- Canonical egress rules now include the critical AWS/Slack/Stripe/env forms;
+  broader rule parity and fail-closed body policy remain.
+- Remote project file reads now block sensitive paths and audit list/read; SSE
+  scope/project filtering and host-mode policy remain.
+- A separate plain-native build target/guard; `OCX_NATIVE=1` restores logo/`/pair` and skips OCX hooks/plugins, but a plain build remains OCX-branded.
 - Real worker pool/phase timings for indexing; 512 MiB cap needs a test and
   measurement.
 - Token accounting still chars/4; production path benchmark alignment.
 - TUI accessibility/dismissal, Android voice/a11y, human/external gates.
 
-Phase 1 is not declared complete. The next safe slice is remote file/SSE
-hardening plus canonical egress rules, then the native guard decision.
+Phase 1 is not declared complete. The next safe slice is SSE project/scope
+filtering, host-mode file policy and broader egress parity, then the native build
+target decision.

@@ -58,7 +58,7 @@ re-enablement requires the approval/safe-template work and regression tests.
 
 | ID | Severity | Finding | Status |
 | --- | --- | --- | --- |
-| SEC-02 | Medium | Project `.env`/key files readable through default `files` scope without redaction or audit | PARTIAL |
+| SEC-02 | Medium | Project `.env`/key files readable through default `files` scope without redaction or audit | **MITIGATED (project previews)** — sensitive paths rejected; list/read audited; host mode remains explicit |
 | SEC-03 | Medium | SSE filtering can leak events across project or scope boundaries; docs overstate precision | PARTIAL |
 | SEC-04 | Medium | Project file reads buffer upstream response before the 2 MiB check | PARTIAL |
 | SEC-05 | Medium | Egress redaction skips compressed/multipart/body-signed requests and catches errors open | PARTIAL |
@@ -71,7 +71,7 @@ re-enablement requires the approval/safe-template work and regression tests.
 | SEC-12 | Testing | Live remote authorization/integration test is opt-in and absent from CI | MISSING |
 | SEC-13 | Low | No pinned/rotation store for update signing keys | PARTIAL |
 | SEC-14 | Low | Unused `terminal` scope / `shell.exec` capability; route/capability inconsistency | PARTIAL |
-| SEC-15 | Medium | Core egress rule set is a divergent subset of the canonical scanner (missing AWS secret-key and other rules) | PARTIAL |
+| SEC-15 | Medium | Core egress rule set was a divergent subset of the canonical scanner | **MITIGATED (critical forms)** — AWS secret-key, Slack webhook, Stripe test and env-secret rules added; broader parity remains |
 | SEC-16 | Wrong claim | Architecture docs say no listener; remote starts listeners | BROKEN docs |
 | SEC-17 | Wrong claim | Native mode is not behaviorally unchanged: core plugin, logo and `/pair` changes apply unconditionally | BROKEN |
 

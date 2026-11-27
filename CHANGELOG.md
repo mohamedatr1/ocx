@@ -17,6 +17,8 @@
 - Benchmark runs use an isolated temporary `OCX_HOME`; fixture projects no longer
   accumulate in the user index DB.
 - Added a 512 MiB total read cap per index build.
+- Remote project previews reject sensitive paths and audit list/read events.
+- Added canonical AWS/Slack/Stripe/environment-secret egress rules.
 
 ### Evidence
 

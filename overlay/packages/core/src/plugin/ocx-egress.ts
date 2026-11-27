@@ -19,6 +19,10 @@ const PLACEHOLDER = /^(?:example|sample|dummy|test|fake|placeholder|changeme|cha
 const RULES: readonly Rule[] = [
   { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----|$)/g },
   { id: "aws-access-key", pattern: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/g },
+  { id: "aws-secret-key", pattern: /(?:aws[_-]?secret[_-]?access[_-]?key|AWS_SECRET_ACCESS_KEY)\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})/, group: 1 },
+  { id: "slack-webhook", pattern: /https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/_-]{20,}/g },
+  { id: "stripe-test", pattern: /\bsk_test_[A-Za-z0-9]{20,255}\b/g },
+  { id: "env-secret", pattern: /^[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD|PASSWD|API_KEY|PRIVATE_KEY|ACCESS_KEY)[A-Z0-9_]*\s*=\s*([^\s#]{16,})$/gm, group: 1 },
   { id: "github-token", pattern: /\bgh[pousr]_[A-Za-z0-9]{36,255}\b/g },
   { id: "github-pat", pattern: /\bgithub_pat_[A-Za-z0-9_]{60,255}\b/g },
   { id: "gitlab-token", pattern: /\bglpat-[A-Za-z0-9_-]{20,255}\b/g },

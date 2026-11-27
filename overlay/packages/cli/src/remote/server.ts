@@ -3,6 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Server } from "bun"
 import { isInside } from "@opencode/ocx/util/fs"
+import { isSensitivePath } from "@opencode/ocx/index/ignore"
 import type { OcxPaths } from "@opencode/ocx/paths"
 import { OCX_VERSION } from "@opencode/ocx/version"
 import {
@@ -528,6 +529,7 @@ async function projectRoute(
     const relative = safeRelative(url.searchParams.get("path") ?? "")
     const roots = await projectRoots(state, project)
     assertExistingPath(roots, relative)
+    logRemote(state.paths, { event: "remote.files.read", deviceID: device.id, projectID: project.id, path: relative })
     const result = await state.upstream.json<{ location: Json; data: unknown[] }>("/api/fs/list", {
       query: { "location[directory]": project.canonical, path: relative },
     })
@@ -535,6 +537,7 @@ async function projectRoute(
   }
   if (method === "GET" && tail === "/file") {
     const relative = safeRelative(url.searchParams.get("path") ?? "")
+    if (isSensitivePath(relative)) throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
     const roots = await projectRoots(state, project)
     const absolute = assertExistingPath(roots, relative)
     if (!fs.statSync(absolute).isFile()) throw new HttpError(400, "Requested path is not a file")
@@ -543,6 +546,7 @@ async function projectRoute(
       query: { "location[directory]": project.canonical },
     })
     if (result.buffer.byteLength > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
+    logRemote(state.paths, { event: "remote.file.read", deviceID: device.id, projectID: project.id, path: relative, size: result.buffer.byteLength })
     const binary = result.buffer.includes(0)
     return json({
       path: relative,
