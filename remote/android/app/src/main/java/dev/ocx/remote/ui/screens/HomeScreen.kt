@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
@@ -71,6 +72,7 @@ fun HomeScreen(
     onProjects: () -> Unit,
     onActivity: () -> Unit,
     onSettings: () -> Unit,
+    onHostFiles: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     HomeContent(
@@ -80,6 +82,7 @@ fun HomeScreen(
         onProjects = onProjects,
         onActivity = onActivity,
         onSettings = onSettings,
+        onHostFiles = onHostFiles,
         onRefresh = { viewModel.refreshHome() },
         onReconnect = { viewModel.connect() },
     )
@@ -93,6 +96,7 @@ fun HomeContent(
     onProjects: () -> Unit,
     onActivity: () -> Unit,
     onSettings: () -> Unit,
+    onHostFiles: () -> Unit = {},
     onRefresh: () -> Unit,
     onReconnect: () -> Unit,
 ) {
@@ -111,6 +115,9 @@ fun HomeContent(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+                IconButton(onClick = onHostFiles) {
+                    Icon(Icons.Rounded.Computer, contentDescription = "Browse all computer files", tint = OcxMuted, modifier = Modifier.size(20.dp))
                 }
                 IconButton(onClick = onSettings) {
                     Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = OcxMuted, modifier = Modifier.size(20.dp))

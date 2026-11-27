@@ -53,7 +53,15 @@ code{color:#ededed}small{color:#666;display:block;margin-top:14px}
 export function openPairingPage(file: string) {
   const command =
     process.platform === "win32"
-      ? ["cmd", "/c", "start", "", file]
+      ? [
+          "powershell.exe",
+          "-NoProfile",
+          "-NonInteractive",
+          "-WindowStyle",
+          "Hidden",
+          "-Command",
+          `Start-Process -FilePath '${file.replaceAll("'", "''")}'`,
+        ]
       : process.platform === "darwin"
         ? ["open", file]
         : ["xdg-open", file]

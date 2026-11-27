@@ -158,6 +158,10 @@ fun OcxApp(
                         onProjects = { nav.navigate("projects") },
                         onActivity = { nav.navigate("activity") },
                         onSettings = { nav.navigate("settings") },
+                        onHostFiles = {
+                            state.projects.firstOrNull()?.id?.let { nav.navigate("hostfiles/$it") }
+                                ?: nav.navigate("projects")
+                        },
                     )
                 }
                 composable("projects") {

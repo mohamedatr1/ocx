@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -211,25 +212,27 @@ class RemoteRepository(
         val client = api ?: return
         val projects = _state.value.projects
         if (projects.isEmpty()) return
-        scope.launch {
-            val recent = mutableListOf<Pair<ProjectDto, SessionDto>>()
-            val attention = mutableListOf<Approval>()
-            for (project in projects.take(6)) {
-                runCatching { client.sessions(project.id, limit = 4) }.getOrNull()?.forEach { session ->
-                    recent += project to session
-                    if (session.status == "busy" || session.outcome == "failed") {
-                        // status is updated by session events; the list is still useful.
-                    }
+        val results = coroutineScope {
+            projects.take(6).map { project ->
+                async {
+                    val sessions = runCatching { client.sessions(project.id, limit = 4) }.getOrDefault(emptyList())
+                    val approvals = runCatching { client.projectApprovals(project.id) }.getOrDefault(emptyList())
+                    Triple(project, sessions, approvals)
                 }
-                runCatching { client.projectApprovals(project.id) }.getOrNull()?.let { attention += it }
-            }
-            _state.update {
-                it.copy(
-                    recentSessions = recent.sortedByDescending { pair -> pair.second.time.long("updated") ?: 0L }.take(8),
-                    attention = attention,
-                    lastSync = System.currentTimeMillis(),
-                )
-            }
+            }.awaitAll()
+        }
+        val recent = mutableListOf<Pair<ProjectDto, SessionDto>>()
+        val attention = mutableListOf<Approval>()
+        for ((project, sessions, approvals) in results) {
+            sessions.forEach { recent += project to it }
+            attention += approvals
+        }
+        _state.update {
+            it.copy(
+                recentSessions = recent.sortedByDescending { pair -> pair.second.time.long("updated") ?: 0L }.take(8),
+                attention = attention,
+                lastSync = System.currentTimeMillis(),
+            )
         }
     }
 

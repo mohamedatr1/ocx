@@ -212,7 +212,6 @@ fun ChatContent(
     onVoiceLanguage: (String) -> Unit = {},
 ) {
     var selectionSheet by remember { mutableStateOf(SelectionSheet.None) }
-    var showStopConfirm by remember { mutableStateOf(false) }
     var helpVisible by remember { mutableStateOf(false) }
     var statusVisible by remember { mutableStateOf(false) }
     var unknownCommand by remember { mutableStateOf<String?>(null) }
@@ -393,7 +392,7 @@ fun ChatContent(
             chat = chat,
             onDraft = onDraft,
             onSend = ::submitText,
-            onStop = { showStopConfirm = true },
+            onStop = onStop,
             onPickAgent = { selectionSheet = SelectionSheet.Agent },
             onPickModel = { selectionSheet = SelectionSheet.Model },
             onVoice = launchVoice,
@@ -418,17 +417,6 @@ fun ChatContent(
                 )
             }
         }
-    }
-    if (showStopConfirm) {
-        AlertDialog(
-            onDismissRequest = { showStopConfirm = false },
-            title = { Text("Interrupt execution?") },
-            text = { Text("Stops the active run on the host. Completed messages and tool results remain in the session.") },
-            confirmButton = { TextButton(onClick = { showStopConfirm = false; onStop() }) { Text("Interrupt", color = OcxError) } },
-            dismissButton = { TextButton(onClick = { showStopConfirm = false }) { Text("Keep running") } },
-            containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(14.dp),
-        )
     }
     if (helpVisible) {
         AlertDialog(
@@ -833,6 +821,7 @@ private fun Composer(
     onVoiceLanguage: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val busy = chat.running || chat.session?.isBusy == true
     var languageMenu by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -856,7 +845,7 @@ private fun Composer(
                 Text(chat.selectedModel?.label ?: "model", style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.weight(1f))
-            if (chat.running) {
+            if (busy) {
                 Box(Modifier.size(5.dp).background(OcxWarning, CircleShape))
                 Spacer(Modifier.width(6.dp))
                 Text("Running", style = MaterialTheme.typography.labelSmall, color = OcxWarning)
@@ -923,27 +912,27 @@ private fun Composer(
                 Modifier.size(34.dp).clip(CircleShape)
                     .background(
                         when {
-                            chat.running -> OcxError
+                            busy -> OcxError
                             chat.draft.isNotBlank() -> colors.onBackground
                             else -> colors.surfaceVariant
                         },
                     )
-                    .clickable(enabled = chat.running || chat.draft.isNotBlank()) {
-                        if (chat.running) onStop() else onSend(chat.draft)
+                    .clickable(enabled = busy || chat.draft.isNotBlank()) {
+                        if (busy) onStop() else onSend(chat.draft)
                     },
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
-                    if (chat.running) Icons.Rounded.Stop else Icons.Rounded.ArrowUpward,
-                    contentDescription = if (chat.running) "Stop" else "Send",
-                    tint = if (chat.running || chat.draft.isNotBlank()) colors.background else OcxFaint,
+                    if (busy) Icons.Rounded.Stop else Icons.Rounded.ArrowUpward,
+                    contentDescription = if (busy) "Stop" else "Send",
+                    tint = if (busy || chat.draft.isNotBlank()) colors.background else OcxFaint,
                     modifier = Modifier.size(17.dp),
                 )
             }
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            if (chat.running) "Stop interrupts the active host run." else "Messages are signed by this device. / opens commands.",
+            if (busy) "Stop interrupts the active host run." else "Messages are signed by this device. / opens commands.",
             style = MaterialTheme.typography.labelSmall,
             color = OcxFaint,
         )

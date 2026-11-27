@@ -181,6 +181,8 @@ describe("OCX Remote live integration", () => {
       const realCommand = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/command`, { name: "preset", text: "opencode-go" })
       expect(realCommand.status).toBe(200)
       expect(((await realCommand.json()) as { message?: string }).message).toContain("Applied preset")
+      const interrupt = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/interrupt`, {})
+      expect(interrupt.status).toBe(200)
     } finally {
       if (projectCanonical) {
         await upstream!.json(`/api/session/${createdSession.id}`, {

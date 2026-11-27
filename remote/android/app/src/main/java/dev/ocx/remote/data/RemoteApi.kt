@@ -101,7 +101,7 @@ class RemoteApi(
                     if (!search.isNullOrBlank()) put("search", search)
                 },
             ),
-        ).sessions
+        ).sessions.filter { it.parentID == null }
 
     suspend fun commands(projectId: String): List<CommandDto> =
         OcxJson.decodeFromString<CommandListDto>(requestJson("GET", "/v1/projects/$projectId/commands")).commands

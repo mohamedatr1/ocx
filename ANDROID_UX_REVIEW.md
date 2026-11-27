@@ -155,7 +155,10 @@ labelled review fixtures.
   catalog entry instead of clipping after the first rows.
 - Typing `/pair` now opens the real QR/manual pairing flow. The Files browser
   exposes a Computer action for the explicitly enabled host-wide filesystem
-  browser and folder creation.
+  browser and folder creation. Home exposes the same Computer action directly.
+- The composer stop control now acts immediately on the host run instead of
+  opening an extra confirmation dialog. Subagent sessions are not listed as
+  independent sessions; their work remains in the parent transcript.
 - Chat cursor was invisible on dark background; set to near-white.
 - The boolean question field rendered its label twice; fixed and re-rendered.
 - Always-allow approval had a confirmation; once was a single tap. Both now

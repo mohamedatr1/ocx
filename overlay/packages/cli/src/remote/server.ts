@@ -1041,7 +1041,10 @@ async function upstreamSessions(state: CompanionState, project: PublicProject, u
     if (value) query[key] = value
   }
   const result = await state.upstream.json<{ data: PublicSession[] }>("/api/session", { query })
-  return result.data.filter((session) => session.projectID === project.id)
+  // Subagent sessions are implementation detail of their parent turn. The app
+  // renders their tool activity in the parent transcript, so do not surface
+  // them as independent sessions in the session index.
+  return result.data.filter((session) => session.projectID === project.id && !session.parentID)
 }
 
 async function getSession(state: CompanionState, project: PublicProject, sessionID: string) {
