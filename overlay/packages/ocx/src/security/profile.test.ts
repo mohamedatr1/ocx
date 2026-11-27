@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterAll, describe, expect, test } from "bun:test"
 import { resolvePaths, type OpencodePaths } from "../paths.js"
-import { installProfile, OCX_PERMISSION_RULES, OCX_POLICY_RULES, profileEnabled, uninstallProfile, effectivePolicy } from "./profile.js"
+import { installProfile, OCX_PERMISSION_RULES, OCX_POLICY_RULES, profileEnabled, profileHasBaseline, profileRules, uninstallProfile, effectivePolicy } from "./profile.js"
 
 const root = fs.mkdtempSync(path.join(os.homedir(), ".ocx-profile-test-"))
 const ocxPaths = resolvePaths(
@@ -78,4 +78,18 @@ describe("optional security profile", () => {
     const installed = await effectivePolicy(root, { ...process.env, OPENCODE_CONFIG_DIR: opencode.config })
     expect(profileEnabled(installed)).toBe(true)
   })
+})
+
+test("read-only profile denies edit and shell while retaining baseline denies", () => {
+  const rules = profileRules("read-only")
+  expect(rules.permissions.some((rule) => rule.action === "edit" && rule.effect === "deny")).toBe(true)
+  expect(rules.permissions.some((rule) => rule.action === "shell" && rule.effect === "deny")).toBe(true)
+  expect(profileHasBaseline("read-only")).toBe(true)
+})
+
+test("every named profile keeps catastrophic baseline denies", () => {
+  for (const name of ["read-only", "project-write", "controlled-shell", "full-access"] as const) {
+    expect(profileHasBaseline(name)).toBe(true)
+  }
+  expect(profileRules("full-access").policies.some((rule) => rule.resource === "shell:rm -rf /" && rule.effect === "deny")).toBe(true)
 })

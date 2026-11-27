@@ -1,7 +1,7 @@
 # OCX Phase 6 — Execution Gate Start
 
 - Date: 2026-11-28
-- Status: **IN PROGRESS**
+- Status: **IN PROGRESS** (core gate wired)
 - Host build: pending the next build
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
@@ -15,10 +15,17 @@
 | Failure supersession | a later successful run of the same command supersedes an earlier failure; unrelated failures still block | workflow tests |
 | Durable state | evidence/review round-trip in workflow JSON | load/save tests |
 
+## CLI gate landed
+
+`workflow done --phase done` accepts repeatable `--evidence`, `--exit-code`,
+`--review-approved` and `--finding`, records evidence/review, and refuses `done`
+unless latest successful evidence and approved review satisfy
+`completionReadiness`.
+
 ## Honest limits
 
-- Evidence/review functions are not yet wired to CLI/TUI commands or the real
-  agent runner.
+- Evidence/review are wired to the CLI `done` path, not the real agent runner or
+  TUI.
 - Diff/Git intelligence and automated review findings are not implemented.
 - No end-to-end autonomous execution with permissions yet.
 - Existing `workflow done`/`integrate` commands do not yet enforce the new gate.

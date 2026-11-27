@@ -157,3 +157,62 @@ export function assertProfileEditable(file: string) {
     throw new OcxError("profile-file", `refusing to edit a non-JSON config file: ${file}`, 2)
   }
 }
+
+export const SECURITY_PROFILES = ["read-only", "project-write", "controlled-shell", "full-access"] as const
+export type SecurityProfile = (typeof SECURITY_PROFILES)[number]
+
+export type ProfileRules = {
+  readonly permissions: readonly PermissionRule[]
+  readonly policies: readonly PolicyRule[]
+}
+
+/**
+ * Named permission profiles. Every profile retains the catastrophic baseline
+ * policies; no profile grants unrestricted destructive shell execution.
+ */
+export function profileRules(name: SecurityProfile): ProfileRules {
+  const baseline = [...OCX_POLICY_RULES]
+  if (name === "read-only") {
+    return {
+      permissions: [
+        { action: "edit", resource: "*", effect: "deny" },
+        { action: "shell", resource: "*", effect: "deny" },
+        { action: "webfetch", resource: "*", effect: "ask" },
+      ],
+      policies: baseline,
+    }
+  }
+  if (name === "project-write") {
+    return {
+      permissions: [
+        { action: "edit", resource: "*", effect: "allow" },
+        { action: "external_directory", resource: "*", effect: "deny" },
+        { action: "shell", resource: "*", effect: "ask" },
+      ],
+      policies: baseline,
+    }
+  }
+  if (name === "controlled-shell") {
+    return {
+      permissions: [
+        { action: "edit", resource: "*", effect: "ask" },
+        { action: "shell", resource: "*", effect: "ask" },
+        { action: "external_directory", resource: "*", effect: "ask" },
+      ],
+      policies: baseline,
+    }
+  }
+  return {
+    permissions: [
+      { action: "edit", resource: "*", effect: "allow" },
+      { action: "shell", resource: "*", effect: "allow" },
+      { action: "external_directory", resource: "*", effect: "ask" },
+    ],
+    policies: baseline,
+  }
+}
+
+export function profileHasBaseline(name: SecurityProfile) {
+  const rules = profileRules(name)
+  return OCX_POLICY_RULES.every((expected) => rules.policies.some((rule) => sameRule(rule, expected)))
+}

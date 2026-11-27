@@ -1,0 +1,29 @@
+# OCX Phase 7 — Security Engine Start
+
+- Date: 2026-11-28
+- Status: **IN PROGRESS**
+- Host build: pending the next build
+
+## Landed
+
+| Control | Implementation | Evidence |
+| --- | --- | --- |
+| Named permission profiles | Read Only, Project Write, Controlled Shell, Full Access | `security/profile.ts`, profile tests |
+| Baseline catastrophic denies | every profile retains destructive shell denies | `profileHasBaseline` tests |
+| Remote command shell path | disabled with `remote_commands_disabled` | live remote integration 46 assertions |
+| Sensitive remote previews | `.env`/keys/credentials/SSH/AWS/GnuPG paths rejected and audited | remote server + sensitive-path policy |
+| Approval SSE filtering | approval-bearing events require `approvals` scope | remote contract test |
+| Canonical egress rules | AWS secret-key, Slack, Stripe test and env-secret coverage | core egress tests |
+| Canonical secret scanner | local fingerprints/redaction; no values in output | existing security tests |
+| Sandbox honesty | no OS sandbox claim | security docs/status |
+
+## Still open
+
+- Fail-closed behavior for compressed/multipart/unsupported egress bodies.
+- Structural prompt-injection separation beyond instruction text.
+- Host-mode file policy, full remote event/project isolation tests and CI-run
+  live authorization coverage.
+- OS-level sandbox backend; current capability detection is not isolation.
+- Independent security review and public trust channel remain external gates.
+
+No security certification is claimed.

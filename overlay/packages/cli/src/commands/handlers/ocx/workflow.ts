@@ -4,8 +4,11 @@ import {
   addCheckpoint,
   advance,
   cancelWorkflow,
+  completionReadiness,
   createWorkflow,
   finishCheckpoint,
+  recordEvidence,
+  recordReview,
   loadWorkflow,
   ownershipConflicts,
   resumeWorkflow,
@@ -74,6 +77,8 @@ export const status = ocxHandler(Ocx.workflow.commands.status, async (input) => 
   line(`Cancelled  ${state.cancelled}`)
   line(`Task       ${state.task}`)
   for (const checkpoint of state.checkpoints) line(`  ${checkpoint.id}  ${checkpoint.phase}  ${checkpoint.status}  ${checkpoint.agent}  ${checkpoint.progress}`)
+  const readiness = completionReadiness(state)
+  line(`Completion  ${readiness.ready ? "ready" : `blocked: ${readiness.reasons.join("; ")}`}`)
 })
 
 export const checkpoint = ocxHandler(Ocx.workflow.commands.checkpoint, async (input) => {
@@ -94,12 +99,28 @@ export const checkpoint = ocxHandler(Ocx.workflow.commands.checkpoint, async (in
 
 export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
   let state = load(input.id)
+  for (const summary of input.evidence ?? []) {
+    state = recordEvidence(state, {
+      kind: /test|spec|check/i.test(summary) ? "test" : "command",
+      summary,
+      command: summary,
+      exitCode: optional(input.exitCode) ?? 0,
+    })
+  }
+  if (input.reviewApproved) state = recordReview(state, { approved: true, findings: input.finding ?? [] })
   state = finishCheckpoint(state, input.checkpoint, "complete", optional(input.progress))
   const next = optional(input.phase)
-  if (next) state = advance(state, phase(next))
+  if (next) {
+    if (next === "done") {
+      const readiness = completionReadiness(state)
+      if (!readiness.ready) throw new OcxError("workflow-evidence", `workflow cannot complete: ${readiness.reasons.join("; ")}`, 4)
+    }
+    state = advance(state, phase(next))
+  }
   saveWorkflow(fileFor(state.id), state)
   if (input.json) return printJson(state)
   line(`Checkpoint ${input.checkpoint} completed in ${state.id}.`)
+  if (next === "done") line("Completion evidence and review gate passed.")
 })
 
 export const integrate = ocxHandler(Ocx.workflow.commands.integrate, async (input) => {

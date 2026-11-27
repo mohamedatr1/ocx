@@ -38,8 +38,9 @@
   production hierarchical evidence selection.
 - Added Phase 5 memory contradiction detection (review-only), stale-memory
   detection, revalidation records and review-only learning proposals.
-- Added Phase 6 workflow evidence/review records and a completion gate requiring
-  successful latest evidence plus approved review.
+- Added Phase 6 workflow evidence/review records, CLI gate flags and a
+  completion gate requiring successful latest evidence plus approved review.
+- Added Phase 7 named security profiles with baseline catastrophic denies.
 
 ### Evidence
 

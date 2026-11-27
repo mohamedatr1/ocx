@@ -36,14 +36,15 @@ previously hidden by the count.
 | Phase 3 evidence | IN PROGRESS | `docs/OCX_PHASE3_REPORT.md`; phase timings + 1k build/update |
 | Phase 4 evidence | DONE (core scope) | `docs/OCX_PHASE4_REPORT.md`; tokenizer/ledger/cache/hierarchy/compression tests |
 | Phase 5 evidence | DONE (core scope) | `docs/OCX_PHASE5_REPORT.md`; conflict/staleness/revalidation/learning tests |
-| Phase 6 evidence | IN PROGRESS | `docs/OCX_PHASE6_REPORT.md`; workflow evidence/review gate tests |
+| Phase 6 evidence | IN PROGRESS | `docs/OCX_PHASE6_REPORT.md`; workflow gate + CLI flags |
+| Phase 7 evidence | IN PROGRESS | `docs/OCX_PHASE7_REPORT.md`; profile/security tests |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
 | 3 — Performance/resource | IN PROGRESS | phase timings; update changed-only (enumerate 1,048→222 ms); real cold build 444 s / 1.2 GiB |
 | 4 — Token intelligence | DONE (core scope) | provider profiles, ledger, LRU cache, production hierarchical selection and compression primitives; provider-exact tokenizer/model-quality dashboard deferred |
 | 5 — Memory/project intelligence | DONE (core scope) | contradiction/staleness/revalidation records + review-only extraction; CLI diagnostics/semantic retrieval deferred |
-| 6 — Execution/orchestration | IN PROGRESS | evidence/review completion gate landed; CLI/runner integration open |
-| 7 — Security hardening | NOT STARTED | P0 findings documented |
+| 6 — Execution/orchestration | IN PROGRESS | evidence/review completion gate wired to workflow done; real runner/Git integration open |
+| 7 — Security hardening | IN PROGRESS | named profiles + remote/egress controls landed; fail-closed/prompt-injection/sandbox/review open |
 | 8 — TUI/branding | NOT STARTED | Logo already changed; redesign not started |
 | 9 — Voice/remote validation | NOT STARTED | External evidence blocked |
 | 10 — Certification | NOT STARTED | Requires hosted CI/review |
