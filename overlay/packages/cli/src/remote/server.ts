@@ -32,6 +32,7 @@ import {
   type RemoteRuntime,
   type Scope,
 } from "./store"
+import { capabilitiesForScopes, requiredCapabilities } from "./capabilities"
 import { UpstreamError, type Upstream } from "./upstream"
 
 // OpenCode rebuilds the provider catalog on every request. The phone only
@@ -276,6 +277,11 @@ async function handlePublic(
   const device = { ...authenticatedDevice, scopes: effectiveScopes }
   const scope = routeScope(method, url.pathname)
   if (!effectiveScopes.includes(scope)) throw new HttpError(403, `Device lacks the ${scope} permission`, "forbidden")
+  const availableCapabilities = capabilitiesForScopes(effectiveScopes)
+  const missingCapabilities = requiredCapabilities(method, url.pathname).filter((capability) => !availableCapabilities.has(capability))
+  if (missingCapabilities.length > 0) {
+    throw new HttpError(403, `Device lacks capability: ${missingCapabilities.join(", ")}`, "forbidden")
+  }
 
   const projectMatch = /^\/v1\/projects\/([^/]+)(\/.*)?$/.exec(url.pathname)
   const sessionMatch = /^\/v1\/projects\/([^/]+)\/sessions\/([^/]+)(\/.*)?$/.exec(url.pathname)

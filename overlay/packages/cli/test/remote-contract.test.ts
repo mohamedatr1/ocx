@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
 import { routeScope } from "../src/remote/server"
+import { capabilitiesForScopes, requiredCapabilities } from "../src/remote/capabilities"
 
 const fixture = JSON.parse(
   fs.readFileSync(path.resolve(import.meta.dir, "../../../../docs/remote/protocol-v1.json"), "utf8"),
@@ -12,6 +13,16 @@ describe("remote protocol v1 contract", () => {
     const { PROTOCOL_VERSION } = await import("../src/remote/store")
     expect(fixture.protocol).toBe(PROTOCOL_VERSION)
     expect(fixture.basePath).toBe("/v1")
+  })
+
+  test("fine-grained capabilities are deny-by-default and route-scoped", () => {
+    expect([...capabilitiesForScopes(["projects"])]).toEqual(["project.read"])
+    expect([...capabilitiesForScopes(["files"])].sort()).toEqual(["fs.read", "fs.write"])
+    expect(requiredCapabilities("GET", "/v1/projects/p/file")).toEqual(["fs.read"])
+    expect(requiredCapabilities("POST", "/v1/projects/p/host/folder")).toEqual(["fs.write"])
+    expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/prompt")).toEqual(["session.control"])
+    expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/model")).toEqual(["model.switch"])
+    expect(capabilitiesForScopes([]).size).toBe(0)
   })
 
   test("every documented route resolves to its documented capability", () => {
