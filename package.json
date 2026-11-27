@@ -17,6 +17,7 @@
     "context:bench": "bun run scripts/context-bench.ts",
     "build": "bun run scripts/build.ts",
     "package": "bun run scripts/package.ts",
-    "check": "bun run verify:separation && bun run verify:repo && bun run verify:patches && bun run verify:identity"
+    "check": "bun run verify:separation && bun run verify:repo && bun run verify:imports && bun run verify:patches && bun run verify:identity",
+    "verify:imports": "bun run scripts/verify-imports.ts"
   }
 }

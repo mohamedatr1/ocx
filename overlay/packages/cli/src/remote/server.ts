@@ -54,6 +54,11 @@ const RATE_WINDOW = 60_000
 // API exists. Normal prompts remain available.
 export const REMOTE_COMMAND_EXECUTION = "disabled" as const
 
+/** Approval-bearing events must not leak to devices without the approvals scope. */
+export function eventNeedsApprovals(type: unknown) {
+  return typeof type === "string" && /^(?:permission|form|approval)\./.test(type)
+}
+
 type Json = Record<string, unknown>
 type PublicProject = {
   id: string
@@ -466,6 +471,7 @@ async function projectRoute(
     }
     if (method === "GET" && tail === "/host/file") {
       const target = resolveHostPath(url.searchParams.get("path") ?? "")
+      if (isSensitivePath(target)) throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
       let stat: fs.Stats
       try {
         stat = fs.statSync(target)
@@ -1355,6 +1361,7 @@ async function proxyEvents(state: CompanionState, request: Request, project: Pub
                   }
                   continue
                 }
+                if (eventNeedsApprovals(event.type) && !device.scopes.includes("approvals")) continue
                 const location = event.location as { directory?: unknown } | undefined
                 const directory = location?.directory
                 const inProject = typeof directory === "string" && projectLocationRoots.some((root) => isInside(root, directory))

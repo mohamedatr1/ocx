@@ -47,7 +47,10 @@ Work:
 **Exit gate:** focused security/context/index tests pass; `bun run check`,
 acceptance and TUI tests pass; docs match code; no unconditional native leak.
 
-## Phase 2 — Independent core interfaces
+## Phase 2 — Independent core interfaces (IN PROGRESS)
+
+Started: versioned `ports/contracts.ts`, contract test and `verify:imports`
+service-boundary gate. Remaining: adapter migration and core project-store API.
 
 Work:
 

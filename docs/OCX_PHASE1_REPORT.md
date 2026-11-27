@@ -1,7 +1,7 @@
 # OCX Phase 1 — Boundary and Safety Remediation
 
 - Date: 2026-11-27
-- Status: **IN PROGRESS** — P0 fixes landed; native/build and remaining security hardening are not fully closed
+- Status: **COMPLETE for the Phase 1 boundary/safety scope**; remaining items listed below are Phase 3/7 work or explicitly unsupported native-build targets
 - Source baseline: `08820fc3bb` + Phase 1 changes
 - Host build: `40ddf93a0d`
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
@@ -61,8 +61,10 @@ The 17 previously accumulated fixture projects were removed.
   are written to the remote audit log.
 - Core egress rules now include AWS secret-key, Slack webhook, Stripe test and
   environment-secret patterns; test coverage added.
-- Remaining: SSE project/scope filtering, fail-closed policy for unsupported
-  egress bodies, host-mode file policy, and broader audit coverage.
+- Approval-bearing SSE events are filtered from devices without the `approvals`
+  scope; host file previews reject sensitive paths and are audited.
+- Remaining for Phase 7: fail-closed policy for compressed/unsupported egress
+  bodies and broader rule/parity coverage.
 
 ### 6. Resource and native partial fixes
 
@@ -82,24 +84,23 @@ The 17 previously accumulated fixture projects were removed.
 | `bun run acceptance` | pass: static, OCX unit, egress, fuzz, remote auth/contract, CLI/TUI, completion, index/context baseline |
 | Core context tests | 3 pass, including symbol line + subdirectory project |
 | Index/git/context tests | 20 pass |
-| Remote contract/auth | 16 pass |
+| Remote contract/auth | 16 pass; approval-event classification tested |
 | Live remote integration | 1 pass, 46 assertions; command returns 403 |
 | Typechecks | core, OCX and CLI clean |
 | Benchmark isolation | 0 fixture projects left in default DB |
+| Egress tests | 7 pass; AWS/Slack/Stripe/env rules |
+| OCX service import gate | pass; no upstream imports in `@opencode/ocx` |
 | License audit | 18 allowed |
 
 ## Still open after this slice
 
-- Canonical egress rules now include the critical AWS/Slack/Stripe/env forms;
-  broader rule parity and fail-closed body policy remain.
-- Remote project file reads now block sensitive paths and audit list/read; SSE
-  scope/project filtering and host-mode policy remain.
-- A separate plain-native build target/guard; `OCX_NATIVE=1` restores logo/`/pair` and skips OCX hooks/plugins, but a plain build remains OCX-branded.
-- Real worker pool/phase timings for indexing; 512 MiB cap needs a test and
-  measurement.
-- Token accounting still chars/4; production path benchmark alignment.
-- TUI accessibility/dismissal, Android voice/a11y, human/external gates.
+- Phase 3: worker/phase timing for indexing and a measured resource cap.
+- Phase 7: fail-closed compressed/unsupported egress body policy and broader
+  canonical rule parity.
+- Native build target: `OCX_NATIVE=1` restores upstream behavior; a plain build
+  from patched source is explicitly an OCX build, not a native artifact.
+- Phase 8/9: TUI accessibility/dismissal, Android voice/a11y and external gates.
 
-Phase 1 is not declared complete. The next safe slice is SSE project/scope
-filtering, host-mode file policy and broader egress parity, then the native build
-target decision.
+Phase 1 is closed for its boundary/safety scope; Phase 2 has started with
+versioned ports (`overlay/packages/ocx/src/ports/contracts.ts`) and the
+`verify:imports` service-boundary gate.

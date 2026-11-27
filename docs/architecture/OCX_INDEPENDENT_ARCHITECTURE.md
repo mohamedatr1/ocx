@@ -1,6 +1,7 @@
 # OCX Independent Architecture
 
-- Status: Phase 0 target architecture; **not implemented**
+- Status: Phase 2 seed; port contracts and import gate implemented; adapters not yet migrated
+- Contracts: `overlay/packages/ocx/src/ports/contracts.ts`
 - Baseline: commit `08820fc3bb`, OCX `1.0.0-rc.1`, OpenCode `2.4.1`
 - Related audit: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
 - Migration sequence: [`OCX_MIGRATION_PLAN.md`](OCX_MIGRATION_PLAN.md)

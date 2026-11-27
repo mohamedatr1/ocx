@@ -19,6 +19,10 @@
 - Added a 512 MiB total read cap per index build.
 - Remote project previews reject sensitive paths and audit list/read events.
 - Added canonical AWS/Slack/Stripe/environment-secret egress rules.
+- Filtered approval-bearing SSE events by approval scope; added host-file
+  sensitive-path blocking/audit.
+- Fixed malformed CLI help text and native-mode `/pair`/logo restoration.
+- Added Phase 2 port contracts and an OCX service import-boundary gate.
 
 ### Evidence
 
