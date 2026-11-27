@@ -22,6 +22,14 @@
 unless latest successful evidence and approved review satisfy
 `completionReadiness`.
 
+## CLI smoke evidence
+
+A real host smoke test confirmed:
+
+- `workflow done --phase done` without evidence/review fails with exit 4;
+- the same call with `--evidence "bun test" --exit-code 0 --review-approved`
+  completes and persists the review/evidence.
+
 ## Honest limits
 
 - Evidence/review are wired to the CLI `done` path, not the real agent runner or
