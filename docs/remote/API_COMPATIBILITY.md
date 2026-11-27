@@ -40,7 +40,7 @@ preview.
 | `GET /v1/projects/:id/sessions/:sid/messages` | sessions | `GET /api/session/:sid/message` |
 | `POST /v1/projects/:id/sessions/:sid/prompt` | chat | `POST /api/session/:sid/prompt` |
 | `POST /v1/projects/:id/sessions/:sid/interrupt` | chat | `POST /api/session/:sid/interrupt` |
-| `POST /v1/projects/:id/sessions/:sid/command` | chat | `POST /api/session/:sid/command` |
+| `POST /v1/projects/:id/sessions/:sid/command` | chat | disabled with `remote_commands_disabled` until host-approved, interpolation-free execution exists |
 | `GET /v1/projects/:id/sessions/:sid/forms` | approvals | `GET /api/session/:sid/form` |
 | `POST /v1/projects/:id/sessions/:sid/forms/:fid/reply` | approvals | `POST /api/session/:sid/form/:fid/reply` |
 | `DELETE /v1/projects/:id/sessions/:sid/forms/:fid` | approvals | `DELETE /api/session/:sid/form/:fid` |

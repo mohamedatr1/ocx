@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased — OCX Evolution Phase 1 (2026-11-27)
+
+### Security
+
+- Disabled remote host command execution (`remote_commands_disabled`) to close
+  command-template shell interpolation; normal prompts remain available.
+- Skip the core OCX egress/context/router plugin under `OCX_NATIVE=1`.
+
+### Fixed
+
+- Production context symbol retrieval now joins real symbol/file rows and returns
+  line evidence; subdirectory sessions resolve to the indexed git-root project.
+- Context cache invalidation includes WAL/SHM/journal mtimes.
+- Index watch now includes tracked deletions.
+- Benchmark runs use an isolated temporary `OCX_HOME`; fixture projects no longer
+  accumulate in the user index DB.
+- Added a 512 MiB total read cap per index build.
+
+### Evidence
+
+- `docs/OCX_PHASE1_REPORT.md`; core context, index/git, remote contract and live
+  remote integration tests; `bun run acceptance`.
+
 ## Unreleased — OCX Evolution Phase 0 (2026-11-27)
 
 ### Added

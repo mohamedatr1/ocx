@@ -26,9 +26,15 @@
 
 ## 2. Release-blocking finding
 
-### SEC-01 — Remote command scope can reach host shell execution (High)
+### SEC-01 — Remote command scope can reach host shell execution (High) — **MITIGATED**
 
-The remote endpoint `POST /v1/projects/:p/sessions/:s/command` is authorized by
+**Phase 1 remediation:** the remote command endpoint now returns
+`403 remote_commands_disabled` for every command request. Host command execution
+remains unavailable until a host-approved, interpolation-free API exists. Normal
+prompts still work. Evidence: `docs/OCX_PHASE1_REPORT.md` and the live remote
+integration test (46 assertions).
+
+The historical vulnerability was that the remote endpoint `POST /v1/projects/:p/sessions/:s/command` is authorized by
 the default `chat` scope and forwards client-provided command `name` and `text`
 to the upstream session command path. Upstream substitutes command arguments
 before evaluating `!` shell interpolation, and the session command path does not
@@ -45,7 +51,8 @@ can therefore cause host command execution.
    commands, missing/denied approvals and cross-project scope.
 4. Keep the endpoint disabled in release configurations until the test exists.
 
-This is a release blocker independent of the remote’s otherwise strong crypto.
+The endpoint is no longer a release blocker while disabled; any future
+re-enablement requires the approval/safe-template work and regression tests.
 
 ## 3. Other findings
 

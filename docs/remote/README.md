@@ -59,10 +59,11 @@ Geist Mono are bundled under the SIL Open Font License 1.1
 ## Supported functions
 
 Projects and worktrees, sessions, live chat streaming, tool cards, permission
-approvals, host questions/forms, slash-command palette for registered host
-commands, agent/model switching, Android voice dictation into the composer,
-file browsing and previews, working-tree and session diffs, local
-notifications, multiple saved computers and device removal.
+approvals, host questions/forms, slash-command discovery, agent/model switching,
+Android voice dictation into the composer, file browsing and previews,
+working-tree and session diffs, local notifications, multiple saved computers
+and device removal. Host command execution is disabled in this Phase 1 build;
+normal prompts remain available until host-approved command execution exists.
 
 Host-wide filesystem browsing is **off by default**. Enable it explicitly with
 `ocx remote config --set filesystem=host --yes`. Every paired device with the

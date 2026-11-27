@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { routeScope } from "../src/remote/server"
+import { REMOTE_COMMAND_EXECUTION, routeScope } from "../src/remote/server"
 import { capabilitiesForScopes, requiredCapabilities } from "../src/remote/capabilities"
 
 const fixture = JSON.parse(
@@ -9,6 +9,10 @@ const fixture = JSON.parse(
 ) as { protocol: number; basePath: string; routes: Array<{ method: string; path: string; scope: string }> }
 
 describe("remote protocol v1 contract", () => {
+  test("remote command execution stays disabled until host-approved execution exists", () => {
+    expect(REMOTE_COMMAND_EXECUTION).toBe("disabled")
+  })
+
   test("fixture version matches the companion protocol", async () => {
     const { PROTOCOL_VERSION } = await import("../src/remote/store")
     expect(fixture.protocol).toBe(PROTOCOL_VERSION)

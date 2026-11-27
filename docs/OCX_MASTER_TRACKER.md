@@ -31,7 +31,8 @@ previously hidden by the count.
 | Phase | Status | Notes |
 | --- | --- | --- |
 | 0 — Audit/evidence | DONE | Read-only audit; benchmarks recorded; no product code changed |
-| 1 — Boundary/security remediation | NOT STARTED | Remote command execution, context/index bugs, native guards |
+| Phase 1 evidence | PARTIAL | `docs/OCX_PHASE1_REPORT.md`; remote commands disabled, context/watch/benchmark fixes tested |
+| 1 — Boundary/security remediation | IN PROGRESS | P0 remote command/context/watch fixes landed; native guard and remaining security hardening open |
 | 2 — Independent core ports | NOT STARTED | Contracts defined in architecture doc |
 | 3 — Performance/resource | NOT STARTED | 339 s / 1.2 GiB baseline |
 | 4 — Token intelligence | NOT STARTED | Production path mismatch documented |

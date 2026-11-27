@@ -42,6 +42,14 @@ The Phase 0 audit found five classes of problems that outrank feature work:
 security/correctness remediation wave, then execute the migration in focused
 phases with measurable gates.
 
+**Phase 1 status (2026-11-27):** partially remediated in
+[`OCX_PHASE1_REPORT.md`](OCX_PHASE1_REPORT.md): remote command execution is
+disabled, production context symbols/root/WAL cache were fixed, watch deletions
+and benchmark isolation were fixed, and a 512 MiB read cap plus the
+`OCX_NATIVE` core-plugin guard landed. Native TUI branding/`/pair`, canonical
+egress rules, remote file/SSE hardening and worker-based indexing remain open.
+This audit's Phase 0 findings remain the historical baseline.
+
 ## 2. Method and evidence
 
 Static inspection covered the overlay, patches, pinned upstream integration

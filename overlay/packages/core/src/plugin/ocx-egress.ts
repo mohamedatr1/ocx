@@ -92,6 +92,7 @@ export function ensureTrustBoundary(system: SystemPart[]) {
 export const Plugin = define({
   id: "ocx.egress.redaction",
   effect: Effect.fn("OcxEgressPlugin")(function* (ctx) {
+    if (process.env.OCX_NATIVE === "1") return
     yield* ctx.session.hook("http.request", (event: SessionHooks["http.request"]) =>
       Effect.promise(() => redactRequest(event.request)).pipe(
         Effect.tap((request) =>

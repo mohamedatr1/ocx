@@ -14,7 +14,8 @@ Intentional command-surface change:
 
 - `ocx update` is owned by OCX (release verification/staging).
 - `ocx upgrade` remains the native upgrade command.
-- The native `update` alias is available through `ocx native update`, which runs the same binary with OCX commands disabled.
+- The native `update` alias is available through `ocx native update`, which runs the same binary with OCX commands disabled and the core OCX plugin skipped.
+- `ocx native` is not full upstream parity: the shared TUI logo and `/pair` rename remain build-wide, so the escape hatch is best-effort rather than a separate native build. This is documented as a Phase 1 limitation.
 
 Unknown native flags/commands still go through the upstream parser. OCX does not rewrite them.
 
@@ -23,7 +24,7 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 - OCX uses `ocx/` config/data/state/cache roots and its own SQLite files.
 - Existing OpenCode config, credentials, sessions, plugins, MCP settings, permissions and project instructions are left intact.
 - The optional security profile edits the global OpenCode config only on explicit command, with a backup and exact-rule removal.
-- No OCX command migrates or deletes OpenCode data.
+- OCX does not generally migrate or delete OpenCode data. Completion learning-store migration reads/removes its legacy completion state; that exception is documented in the evolution audit.
 
 ## Platform matrix
 

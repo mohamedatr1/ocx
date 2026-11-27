@@ -16,11 +16,12 @@ const binary =
 if (!fs.existsSync(binary)) throw new Error(`OCX binary not found: ${binary}`)
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-bench-"))
+const benchEnv = { ...process.env, OCX_HOME: path.join(fixture, "home") }
 const results: Record<string, unknown> = { binary, platform: process.platform, arch: process.arch, runs, files }
 
 function execute(args: string[], cwd = fixture) {
   const started = performance.now()
-  const child = Bun.spawnSync({ cmd: [binary, ...args], cwd, stdout: "pipe", stderr: "pipe", env: process.env })
+  const child = Bun.spawnSync({ cmd: [binary, ...args], cwd, stdout: "pipe", stderr: "pipe", env: benchEnv })
   return { ms: performance.now() - started, code: child.exitCode ?? 1, stdout: child.stdout.toString(), stderr: child.stderr.toString() }
 }
 
@@ -40,7 +41,7 @@ async function sampleRssKb(pid: number) {
 
 async function executeSampled(args: string[], cwd = fixture) {
   const started = performance.now()
-  const child = Bun.spawn({ cmd: [binary, ...args], cwd, stdout: "pipe", stderr: "pipe", env: process.env })
+  const child = Bun.spawn({ cmd: [binary, ...args], cwd, stdout: "pipe", stderr: "pipe", env: benchEnv })
   const stdoutPromise = new Response(child.stdout).text()
   const stderrPromise = new Response(child.stderr).text()
   let peakRssKb = 0

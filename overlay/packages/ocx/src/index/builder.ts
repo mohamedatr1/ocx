@@ -54,7 +54,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     return !isSensitivePath(normalized) && !isBinaryExtension(normalized) && !ignore.ignores(normalized) && Boolean(detectLanguage(normalized))
   })
   const capped = eligible.slice(0, options.config.index.maxFiles)
-  const truncated = eligible.length > options.config.index.maxFiles || (!git && candidates.length >= options.config.index.maxFiles * 2)
+  let truncated = eligible.length > options.config.index.maxFiles || (!git && candidates.length >= options.config.index.maxFiles * 2)
+  const maxTotalBytes = 512 * 1024 * 1024
+  let totalBytes = 0
 
   const existing = new Map<string, FileRow>()
   for (const row of options.db.query("SELECT id, path, size, mtime_ms, hash FROM files WHERE project_id = ?").all(project.id) as FileRow[]) {
@@ -80,6 +82,12 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         skipped++
         return undefined
       }
+      if (totalBytes + stat.size > maxTotalBytes) {
+        skipped++
+        truncated = true
+        return undefined
+      }
+      totalBytes += stat.size
       const buffer = fs.readFileSync(absolute)
       if (buffer.subarray(0, Math.min(buffer.length, 8_192)).includes(0)) {
         skipped++

@@ -48,6 +48,11 @@ const MAX_SSE_BUFFER = 1024 * 1024
 const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
 
+// Remote command templates can execute host shell interpolation upstream.
+// Keep the endpoint closed until a host-approved, interpolation-free command
+// API exists. Normal prompts remain available.
+export const REMOTE_COMMAND_EXECUTION = "disabled" as const
+
 type Json = Record<string, unknown>
 type PublicProject = {
   id: string
@@ -694,29 +699,11 @@ async function sessionRoute(
   }
   if (method === "POST" && tail === "/command") {
     if (!device.scopes.includes("chat")) throw new HttpError(403, "Device lacks chat permission")
-    const payload = parseJsonBody(body)
-    const name = typeof payload.name === "string" ? payload.name.trim().replace(/^\//, "") : ""
-    if (!name || name.length > 100 || /[\x00-\x1f]/.test(name)) throw new HttpError(400, "Invalid command name")
-    const text = typeof payload.text === "string" ? payload.text.slice(0, 100_000) : ""
-    try {
-      await state.upstream.json(`/api/session/${session.id}/command`, {
-        method: "POST",
-        query: { "location[directory]": location },
-        body: { name, text, delivery: payload.delivery === "queue" ? "queue" : "steer" },
-      })
-      logRemote(state.paths, { event: "remote.command", deviceID: device.id, sessionID: session.id, name })
-      return json({ ok: true })
-    } catch (error) {
-      if (!(error instanceof UpstreamError)) throw error
-      if (error.status === 404 || /^Command not found/i.test(error.message)) {
-        throw new HttpError(404, error.message, "command_not_found")
-      }
-      if (error.status >= 400 && error.status < 500) throw new HttpError(error.status, error.message, "command_rejected")
-      // OpenCode reports command text such as "Applied preset ..." as an
-      // execution error. It is output the TUI would show, not a transport failure.
-      logRemote(state.paths, { event: "remote.command.output", deviceID: device.id, sessionID: session.id, name })
-      return json({ ok: true, message: error.message })
-    }
+    throw new HttpError(
+      403,
+      "Remote command execution is disabled because command templates can run host shell interpolation without approval. Send a normal prompt instead.",
+      "remote_commands_disabled",
+    )
   }
   if (method === "GET" && tail === "/forms") {
     const result = await state.upstream.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {

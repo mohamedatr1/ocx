@@ -40,6 +40,34 @@ function projectID(root: string) {
   return "proj_" + crypto.createHash("sha256").update(path.resolve(root)).digest("hex").slice(0, 24)
 }
 
+function projectFor(db: Database, root: string) {
+  const absolute = path.resolve(root)
+  try {
+    const rows = db.query("SELECT id, root FROM projects").all() as { id: string; root: string }[]
+    let best: { id: string; root: string } | undefined
+    for (const row of rows) {
+      const base = path.resolve(row.root)
+      const relative = path.relative(base, absolute)
+      if (relative === "" || (!relative.startsWith(".." + path.sep) && !path.isAbsolute(relative))) {
+        if (!best || base.length > path.resolve(best.root).length) best = row
+      }
+    }
+    if (best) return best.id
+  } catch {
+    // Older/partial stores may not have a projects table; fall back to the
+    // deterministic root hash and let the query fail visibly below.
+  }
+  return projectID(root)
+}
+
+function dbMtime(file: string) {
+  let latest = 0
+  for (const candidate of [file, `${file}-wal`, `${file}-shm`, `${file}-journal`]) {
+    try { latest = Math.max(latest, fs.statSync(candidate).mtimeMs) } catch {}
+  }
+  return latest
+}
+
 function terms(query: string) {
   return [...new Set(query.toLowerCase().match(/[a-z0-9_./-]{3,}/g) ?? [])].slice(0, 8)
 }
@@ -74,16 +102,13 @@ export function contextFromDatabases(input: {
   if (process.env.OCX_CONTEXT_RETRIEVAL === "off") return null
   const queryTerms = terms(input.query)
   if (queryTerms.length === 0) return null
-  const vitals = [input.indexDb, input.memoryDb].filter((file): file is string => Boolean(file)).map((file) => {
-    try { return fs.statSync(file).mtimeMs } catch { return 0 }
-  })
+  const vitals = [input.indexDb, input.memoryDb].filter((file): file is string => Boolean(file)).map((file) => dbMtime(file))
   const provider = input.provider ?? "default"
   const budget = input.budgetTokens ?? 6000
   const policy = loadRouterPolicy()
   const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, budget, policy?.id, policy?.inputCostPerMillion])).digest("hex")
   const hit = cache.get(key)
   if (hit) return hit
-  const projectId = projectID(input.root)
   const match = queryTerms.map((term) => `"${term.replaceAll('"', "")}"*`).join(" OR ")
   const files: { path: string; snippet: string }[] = []
   const symbols: { name: string; kind: string; path: string; line: number }[] = []
@@ -92,18 +117,24 @@ export function contextFromDatabases(input: {
     try {
       const db = new Database(input.indexDb, { readonly: true })
       try {
+        const projectId = projectFor(db, input.root)
         files.push(...(db.query("SELECT path, snippet(file_fts, 2, '[', ']', '…', 10) AS snippet FROM file_fts WHERE file_fts MATCH ? AND project_id = ? ORDER BY bm25(file_fts) LIMIT 6").all(match, projectId) as typeof files))
-        symbols.push(...(db.query("SELECT name, kind, path, line FROM symbol_fts WHERE symbol_fts MATCH ? AND project_id = ? ORDER BY bm25(symbol_fts) LIMIT 8").all(match, projectId) as typeof symbols))
+        symbols.push(...(db.query("SELECT s.name, s.kind, f.path, s.line FROM (SELECT name, kind, path FROM symbol_fts WHERE symbol_fts MATCH ? AND project_id = ? ORDER BY bm25(symbol_fts) LIMIT 8) AS hits JOIN files f ON f.project_id = ? AND f.path = hits.path JOIN symbols s ON s.project_id = ? AND s.file_id = f.id AND s.name = hits.name").all(match, projectId, projectId, projectId) as typeof symbols))
       } finally { db.close() }
-    } catch {}
+    } catch (error) {
+      console.warn("[ocx] context index retrieval failed:", error instanceof Error ? error.message : "unknown error")
+    }
   }
   if (input.memoryDb && fs.existsSync(input.memoryDb)) {
     try {
       const db = new Database(input.memoryDb, { readonly: true })
       try {
+        const projectId = projectFor(db, input.root)
         memories.push(...(db.query("SELECT m.title, m.content FROM memories_fts f JOIN memories m ON m.id = f.memory_id WHERE memories_fts MATCH ? AND f.project_id = ? ORDER BY bm25(memories_fts) LIMIT 4").all(match, projectId) as typeof memories))
       } finally { db.close() }
-    } catch {}
+    } catch (error) {
+      console.warn("[ocx] context memory retrieval failed:", error instanceof Error ? error.message : "unknown error")
+    }
   }
   let text = buildContextText({ files, symbols, memories })
   if (!text) return null
