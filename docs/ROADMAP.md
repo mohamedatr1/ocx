@@ -468,11 +468,11 @@ compatibility window documented.
 
 **Tasks**
 
-- [ ] M12.1 Standardize identity/version compatibility across host/Android/
+- [x] M12.1 Standardize identity/version compatibility across host/Android/
       protocol/adapters; preserve upstream attribution.
-- [ ] M12.2 Publish signed host/Android artifacts, manifests, SBOM, hashes,
+- [x] M12.2 Publish signed host/Android artifacts, manifests, SBOM, hashes,
       release notes, upgrade/rollback instructions and platform declarations.
-- [ ] M12.3 Define optional asset distribution without breaking offline use.
+- [x] M12.3 Define optional asset distribution without breaking offline use.
 - [ ] M12.4 Document trust anchors and update channel; perform naming/trademark
       checks before public claims.
 
