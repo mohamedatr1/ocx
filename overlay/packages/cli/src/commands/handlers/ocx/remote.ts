@@ -351,6 +351,18 @@ export const configHandler = ocxHandler(Ocx.remote.commands.config, async (input
         case "clear-projects":
           next = { ...next, policy: { ...next.policy, allowedProjects: [] } }
           break
+        case "filesystem":
+          if (value !== "project" && value !== "host") throw new OcxError("config-usage", "filesystem must be project or host", 2)
+          if (value === "host" && !input.yes) {
+            if (!isInteractive()) throw new OcxError("filesystem-consent", "pass --yes to expose every local filesystem root to paired devices", 2)
+            const ok = await confirm(
+              "Expose every local filesystem root to paired devices?\nA device with the files scope will be able to read and create folders anywhere this user can access.",
+              false,
+            )
+            if (!ok) return
+          }
+          next = { ...next, policy: { ...next.policy, filesystem: value } }
+          break
         case "tunnel":
           if (value !== "on" && value !== "off") throw new OcxError("config-usage", "tunnel must be on or off", 2)
           if (value === "on" && !input.yes) {
@@ -377,6 +389,7 @@ export const configHandler = ocxHandler(Ocx.remote.commands.config, async (input
   field("Tunnel", config.tunnel.enabled ? config.tunnel.route : "disabled")
   field("Scopes", config.policy.scopes.join(", "))
   field("Allowed projects", config.policy.allowedProjects.length ? config.policy.allowedProjects.join(", ") : "all")
+  field("Filesystem", config.policy.filesystem)
   field("Device TTL", `${config.policy.deviceTtlDays} days`)
   field("Pairing TTL", `${config.pairingTtlSeconds}s`)
 })

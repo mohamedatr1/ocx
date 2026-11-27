@@ -48,7 +48,8 @@ Rendered from the real Compose screens with Robolectric:
 ![Chat](screenshots/chat.png)
 ![Empty chat with command palette and prompt templates](screenshots/chat-empty.png)
 ![Host question card](screenshots/chat-question.png)
-![Searchable agents and models](screenshots/session-config.png)
+![Searchable models](screenshots/session-config.png)
+![Searchable agents](screenshots/agent-config.png)
 
 The interface is a forced-dark Geist/Vercel-style console: black canvas,
 white primary actions, graphite borders and restrained status hues. Geist and
@@ -63,9 +64,15 @@ commands, agent/model switching, Android voice dictation into the composer,
 file browsing and previews, working-tree and session diffs, local
 notifications, multiple saved computers and device removal.
 
-Not exposed: remote terminal, file writes, Git mutations, worktree creation,
-attachments, push notifications and automatic prompt resend after an ambiguous
-network result.
+Host-wide filesystem browsing is **off by default**. Enable it explicitly with
+`ocx remote config --set filesystem=host --yes`. Every paired device with the
+`files` scope can then read files and create folders anywhere the host user can
+on every mounted disk. Disable it again with `--set filesystem=project`, or
+revoke the device/files scope.
+
+Not exposed: remote terminal, file content writes, Git mutations, worktree
+creation, attachments, push notifications and automatic prompt resend after an
+ambiguous network result.
 
 ## Defaults
 
@@ -76,6 +83,7 @@ network result.
 - Requests are signed and replay-protected; all projects/sessions/files are
   re-resolved server-side.
 - Default device scopes exclude terminal and file modification.
+- Host filesystem access is policy-gated (`filesystem=project` by default).
 
 ### Host lifetime and offline reality
 

@@ -463,7 +463,7 @@ const Remote = Spec.make("remote", {
       description: "Show or update remote access policy",
       params: {
         set: Flag.String("set").pipe(
-          Flag.withDescription("Set key=value (repeatable): mode, host, port, pairing-ttl, device-ttl, pairing, scopes, allow-project, clear-projects, tunnel"),
+          Flag.withDescription("Set key=value (repeatable): mode, host, port, pairing-ttl, device-ttl, pairing, scopes, allow-project, clear-projects, filesystem, tunnel"),
           Flag.atMost(30),
         ),
         yes,

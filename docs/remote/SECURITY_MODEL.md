@@ -39,9 +39,10 @@ cookie, or a long-lived bearer token.
 | Replayed pairing request | Code marked used before pending creation; poll token required; server does not issue credentials to a second request | Pending request remains visible until approval/expiry |
 | Stolen session token | No bearer session token exists on Android; signed request expires outside ±120s and nonces are rejected | The device private key can sign while the phone is compromised |
 | Malicious remote client | Every route is scoped and authenticated; admin listener is loopback-only and bearer-protected; unknown routes 404 | An authorized device with `terminal`/file write would be powerful; those are not exposed |
-| Unauthorized project access | Project and session resolved from host; project allowlist; session must belong to project; file paths confined to project roots | Empty allowlist exposes every project visible to local OpenCode |
+| Unauthorized project access | Project and session resolved from host; project allowlist; session must belong to project; project file paths confined to project roots | Empty allowlist exposes every project visible to local OpenCode |
+| Host-wide filesystem exposure | Disabled by default (`filesystem=project`); enabling `filesystem=host` requires explicit `--yes` consent; request requires files scope; absolute paths are realpath-contained to enumerated roots; no file content writes | A paired device with files scope can read all files the host user can read and create folders on every mounted disk; treat such a device as fully trusted |
 | Unauthorized shell execution | No terminal/shell route in this release; chat prompts can still ask the agent to run tools under OpenCode permissions | Agent tool execution is an intended capability; approvals must be reviewed |
-| Path traversal | Relative-only inputs, `..` rejection, resolve-inside-root, realpath containment check, no absolute file paths | Upstream behavior changes require retesting |
+| Path traversal | Project inputs are relative-only with `..` rejection and realpath containment. Host mode accepts absolute paths only after realpath containment to enumerated roots; folder names reject separators and traversal. | Host mode is intentionally broad when enabled; symlink and mount changes require retesting. |
 | Authentication brute force | 60-bit pairing codes, per-IP pair limit 5/min, poll token 256-bit, per-device request limit | Rate limiter is in-memory and resets on restart |
 | WebSocket hijacking | No public WebSocket endpoint in this release; SSE is authenticated GET only | Future terminal proxy must preserve signed handshakes |
 | DNS manipulation | Tunnel HTTPS validates system CAs and hostname; private mode uses a literal CGNAT IP; QR pins the server public key | A compromised DNS/CA can affect tunnel TLS; server key proof mitigates pairing impersonation |
@@ -89,7 +90,9 @@ is the maintained OpenTunnel client; private transport is WireGuard/Tailscale.
   key, or every transitive dependency.
 - No protection against a compromised host, a compromised OpenCode server, or
   a malicious agent tool that the user approves.
-- No public terminal, file-write, Git-mutation or attachment surface.
+- No public terminal, file-content-write, Git-mutation or attachment surface.
+- Host-wide file visibility is not a confidentiality boundary when
+  `filesystem=host` is enabled; it is an explicit operator decision.
 - No formal proof of absence of defects. Tests and fuzzing are not exhaustive.
 
 ## Verification hooks

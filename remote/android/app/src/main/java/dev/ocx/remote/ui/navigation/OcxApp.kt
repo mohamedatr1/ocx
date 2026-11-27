@@ -50,6 +50,7 @@ import dev.ocx.remote.ui.screens.ChatScreen
 import dev.ocx.remote.ui.screens.DiffScreen
 import dev.ocx.remote.ui.screens.FilesScreen
 import dev.ocx.remote.ui.screens.HomeScreen
+import dev.ocx.remote.ui.screens.HostFilesScreen
 import dev.ocx.remote.ui.screens.OnboardingScreen
 import dev.ocx.remote.ui.screens.PairingFlowScreen
 import dev.ocx.remote.ui.screens.ProjectDetailScreen
@@ -213,6 +214,7 @@ fun OcxApp(
                         onSessions = { nav.navigate("sessions") },
                         onProjects = { nav.navigate("projects") },
                         onNewSession = { nav.navigate("project/$projectId") },
+                        onPair = { nav.navigate("pair") },
                     )
                 }
                 composable(
@@ -220,7 +222,19 @@ fun OcxApp(
                     arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
                 ) { entry ->
                     val projectId = entry.arguments?.getString("projectId") ?: return@composable
-                    FilesScreen(viewModel, projectId, onBack = { nav.popBackStack() })
+                    FilesScreen(
+                        viewModel,
+                        projectId,
+                        onBack = { nav.popBackStack() },
+                        onHostFiles = { nav.navigate("hostfiles/$projectId") },
+                    )
+                }
+                composable(
+                    "hostfiles/{projectId}",
+                    arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
+                ) { entry ->
+                    val projectId = entry.arguments?.getString("projectId") ?: return@composable
+                    HostFilesScreen(viewModel, projectId, onBack = { nav.popBackStack() })
                 }
                 composable(
                     "diff/{projectId}",

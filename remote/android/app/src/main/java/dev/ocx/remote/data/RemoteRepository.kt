@@ -681,6 +681,18 @@ class RemoteRepository(
     suspend fun file(projectId: String, path: String): FileContentDto? =
         api?.file(projectId, path)
 
+    suspend fun hostRoots(projectId: String): HostRootsDto =
+        api?.hostRoots(projectId) ?: HostRootsDto()
+
+    suspend fun hostFiles(projectId: String, path: String): List<FileEntryDto> =
+        api?.hostFiles(projectId, path) ?: emptyList()
+
+    suspend fun hostFile(projectId: String, path: String): FileContentDto? =
+        api?.hostFile(projectId, path)
+
+    suspend fun createHostFolder(projectId: String, parent: String, name: String): String? =
+        api?.createHostFolder(projectId, parent, name)
+
     suspend fun gitStatus(projectId: String): List<StatusChangeDto> =
         api?.gitStatus(projectId) ?: emptyList()
 

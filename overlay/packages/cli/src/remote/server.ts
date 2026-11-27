@@ -404,6 +404,87 @@ async function projectRoute(
     })
     return json({ commands: result.data })
   }
+  if (tail.startsWith("/host/")) {
+    if (!device.scopes.includes("files")) throw new HttpError(403, "Device lacks file permission")
+    if (state.config.policy.filesystem !== "host") {
+      throw new HttpError(403, "Host-wide filesystem access is disabled. Enable it on the host with `ocx remote config --set filesystem=host --yes`.", "filesystem_disabled")
+    }
+    if (method === "GET" && tail === "/host/roots") {
+      return json({ filesystem: "host", roots: hostFilesystemRoots().map((root) => ({ path: root, label: root.replace(/[\\/]+$/, "") || root })) })
+    }
+    if (method === "GET" && tail === "/host/files") {
+      const target = resolveHostPath(url.searchParams.get("path") ?? "")
+      let stat: fs.Stats
+      try {
+        stat = fs.statSync(target)
+      } catch {
+        throw new HttpError(404, "Path not found")
+      }
+      if (!stat.isDirectory()) throw new HttpError(400, "Requested path is not a directory")
+      let dirents: fs.Dirent[]
+      try {
+        dirents = fs.readdirSync(target, { withFileTypes: true })
+      } catch {
+        throw new HttpError(403, "Cannot read this directory")
+      }
+      const entries = dirents
+        .filter((entry) => entry.name !== "." && entry.name !== "..")
+        .map((entry) => ({
+          path: path.join(target, entry.name),
+          name: entry.name,
+          type: entry.isDirectory() ? "directory" : "file",
+        }))
+      return json({ path: target, entries })
+    }
+    if (method === "GET" && tail === "/host/file") {
+      const target = resolveHostPath(url.searchParams.get("path") ?? "")
+      let stat: fs.Stats
+      try {
+        stat = fs.statSync(target)
+      } catch {
+        throw new HttpError(404, "Path not found")
+      }
+      if (!stat.isFile()) throw new HttpError(400, "Requested path is not a file")
+      if (stat.size > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
+      let buffer: Buffer
+      try {
+        buffer = fs.readFileSync(target)
+      } catch {
+        throw new HttpError(403, "Cannot read this file")
+      }
+      const binary = buffer.includes(0)
+      return json({
+        path: target,
+        content: binary ? buffer.toString("base64") : buffer.toString("utf8"),
+        encoding: binary ? "base64" : "utf8",
+        contentType: "application/octet-stream",
+        size: buffer.byteLength,
+      })
+    }
+    if (method === "POST" && tail === "/host/folder") {
+      const payload = parseJsonBody(body)
+      if (typeof payload.parent !== "string" || typeof payload.name !== "string") {
+        throw new HttpError(400, "A parent path and folder name are required")
+      }
+      const parent = resolveHostPath(payload.parent)
+      const name = payload.name.trim()
+      if (!name || name === "." || name === ".." || name.length > 255 || /[\\/\0]/.test(name)) {
+        throw new HttpError(400, "Invalid folder name")
+      }
+      const target = path.join(parent, name)
+      if (!hostFilesystemRoots().some((root) => isInside(root, target))) throw new HttpError(403, "Folder is outside allowed roots")
+      try {
+        fs.mkdirSync(target, { recursive: false })
+      } catch (error) {
+        const code = error && typeof error === "object" && "code" in error ? String(error.code) : ""
+        if (code === "EEXIST") throw new HttpError(409, "A folder with that name already exists")
+        throw new HttpError(403, "Cannot create this folder")
+      }
+      logRemote(state.paths, { event: "remote.folder.created", deviceID: device.id, path: target })
+      return json({ path: target }, 201)
+    }
+    throw new HttpError(404, "Unknown host filesystem endpoint", "not_found")
+  }
   if (method === "GET" && tail === "/files") {
     const relative = safeRelative(url.searchParams.get("path") ?? "")
     const roots = await projectRoots(state, project)
@@ -1033,6 +1114,34 @@ function publicPending(pending: PendingPairing) {
     expiresAt: new Date(pending.expiresAt).toISOString(),
     status: pending.status,
   }
+}
+
+function hostFilesystemRoots() {
+  if (process.platform === "win32") {
+    const roots: string[] = []
+    for (const letter of "ABCDEFGHIJKLMNOPQRSTUVWXYZ") {
+      const root = `${letter}:\\`
+      try {
+        if (fs.statSync(root).isDirectory()) roots.push(root)
+      } catch {}
+    }
+    return roots.length ? roots : [path.parse(process.cwd()).root]
+  }
+  return ["/"]
+}
+
+function resolveHostPath(input: string) {
+  if (!input || input.includes("\0") || !path.isAbsolute(input)) throw new HttpError(400, "An absolute host path is required")
+  let real: string
+  try {
+    real = fs.realpathSync.native(path.resolve(input))
+  } catch {
+    throw new HttpError(404, "Path not found")
+  }
+  if (!hostFilesystemRoots().some((root) => isInside(root, real))) {
+    throw new HttpError(403, "Path is outside the allowed filesystem roots")
+  }
+  return real
 }
 
 function filterEntries(entries: unknown[], roots: string[]) {

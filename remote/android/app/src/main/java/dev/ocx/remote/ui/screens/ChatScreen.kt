@@ -57,6 +57,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Info
@@ -148,6 +149,7 @@ fun ChatScreen(
     onSessions: () -> Unit,
     onProjects: () -> Unit,
     onNewSession: () -> Unit,
+    onPair: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val voiceLanguage by viewModel.voiceLanguage.collectAsStateWithLifecycle()
@@ -164,6 +166,7 @@ fun ChatScreen(
         onSessions = onSessions,
         onProjects = onProjects,
         onNewSession = onNewSession,
+        onPair = onPair,
         onRefresh = { viewModel.refreshChat() },
         onReconnect = { viewModel.connect() },
         onDraft = { viewModel.saveDraft(it) },
@@ -193,6 +196,7 @@ fun ChatContent(
     onSessions: () -> Unit = {},
     onProjects: () -> Unit = {},
     onNewSession: () -> Unit = {},
+    onPair: () -> Unit = {},
     onRefresh: () -> Unit,
     onReconnect: () -> Unit,
     onDraft: (String) -> Unit,
@@ -207,7 +211,7 @@ fun ChatContent(
     voiceLanguage: String = "",
     onVoiceLanguage: (String) -> Unit = {},
 ) {
-    var modelSheet by remember { mutableStateOf(false) }
+    var selectionSheet by remember { mutableStateOf(SelectionSheet.None) }
     var showStopConfirm by remember { mutableStateOf(false) }
     var helpVisible by remember { mutableStateOf(false) }
     var statusVisible by remember { mutableStateOf(false) }
@@ -241,17 +245,18 @@ fun ChatContent(
         }
         val name = text.substringAfter('/').substringBefore(' ').lowercase()
         val args = text.substringAfter(' ', "").trim()
-        if (name in setOf("help", "status", "files", "diff", "model", "models", "agent", "agents", "sessions", "projects", "new", "stop", "voice", "mic", "questions", "clear")) onDraft("")
+        if (name in setOf("help", "status", "files", "diff", "model", "models", "agent", "agents", "sessions", "projects", "new", "pair", "stop", "voice", "mic", "questions", "clear")) onDraft("")
         when (name) {
             "help" -> helpVisible = true
             "status" -> statusVisible = true
             "files" -> onFiles()
             "diff" -> onDiff()
-            "model", "models" -> modelSheet = true
-            "agent", "agents" -> modelSheet = true
+            "model", "models" -> selectionSheet = SelectionSheet.Model
+            "agent", "agents" -> selectionSheet = SelectionSheet.Agent
             "sessions" -> onSessions()
             "projects" -> onProjects()
             "new" -> onNewSession()
+            "pair" -> onPair()
             "stop" -> onStop()
             "voice", "mic" -> launchVoice()
             "questions" -> notice = if (chat?.forms.isNullOrEmpty()) "No pending host questions." else "${chat?.forms?.size} host question(s) are waiting in the transcript."
@@ -389,25 +394,27 @@ fun ChatContent(
             onDraft = onDraft,
             onSend = ::submitText,
             onStop = { showStopConfirm = true },
-            onPickModel = { modelSheet = true },
+            onPickAgent = { selectionSheet = SelectionSheet.Agent },
+            onPickModel = { selectionSheet = SelectionSheet.Model },
             onVoice = launchVoice,
             voiceLanguage = voiceLanguage,
             onVoiceLanguage = onVoiceLanguage,
         )
     }
-    if (modelSheet) {
+    if (selectionSheet != SelectionSheet.None) {
         ModalBottomSheet(
-            onDismissRequest = { modelSheet = false },
+            onDismissRequest = { selectionSheet = SelectionSheet.None },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp),
             dragHandle = null,
         ) {
             chat?.let { current ->
                 ModelAgentSheet(
                     chat = current,
-                    onAgent = { onAgent(it); modelSheet = false },
-                    onModel = { onModel(it.ref); modelSheet = false },
+                    mode = selectionSheet,
+                    onAgent = { onAgent(it); selectionSheet = SelectionSheet.None },
+                    onModel = { onModel(it.ref); selectionSheet = SelectionSheet.None },
                 )
             }
         }
@@ -819,6 +826,7 @@ private fun Composer(
     onDraft: (String) -> Unit,
     onSend: (String) -> Unit,
     onStop: () -> Unit,
+    onPickAgent: () -> Unit,
     onPickModel: () -> Unit,
     onVoice: () -> Unit,
     voiceLanguage: String,
@@ -831,7 +839,7 @@ private fun Composer(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
-                Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickModel).padding(horizontal = 5.dp, vertical = 3.dp),
+                Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickAgent).padding(horizontal = 5.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(Icons.Rounded.Person, null, tint = OcxMuted, modifier = Modifier.size(13.dp))
@@ -943,7 +951,12 @@ private fun Composer(
 }
 
 @Composable
-internal fun ModelAgentSheet(chat: ChatState, onAgent: (String) -> Unit, onModel: (ModelOption) -> Unit) {
+internal fun ModelAgentSheet(
+    chat: ChatState,
+    mode: SelectionSheet,
+    onAgent: (String) -> Unit,
+    onModel: (ModelOption) -> Unit,
+) {
     var query by remember { mutableStateOf("") }
     val needle = query.trim().lowercase()
     val agents = chat.agents.filter {
@@ -953,42 +966,42 @@ internal fun ModelAgentSheet(chat: ChatState, onAgent: (String) -> Unit, onModel
         needle.isEmpty() || it.name.lowercase().contains(needle) || it.id.lowercase().contains(needle) ||
             it.providerId.lowercase().contains(needle)
     }
+    val title = if (mode == SelectionSheet.Model) "Model" else "Agent"
+    val count = if (mode == SelectionSheet.Model) chat.models.size else chat.agents.size
     Column(
         Modifier.fillMaxWidth().fillMaxHeight(0.9f).imePadding()
             .padding(horizontal = 18.dp).padding(top = 16.dp, bottom = 20.dp),
     ) {
-        Text("Session configuration", style = MaterialTheme.typography.headlineMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            "${chat.agents.size} agents · ${chat.models.size} models",
-            style = MaterialTheme.typography.labelSmall,
-            color = OcxMuted,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, style = MaterialTheme.typography.headlineMedium)
+            Spacer(Modifier.weight(1f))
+            Text("$count available", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+        }
         Spacer(Modifier.height(12.dp))
-        TerminalSearchField(query, { query = it }, "Search agents and models")
+        TerminalSearchField(
+            query,
+            { query = it },
+            if (mode == SelectionSheet.Model) "Search all models" else "Search all agents",
+        )
         LazyColumn(
             Modifier.fillMaxWidth().weight(1f),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = 12.dp, bottom = 10.dp),
         ) {
-            item {
-                Text("AGENTS", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(vertical = 6.dp))
-            }
-            if (agents.isEmpty()) {
-                item { Text("No matching agents", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
-            } else {
-                items(agents, key = { "agent:${it.id}" }) { agent ->
-                    OptionRow(agent.name, agent.description ?: agent.id, selected = chat.selectedAgent == agent.id) { onAgent(agent.id) }
+            if (mode == SelectionSheet.Agent) {
+                if (agents.isEmpty()) {
+                    item { Text("No matching agents", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+                } else {
+                    items(agents, key = { "agent:${it.id}" }) { agent ->
+                        OptionRow(agent.name, agent.description ?: agent.id, selected = chat.selectedAgent == agent.id) { onAgent(agent.id) }
+                    }
                 }
-            }
-            item {
-                Spacer(Modifier.height(12.dp))
-                Text("MODELS", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.padding(vertical = 6.dp))
-            }
-            if (models.isEmpty()) {
-                item { Text("No matching models", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
             } else {
-                items(models, key = { "model:${it.providerId}:${it.id}" }) { model ->
-                    OptionRow(model.name, model.providerId, selected = chat.selectedModel?.id == model.id && chat.selectedModel?.providerID == model.providerId) { onModel(model) }
+                if (models.isEmpty()) {
+                    item { Text("No matching models", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+                } else {
+                    items(models, key = { "model:${it.providerId}:${it.id}" }) { model ->
+                        OptionRow(model.name, model.providerId, selected = chat.selectedModel?.id == model.id && chat.selectedModel?.providerID == model.providerId) { onModel(model) }
+                    }
                 }
             }
         }
@@ -1015,6 +1028,8 @@ private fun OptionRow(title: String, subtitle: String, selected: Boolean, onClic
 }
 
 
+internal enum class SelectionSheet { None, Agent, Model }
+
 private data class LocalCommand(val name: String, val description: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val localCommands = listOf(
@@ -1027,6 +1042,7 @@ private val localCommands = listOf(
     LocalCommand("sessions", "Open session index", Icons.Rounded.History),
     LocalCommand("projects", "Open project index", Icons.Rounded.Folder),
     LocalCommand("new", "Create or open a new session", Icons.Rounded.Add),
+    LocalCommand("pair", "Scan a QR code to connect another computer", Icons.Rounded.QrCodeScanner),
     LocalCommand("stop", "Interrupt the active run", Icons.Rounded.Stop),
     LocalCommand("voice", "Dictate a prompt with Android voice input", Icons.Rounded.Mic),
     LocalCommand("questions", "Show pending host questions", Icons.Rounded.QuestionAnswer),

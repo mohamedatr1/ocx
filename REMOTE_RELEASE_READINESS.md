@@ -20,8 +20,8 @@ Do not publish the APK/AAB externally without owner authorization.
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
 | SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and stable `~/.local/bin/ocx-remote.exe` | built and exercised (`remote start`, `remote doctor`); embedded build `02ab26dfbe`; login autostart entry installed |
-| Screenshots | `docs/remote/screenshots/` | Robolectric renders |
+| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and stable `~/.local/bin/ocx-remote.exe` | built and exercised (`remote start`, `remote doctor`, host filesystem integration); login autostart entry installed |
+| Screenshots | `docs/remote/screenshots/` | Robolectric renders (`7`) |
 | Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
 | Signing properties | `remote/android/keystore.properties` | local, gitignored |
 
@@ -33,8 +33,8 @@ release.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| release APK | 36,593,415 | `b8bf57f2b518b8b7ff7eb392b40d35397df892231a2b8140d6500f3cd5320817` |
-| release AAB | 24,286,308 | `2b380ad050cd69a4dde755eaacf56c2019fce0a87fde94bbd141feac4434c199` |
+| release APK | 36,626,183 | `9cf6cbea3eb745748e1273d04ceeca7998886decb73e228acd5fe29e85ecb111` |
+| release AAB | 24,311,079 | `dedc6ea83bb5b59dbd0889652c86a15e29996e191dec21ec6c4353e0628ece21` |
 | debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
 
 APK signature verified with `apksigner verify --print-certs`; signer certificate
@@ -82,7 +82,8 @@ processes may keep the old file mapped until the next host restart.
 | Tailscale private route on another device | **not tested** |
 | Android physical camera/Keystore/notifications | **not tested** |
 | Android background/process death/network handoff | **not tested** |
-| Android UI screenshot review | onboarding/home/chat/empty/palette/question/configuration rendered |
+| Android UI screenshot review | onboarding/home/chat/empty/palette/question/model picker/agent picker rendered |
+| Host filesystem mode | enabled on this host; product default remains project-only |
 | Light theme | intentionally fixed to dark |
 | Landscape/tablet screenshots | not captured |
 | Independent security audit | **open** |

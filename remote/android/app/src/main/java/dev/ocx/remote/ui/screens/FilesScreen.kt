@@ -20,14 +20,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.ui.draw.rotate
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -58,7 +61,7 @@ import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxFaint
 
 @Composable
-fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit) {
+fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, onHostFiles: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val project = state.projects.firstOrNull { it.id == projectId }
     var path by remember { mutableStateOf("") }
@@ -89,7 +92,11 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit) 
     }
 
     Column(Modifier.fillMaxSize()) {
-        OcxTopBar(project?.displayName ?: "Files", subtitle = path.ifBlank { project?.directory }, onBack = onBack)
+        OcxTopBar(project?.displayName ?: "Files", subtitle = path.ifBlank { project?.directory }, onBack = onBack, actions = {
+            IconButton(onClick = onHostFiles) {
+                Icon(Icons.Rounded.Computer, contentDescription = "Browse all computer files", tint = OcxMuted, modifier = Modifier.size(20.dp))
+            }
+        })
         TerminalSearchField(
             value = query,
             onValueChange = { query = it },
@@ -141,30 +148,30 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit) 
 }
 
 @Composable
-private fun FileRow(entry: FileEntryDto, onClick: () -> Unit) {
+internal fun FileRow(entry: FileEntryDto, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp, horizontal = 6.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            if (entry.isDirectory) "[DIR]" else "[FILE]",
-            style = MaterialTheme.typography.labelSmall,
-            color = if (entry.isDirectory) OcxAccent else OcxMuted,
-            modifier = Modifier.width(48.dp),
-            fontSize = 9.sp,
+        Icon(
+            if (entry.isDirectory) Icons.Rounded.Folder else Icons.Rounded.Description,
+            null,
+            tint = if (entry.isDirectory) OcxAccent else OcxMuted,
+            modifier = Modifier.size(18.dp),
         )
+        Spacer(Modifier.width(10.dp))
         Text(entry.displayName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (entry.isDirectory) Text("›", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
+        if (entry.isDirectory) Icon(Icons.Rounded.ArrowBack, null, tint = OcxFaint, modifier = Modifier.size(14.dp).rotate(-90f))
     }
 }
 
 @Composable
-private fun FileViewer(projectId: String, path: String, viewModel: OcxViewModel, onBack: () -> Unit) {
+internal fun FileViewer(projectId: String, path: String, viewModel: OcxViewModel, onBack: () -> Unit, host: Boolean = false) {
     var content by remember { mutableStateOf<FileContentDto?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
     LaunchedEffect(projectId, path) {
-        runCatching { viewModel.file(projectId, path) }
+        runCatching { if (host) viewModel.hostFile(projectId, path) else viewModel.file(projectId, path) }
             .onSuccess { content = it }
             .onFailure { error = it.message }
         loading = false

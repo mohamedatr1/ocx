@@ -28,6 +28,7 @@ import dev.ocx.remote.data.SessionDto
 import dev.ocx.remote.ui.screens.ChatContent
 import dev.ocx.remote.ui.screens.HomeContent
 import dev.ocx.remote.ui.screens.ModelAgentSheet
+import dev.ocx.remote.ui.screens.SelectionSheet
 import dev.ocx.remote.ui.screens.OnboardingScreen
 import dev.ocx.remote.ui.theme.OcxTheme
 import kotlinx.serialization.json.JsonPrimitive
@@ -154,6 +155,7 @@ class ScreenshotTest {
     fun sessionConfiguration() {
         render("session-config") {
             ModelAgentSheet(
+                mode = SelectionSheet.Model,
                 chat = sampleChat().copy(
                     agents = listOf(
                         AgentOption("build", "Build", "The default agent. Executes tools based on configured permissions."),
@@ -167,6 +169,26 @@ class ScreenshotTest {
                     ),
                     selectedAgent = "build",
                     selectedModel = ModelRefDto("opencode", "seaglass-alpha-free"),
+                ),
+                onAgent = {},
+                onModel = {},
+            )
+        }
+    }
+
+    @Test
+    fun agentConfiguration() {
+        render("agent-config") {
+            ModelAgentSheet(
+                mode = SelectionSheet.Agent,
+                chat = sampleChat().copy(
+                    agents = listOf(
+                        AgentOption("build", "Build", "The default agent. Executes tools based on configured permissions."),
+                        AgentOption("plan", "Plan", "Read-only agent for exploring the codebase and planning work."),
+                        AgentOption("review", "Review", "Focused review agent for bugs and security."),
+                    ),
+                    models = listOf(ModelOption("opencode", "seaglass-alpha-free", "Seaglass Alpha Free")),
+                    selectedAgent = "build",
                 ),
                 onAgent = {},
                 onModel = {},

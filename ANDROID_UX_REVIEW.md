@@ -131,7 +131,9 @@ emulator is available; it is not runtime evidence of a session.
 
 ![Host question card](docs/remote/screenshots/chat-question.png)
 
-![Searchable agent and model configuration](docs/remote/screenshots/session-config.png)
+![Searchable model picker](docs/remote/screenshots/session-config.png)
+
+![Searchable agent picker](docs/remote/screenshots/agent-config.png)
 
 The onboarding screenshot is a non-fixture screen. Home and chat use explicitly
 labelled review fixtures.
@@ -149,8 +151,11 @@ labelled review fixtures.
 - Chat now carries professional outlined actions, four prompt templates, an
   icon-led command palette with every registered host command, structured
   question cards, command output in the transcript, a persisted voice-language
-  picker, and a searchable agent/model sheet that scrolls every host catalog
-  entry instead of clipping after the first rows.
+  picker, and separate searchable agent and model sheets that scroll every host
+  catalog entry instead of clipping after the first rows.
+- Typing `/pair` now opens the real QR/manual pairing flow. The Files browser
+  exposes a Computer action for the explicitly enabled host-wide filesystem
+  browser and folder creation.
 - Chat cursor was invisible on dark background; set to near-white.
 - The boolean question field rendered its label twice; fixed and re-rendered.
 - Always-allow approval had a confirmation; once was a single tap. Both now

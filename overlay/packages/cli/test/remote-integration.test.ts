@@ -39,6 +39,7 @@ describe("OCX Remote live integration", () => {
     config.mode = "private"
     config.host = "127.0.0.1"
     config.port = 0
+    config.policy.filesystem = "host"
     companion = createCompanion({
       paths,
       config,
@@ -141,6 +142,22 @@ describe("OCX Remote live integration", () => {
     expect(models.status).toBe(200)
     const modelList = ((await models.json()) as { models?: Array<{ id?: string; providerID?: string; status?: string }> }).models ?? []
     expect(modelList.length).toBeGreaterThan(0)
+
+    const hostRoots = await signed("GET", `/v1/projects/${projectId}/host/roots`)
+    expect(hostRoots.status).toBe(200)
+    expect(Array.isArray(((await hostRoots.json()) as { roots?: unknown[] }).roots)).toBe(true)
+    const hostTemp = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-host-files-"))
+    try {
+      const folderName = "created-by-integration"
+      const createFolder = await signedJson("POST", `/v1/projects/${projectId}/host/folder`, { parent: hostTemp, name: folderName })
+      expect(createFolder.status).toBe(201)
+      const listHost = await signed("GET", `/v1/projects/${projectId}/host/files?path=${encodeURIComponent(hostTemp)}`)
+      expect(listHost.status).toBe(200)
+      const hostEntries = ((await listHost.json()) as { entries?: Array<{ name?: string; type?: string }> }).entries ?? []
+      expect(hostEntries.some((entry) => entry.name === folderName && entry.type === "directory")).toBe(true)
+    } finally {
+      fs.rmSync(hostTemp, { recursive: true, force: true })
+    }
 
     const project = (projects as { projects: Array<{ id: string; canonical?: string }> }).projects.find((item) => item.id === projectId)!
     const projectCanonical = project.canonical ?? ""

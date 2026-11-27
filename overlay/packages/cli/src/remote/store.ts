@@ -37,6 +37,8 @@ export type RemotePolicy = {
   allowedProjects: string[]
   deviceTtlDays: number
   terminal: boolean
+  /** "project" limits file APIs to project roots; "host" exposes every local disk explicitly. */
+  filesystem: "project" | "host"
 }
 
 export type RemoteConfig = {
@@ -140,6 +142,7 @@ export function defaultConfig(now = new Date()): RemoteConfig {
       allowedProjects: [],
       deviceTtlDays: DEFAULT_DEVICE_TTL_DAYS,
       terminal: false,
+      filesystem: "project",
     },
     createdAt: stamp,
     updatedAt: stamp,
@@ -205,6 +208,7 @@ export function validateConfig(value: RemoteConfig, file = "remote config"): Rem
       allowedProjects: [...new Set(allowed)],
       deviceTtlDays: value.policy.deviceTtlDays,
       terminal: Boolean(value.policy.terminal) && scopes.includes("terminal"),
+      filesystem: value.policy.filesystem === "host" ? "host" : "project",
     },
   }
 }

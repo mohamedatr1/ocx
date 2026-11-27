@@ -26,8 +26,12 @@ preview.
 | `GET /v1/projects/:id/agents` | sessions | `GET /api/agent` |
 | `GET /v1/projects/:id/models` | sessions | `GET /api/model` |
 | `GET /v1/projects/:id/commands` | chat | `GET /api/command` |
-| `GET /v1/projects/:id/files?path=` | files | `GET /api/fs/list` |
-| `GET /v1/projects/:id/file?path=` | files | `GET /api/fs/read/*` |
+| `GET /v1/projects/:id/files?path=` | files | `GET /api/fs/list` (project roots only) |
+| `GET /v1/projects/:id/file?path=` | files | `GET /api/fs/read/*` (project roots only) |
+| `GET /v1/projects/:id/host/roots` | files | local host roots; requires `filesystem=host` |
+| `GET /v1/projects/:id/host/files?path=` | files | local absolute path; requires `filesystem=host` |
+| `GET /v1/projects/:id/host/file?path=` | files | local absolute path; requires `filesystem=host` |
+| `POST /v1/projects/:id/host/folder` | files | create one folder; requires `filesystem=host` |
 | `GET /v1/projects/:id/git/status` | diff | `GET /api/vcs/status` |
 | `GET /v1/projects/:id/git/diff?mode=` | diff | `GET /api/vcs/diff` |
 | `GET /v1/projects/:id/approvals` | approvals | `GET /api/permission/request` |
@@ -55,8 +59,13 @@ revoke, revoke-all and shutdown. They are not part of the public `/v1` surface.
 - JSON object required for JSON POSTs; body <= 2 MiB.
 - Project IDs, session IDs, permission IDs and message IDs are never accepted
   as filesystem paths.
-- File paths: relative only, no NUL, no `..`; resolved inside the project
-  canonical/worktree roots and checked with realpath.
+- Project file paths: relative only, no NUL, no `..`; resolved inside the
+  project canonical/worktree roots and checked with realpath.
+- Host file paths: absolute only, no NUL; resolved with realpath and constrained
+  to enumerated local roots. Host filesystem mode must be enabled by explicit
+  host policy (`filesystem=host`). Folder creation validates the basename and
+  creates one non-recursive directory under an existing allowed parent.
+- Host file reads are capped at 2 MiB per preview; binary files return base64.
 - Prompt: 1–100,000 characters; client message ID must match the upstream
   message format; attachments/mentions are rejected in protocol v1.
 - Permission decisions: `once`, `always` (requires `confirm: true`) or

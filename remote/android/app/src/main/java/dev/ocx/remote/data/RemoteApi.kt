@@ -9,6 +9,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.HttpUrl
@@ -239,6 +240,31 @@ class RemoteApi(
 
     suspend fun file(projectId: String, path: String): FileContentDto =
         OcxJson.decodeFromString(requestJson("GET", "/v1/projects/$projectId/file", query = mapOf("path" to path)))
+
+    suspend fun hostRoots(projectId: String): HostRootsDto =
+        OcxJson.decodeFromString(requestJson("GET", "/v1/projects/$projectId/host/roots"))
+
+    suspend fun hostFiles(projectId: String, path: String): List<FileEntryDto> =
+        OcxJson.decodeFromString<FileListDto>(
+            requestJson("GET", "/v1/projects/$projectId/host/files", query = mapOf("path" to path)),
+        ).entries
+
+    suspend fun hostFile(projectId: String, path: String): FileContentDto =
+        OcxJson.decodeFromString(requestJson("GET", "/v1/projects/$projectId/host/file", query = mapOf("path" to path)))
+
+    suspend fun createHostFolder(projectId: String, parent: String, name: String): String {
+        val response = Json.parseToJsonElement(
+            requestJson(
+                "POST",
+                "/v1/projects/$projectId/host/folder",
+                buildJsonObject {
+                    put("parent", JsonPrimitive(parent))
+                    put("name", JsonPrimitive(name))
+                },
+            ),
+        ).jsonObject
+        return response["path"]?.jsonPrimitive?.contentOrNull.orEmpty()
+    }
 
     suspend fun gitStatus(projectId: String): List<StatusChangeDto> =
         OcxJson.decodeFromString<GitStatusDto>(requestJson("GET", "/v1/projects/$projectId/git/status")).changes

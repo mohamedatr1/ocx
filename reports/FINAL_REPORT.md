@@ -20,6 +20,40 @@ external security/license audit, a reliable AI polish provider, and
 large-project/residual-hallucination measurements. Those limits are recorded in
 [RELEASE_READINESS.md](../RELEASE_READINESS.md) and in the release notes.
 
+## Remote-control update — 2026-11-27
+
+The Android remote console and detached companion received a production-focused
+control pass:
+
+- Correctly accepts OpenCode `204 No Content` replies for agent/model switches,
+  slash-command execution, form replies and permission replies.
+- Real `/preset` command execution is covered by the live integration test;
+  command output is surfaced as a transcript notice.
+- Agent and model pickers are separate, searchable and scroll through every
+  catalog entry. A 582-model host catalog is projected and cached server-side.
+- Voice dictation carries a persisted BCP-47 language choice from Android.
+- `/pair` is a real in-chat command that opens QR/manual pairing.
+- Host-wide filesystem browsing is available only with explicit operator
+  consent (`filesystem=host`): every accessible disk can be browsed and a folder
+  can be created. The default remains project-only.
+- Sessions can be created from the Sessions screen as well as the project view.
+- Automatic reconnect covers host sleep, tunnel churn and phone network handoff.
+- Closing the Android app detaches its event stream but leaves the detached
+  companion and host session running. A live integration assertion covers this.
+
+Final local artifacts:
+
+| Artifact | Size (bytes) | SHA-256 |
+| --- | ---: | --- |
+| Release APK | 36,626,183 | `9cf6cbea3eb745748e1273d04ceeca7998886decb73e228acd5fe29e85ecb111` |
+| Release AAB | 24,311,079 | `dedc6ea83bb5b59dbd0889652c86a15e29996e191dec21ec6c4353e0628ece21` |
+
+Verification for this pass: 7 backend unit tests, live integration with 40
+assertions (including agent/model switching, real command execution, host
+folder creation and detach), 5 Android protocol tests and 7 Robolectric
+screenshot tests. The physical-device and independent-audit gates remain
+open; this is not a claim of absolute production readiness.
+
 ## Release-candidate update — 2026-11-26
 
 - Arabic transcript repair now fixes common small-model errors, split

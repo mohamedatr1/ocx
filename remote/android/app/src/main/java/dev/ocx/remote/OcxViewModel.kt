@@ -131,6 +131,10 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun files(projectId: String, path: String) = repository.files(projectId, path)
     suspend fun file(projectId: String, path: String) = repository.file(projectId, path)
+    suspend fun hostRoots(projectId: String) = repository.hostRoots(projectId)
+    suspend fun hostFiles(projectId: String, path: String) = repository.hostFiles(projectId, path)
+    suspend fun hostFile(projectId: String, path: String) = repository.hostFile(projectId, path)
+    suspend fun createHostFolder(projectId: String, parent: String, name: String) = repository.createHostFolder(projectId, parent, name)
     suspend fun gitStatus(projectId: String) = repository.gitStatus(projectId)
     suspend fun gitDiff(projectId: String, mode: String = "working") = repository.gitDiff(projectId, mode)
     suspend fun sessionDiff(projectId: String, sessionId: String) = repository.sessionDiff(projectId, sessionId)

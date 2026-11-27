@@ -1,21 +1,26 @@
 package dev.ocx.remote.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,18 +34,30 @@ import dev.ocx.remote.OcxViewModel
 import dev.ocx.remote.ui.components.EmptyState
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalSearchField
+import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.theme.OcxMuted
+import dev.ocx.remote.ui.theme.OcxAccent
 
 @Composable
 fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
+    var createOpen by remember { mutableStateOf(false) }
+    var createProjectId by remember { mutableStateOf<String?>(null) }
+    var createTitle by remember { mutableStateOf("") }
     LaunchedEffect(Unit) { viewModel.refreshHome() }
     val sessions = state.recentSessions.filter { (_, session) ->
         query.isBlank() || session.displayTitle.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        OcxTopBar("Sessions", subtitle = "Across your visible projects")
+        OcxTopBar("Sessions", subtitle = "Across your visible projects", actions = {
+            Text(
+                "New",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.clickable { createOpen = true }.padding(6.dp),
+            )
+        })
         TerminalSearchField(
             value = query,
             onValueChange = { query = it },
@@ -58,5 +75,51 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
                 }
             }
         }
+    }
+    if (createOpen) {
+        AlertDialog(
+            onDismissRequest = { createOpen = false; createTitle = "" },
+            title = { Text("New session") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text("Choose a project, then give the session an optional title.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Spacer(Modifier.height(10.dp))
+                    state.projects.forEach { project ->
+                        Text(
+                            project.displayName,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = if (createProjectId == project.id) OcxAccent else MaterialTheme.colorScheme.onBackground,
+                            modifier = Modifier.fillMaxWidth().clickable { createProjectId = project.id }.padding(vertical = 7.dp),
+                        )
+                    }
+                    if (createProjectId != null) {
+                        Spacer(Modifier.height(10.dp))
+                        TerminalField(
+                            label = "Title (optional)",
+                            value = createTitle,
+                            onValueChange = { createTitle = it },
+                            placeholder = "New OCX session",
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = createProjectId != null,
+                    onClick = {
+                        val projectId = createProjectId ?: return@TextButton
+                        viewModel.createSession(projectId, createTitle.ifBlank { null }, null, null) { sessionId ->
+                            createOpen = false
+                            createTitle = ""
+                            createProjectId = null
+                            onOpenSession(projectId, sessionId)
+                        }
+                    },
+                ) { Text("Create", color = OcxAccent) }
+            },
+            dismissButton = { TextButton(onClick = { createOpen = false; createTitle = "" }) { Text("Cancel", color = OcxMuted) } },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = RoundedCornerShape(14.dp),
+        )
     }
 }

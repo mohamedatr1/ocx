@@ -184,6 +184,12 @@ data class FileEntryDto(
 }
 
 @Serializable
+data class HostRootDto(val path: String = "", val label: String = "")
+
+@Serializable
+data class HostRootsDto(val filesystem: String = "project", val roots: List<HostRootDto> = emptyList())
+
+@Serializable
 data class FileListDto(val entries: List<FileEntryDto> = emptyList())
 
 @Serializable
