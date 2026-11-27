@@ -10,7 +10,7 @@ Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d233908
 ## Verdict
 
 **Release candidate; not a 1.0.0 production certification.** The tracker is
-**61/69 complete with 8 open tasks**. The remaining items require substantial
+**62/69 complete with 7 open tasks**. The remaining items require substantial
 runtime work, external CI/hardware, or independent human review and are
 explicitly listed below.
 

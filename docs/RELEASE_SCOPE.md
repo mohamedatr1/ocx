@@ -1,7 +1,7 @@
 # Release scope and evidence limits
 
 This document prevents checkmarks from becoming unsupported release claims.
-Current tracker: **61/69 complete, 8 open**; see `docs/PLAN_MISSION.md`.
+Current tracker: **62/69 complete, 7 open**; see `docs/PLAN_MISSION.md`.
 
 ## Supported and exercised
 
