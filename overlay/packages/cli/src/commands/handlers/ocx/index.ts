@@ -220,9 +220,10 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
     let signature = ""
     let first = true
     while (running) {
-      const current = (await changedFiles(watchRoot)).sort().join("\0")
+      const changed = (await changedFiles(watchRoot)).sort()
+      const current = changed.join("\0")
       if (first || current !== signature) {
-        const stats = await buildIndex({ root: watchRoot, db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
+        const stats = await buildIndex({ root: watchRoot, db: opened.db, config, full: false, refresh: first ? undefined : changed, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
         if (input.json) printJson(stats)
         else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
         signature = current

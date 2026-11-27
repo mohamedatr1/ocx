@@ -17,6 +17,8 @@ export type BuildOptions = {
   readonly privateRoots?: readonly string[]
   /** Cooperative cancellation for long scans. */
   readonly signal?: AbortSignal
+  /** Refresh only these project-relative paths instead of scanning the tree. */
+  readonly refresh?: readonly string[]
 }
 
 export type BuildStats = {
@@ -43,7 +45,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const git = await isGitRepo(projectRoot)
   const project = ensureProject(options.db, projectRoot)
   const ignore = createIgnore(projectRoot, options.config.index.exclude)
-  const candidates = git ? await listFiles(projectRoot) : walk(projectRoot, ignore, options.config.index.maxFiles)
+  const candidates = options.refresh ? [...options.refresh] : git ? await listFiles(projectRoot) : walk(projectRoot, ignore, options.config.index.maxFiles)
   const privateRoots = (options.privateRoots ?? []).map((value) => path.resolve(value))
   const eligible = candidates.filter((file) => {
     const normalized = toPosix(file)
@@ -60,6 +62,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   const seen = new Set<string>()
+  const allSeen = new Set<string>(options.refresh ? existing.keys() : [])
   let indexed = 0
   let skipped = 0
   let symbols = 0
@@ -100,17 +103,23 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       stat = fs.statSync(absolute)
     } catch {
       skipped++
+      allSeen.delete(normalized)
       continue
     }
-    if (!options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) {
+    if (!options.refresh && !options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) {
       seen.add(normalized)
+      allSeen.add(normalized)
       continue
     }
     const content = read(normalized)
-    if (!content) continue
+    if (!content) {
+      allSeen.delete(normalized)
+      continue
+    }
     seen.add(normalized)
+    allSeen.add(normalized)
     const hash = sha256(content.content)
-    if (!options.full && previous && previous.hash === hash) {
+    if (!options.refresh && !options.full && previous && previous.hash === hash) {
       options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])
       continue
     }
@@ -125,7 +134,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   // Reuse rows for renames: a new path with the same content hash as a removed path.
-  const removed = truncated ? [] : [...existing.keys()].filter((file) => !seen.has(file))
+  const removed = truncated ? [] : [...existing.keys()].filter((file) => !allSeen.has(file))
   let renamed = 0
   const parsedByHash = new Map(parsed.map((item) => [item.hash, item]))
   const consumed = new Set<string>()

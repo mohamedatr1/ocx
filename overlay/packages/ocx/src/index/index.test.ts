@@ -45,6 +45,18 @@ describe("project index", () => {
     expect(pathsInIndex.some((row) => row.path.includes("ignored"))).toBe(false)
   })
 
+  test("refreshes only changed paths and removes deleted files", async () => {
+    write("src/extra.ts", "export function extra() { return 1 }\n")
+    const added = await buildIndex({ root, db: opened.db, config, full: false, refresh: ["src/extra.ts"] })
+    expect(added.indexed).toBe(1)
+    const project = resolveProject(opened.db, root)
+    expect((opened.db.query("SELECT 1 FROM symbols WHERE project_id = ? AND name = 'extra'").get(project.id))).toBeTruthy()
+    fs.rmSync(path.join(root, "src/extra.ts"))
+    const removed = await buildIndex({ root, db: opened.db, config, full: false, refresh: ["src/extra.ts"] })
+    expect(removed.removed).toBe(1)
+    expect((opened.db.query("SELECT 1 FROM symbols WHERE project_id = ? AND name = 'extra'").get(project.id))).toBeFalsy()
+  })
+
   test("answers search, symbol and dependency queries", async () => {
     const project = resolveProject(opened.db, root)
     const hits = searchFiles(opened.db, project.id, "label")
