@@ -194,13 +194,22 @@ describe("OCX Remote live integration", () => {
     expect((await signed("GET", `/v1/projects/${projectId}/file?path=..%2F..%2Fetc%2Fpasswd`)).status).toBe(400)
     expect((await fetch(`${publicUrl}/v1/projects`)).status).toBe(401)
 
-    // An event stream reveals session content; it must require the sessions scope,
-    // not merely the projects scope used to resolve the URL.
+    // Each route checks its own capability; a project-readable device is not
+    // implicitly allowed to read files, drive chat, or switch models.
     const eventDevice = companion!.state.devices.find((item) => item.id === approved.device.id)!
     const eventScopes = [...eventDevice.scopes]
     eventDevice.scopes = eventScopes.filter((scope) => scope !== "sessions")
     expect((await signed("GET", `/v1/projects/${projectId}/events`)).status).toBe(403)
+    eventDevice.scopes = eventScopes.filter((scope) => scope !== "files")
+    expect((await signed("GET", `/v1/projects/${projectId}/files?path=.`)).status).toBe(403)
+    eventDevice.scopes = eventScopes.filter((scope) => scope !== "chat")
+    expect((await signedJson("POST", `/v1/projects/${projectId}/sessions/none/interrupt`, {})).status).toBe(403)
+    eventDevice.scopes = eventScopes.filter((scope) => scope !== "models")
+    expect(
+      (await signedJson("POST", `/v1/projects/${projectId}/sessions/none/model`, { model: { providerID: "p", id: "m" } })).status,
+    ).toBe(403)
     eventDevice.scopes = eventScopes
+    expect((await signed("GET", `/v1/projects/${projectId}/unmapped`)).status).toBe(404)
 
     const nonce = crypto.randomUUID()
     expect((await signed("GET", "/v1/projects", nonce)).status).toBe(200)

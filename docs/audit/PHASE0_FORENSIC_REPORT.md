@@ -412,7 +412,7 @@ bun test --cwd upstream/packages/cli test/ocx-contract.test.ts test/ocx-tui.test
   6 pass, 0 fail, 56 expectations
 
 OCX Remote live integration
-  1 pass, 0 fail, 42 assertions
+  1 pass, 0 fail, 46 assertions
 
 Android app unit tests
   ProtocolTest 6 pass
