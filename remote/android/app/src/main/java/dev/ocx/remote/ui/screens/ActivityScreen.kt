@@ -58,7 +58,7 @@ fun ActivityScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
     val state by viewModel.state.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize()) {
         OcxTopBar("Activity", subtitle = "real events / this connection", actions = {
-            Text("[SYNC]", style = MaterialTheme.typography.labelSmall, color = OcxAccent, modifier = Modifier.clickable { viewModel.refreshHome() }.padding(6.dp))
+            Text("Refresh", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable { viewModel.refreshHome() }.padding(6.dp))
         })
         if (state.activity.isEmpty()) {
             EmptyState(
@@ -105,7 +105,7 @@ private fun ActivityRow(item: ActivityItem, onClick: () -> Unit) {
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.width(38.dp),
         )
-        Text("[$tag]", style = MaterialTheme.typography.labelSmall, color = color, modifier = Modifier.width(62.dp), fontSize = 9.sp)
+        Text(tag, style = MaterialTheme.typography.labelSmall, color = color, modifier = Modifier.width(58.dp), fontSize = 9.sp)
         Column(Modifier.weight(1f)) {
             Text(item.title, style = MaterialTheme.typography.bodyLarge)
             item.detail?.let {

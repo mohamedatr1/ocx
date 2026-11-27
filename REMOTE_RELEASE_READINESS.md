@@ -20,7 +20,7 @@ Do not publish the APK/AAB externally without owner authorization.
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
 | SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and installed `install/bin/ocx.exe` | built and exercised (`remote --help`, `remote start`, `remote doctor`, `remote pair`); embedded build `5663ed1` |
+| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and installed `install/bin/ocx.exe` | built and exercised (`remote --help`, `remote start`, `remote doctor`, `remote pair`); embedded build `bc0ca22` |
 | Screenshots | `docs/remote/screenshots/` | Robolectric renders |
 | Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
 | Signing properties | `remote/android/keystore.properties` | local, gitignored |
@@ -33,8 +33,8 @@ release.
 
 | Artifact | Size | SHA-256 |
 | --- | ---: | --- |
-| release APK | 36,326,527 | `33a4f619130963e64255c9945f986e1c903b935d152d3608bd8f2a8b06ab8408` |
-| release AAB | 24,020,001 | `eea10234bde44cf89c06735e71b005832efc7c11a4ea625e21fe9ce0ca16a6c9` |
+| release APK | 36,577,031 | `15986be56e595c4659a3e298545c186d3b94a7e0c869a820758da1589cdb7c90` |
+| release AAB | 24,273,434 | `b7d3ea39f325266a340793e0f500f0c3365ec99b7ca9cdebc1345ce885eb3e8f` |
 | debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
 
 APK signature verified with `apksigner verify --print-certs`; signer certificate
@@ -63,7 +63,7 @@ ocx remote start --host 127.0.0.1 --json
 ocx remote doctor
 ```
 
-The installed Windows x64 binary reports embedded build `5663ed1` and was
+The installed Windows x64 binary reports embedded build `bc0ca22` and was
 rebuilt after the `/pair` command registration patch. It is installed at
 `install/bin/ocx.exe` and the built artifact remains at
 `artifacts/ocx-windows-x64/bin/ocx.exe`.
@@ -81,8 +81,9 @@ rebuilt after the `/pair` command registration patch. It is installed at
 | Tailscale private route on another device | **not tested** |
 | Android physical camera/Keystore/notifications | **not tested** |
 | Android background/process death/network handoff | **not tested** |
-| Android UI screenshot review | onboarding/home/chat rendered |
-| Light theme/landscape/tablet screenshots | not captured |
+| Android UI screenshot review | onboarding/home/chat/empty/palette/question rendered |
+| Light theme | intentionally fixed to dark |
+| Landscape/tablet screenshots | not captured |
 | Independent security audit | **open** |
 | Play App Signing / store listing | not started |
 | External publication authorization | not granted |

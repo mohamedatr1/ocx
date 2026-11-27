@@ -46,6 +46,13 @@ Rendered from the real Compose screens with Robolectric:
 ![Onboarding](screenshots/onboarding.png)
 ![Home](screenshots/home.png)
 ![Chat](screenshots/chat.png)
+![Empty chat with command palette and prompt templates](screenshots/chat-empty.png)
+![Host question card](screenshots/chat-question.png)
+
+The interface is a forced-dark Geist/Vercel-style console: black canvas,
+white primary actions, graphite borders and restrained status hues. Geist and
+Geist Mono are bundled under the SIL Open Font License 1.1
+(`remote/android/third_party/geist-OFL.txt`).
 
 ## Supported functions
 

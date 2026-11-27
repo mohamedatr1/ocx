@@ -127,6 +127,10 @@ emulator is available; it is not runtime evidence of a session.
 
 ![Chat](docs/remote/screenshots/chat.png)
 
+![Empty chat with command palette and prompt templates](docs/remote/screenshots/chat-empty.png)
+
+![Host question card](docs/remote/screenshots/chat-question.png)
+
 The onboarding screenshot is a non-fixture screen. Home and chat use explicitly
 labelled review fixtures.
 
@@ -134,10 +138,17 @@ labelled review fixtures.
 
 - Default text inherited black because onboarding lived outside a `Surface`;
   fixed at theme level and re-rendered.
-- A neon green/purple-adjacent palette read as generic AI; replaced with
-  graphite/copper and steel status hues.
-- Excessive 12–18 dp radii and card stacks removed.
-- Chat cursor was invisible on dark background; set to copper.
+- A neon green/purple-adjacent palette read as generic AI; the final pass
+  replaces it with a forced-dark Vercel/Geist system: black canvas, white
+  primary actions, graphite borders and restrained status hues.
+- Terminal-style brackets, all-monospace body text, and card stacks were
+  replaced by sentence-case labels, Geist sans UI type, 8–12 dp controls and a
+  single hairline system.
+- Chat now carries professional outlined actions, four prompt templates, an
+  icon-led command palette with every registered host command, and structured
+  question cards with native-feeling selection marks.
+- Chat cursor was invisible on dark background; set to near-white.
+- The boolean question field rendered its label twice; fixed and re-rendered.
 - Always-allow approval had a confirmation; once was a single tap. Both now
   have explicit dialogs.
 - The composer had no visible project/agent context; now shows agent/model and

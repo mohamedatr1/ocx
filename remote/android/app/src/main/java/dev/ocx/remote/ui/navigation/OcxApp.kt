@@ -12,6 +12,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -25,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,14 +61,14 @@ import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxFaint
 import dev.ocx.remote.ui.theme.OcxMuted
 
-private data class Destination(val route: String, val label: String)
+private data class Destination(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
-    Destination("home", "HOME"),
-    Destination("projects", "PROJECTS"),
-    Destination("sessions", "SESSIONS"),
-    Destination("activity", "ACTIVITY"),
-    Destination("settings", "CONFIG"),
+    Destination("home", "Home", Icons.Rounded.Home),
+    Destination("projects", "Projects", Icons.Rounded.Folder),
+    Destination("sessions", "Sessions", Icons.Rounded.History),
+    Destination("activity", "Activity", Icons.Rounded.Notifications),
+    Destination("settings", "Settings", Icons.Rounded.Settings),
 )
 
 @Composable
@@ -104,7 +112,7 @@ fun OcxApp(
             if (bottomVisible) {
                 Column(Modifier.background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
                     HairlineRule()
-                    Row(Modifier.height(56.dp)) {
+                    Row(Modifier.height(60.dp)) {
                         tabs.forEach { destination ->
                             val selected = currentRoute == destination.route
                             Column(
@@ -118,12 +126,18 @@ fun OcxApp(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                             ) {
+                                Icon(
+                                    destination.icon,
+                                    contentDescription = destination.label,
+                                    tint = if (selected) OcxAccent else OcxFaint,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Spacer(Modifier.height(3.dp))
                                 Text(
-                                    "[${destination.label}]",
+                                    destination.label,
                                     style = MaterialTheme.typography.labelSmall,
                                     color = if (selected) OcxAccent else OcxFaint,
-                                    fontSize = 8.5.sp,
-                                    letterSpacing = 0.2.sp,
+                                    fontSize = 10.sp,
                                     maxLines = 1,
                                 )
                             }

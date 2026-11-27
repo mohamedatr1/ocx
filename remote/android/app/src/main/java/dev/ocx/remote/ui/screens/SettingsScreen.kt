@@ -67,7 +67,6 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val connections by viewModel.connections.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
-    val dark by viewModel.darkTheme.collectAsStateWithLifecycle()
     val notifications by viewModel.notifications.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf<String?>(null) }
@@ -93,7 +92,7 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
                     padding = 12,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("[HOST]", style = MaterialTheme.typography.labelSmall, color = if (connection.id == activeId) OcxAccent else OcxMuted)
+                        Text("Host", style = MaterialTheme.typography.labelSmall, color = if (connection.id == activeId) OcxAccent else OcxMuted)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(connection.displayName, style = MaterialTheme.typography.titleMedium)
@@ -142,10 +141,10 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
             OcxCard(Modifier.fillMaxWidth(), padding = 12) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Dark theme", style = MaterialTheme.typography.titleMedium)
-                        Text("The primary OCX developer visual system", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                        Text("Dark interface", style = MaterialTheme.typography.titleMedium)
+                        Text("Fixed Geist dark console for sessions and review", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
                     }
-                    TerminalToggle("DARK THEME", dark) { viewModel.setDark(it) }
+                    StatusPill("Always on", Tone.Success)
                 }
             }
             Spacer(Modifier.height(22.dp))

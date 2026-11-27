@@ -16,6 +16,9 @@ import dev.ocx.remote.data.ChatState
 import dev.ocx.remote.data.DeliveryState
 import dev.ocx.remote.data.HealthDto
 import dev.ocx.remote.data.ToolPart
+import dev.ocx.remote.data.FormField
+import dev.ocx.remote.data.FormOption
+import dev.ocx.remote.data.QuestionForm
 import dev.ocx.remote.data.ProjectDto
 import dev.ocx.remote.data.SavedConnection
 import dev.ocx.remote.data.SessionDto
@@ -72,6 +75,78 @@ class ScreenshotTest {
     }
 
     @Test
+    fun chatEmptyState() {
+        render("chat-empty") {
+            ChatContent(
+                chat = sampleChat().copy(messages = emptyList(), approvals = emptyList(), forms = emptyList(), draft = "/", running = false),
+                status = ConnectionStatus.Online,
+                projectName = "atlas-api",
+                sessionId = "ses_01J8Z8A2B4C6D8E0F2G4H6J8K0",
+                onBack = {},
+                onFiles = {},
+                onDiff = {},
+                onRefresh = {},
+                onReconnect = {},
+                onDraft = {},
+                onSend = {},
+                onStop = {},
+                onReply = { _, _ -> },
+                onAgent = {},
+                onModel = {},
+            )
+        }
+    }
+
+    @Test
+    fun chatQuestion() {
+        render("chat-question") {
+            ChatContent(
+                chat = sampleChat().copy(
+                    messages = emptyList(),
+                    approvals = emptyList(),
+                    running = false,
+                    draft = "",
+                    forms = listOf(
+                        QuestionForm(
+                            id = "frm_demo",
+                            sessionId = "ses_01J8Z8A2B4C6D8E0F2G4H6J8K0",
+                            title = "How should the host run this test?",
+                            description = "OCX needs one decision before the next tool call.",
+                            fields = listOf(
+                                FormField(
+                                    key = "scope",
+                                    type = "select",
+                                    title = "Execution scope",
+                                    required = true,
+                                    options = listOf(
+                                        FormOption("once", "Run once", "Execute this single test run"),
+                                        FormOption("suite", "Run the suite", "Run every test in the project"),
+                                    ),
+                                ),
+                                FormField(key = "notify", type = "boolean", title = "Notify me when it finishes"),
+                            ),
+                        ),
+                    ),
+                ),
+                status = ConnectionStatus.Online,
+                projectName = "atlas-api",
+                sessionId = "ses_01J8Z8A2B4C6D8E0F2G4H6J8K0",
+                onBack = {},
+                onFiles = {},
+                onDiff = {},
+                onRefresh = {},
+                onReconnect = {},
+                onDraft = {},
+                onSend = {},
+                onStop = {},
+                onReply = { _, _ -> },
+                onAgent = {},
+                onModel = {},
+            )
+        }
+    }
+
+    @Test
     fun home() {
         render("home") {
             HomeContent(
@@ -89,7 +164,7 @@ class ScreenshotTest {
 
     private fun render(name: String, content: @Composable () -> Unit) {
         compose.setContent {
-            OcxTheme(darkTheme = true) {
+            OcxTheme {
                 androidx.compose.foundation.layout.Box(
                     Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                 ) { content() }

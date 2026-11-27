@@ -1,6 +1,9 @@
 package dev.ocx.remote.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +21,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
@@ -99,25 +103,20 @@ fun HomeContent(
         item {
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    Text("OCX REMOTE  /  LOCAL HOST", style = MaterialTheme.typography.labelSmall, color = OcxFaint, letterSpacing = 1.sp)
+                    Text("Connected host", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
                     Spacer(Modifier.height(5.dp))
                     Text(
                         state.connection?.displayName ?: "No computer",
                         style = MaterialTheme.typography.displaySmall,
-                        fontFamily = OcxMono,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    "[CFG]",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = OcxMuted,
-                    modifier = Modifier.clickable(onClick = onSettings).padding(8.dp),
-                )
+                IconButton(onClick = onSettings) {
+                    Icon(Icons.Rounded.Settings, contentDescription = "Settings", tint = OcxMuted, modifier = Modifier.size(20.dp))
+                }
             }
             Spacer(Modifier.height(14.dp))
-            HairlineRule()
             ConnectionStrip(state, onRefresh = onRefresh, onReconnect = onReconnect)
         }
         if (state.attention.isNotEmpty()) {
@@ -185,45 +184,48 @@ fun HomeContent(
 @Composable
 private fun ConnectionStrip(state: AppState, onRefresh: () -> Unit, onReconnect: () -> Unit) {
     val online = state.status == ConnectionStatus.Online
-    Row(Modifier.fillMaxWidth().padding(top = 11.dp, bottom = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(5.dp).background(if (online) OcxSuccess else OcxWarning, RoundedCornerShape(1.dp)))
-        Spacer(Modifier.width(7.dp))
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(7.dp).background(if (online) OcxSuccess else OcxWarning, CircleShape))
+            Spacer(Modifier.width(8.dp))
+            Text(
+                when (state.status) {
+                    ConnectionStatus.Online -> "Connected"
+                    ConnectionStatus.Connecting -> "Connecting"
+                    ConnectionStatus.Degraded -> "Degraded"
+                    ConnectionStatus.Offline -> "Unreachable"
+                    ConnectionStatus.Disconnected -> "Offline"
+                },
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.width(8.dp))
+            Text("OpenCode ${state.health?.upstream ?: "—"}", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = if (online) onRefresh else onReconnect, modifier = Modifier.size(30.dp)) {
+                Icon(Icons.Rounded.Refresh, contentDescription = if (online) "Refresh" else "Retry", tint = OcxMuted, modifier = Modifier.size(17.dp))
+            }
+        }
+        Spacer(Modifier.height(4.dp))
         Text(
-            when (state.status) {
-                ConnectionStatus.Online -> "CONNECTED"
-                ConnectionStatus.Connecting -> "CONNECTING"
-                ConnectionStatus.Degraded -> "DEGRADED"
-                ConnectionStatus.Offline -> "UNREACHABLE"
-                ConnectionStatus.Disconnected -> "OFFLINE"
-            },
-            style = MaterialTheme.typography.labelSmall,
-            color = if (online) OcxSuccess else OcxWarning,
-            letterSpacing = 0.9.sp,
+            state.connection?.baseUrl?.substringAfter("://") ?: "not paired",
+            style = MaterialTheme.typography.bodyMedium,
+            fontFamily = OcxMono,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.width(10.dp))
-        Text("OPENCODE ${state.health?.upstream ?: "—"}", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.height(3.dp))
         Text(
-            if (online) "[SYNC]" else "[RETRY]",
+            "Last sync ${relativeTime(state.lastSync)} · ${state.projects.size} projects · ${state.connection?.deviceName ?: "device"}",
             style = MaterialTheme.typography.labelSmall,
-            color = OcxAccent,
-            modifier = Modifier.clickable(onClick = if (online) onRefresh else onReconnect).padding(5.dp),
+            color = OcxFaint,
         )
     }
-    Text(
-        state.connection?.baseUrl?.substringAfter("://") ?: "not paired",
-        style = MaterialTheme.typography.bodyMedium,
-        fontFamily = FontFamily.Monospace,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-    Spacer(Modifier.height(3.dp))
-    Text(
-        "last sync ${relativeTime(state.lastSync)}  /  ${state.projects.size} projects  /  ${state.connection?.deviceName ?: "device"}",
-        style = MaterialTheme.typography.labelSmall,
-        color = OcxFaint,
-    )
 }
 
 @Composable
@@ -231,8 +233,8 @@ fun ProjectRow(project: ProjectDto, onClick: () -> Unit) {
     OcxListRow(
         onClick = onClick,
         leading = {
-            Box(Modifier.size(28.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(2.dp)), contentAlignment = Alignment.Center) {
-                Text("[]", style = MaterialTheme.typography.labelSmall, color = OcxAccent)
+            Box(Modifier.size(32.dp).background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Folder, null, tint = OcxMuted, modifier = Modifier.size(16.dp))
             }
         },
         title = project.displayName,
@@ -276,32 +278,34 @@ fun SessionRow(project: ProjectDto, session: SessionDto, onClick: () -> Unit) {
 @Composable
 private fun ApprovalRow(approval: Approval, state: AppState, onOpen: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 11.dp),
+        Modifier.fillMaxWidth().padding(vertical = 4.dp).clip(RoundedCornerShape(8.dp))
+            .background(OcxWarning.copy(alpha = 0.06f))
+            .clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(2.dp).height(36.dp).background(OcxWarning))
+        Box(Modifier.size(7.dp).background(OcxWarning, CircleShape))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text("PERMISSION  /  ${approval.action}", style = MaterialTheme.typography.labelSmall, color = OcxWarning, letterSpacing = 0.7.sp)
-            Spacer(Modifier.height(3.dp))
+            Text(approval.action.replace('_', ' '), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.height(2.dp))
             Text(
                 approval.resources.firstOrNull() ?: approval.message ?: "Review requested operation",
                 style = MaterialTheme.typography.bodyMedium,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = OcxMono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        Text("REVIEW", style = MaterialTheme.typography.labelSmall, color = OcxAccent)
-        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = OcxAccent, modifier = Modifier.size(14.dp))
+        Text("Review", style = MaterialTheme.typography.labelSmall, color = OcxWarning)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = OcxWarning, modifier = Modifier.size(15.dp))
     }
 }
 
 @Composable
 fun LoadingRow(label: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 22.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
         Spacer(Modifier.width(8.dp))
         Text("···", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
     }

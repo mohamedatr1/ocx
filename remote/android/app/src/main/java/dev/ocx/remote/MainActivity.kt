@@ -9,7 +9,6 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ocx.remote.data.AppVisibility
 import dev.ocx.remote.ui.navigation.OcxApp
 import dev.ocx.remote.ui.theme.OcxTheme
@@ -23,8 +22,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         deepLink = readDeepLink(intent)
         setContent {
-            val dark by viewModel.darkTheme.collectAsStateWithLifecycle()
-            OcxTheme(darkTheme = dark) {
+            OcxTheme {
                 OcxApp(viewModel, deepLink, onConsumeDeepLink = { deepLink = null })
             }
         }

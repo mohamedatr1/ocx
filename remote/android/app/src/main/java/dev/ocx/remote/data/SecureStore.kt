@@ -43,9 +43,6 @@ class SecureStore(context: Context) {
     private val active = MutableStateFlow(prefs.getString("active_connection", null))
     val activeId: StateFlow<String?> = active.asStateFlow()
 
-    private val dark = MutableStateFlow(prefs.getBoolean("dark_theme", true))
-    val darkTheme: StateFlow<Boolean> = dark.asStateFlow()
-
     private val notifyPrefs = MutableStateFlow(
         NotificationPreferences(
             approvals = prefs.getBoolean("notify_approvals", true),
@@ -78,11 +75,6 @@ class SecureStore(context: Context) {
     fun setActive(id: String?) {
         prefs.edit().putString("active_connection", id).apply()
         active.value = id
-    }
-
-    fun setDark(darkTheme: Boolean) {
-        prefs.edit().putBoolean("dark_theme", darkTheme).apply()
-        dark.value = darkTheme
     }
 
     fun setNotifications(preferences: NotificationPreferences) {

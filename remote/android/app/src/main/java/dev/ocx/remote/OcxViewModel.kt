@@ -24,7 +24,6 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
     val state: StateFlow<AppState> = repository.state
     val connections: StateFlow<List<SavedConnection>> = store.connectionList
     val activeId: StateFlow<String?> = store.activeId
-    val darkTheme: StateFlow<Boolean> = store.darkTheme
     val notifications: StateFlow<NotificationPreferences> = store.notifications
 
     init {
@@ -117,7 +116,6 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
     suspend fun gitDiff(projectId: String, mode: String = "working") = repository.gitDiff(projectId, mode)
     suspend fun sessionDiff(projectId: String, sessionId: String) = repository.sessionDiff(projectId, sessionId)
 
-    fun setDark(dark: Boolean) = store.setDark(dark)
     fun setNotifications(preferences: NotificationPreferences) = store.setNotifications(preferences)
     fun draft(sessionId: String): String = store.draft(sessionId)
 }

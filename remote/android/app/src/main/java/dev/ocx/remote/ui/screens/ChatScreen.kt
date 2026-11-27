@@ -2,6 +2,7 @@ package dev.ocx.remote.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import android.app.Activity
 import android.content.Intent
@@ -29,6 +34,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.RateReview
+import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Check
@@ -51,11 +63,13 @@ import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Terminal
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -255,33 +269,39 @@ fun ChatContent(
     }
 
     Column(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("←", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.clickable(onClick = onBack).padding(4.dp))
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        chat?.session?.displayTitle ?: "Session",
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        "$projectName  /  ${sessionId.take(14)}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = OcxFaint,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+        Row(
+            Modifier.fillMaxWidth().height(60.dp).padding(start = 4.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
             }
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                Text("[SYNC]", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.clickable(onClick = onRefresh).padding(5.dp))
-                Text("[FILES]", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.clickable(onClick = onFiles).padding(5.dp))
-                Text("[DIFF]", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.clickable(onClick = onDiff).padding(5.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    chat?.session?.displayTitle ?: "Session",
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    "$projectName  /  ${sessionId.take(14)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OcxMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
-            HairlineRule()
+            IconButton(onClick = onRefresh) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = OcxMuted, modifier = Modifier.size(19.dp))
+            }
+            IconButton(onClick = onFiles) {
+                Icon(Icons.Rounded.FolderOpen, contentDescription = "Files", tint = OcxMuted, modifier = Modifier.size(19.dp))
+            }
+            IconButton(onClick = onDiff) {
+                Icon(Icons.Rounded.Difference, contentDescription = "Diff", tint = OcxMuted, modifier = Modifier.size(19.dp))
+            }
         }
+        HairlineRule()
         if (status != ConnectionStatus.Online) {
             ConnectionBanner(status, onRetry = onReconnect)
         }
@@ -300,14 +320,8 @@ fun ChatContent(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (chat.messages.isEmpty()) {
-                item {
-                    Column(Modifier.fillMaxWidth().padding(top = 44.dp)) {
-                        Text("SESSION READY", style = MaterialTheme.typography.labelSmall, color = OcxFaint, letterSpacing = 1.2.sp)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Send a prompt to continue on the host.", style = MaterialTheme.typography.headlineMedium)
-                    }
-                }
+            if (chat.messages.isEmpty() && chat.approvals.isEmpty() && chat.forms.isEmpty()) {
+                item { EmptyChat(onDraft) }
             }
             items(chat.messages, key = { it.id }) { entry ->
                 when (entry) {
@@ -320,8 +334,8 @@ fun ChatContent(
             if (chat.approvals.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
-                    Text("PERMISSION QUEUE", style = MaterialTheme.typography.labelSmall, color = OcxWarning, letterSpacing = 1.1.sp)
-                    Spacer(Modifier.height(6.dp))
+                    Text("Permission requests", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.height(4.dp))
                     HairlineRule()
                 }
                 items(chat.approvals, key = { it.id }) { approval ->
@@ -331,8 +345,8 @@ fun ChatContent(
             if (chat.forms.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(12.dp))
-                    Text("QUESTIONS", style = MaterialTheme.typography.labelSmall, color = OcxAccent, letterSpacing = 1.1.sp)
-                    Spacer(Modifier.height(6.dp))
+                    Text("Questions", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+                    Spacer(Modifier.height(4.dp))
                     HairlineRule()
                 }
                 items(chat.forms, key = { it.id }) { form ->
@@ -340,13 +354,14 @@ fun ChatContent(
                 }
             }
         }
-        val commandQuery = chat.draft.takeIf { it.startsWith("/") && !it.contains(" ") && it.length > 1 }?.drop(1)?.lowercase()
+        val commandQuery = chat.draft.takeIf { it.startsWith("/") && !it.contains(" ") }?.drop(1)?.lowercase()
         if (commandQuery != null) {
-            val matches = localCommands.filter { it.name.startsWith(commandQuery) } + chat.commands
+            val matches = (localCommands.filter { it.name.startsWith(commandQuery) } + chat.commands
                 .filter { it.name.lowercase().startsWith(commandQuery) }
-                .map { LocalCommand(it.name, it.description ?: "OpenCode command", Icons.Rounded.Terminal) }
+                .map { LocalCommand(it.name, it.description ?: "OpenCode command", commandIcon(it.name)) })
+                .distinctBy { it.name.lowercase() }
             if (matches.isNotEmpty()) {
-                CommandSuggestions(matches.take(6)) { command ->
+                CommandSuggestions(matches) { command ->
                     if (chat.commands.any { it.name.equals(command.name, true) }) onDraft("/${command.name} ")
                     else submitText("/${command.name}")
                 }
@@ -367,7 +382,7 @@ fun ChatContent(
             onDismissRequest = { modelSheet = false },
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
             dragHandle = null,
         ) {
             chat?.let { current ->
@@ -384,10 +399,10 @@ fun ChatContent(
             onDismissRequest = { showStopConfirm = false },
             title = { Text("Interrupt execution?") },
             text = { Text("Stops the active run on the host. Completed messages and tool results remain in the session.") },
-            confirmButton = { TextButton(onClick = { showStopConfirm = false; onStop() }) { Text("INTERRUPT", color = OcxError) } },
-            dismissButton = { TextButton(onClick = { showStopConfirm = false }) { Text("KEEP RUNNING") } },
+            confirmButton = { TextButton(onClick = { showStopConfirm = false; onStop() }) { Text("Interrupt", color = OcxError) } },
+            dismissButton = { TextButton(onClick = { showStopConfirm = false }) { Text("Keep running") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
         )
     }
     if (helpVisible) {
@@ -402,9 +417,9 @@ fun ChatContent(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             },
-            confirmButton = { TextButton(onClick = { helpVisible = false }) { Text("CLOSE") } },
+            confirmButton = { TextButton(onClick = { helpVisible = false }) { Text("Close") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
         )
     }
     if (unknownCommand != null) {
@@ -412,68 +427,137 @@ fun ChatContent(
             onDismissRequest = { unknownCommand = null },
             title = { Text("Unknown command") },
             text = { Text(unknownCommand!!) },
-            confirmButton = { TextButton(onClick = { unknownCommand = null }) { Text("CLOSE") } },
+            confirmButton = { TextButton(onClick = { unknownCommand = null }) { Text("Close") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
         )
+    }
+}
+
+private data class PromptTemplate(
+    val title: String,
+    val detail: String,
+    val prompt: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+)
+
+private val promptTemplates = listOf(
+    PromptTemplate(
+        "Explain code",
+        "Architecture and entry points",
+        "Explain the architecture of this project, the main entry points, and how the pieces fit together.",
+        Icons.Rounded.Code,
+    ),
+    PromptTemplate(
+        "Review changes",
+        "Bugs, security, regressions",
+        "Review my current changes for bugs, security issues, and regressions. Cite the exact files and lines.",
+        Icons.Rounded.RateReview,
+    ),
+    PromptTemplate(
+        "Fix tests",
+        "Reproduce and repair",
+        "Run the test suite, identify the failing tests, and fix the root cause without weakening the assertions.",
+        Icons.Rounded.BugReport,
+    ),
+    PromptTemplate(
+        "Plan a feature",
+        "Scope and implementation",
+        "Plan the next feature implementation. List the files to change, the risks, and a verification plan before editing.",
+        Icons.Rounded.Lightbulb,
+    ),
+)
+
+@Composable
+private fun EmptyChat(onDraft: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 34.dp, bottom = 20.dp)) {
+        Text("Start a conversation", style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Send a prompt to the host or start with a template.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = OcxMuted,
+        )
+        Spacer(Modifier.height(22.dp))
+        promptTemplates.chunked(2).forEachIndexed { rowIndex, row ->
+            if (rowIndex > 0) Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { template ->
+                    Column(
+                        Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
+                            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                            .background(MaterialTheme.colorScheme.surface)
+                            .clickable { onDraft(template.prompt) }
+                            .padding(13.dp),
+                    ) {
+                        Box(
+                            Modifier.size(30.dp).clip(RoundedCornerShape(7.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(template.icon, null, tint = OcxMuted, modifier = Modifier.size(16.dp))
+                        }
+                        Spacer(Modifier.height(11.dp))
+                        Text(template.title, style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.height(3.dp))
+                        Text(template.detail, style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 2)
+                    }
+                }
+                if (row.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
     }
 }
 
 @Composable
 private fun ConnectionBanner(status: ConnectionStatus, onRetry: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().background(OcxWarning.copy(alpha = 0.06f)).padding(horizontal = 16.dp, vertical = 7.dp),
+        Modifier.fillMaxWidth().background(OcxWarning.copy(alpha = 0.08f)).padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(2.dp).height(18.dp).background(OcxWarning))
+        Box(Modifier.size(6.dp).background(OcxWarning, CircleShape))
         Spacer(Modifier.width(8.dp))
         Text(
             when (status) {
-                ConnectionStatus.Connecting -> "RECONNECTING TO HOST"
-                ConnectionStatus.Degraded -> "LIVE STREAM INTERRUPTED / REQUESTING SNAPSHOT"
-                else -> "HOST UNREACHABLE"
+                ConnectionStatus.Connecting -> "Reconnecting to host"
+                ConnectionStatus.Degraded -> "Live stream interrupted · requesting snapshot"
+                else -> "Host unreachable"
             },
             style = MaterialTheme.typography.labelSmall,
             color = OcxWarning,
             modifier = Modifier.weight(1f),
         )
-        Text("RETRY", Modifier.clickable(onClick = onRetry).padding(4.dp), style = MaterialTheme.typography.labelSmall, color = OcxWarning)
-    }
-}
-
-@Composable
-private fun TranscriptLabel(label: String, at: Long, accent: Boolean = false) {
-    Column(Modifier.width(42.dp)) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = if (accent) OcxAccent else OcxFaint, letterSpacing = 0.6.sp)
-        Text(
-            if (at > 0) Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else "",
-            style = MaterialTheme.typography.labelSmall,
-            color = OcxFaint,
-            fontSize = 9.sp,
-        )
+        Text("Retry", Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onRetry).padding(horizontal = 7.dp, vertical = 4.dp), style = MaterialTheme.typography.labelSmall, color = OcxWarning)
     }
 }
 
 @Composable
 private fun UserMessage(entry: ChatEntry.User) {
-    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 12.dp)) {
-        HairlineRule()
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth()) {
-            TranscriptLabel("YOU", entry.createdAt)
-            Column(Modifier.weight(1f)) {
-                Text(entry.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
-                Spacer(Modifier.height(5.dp))
-                val (label, color) = when (entry.delivery) {
-                    DeliveryState.Sending -> "SENDING" to OcxMuted
-                    DeliveryState.Accepted -> "ACCEPTED" to OcxSuccess
-                    DeliveryState.Running -> "RUNNING" to OcxWarning
-                    DeliveryState.Completed -> "COMPLETED" to OcxSuccess
-                    DeliveryState.Failed -> "NOT ACCEPTED" to OcxError
-                    DeliveryState.Unknown -> "UNCONFIRMED / CHECK SESSION" to OcxError
-                    DeliveryState.Draft -> "DRAFT" to OcxMuted
-                }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = color, fontSize = 9.sp)
+    Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {
+        Column(
+            Modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 13.dp, vertical = 11.dp),
+        ) {
+            Text(entry.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
+            Spacer(Modifier.height(6.dp))
+            val (label, color) = when (entry.delivery) {
+                DeliveryState.Sending -> "Sending" to OcxMuted
+                DeliveryState.Accepted -> "Accepted" to OcxSuccess
+                DeliveryState.Running -> "Running" to OcxWarning
+                DeliveryState.Completed -> "Completed" to OcxSuccess
+                DeliveryState.Failed -> "Not accepted" to OcxError
+                DeliveryState.Unknown -> "Unconfirmed · check session" to OcxError
+                DeliveryState.Draft -> "Draft" to OcxMuted
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.labelSmall, color = color)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    if (entry.createdAt > 0) Instant.ofEpochMilli(entry.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OcxFaint,
+                )
             }
         }
     }
@@ -481,43 +565,63 @@ private fun UserMessage(entry: ChatEntry.User) {
 
 @Composable
 private fun AssistantMessage(entry: ChatEntry.Assistant) {
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 14.dp)) {
-        Row(Modifier.fillMaxWidth()) {
-            TranscriptLabel("OCX", entry.createdAt, accent = true)
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(entry.agent ?: "assistant", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
-                    entry.model?.let {
-                        Text("  /  $it", style = MaterialTheme.typography.labelSmall, color = OcxFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    if (entry.streaming) {
-                        Spacer(Modifier.width(8.dp))
-                        Box(Modifier.size(4.dp).background(OcxAccent))
-                        Spacer(Modifier.width(5.dp))
-                        Text("LIVE", style = MaterialTheme.typography.labelSmall, color = OcxAccent, fontSize = 9.sp)
-                    }
+    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp)) {
+        Box(
+            Modifier.size(28.dp).clip(RoundedCornerShape(7.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(7.dp))
+                .background(MaterialTheme.colorScheme.surface),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Terminal, null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(14.dp))
+        }
+        Spacer(Modifier.width(11.dp))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(entry.agent ?: "assistant", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground)
+                entry.model?.let {
+                    Text("  $it", style = MaterialTheme.typography.labelSmall, color = OcxFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Spacer(Modifier.height(7.dp))
-                if (entry.reasoning.isNotBlank()) {
-                    var expanded by remember(entry.id) { mutableStateOf(false) }
-                    Row(Modifier.clickable { expanded = !expanded }.padding(bottom = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (expanded) "−" else "+", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
-                        Spacer(Modifier.width(5.dp))
-                        Text("REASONING", style = MaterialTheme.typography.labelSmall, color = OcxFaint, letterSpacing = 0.7.sp)
-                    }
-                    if (expanded) {
-                        Text(entry.reasoning, style = MaterialTheme.typography.bodyMedium, color = OcxMuted, modifier = Modifier.padding(bottom = 8.dp))
-                    }
+                if (entry.streaming) {
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.size(5.dp).background(OcxSuccess, CircleShape))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Live", style = MaterialTheme.typography.labelSmall, color = OcxSuccess)
                 }
-                if (entry.text.isNotBlank()) MarkdownText(entry.text)
-                entry.tools.forEach { tool ->
-                    Spacer(Modifier.height(7.dp))
-                    ToolCard(tool)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    if (entry.createdAt > 0) Instant.ofEpochMilli(entry.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else "",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OcxFaint,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            if (entry.reasoning.isNotBlank()) {
+                var expanded by remember(entry.id) { mutableStateOf(false) }
+                Row(
+                    Modifier.clip(RoundedCornerShape(6.dp)).clickable { expanded = !expanded }.padding(vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                        null,
+                        tint = OcxFaint,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Text("Reasoning", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
                 }
-                entry.error?.let {
-                    Spacer(Modifier.height(6.dp))
-                    ErrorStrip(it)
+                if (expanded) {
+                    Text(entry.reasoning, style = MaterialTheme.typography.bodyMedium, color = OcxMuted, modifier = Modifier.padding(bottom = 8.dp))
                 }
+            }
+            if (entry.text.isNotBlank()) MarkdownText(entry.text)
+            entry.tools.forEach { tool ->
+                Spacer(Modifier.height(8.dp))
+                ToolCard(tool)
+            }
+            entry.error?.let {
+                Spacer(Modifier.height(6.dp))
+                ErrorStrip(it)
             }
         }
     }
@@ -525,10 +629,14 @@ private fun AssistantMessage(entry: ChatEntry.Assistant) {
 
 @Composable
 private fun SystemMessage(text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        HairlineRule(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
-        Text("  $text  ", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
-        HairlineRule(Modifier.weight(1f), color = MaterialTheme.colorScheme.outlineVariant)
+    Box(Modifier.fillMaxWidth().padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = OcxMuted,
+        )
     }
 }
 
@@ -543,27 +651,29 @@ private fun ToolCard(tool: ToolPart) {
         else -> OcxError
     }
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(2.dp)).background(MaterialTheme.colorScheme.surface)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surface)
             .clickable { expanded = !expanded },
     ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("▸", style = MaterialTheme.typography.labelSmall, color = color)
-            Spacer(Modifier.width(7.dp))
-            Text(tool.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, fontFamily = OcxMono)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(6.dp).background(color, CircleShape))
             Spacer(Modifier.width(8.dp))
-            Text(tool.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = color, fontSize = 9.sp)
+            Text(tool.name, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.width(7.dp))
+            Text(tool.status, style = MaterialTheme.typography.labelSmall, color = color)
             Spacer(Modifier.weight(1f))
-            if (tool.input.isNotBlank()) {
+            if (tool.input.isNotBlank() && !expanded) {
                 Text(
-                    tool.input.replace(Regex("\\s+"), " ").take(40),
+                    tool.input.replace(Regex("\\s+"), " ").take(34),
                     style = MaterialTheme.typography.labelSmall,
                     color = OcxFaint,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 150.dp),
+                    modifier = Modifier.widthIn(max = 130.dp),
                 )
             }
-            Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = OcxFaint, modifier = Modifier.size(14.dp))
+            Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = OcxFaint, modifier = Modifier.size(16.dp))
         }
         if (expanded) {
             HairlineRule()
@@ -582,48 +692,51 @@ private fun ToolCard(tool: ToolPart) {
 private fun ApprovalCard(approval: Approval, onDecision: (String) -> Unit) {
     var confirmAlways by remember { mutableStateOf(false) }
     var confirmOnce by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-        Row {
-            Box(Modifier.width(2.dp).background(OcxWarning))
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text("PERMISSION  /  ${approval.action.uppercase()}", style = MaterialTheme.typography.labelSmall, color = OcxWarning, letterSpacing = 0.8.sp)
-                approval.message?.let {
-                    Spacer(Modifier.height(4.dp))
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                approval.resources.take(8).forEach { resource ->
-                    Text(
-                        resource,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.dp),
-                    )
-                }
-                Spacer(Modifier.height(9.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    DecisionButton("REJECT", OcxError) { onDecision("reject") }
-                    DecisionButton("ONCE", OcxSuccess) { confirmOnce = true }
-                    DecisionButton("ALWAYS", OcxMuted) { confirmAlways = true }
-                }
-            }
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(10.dp))
+            .border(1.dp, OcxWarning.copy(alpha = 0.35f), RoundedCornerShape(10.dp))
+            .background(OcxWarning.copy(alpha = 0.05f))
+            .padding(14.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Warning, null, tint = OcxWarning, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(8.dp))
+            Text("Permission requested", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
         }
-        Spacer(Modifier.height(10.dp))
-        HairlineRule()
+        Spacer(Modifier.height(5.dp))
+        Text(approval.action.replace('_', ' '), style = MaterialTheme.typography.labelSmall, color = OcxWarning)
+        approval.message?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        approval.resources.take(8).forEach { resource ->
+            Text(
+                resource,
+                style = MaterialTheme.typography.bodyMedium,
+                fontFamily = OcxMono,
+                fontSize = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 3.dp),
+            )
+        }
+        Spacer(Modifier.height(11.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            DecisionButton("Reject", OcxError) { onDecision("reject") }
+            DecisionButton("Allow once", OcxSuccess) { confirmOnce = true }
+            DecisionButton("Always", OcxMuted) { confirmAlways = true }
+        }
     }
     if (confirmOnce) {
         AlertDialog(
             onDismissRequest = { confirmOnce = false },
             title = { Text("Allow this operation?") },
             text = { Text("The host executes this request once.\n\n${approval.action}\n${approval.resources.joinToString("\n")}") },
-            confirmButton = { TextButton(onClick = { confirmOnce = false; onDecision("once") }) { Text("ALLOW ONCE", color = OcxSuccess) } },
-            dismissButton = { TextButton(onClick = { confirmOnce = false }) { Text("CANCEL") } },
+            confirmButton = { TextButton(onClick = { confirmOnce = false; onDecision("once") }) { Text("Allow once", color = OcxSuccess) } },
+            dismissButton = { TextButton(onClick = { confirmOnce = false }) { Text("Cancel") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
         )
     }
     if (confirmAlways) {
@@ -631,10 +744,10 @@ private fun ApprovalCard(approval: Approval, onDecision: (String) -> Unit) {
             onDismissRequest = { confirmAlways = false },
             title = { Text("Save this permission?") },
             text = { Text("Adds a saved permission on the host for this action and resource. Future matching requests will be allowed automatically.") },
-            confirmButton = { TextButton(onClick = { confirmAlways = false; onDecision("always") }) { Text("ALWAYS ALLOW", color = OcxWarning) } },
-            dismissButton = { TextButton(onClick = { confirmAlways = false }) { Text("CANCEL") } },
+            confirmButton = { TextButton(onClick = { confirmAlways = false; onDecision("always") }) { Text("Always allow", color = OcxWarning) } },
+            dismissButton = { TextButton(onClick = { confirmAlways = false }) { Text("Cancel") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(14.dp),
         )
     }
 }
@@ -643,11 +756,11 @@ private fun ApprovalCard(approval: Approval, onDecision: (String) -> Unit) {
 private fun DecisionButton(label: String, color: Color, onClick: () -> Unit) {
     androidx.compose.material3.OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(2.dp),
-        border = BorderStroke(1.dp, color.copy(alpha = 0.5f)),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 9.dp, vertical = 2.dp),
-        modifier = Modifier.height(30.dp),
-    ) { Text(label, color = color, style = MaterialTheme.typography.labelSmall, fontSize = 9.sp) }
+        shape = RoundedCornerShape(7.dp),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.4f)),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 11.dp, vertical = 2.dp),
+        modifier = Modifier.height(32.dp),
+    ) { Text(label, color = color, style = MaterialTheme.typography.labelSmall) }
 }
 
 @Composable
@@ -661,24 +774,42 @@ private fun Composer(
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 9.dp),
+        Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("AGENT ", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
-            Text(chat.selectedAgent ?: "default", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.clickable(onClick = onPickModel))
-            Text("  /  ", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
-            Text(chat.selectedModel?.label ?: "model", style = MaterialTheme.typography.labelSmall, color = OcxMuted, modifier = Modifier.clickable(onClick = onPickModel))
+            Row(
+                Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickModel).padding(horizontal = 5.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Person, null, tint = OcxMuted, modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(chat.selectedAgent ?: "default", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            }
+            Text("·", style = MaterialTheme.typography.labelSmall, color = OcxFaint, modifier = Modifier.padding(horizontal = 2.dp))
+            Row(
+                Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickModel).padding(horizontal = 5.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Tune, null, tint = OcxMuted, modifier = Modifier.size(13.dp))
+                Spacer(Modifier.width(5.dp))
+                Text(chat.selectedModel?.label ?: "model", style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             Spacer(Modifier.weight(1f))
-            if (chat.running) Text("● RUNNING", style = MaterialTheme.typography.labelSmall, color = OcxWarning, fontSize = 9.sp)
+            if (chat.running) {
+                Box(Modifier.size(5.dp).background(OcxWarning, CircleShape))
+                Spacer(Modifier.width(6.dp))
+                Text("Running", style = MaterialTheme.typography.labelSmall, color = OcxWarning)
+            }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(7.dp))
         Row(
-            Modifier.fillMaxWidth().background(colors.surface, RoundedCornerShape(2.dp)).padding(start = 10.dp, end = 6.dp, top = 8.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+                .background(colors.surface)
+                .padding(start = 13.dp, end = 8.dp, top = 8.dp, bottom = 7.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            Text(">", style = MaterialTheme.typography.bodyLarge, color = OcxAccent, fontFamily = OcxMono)
-            Spacer(Modifier.width(7.dp))
-            Box(Modifier.weight(1f).padding(bottom = 2.dp)) {
+            Box(Modifier.weight(1f).padding(bottom = 3.dp)) {
                 if (chat.draft.isEmpty()) Text("Message the host…", color = OcxFaint, style = MaterialTheme.typography.bodyLarge)
                 BasicTextField(
                     value = chat.draft,
@@ -686,17 +817,23 @@ private fun Composer(
                     textStyle = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Default),
                     maxLines = 7,
-                    cursorBrush = SolidColor(OcxAccent),
+                    cursorBrush = SolidColor(colors.onBackground),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Spacer(Modifier.width(4.dp))
-            IconButton(onClick = onVoice, modifier = Modifier.size(32.dp)) {
-                Icon(Icons.Rounded.Mic, contentDescription = "Voice prompt", tint = OcxMuted, modifier = Modifier.size(17.dp))
+            IconButton(onClick = onVoice, modifier = Modifier.size(34.dp)) {
+                Icon(Icons.Rounded.Mic, contentDescription = "Voice prompt", tint = OcxMuted, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(2.dp))
             Box(
-                Modifier.size(34.dp).background(if (chat.running) OcxError.copy(alpha = 0.12f) else colors.onBackground, RoundedCornerShape(2.dp))
+                Modifier.size(34.dp).clip(CircleShape)
+                    .background(
+                        when {
+                            chat.running -> OcxError
+                            chat.draft.isNotBlank() -> colors.onBackground
+                            else -> colors.surfaceVariant
+                        },
+                    )
                     .clickable(enabled = chat.running || chat.draft.isNotBlank()) {
                         if (chat.running) onStop() else onSend(chat.draft)
                     },
@@ -705,17 +842,16 @@ private fun Composer(
                 Icon(
                     if (chat.running) Icons.Rounded.Stop else Icons.Rounded.ArrowUpward,
                     contentDescription = if (chat.running) "Stop" else "Send",
-                    tint = if (chat.running) OcxError else colors.background,
+                    tint = if (chat.running || chat.draft.isNotBlank()) colors.background else OcxFaint,
                     modifier = Modifier.size(17.dp),
                 )
             }
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            if (chat.running) "HOST EXECUTING  /  STOP INTERRUPTS THIS RUN" else "SIGNED REQUEST  /  REAL OCX SESSION",
+            if (chat.running) "Stop interrupts the active host run." else "Messages are signed by this device. / opens commands.",
             style = MaterialTheme.typography.labelSmall,
             color = OcxFaint,
-            fontSize = 9.sp,
         )
     }
 }
@@ -777,20 +913,75 @@ private val localCommands = listOf(
     LocalCommand("clear", "Clear the composer", Icons.Rounded.Clear),
 )
 
+private fun commandIcon(name: String): androidx.compose.ui.graphics.vector.ImageVector = when (name.lowercase()) {
+    "init", "new", "create" -> Icons.Rounded.Add
+    "review", "diff" -> Icons.Rounded.RateReview
+    "test", "tests" -> Icons.Rounded.BugReport
+    "build", "code" -> Icons.Rounded.Code
+    "plan", "explain" -> Icons.Rounded.Lightbulb
+    "run", "start" -> Icons.Rounded.PlayArrow
+    "help" -> Icons.Rounded.HelpOutline
+    "search" -> Icons.Rounded.FolderOpen
+    else -> Icons.Rounded.Terminal
+}
+
 @Composable
 private fun CommandSuggestions(commands: List<LocalCommand>, onPick: (LocalCommand) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 12.dp, vertical = 6.dp)) {
-        Text("COMMANDS", style = MaterialTheme.typography.labelSmall, color = OcxFaint, letterSpacing = 1.sp)
+    Column(
+        Modifier.fillMaxWidth().heightIn(max = 286.dp).verticalScroll(rememberScrollState())
+            .background(MaterialTheme.colorScheme.surface)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant)
+            .padding(vertical = 6.dp),
+    ) {
+        Text(
+            "Commands",
+            style = MaterialTheme.typography.labelSmall,
+            color = OcxMuted,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+        )
         commands.forEach { command ->
             Row(
-                Modifier.fillMaxWidth().clickable { onPick(command) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().clickable { onPick(command) }.padding(horizontal = 12.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(command.icon, null, tint = OcxAccent, modifier = Modifier.size(15.dp))
-                Spacer(Modifier.width(7.dp))
-                Text("/${command.name}", style = MaterialTheme.typography.labelLarge, color = OcxAccent, modifier = Modifier.width(105.dp))
-                Text(command.description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Box(
+                    Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(command.icon, null, tint = OcxMuted, modifier = Modifier.size(15.dp))
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    "/${command.name}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.width(112.dp),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    command.description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = OcxMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun SelectionMark(selected: Boolean, multiple: Boolean = false) {
+    val shape = if (multiple) RoundedCornerShape(4.dp) else CircleShape
+    Box(
+        Modifier.size(18.dp).clip(shape)
+            .background(if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.surface)
+            .border(1.dp, if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.outline, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) {
+            Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.background, modifier = Modifier.size(12.dp))
         }
     }
 }
@@ -800,35 +991,56 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
     var answers by remember(form.id) { mutableStateOf<Map<String, kotlinx.serialization.json.JsonElement>>(emptyMap()) }
     val activeFields = form.fields.filter { formFieldActive(it, answers) }
     val missing = activeFields.any { it.required && answers[it.key] == null }
-    Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+    Column(
+        Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(RoundedCornerShape(10.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(14.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("QUESTION", style = MaterialTheme.typography.labelSmall, color = OcxAccent, letterSpacing = 1.sp)
+            Box(
+                Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.QuestionAnswer, null, tint = OcxMuted, modifier = Modifier.size(15.dp))
+            }
+            Spacer(Modifier.width(9.dp))
+            Text("Question from host", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
             Spacer(Modifier.weight(1f))
-            Text(form.id.take(18), style = MaterialTheme.typography.labelSmall, color = OcxFaint)
+            Text(form.id.take(12), style = MaterialTheme.typography.labelSmall, color = OcxFaint, fontFamily = OcxMono)
         }
-        Spacer(Modifier.height(5.dp))
-        Text(form.title, style = MaterialTheme.typography.headlineMedium)
+        Spacer(Modifier.height(10.dp))
+        Text(form.title, style = MaterialTheme.typography.titleLarge)
         form.description?.let {
             Spacer(Modifier.height(3.dp))
             Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
         activeFields.forEach { field ->
+            Text(
+                field.title + if (field.required) " *" else "",
+                style = MaterialTheme.typography.labelSmall,
+                color = OcxMuted,
+                modifier = Modifier.padding(bottom = 5.dp, top = 4.dp),
+            )
             when (field.type) {
                 "boolean" -> {
                     val selected = answers[field.key]?.jsonPrimitive?.booleanOrNull ?: false
-                    Row(Modifier.fillMaxWidth().clickable {
-                        answers = answers + (field.key to JsonPrimitive(!selected))
-                    }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(if (selected) "[x]" else "[ ]", style = MaterialTheme.typography.labelLarge, color = if (selected) OcxAccent else OcxMuted)
-                        Spacer(Modifier.width(8.dp))
-                        Text(field.title, style = MaterialTheme.typography.bodyLarge)
+                    Row(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(7.dp)).clickable {
+                            answers = answers + (field.key to JsonPrimitive(!selected))
+                        }.padding(vertical = 6.dp, horizontal = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SelectionMark(selected, multiple = true)
+                        Spacer(Modifier.width(9.dp))
+                        Text(if (selected) "Yes" else "No", style = MaterialTheme.typography.bodyLarge)
                     }
                 }
                 "number", "integer" -> {
                     val current = answers[field.key]?.jsonPrimitive?.contentOrNull.orEmpty()
                     TerminalField(
-                        label = field.title,
+                        label = "",
                         value = current,
                         onValueChange = { value ->
                             val parsed = if (field.type == "integer") value.toIntOrNull()?.let { JsonPrimitive(it) } else value.toDoubleOrNull()?.let { JsonPrimitive(it) }
@@ -841,15 +1053,20 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                 }
                 "multiselect" -> {
                     val selected = (answers[field.key] as? JsonArray)?.mapNotNull { it.jsonPrimitive.contentOrNull }?.toSet().orEmpty()
-                    Text(field.title, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
                     field.options.forEach { option ->
-                        Row(Modifier.fillMaxWidth().clickable {
-                            val next = if (option.value in selected) selected - option.value else selected + option.value
-                            answers = answers + (field.key to buildJsonArray { next.forEach { add(JsonPrimitive(it)) } })
-                        }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (option.value in selected) "[x]" else "[ ]", style = MaterialTheme.typography.labelLarge, color = if (option.value in selected) OcxAccent else OcxMuted)
-                            Spacer(Modifier.width(8.dp))
-                            Column { Text(option.label, style = MaterialTheme.typography.bodyLarge); option.description?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = OcxFaint) } }
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(7.dp)).clickable {
+                                val next = if (option.value in selected) selected - option.value else selected + option.value
+                                answers = answers + (field.key to buildJsonArray { next.forEach { add(JsonPrimitive(it)) } })
+                            }.padding(vertical = 6.dp, horizontal = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            SelectionMark(option.value in selected, multiple = true)
+                            Spacer(Modifier.width(9.dp))
+                            Column {
+                                Text(option.label, style = MaterialTheme.typography.bodyLarge)
+                                option.description?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = OcxMuted) }
+                            }
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -857,18 +1074,22 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                 else -> {
                     val selected = answers[field.key]?.jsonPrimitive?.contentOrNull
                     if (field.options.isNotEmpty() && !field.custom) {
-                        Text(field.title, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
                         field.options.forEach { option ->
-                            Row(Modifier.fillMaxWidth().clickable { answers = answers + (field.key to JsonPrimitive(option.value)) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(if (selected == option.value) "(•)" else "( )", style = MaterialTheme.typography.labelLarge, color = if (selected == option.value) OcxAccent else OcxMuted)
-                                Spacer(Modifier.width(7.dp))
+                            Row(
+                                Modifier.fillMaxWidth().clip(RoundedCornerShape(7.dp)).clickable {
+                                    answers = answers + (field.key to JsonPrimitive(option.value))
+                                }.padding(vertical = 6.dp, horizontal = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                SelectionMark(selected == option.value)
+                                Spacer(Modifier.width(9.dp))
                                 Text(option.label, style = MaterialTheme.typography.bodyLarge)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
                     } else {
                         TerminalField(
-                            label = field.title,
+                            label = "",
                             value = selected.orEmpty(),
                             onValueChange = { value -> answers = if (value.isBlank()) answers - field.key else answers + (field.key to JsonPrimitive(value)) },
                             placeholder = field.placeholder ?: field.title,
@@ -879,15 +1100,25 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                 }
             }
         }
+        Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            if (missing) Text("ANSWER REQUIRED", style = MaterialTheme.typography.labelSmall, color = OcxWarning, modifier = Modifier.padding(end = 10.dp))
-            TextButton(onClick = onCancel) { Text("CANCEL", color = OcxMuted) }
+            if (missing) {
+                Text("Required", style = MaterialTheme.typography.labelSmall, color = OcxWarning, modifier = Modifier.padding(end = 8.dp))
+            }
+            TextButton(onClick = onCancel) { Text("Cancel", color = OcxMuted) }
             Spacer(Modifier.width(4.dp))
-            TextButton(
-                enabled = !missing,
-                onClick = { onSubmit(buildJsonObject { answers.forEach { (key, value) -> put(key, value) } }) },
-            ) { Text("ANSWER", color = if (missing) OcxFaint else OcxAccent) }
+            Box(
+                Modifier.clip(RoundedCornerShape(7.dp))
+                    .background(if (missing) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.onBackground)
+                    .clickable(enabled = !missing) { onSubmit(buildJsonObject { answers.forEach { (key, value) -> put(key, value) } }) }
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
+            ) {
+                Text(
+                    "Submit",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (missing) OcxFaint else MaterialTheme.colorScheme.background,
+                )
+            }
         }
-        HairlineRule()
     }
 }

@@ -3,8 +3,6 @@ package dev.ocx.remote.ui.components
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,9 +16,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -36,35 +36,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ocx.remote.ui.theme.OcxAccent
-import dev.ocx.remote.ui.theme.OcxBorder
 import dev.ocx.remote.ui.theme.OcxError
 import dev.ocx.remote.ui.theme.OcxFaint
+import dev.ocx.remote.ui.theme.OcxInk
+import dev.ocx.remote.ui.theme.OcxMono
 import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxSuccess
 import dev.ocx.remote.ui.theme.OcxWarning
 
-private val Sharp = androidx.compose.ui.graphics.RectangleShape
-private val Hairline = androidx.compose.ui.graphics.RectangleShape
+private val CardShape = RoundedCornerShape(10.dp)
+private val ControlShape = RoundedCornerShape(8.dp)
+private val PillShape = RoundedCornerShape(999.dp)
 
 @Composable
 fun OcxCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    padding: Int = 14,
+    padding: Int = 16,
     content: @Composable () -> Unit,
 ) {
     Surface(
-        modifier = modifier.then(if (onClick != null) Modifier.clip(Sharp).clickable(onClick = onClick) else Modifier),
-        shape = Sharp,
+        modifier = modifier.then(if (onClick != null) Modifier.clip(CardShape).clickable(onClick = onClick) else Modifier),
+        shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
@@ -82,19 +83,22 @@ fun OcxPrimaryButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.height(42.dp),
+        modifier = modifier.height(44.dp),
         enabled = enabled && !loading,
-        shape = Sharp,
-        border = BorderStroke(1.dp, OcxAccent),
+        shape = ControlShape,
+        border = null,
         colors = ButtonDefaults.buttonColors(
-            containerColor = OcxAccent.copy(alpha = 0.06f),
-            contentColor = OcxAccent,
+            containerColor = MaterialTheme.colorScheme.onBackground,
+            contentColor = MaterialTheme.colorScheme.background,
+            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+            disabledContentColor = OcxFaint,
         ),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 18.dp),
     ) {
         if (loading) {
-            CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 1.5.dp, color = OcxAccent)
+            CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 1.5.dp, color = OcxInk)
         } else {
-            Text("> ${text.uppercase()}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium, letterSpacing = 0.4.sp)
+            Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -107,12 +111,13 @@ fun OcxSecondaryButton(
 ) {
     OutlinedButton(
         onClick = onClick,
-        modifier = modifier.height(38.dp),
-        shape = Sharp,
+        modifier = modifier.height(42.dp),
+        shape = ControlShape,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onBackground),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
     ) {
-        Text("[ ${text.uppercase()} ]", style = MaterialTheme.typography.labelLarge)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -125,12 +130,17 @@ fun OcxTopBar(
 ) {
     Column {
         Row(
-            Modifier.fillMaxWidth().padding(start = if (onBack == null) 16.dp else 4.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            Modifier.fillMaxWidth().height(58.dp).padding(start = if (onBack == null) 18.dp else 6.dp, end = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
                 IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(19.dp))
+                    Icon(
+                        Icons.AutoMirrored.Rounded.ArrowBack,
+                        contentDescription = "Back",
+                        tint = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
                 Spacer(Modifier.width(2.dp))
             }
@@ -164,14 +174,12 @@ fun OcxPill(
     background: Color = MaterialTheme.colorScheme.surfaceVariant,
     modifier: Modifier = Modifier,
 ) {
-    Text(
-        "[$text]",
-        modifier = modifier,
-        style = MaterialTheme.typography.labelSmall,
-        color = color,
-        fontFamily = FontFamily.Monospace,
-        maxLines = 1,
-    )
+    Box(
+        modifier.clip(PillShape).background(background).border(1.dp, MaterialTheme.colorScheme.outlineVariant, PillShape)
+            .padding(horizontal = 9.dp, vertical = 3.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1)
+    }
 }
 
 @Composable
@@ -184,9 +192,9 @@ fun StatusPill(text: String, tone: Tone = Tone.Neutral) {
         Tone.Neutral -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(4.dp).background(color))
-        Spacer(Modifier.width(4.dp))
-        Text("[${text.uppercase()}]", style = MaterialTheme.typography.labelSmall, color = color, fontSize = 9.sp, letterSpacing = 0.5.sp)
+        Box(Modifier.size(5.dp).background(color, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(text, style = MaterialTheme.typography.labelSmall, color = color, fontSize = 10.sp, letterSpacing = 0.3.sp)
     }
 }
 
@@ -194,44 +202,43 @@ enum class Tone { Success, Warning, Error, Accent, Neutral }
 
 @Composable
 fun SectionTitle(title: String, action: Pair<String, () -> Unit>? = null, index: String? = null) {
-    Column(Modifier.padding(top = 20.dp, bottom = 8.dp)) {
+    Column(Modifier.padding(top = 22.dp, bottom = 6.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("── ", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
             if (index != null) {
-                Text(index.padStart(2, '0') + " ", style = MaterialTheme.typography.labelSmall, color = OcxAccent)
-            }
-            Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = OcxMuted, letterSpacing = 1.0.sp)
-            Spacer(Modifier.width(7.dp))
-            HairlineRule(Modifier.weight(1f))
-            if (action != null) {
                 Spacer(Modifier.width(7.dp))
-                Text("[${action.first.uppercase()}]", Modifier.clickable(onClick = action.second), style = MaterialTheme.typography.labelSmall, color = OcxAccent, fontSize = 9.sp)
+                Text(index, style = MaterialTheme.typography.labelSmall, color = OcxFaint, fontFamily = OcxMono)
+            }
+            Spacer(Modifier.weight(1f))
+            if (action != null) {
+                Text(
+                    action.first,
+                    Modifier.clip(ControlShape).clickable(onClick = action.second).padding(horizontal = 6.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OcxMuted,
+                )
             }
         }
-        Spacer(Modifier.height(5.dp))
+        Spacer(Modifier.height(8.dp))
+        HairlineRule()
     }
 }
 
 @Composable
 fun EmptyState(icon: ImageVector, title: String, body: String, action: (@Composable () -> Unit)? = null) {
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 34.dp, horizontal = 18.dp),
+        Modifier.fillMaxWidth().padding(vertical = 36.dp, horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Surface(shape = Hairline, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
-            Icon(icon, null, modifier = Modifier.padding(11.dp).size(22.dp), tint = OcxMuted)
+        Surface(shape = ControlShape, color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+            Icon(icon, null, modifier = Modifier.padding(12.dp).size(22.dp), tint = OcxMuted)
         }
-        Spacer(Modifier.height(13.dp))
+        Spacer(Modifier.height(14.dp))
         Text(title, style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(4.dp))
-        Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Spacer(Modifier.height(5.dp))
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (action != null) {
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             action()
         }
     }
@@ -240,8 +247,8 @@ fun EmptyState(icon: ImageVector, title: String, body: String, action: (@Composa
 @Composable
 fun OcxLoader(label: String = "Loading") {
     Row(Modifier.fillMaxWidth().padding(22.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 1.5.dp, color = OcxAccent)
-        Spacer(Modifier.width(8.dp))
+        CircularProgressIndicator(Modifier.size(15.dp), strokeWidth = 1.5.dp, color = OcxMuted)
+        Spacer(Modifier.width(9.dp))
         Text(label, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
     }
 }
@@ -249,14 +256,15 @@ fun OcxLoader(label: String = "Loading") {
 @Composable
 fun ErrorStrip(message: String, onRetry: (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().clip(Sharp).background(OcxError.copy(alpha = 0.08f)).padding(10.dp),
+        Modifier.fillMaxWidth().padding(vertical = 8.dp).clip(ControlShape)
+            .background(OcxError.copy(alpha = 0.08f))
+            .border(1.dp, OcxError.copy(alpha = 0.28f), ControlShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(2.dp).height(26.dp).background(OcxError))
-        Spacer(Modifier.width(9.dp))
         Text(message, style = MaterialTheme.typography.bodyMedium, color = OcxError, modifier = Modifier.weight(1f))
         if (onRetry != null) {
-            Text("RETRY", Modifier.clickable(onClick = onRetry).padding(6.dp), style = MaterialTheme.typography.labelSmall, color = OcxError)
+            Text("Retry", Modifier.clip(ControlShape).clickable(onClick = onRetry).padding(6.dp), style = MaterialTheme.typography.labelSmall, color = OcxError)
         }
     }
 }
@@ -265,7 +273,7 @@ fun ErrorStrip(message: String, onRetry: (() -> Unit)? = null) {
 fun MonoText(text: String, color: Color = MaterialTheme.colorScheme.onSurface, maxLines: Int = Int.MAX_VALUE) {
     Text(
         text,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = OcxMono,
         style = MaterialTheme.typography.bodyMedium,
         color = color,
         maxLines = maxLines,
@@ -275,7 +283,7 @@ fun MonoText(text: String, color: Color = MaterialTheme.colorScheme.onSurface, m
 
 @Composable
 fun Dot(active: Boolean) {
-    Box(Modifier.size(5.dp).clip(CircleShape).background(if (active) OcxSuccess else OcxError))
+    Box(Modifier.size(6.dp).clip(CircleShape).background(if (active) OcxSuccess else OcxError))
 }
 
 @Composable
@@ -301,17 +309,17 @@ fun OcxListRow(
 ) {
     Row(
         modifier.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .fillMaxWidth().padding(horizontal = 2.dp, vertical = 12.dp),
+            .fillMaxWidth().padding(horizontal = 2.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (leading != null) {
             leading()
-            Spacer(Modifier.width(11.dp))
+            Spacer(Modifier.width(12.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Spacer(Modifier.height(1.dp))
+                Spacer(Modifier.height(2.dp))
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodyMedium,
@@ -342,16 +350,16 @@ fun TerminalPanel(
         modifier = modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = Sharp,
+        shape = CardShape,
     ) {
         Column {
             Row(
-                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 10.dp, vertical = 7.dp),
+                Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant).padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(4.dp).background(OcxAccent))
-                Spacer(Modifier.width(7.dp))
-                Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = OcxMuted, letterSpacing = 1.sp)
+                Box(Modifier.size(6.dp).background(OcxMuted, CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Text(label, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
             }
             Box(Modifier.padding(12.dp)) { content() }
         }
@@ -365,16 +373,16 @@ fun TerminalSearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier.fillMaxWidth()
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, Sharp)
-            .background(MaterialTheme.colorScheme.surface)
-            .padding(horizontal = 10.dp, vertical = 9.dp),
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+            .background(MaterialTheme.colorScheme.surface, ControlShape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(">", style = MaterialTheme.typography.labelLarge, color = OcxAccent)
-        Spacer(Modifier.width(7.dp))
-        androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+        Icon(Icons.Rounded.Search, null, tint = OcxFaint, modifier = Modifier.size(17.dp))
+        Spacer(Modifier.width(9.dp))
+        Box(Modifier.weight(1f)) {
             if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = OcxFaint)
             BasicTextField(
                 value = value,
@@ -399,18 +407,16 @@ fun TerminalField(
     keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = OcxMuted)
-        Spacer(Modifier.height(4.dp))
-        androidx.compose.foundation.layout.Row(
+        Text(label, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+        Spacer(Modifier.height(6.dp))
+        Row(
             Modifier.fillMaxWidth()
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, Sharp)
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 10.dp, vertical = 9.dp),
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, ControlShape)
+                .background(MaterialTheme.colorScheme.surface, ControlShape)
+                .padding(horizontal = 12.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(">", style = MaterialTheme.typography.labelLarge, color = OcxAccent)
-            Spacer(Modifier.width(7.dp))
-            androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
+            Box(Modifier.weight(1f)) {
                 if (value.isEmpty()) Text(placeholder, style = MaterialTheme.typography.bodyMedium, color = OcxFaint)
                 BasicTextField(
                     value = value,

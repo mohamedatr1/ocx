@@ -119,9 +119,9 @@ fun ProjectDetailScreen(
     Column(Modifier.fillMaxSize()) {
         OcxTopBar(project?.displayName ?: "Project", subtitle = project?.directory, onBack = onBack, actions = {
             Text(
-                "[+ NEW]",
+                "New",
                 style = MaterialTheme.typography.labelSmall,
-                color = OcxAccent,
+                color = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.clickable { showNew = true }.padding(6.dp),
             )
         })
@@ -135,14 +135,14 @@ fun ProjectDetailScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedButton(
                     onClick = { onFiles(projectId) },
-                    shape = RoundedCornerShape(0.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f),
-                ) { Text("[ FILES ]", style = MaterialTheme.typography.labelLarge) }
+                ) { Text("Files", style = MaterialTheme.typography.labelLarge) }
                 androidx.compose.material3.OutlinedButton(
                     onClick = { onDiff(projectId) },
-                    shape = RoundedCornerShape(0.dp),
+                    shape = RoundedCornerShape(8.dp),
                     modifier = Modifier.weight(1f),
-                ) { Text("[ CHANGES ]", style = MaterialTheme.typography.labelLarge) }
+                ) { Text("Changes", style = MaterialTheme.typography.labelLarge) }
             }
             if (worktrees.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
@@ -213,7 +213,7 @@ fun ProjectDetailScreen(
             },
             dismissButton = { TextButton(onClick = { showNew = false }) { Text("Cancel") } },
             containerColor = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(0.dp),
+            shape = RoundedCornerShape(8.dp),
         )
     }
 }
