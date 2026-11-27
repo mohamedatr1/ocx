@@ -1,7 +1,7 @@
 # OCX Phase 5 — Adaptive Memory Start
 
 - Date: 2026-11-27
-- Status: **IN PROGRESS**
+- Status: **DONE (core scope)**
 - Host build: pending the next build
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
@@ -21,6 +21,16 @@
 - Staleness is advisory; it does not silently delete or rewrite a memory.
 - Secrets are still rejected before proposal/remember/import.
 - Existing security policy remains outside memory authority.
+
+## Additional landed
+
+- Migration `memory_revalidations` records status/reason/evidence/timestamp and
+  updates the memory verification state transactionally.
+- `memoryConflicts` lists same-category/title memories with multiple content
+  variants.
+- Review-only learning extraction creates success/failure/observation proposals
+  with explicit evidence and confidence; it never auto-applies them.
+- Tests cover revalidation history, conflict listing and failure proposals.
 
 ## Next Phase 5 slices
 

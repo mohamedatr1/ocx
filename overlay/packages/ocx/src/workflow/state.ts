@@ -16,6 +16,21 @@ export type WorkflowCheckpoint = {
   readonly updatedAt: string
 }
 
+export type WorkflowEvidence = {
+  readonly id: string
+  readonly kind: "command" | "test" | "review"
+  readonly summary: string
+  readonly command?: string
+  readonly exitCode?: number
+  readonly at: string
+}
+
+export type WorkflowReview = {
+  readonly approved: boolean
+  readonly findings: readonly string[]
+  readonly at: string
+}
+
 export type WorkflowState = {
   readonly version: 1
   readonly id: string
@@ -23,6 +38,8 @@ export type WorkflowState = {
   readonly phase: WorkflowPhase
   readonly cancelled: boolean
   readonly checkpoints: readonly WorkflowCheckpoint[]
+  readonly evidence?: readonly WorkflowEvidence[]
+  readonly review?: WorkflowReview
   readonly updatedAt: string
 }
 
@@ -67,6 +84,47 @@ export function resumeWorkflow(state: WorkflowState, phase: WorkflowPhase = "pla
 
 export function cancelWorkflow(state: WorkflowState): WorkflowState {
   return { ...state, cancelled: true, phase: "cancelled", updatedAt: new Date().toISOString() }
+}
+
+export function recordEvidence(state: WorkflowState, input: Omit<WorkflowEvidence, "id" | "at">): WorkflowState {
+  if (state.cancelled) throw new Error("workflow is cancelled")
+  const evidence: WorkflowEvidence = {
+    ...input,
+    id: "ev_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16),
+    at: new Date().toISOString(),
+  }
+  return { ...state, evidence: [...(state.evidence ?? []), evidence], updatedAt: evidence.at }
+}
+
+export function recordReview(state: WorkflowState, input: { approved: boolean; findings?: readonly string[] }): WorkflowState {
+  if (state.cancelled) throw new Error("workflow is cancelled")
+  const review: WorkflowReview = {
+    approved: input.approved,
+    findings: [...(input.findings ?? [])],
+    at: new Date().toISOString(),
+  }
+  return { ...state, review, phase: input.approved ? "review" : state.phase, updatedAt: review.at }
+}
+
+export function completionReadiness(state: WorkflowState) {
+  if (state.cancelled) return { ready: false, reasons: ["workflow is cancelled"] }
+  const latest = new Map<string, WorkflowEvidence>()
+  for (const item of state.evidence ?? []) latest.set(`${item.kind}:${item.command ?? item.summary}`, item)
+  const evidence = [...latest.values()]
+  const passed = evidence.filter((item) => (item.kind === "command" || item.kind === "test") && item.exitCode === 0)
+  const failed = evidence.filter((item) => item.exitCode !== undefined && item.exitCode !== 0)
+  const reasons: string[] = []
+  if (passed.length === 0) reasons.push("no successful command/test evidence")
+  if (failed.length > 0) reasons.push(`${failed.length} failing command/test evidence item(s)`)
+  if (!state.review) reasons.push("no independent review recorded")
+  else if (!state.review.approved) reasons.push("review not approved")
+  return { ready: reasons.length === 0, reasons }
+}
+
+export function completeWorkflow(state: WorkflowState): WorkflowState {
+  const readiness = completionReadiness(state)
+  if (!readiness.ready) throw new Error(`workflow cannot complete: ${readiness.reasons.join("; ")}`)
+  return advance(state, "done")
 }
 
 export function saveWorkflow(file: string, state: WorkflowState) {

@@ -79,6 +79,22 @@ export const MEMORY_MIGRATIONS: readonly Migration[] = [
       `CREATE INDEX memory_proposals_project_status ON memory_proposals(project_id, status, created_at DESC)`,
     ],
   },
+  {
+    version: 3,
+    name: "memory-revalidations",
+    statements: [
+      `CREATE TABLE memory_revalidations (
+        id TEXT PRIMARY KEY,
+        project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+        memory_id TEXT NOT NULL REFERENCES memories(id) ON DELETE CASCADE,
+        status TEXT NOT NULL,
+        reason TEXT NOT NULL,
+        evidence TEXT NOT NULL DEFAULT '',
+        created_at INTEGER NOT NULL
+      )`,
+      `CREATE INDEX memory_revalidations_memory ON memory_revalidations(project_id, memory_id, created_at DESC)`,
+    ],
+  },
 ]
 
 export type MemoryRecord = {
@@ -394,6 +410,64 @@ export function staleMemories(db: Database, projectId: string, changedFiles: rea
   return listMemories(db, projectId, { limit: 100_000 })
     .filter((memory) => memory.files.some((file) => changed.has(file.replaceAll("\\", "/"))))
     .map((memory) => ({ id: memory.id, title: memory.title, files: memory.files }))
+}
+
+export type Revalidation = {
+  readonly id: string
+  readonly projectId: string
+  readonly memoryId: string
+  readonly status: Verification
+  readonly reason: string
+  readonly evidence: string
+  readonly createdAt: number
+}
+
+export function revalidateMemory(
+  db: Database,
+  projectId: string,
+  id: string,
+  input: { verification: Verification; reason: string; evidence?: string },
+) {
+  show(db, projectId, id)
+  if (!["unverified", "verified", "disputed"].includes(input.verification)) throw new OcxError("memory-verification", "invalid verification status", 2)
+  if (!input.reason.trim()) throw new OcxError("memory-revalidation", "a reason is required", 2)
+  assertNoSecrets(input.reason + "\n" + (input.evidence ?? ""), "memory revalidation")
+  const record: Revalidation = {
+    id: "rv_" + crypto.randomUUID().replaceAll("-", "").slice(0, 24),
+    projectId,
+    memoryId: id,
+    status: input.verification,
+    reason: input.reason.trim(),
+    evidence: input.evidence?.trim() ?? "",
+    createdAt: Date.now(),
+  }
+  db.transaction(() => {
+    db.run("UPDATE memories SET verification = ?, updated_at = ? WHERE project_id = ? AND id = ?", [record.status, record.createdAt, projectId, id])
+    db.run(
+      "INSERT INTO memory_revalidations (id, project_id, memory_id, status, reason, evidence, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [record.id, projectId, id, record.status, record.reason, record.evidence, record.createdAt],
+    )
+  })()
+  return { memory: show(db, projectId, id), revalidation: record }
+}
+
+export function revalidationHistory(db: Database, projectId: string, memoryId: string): Revalidation[] {
+  show(db, projectId, memoryId)
+  return (db.query("SELECT * FROM memory_revalidations WHERE project_id = ? AND memory_id = ? ORDER BY created_at DESC").all(projectId, memoryId) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    projectId: String(row.project_id),
+    memoryId: String(row.memory_id),
+    status: String(row.status) as Verification,
+    reason: String(row.reason),
+    evidence: String(row.evidence ?? ""),
+    createdAt: Number(row.created_at),
+  }))
+}
+
+export function memoryConflicts(db: Database, projectId: string) {
+  return db.query(
+    "SELECT category, title, GROUP_CONCAT(id) AS ids, COUNT(DISTINCT content) AS variants FROM memories WHERE project_id = ? GROUP BY category, title HAVING variants > 1 ORDER BY title",
+  ).all(projectId) as { category: string; title: string; ids: string; variants: number }[]
 }
 
 export type ProposalStatus = "proposed" | "approved" | "rejected"

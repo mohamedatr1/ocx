@@ -18,7 +18,7 @@
 | Export/import/delete/cleanup | VERIFIED | store functions/tests |
 | Adaptive extraction from successes/failures | MISSING | no automatic evidence pipeline |
 | Contradiction detection | **VERIFIED (review-only)** | same-category/title conflicts return `review` + `conflictOf`; no automatic overwrite |
-| Revalidation after code changes | MISSING | expiry cleanup only; no evidence-based recheck |
+| Revalidation after code changes | **PARTIAL/VERIFIED helper** | `staleMemories` + `revalidateMemory` records status/reason/evidence; CLI automation deferred |
 | Measured learning quality | MISSING | no precision/recall or usefulness evaluation |
 | Semantic retrieval | MISSING | lexical FTS only |
 

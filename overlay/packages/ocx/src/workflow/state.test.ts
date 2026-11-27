@@ -2,7 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { advance, addCheckpoint, cancelWorkflow, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, saveWorkflow } from "./state.js"
+import { advance, addCheckpoint, cancelWorkflow, completeWorkflow, completionReadiness, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, recordEvidence, recordReview, saveWorkflow } from "./state.js"
 
 describe("durable workflow state", () => {
   test("round-trips phases and checkpoints atomically", () => {
@@ -26,6 +26,18 @@ describe("durable workflow state", () => {
   test("detects write ownership conflicts", () => {
     expect(ownershipConflicts([{ agent: "a", file: "src/a.ts", mode: "write" }, { agent: "b", file: "src/a.ts", mode: "write" }])).toHaveLength(1)
     expect(ownershipConflicts([{ agent: "a", file: "src/a.ts", mode: "read" }, { agent: "b", file: "src/a.ts", mode: "write" }])).toHaveLength(0)
+  })
+
+  test("requires successful evidence and an approved review before completion", () => {
+    let state = createWorkflow("verify change")
+    expect(completionReadiness(state).ready).toBe(false)
+    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 1 })
+    expect(completionReadiness(state).ready).toBe(false)
+    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 0 })
+    expect(completionReadiness(state).ready).toBe(false)
+    state = recordReview(state, { approved: true, findings: ["reviewed diff"] })
+    expect(completionReadiness(state).ready).toBe(true)
+    expect(completeWorkflow(state).phase).toBe("done")
   })
 
   test("stops or backs off on failed or progress-free loops", () => {

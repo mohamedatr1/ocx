@@ -36,8 +36,10 @@
 - Added Phase 4 token profiles, token ledger, LRU context cache, hierarchical
   selection/compression primitives, model-aware production cache telemetry and
   production hierarchical evidence selection.
-- Added Phase 5 memory contradiction detection (review-only) and stale-memory
-  detection for changed files.
+- Added Phase 5 memory contradiction detection (review-only), stale-memory
+  detection, revalidation records and review-only learning proposals.
+- Added Phase 6 workflow evidence/review records and a completion gate requiring
+  successful latest evidence plus approved review.
 
 ### Evidence
 

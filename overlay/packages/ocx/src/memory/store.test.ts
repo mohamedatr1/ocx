@@ -21,6 +21,9 @@ import {
   remember,
   searchMemories,
   staleMemories,
+  memoryConflicts,
+  revalidateMemory,
+  revalidationHistory,
   show,
 } from "./store.js"
 
@@ -118,6 +121,17 @@ describe("project memory", () => {
     expect(evaluation.decision).toBe("review")
     expect(evaluation.conflictOf).toBeDefined()
     expect(staleMemories(opened.db, project.id, ["src/db.ts"]).length).toBeGreaterThan(0)
+    expect(memoryConflicts(opened.db, project.id).length).toBeGreaterThan(0)
+
+    const stale = staleMemories(opened.db, project.id, ["src/db.ts"])[0]
+    if (!stale) throw new Error("expected stale memory")
+    const revalidated = revalidateMemory(opened.db, project.id, stale.id, {
+      verification: "unverified",
+      reason: "referenced file changed",
+      evidence: "src/db.ts differs from the recorded commit",
+    })
+    expect(revalidated.memory.verification).toBe("unverified")
+    expect(revalidationHistory(opened.db, project.id, stale.id)[0]?.reason).toBe("referenced file changed")
   })
 
   test("requires review for low-confidence proposals and supports rejection", () => {
