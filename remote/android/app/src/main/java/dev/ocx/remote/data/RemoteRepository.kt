@@ -135,7 +135,13 @@ class RemoteRepository(
             _state.update { it.copy(status = ConnectionStatus.Offline, error = "Device key is missing. Pair this computer again.") }
             return
         }
-        val candidate = RemoteApi(connection, signer)
+        val validated = try {
+            connection.copy(baseUrl = RemoteApi.validateBaseUrl(connection.baseUrl).toString().trimEnd('/'))
+        } catch (error: Exception) {
+            _state.update { it.copy(status = ConnectionStatus.Offline, error = error.message ?: "Saved server URL is invalid") }
+            return
+        }
+        val candidate = RemoteApi(validated, signer)
         try {
             val health = candidate.health()
             if (connection.fingerprint.isNotBlank() && health.serverFingerprint != connection.fingerprint) {
@@ -144,6 +150,7 @@ class RemoteRepository(
             api = candidate
             _state.update {
                 it.copy(
+                    connection = validated,
                     status = ConnectionStatus.Online,
                     health = health,
                     lastSync = System.currentTimeMillis(),

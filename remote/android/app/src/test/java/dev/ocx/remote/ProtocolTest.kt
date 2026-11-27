@@ -53,6 +53,13 @@ class ProtocolTest {
     }
 
     @Test
+    fun httpClientDoesNotFollowRedirects() {
+        val client = RemoteApi.baseClient()
+        assertEquals(false, client.followRedirects)
+        assertEquals(false, client.followSslRedirects)
+    }
+
+    @Test
     fun canonicalRequestMatchesServerContract() {
         val body = "{\"text\":\"hello\"}".toByteArray()
         val canonical = RequestSigning.canonical(

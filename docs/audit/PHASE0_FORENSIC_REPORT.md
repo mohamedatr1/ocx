@@ -373,7 +373,7 @@ or quality risk; **P2** important follow-up.
 | F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
 | F04 | P0 | Android/remote not in CI; physical/network handoff untested | Android debug unit tests/APK now in CI; signed release and physical handoff remain open | **Partially fixed** |
-| F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | Open |
+| F05 | P1 | Cleartext permit globally in Android manifest | `usesCleartextTraffic="true"` with app-side URL validation only | **Redirects disabled, saved URLs revalidated, QR/health checks unchanged; global cleartext exception remains for private HTTP** |
 | F06 | P1 | Capability scopes are coarse; host-filesystem broad | `remote/store.ts` scopes; `filesystem=host` all roots | **Approvals now opt-in and host policy narrowed retroactively; fine-grained capabilities and host-root policy open** |
 | F07 | P1 | No OS sandbox | `security/sandbox.ts` capability detection only; docs admit | Open |
 | F08 | P1 | Index watch/full scan and large-repo latency | `index/handlers/watch` loops `buildIndex`; 41s/1,050 files historical | Open |
@@ -415,7 +415,7 @@ OCX Remote live integration
   1 pass, 0 fail, 42 assertions
 
 Android app unit tests
-  ProtocolTest 5 pass
+  ProtocolTest 6 pass
   PairingProofTest 2 pass
   ScreenshotTest 7 pass
 

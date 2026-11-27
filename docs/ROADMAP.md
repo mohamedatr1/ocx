@@ -127,11 +127,11 @@ and do not affect runtime.
 - [ ] M1.8 Add a signer/update trust design and revocation/rotation procedure;
       do not publish a public trust claim until the key/channel exists.
 - [ ] M1.9 Add secret-redaction fuzz cases and remote negative/security tests to CI.
-- [ ] M1.10 Fix `/events` scope to require `sessions`; add per-route scope-matrix
+- [x] M1.10 Fix `/events` scope to require `sessions`; add per-route scope-matrix
       tests (event leakage currently possible for a projects-only device).
-- [ ] M1.11 Make policy reload/scope narrowing retroactive for existing devices;
+- [x] M1.11 Make policy reload/scope narrowing retroactive for existing devices;
       explicitly invalidate or re-authorize devices; test host-mode escalation.
-- [ ] M1.12 Bound request bodies before read/authentication and cap pending
+- [x] M1.12 Bound request bodies before read/authentication and cap pending
       pairings, SSE streams, buffers and pre-auth flood behavior.
 - [ ] M1.13 Reject invalid/missing device expiry, make `devices.json` writes
       atomic, sanitize device names, surface Keystore encryption warnings and
@@ -141,7 +141,7 @@ and do not affect runtime.
 - [ ] M1.15 Make `config set` validate before persistence and either implement or
       remove dead controls (`models.autoSwitch`, `security.audit`,
       `eval.timeoutMs`, `index.include`); add invalid-config round-trip tests.
-- [ ] M1.16 Run verification child processes with a documented minimal,
+- [x] M1.16 Run verification child processes with a documented minimal,
       capability-scoped environment; test that provider/CI secrets are absent.
 
 **Acceptance**

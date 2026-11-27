@@ -290,6 +290,8 @@ class RemoteApi(
         private val JSON = "application/json; charset=utf-8".toMediaType()
 
         fun baseClient(): OkHttpClient = OkHttpClient.Builder()
+            .followRedirects(false)
+            .followSslRedirects(false)
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)

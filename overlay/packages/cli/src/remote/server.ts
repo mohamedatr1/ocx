@@ -41,6 +41,7 @@ const CATALOG_TTL_MS = 60_000
 
 const MAX_BODY = 2 * 1024 * 1024
 const MAX_STREAMS_PER_DEVICE = 4
+const MAX_PENDING_PAIRINGS = 16
 const MAX_SSE_BUFFER = 1024 * 1024
 const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
@@ -827,6 +828,13 @@ async function pairRequest(state: CompanionState, body: Json, address: string, s
   if (!offer) {
     logRemote(state.paths, { event: "remote.pair.rejected", reason: "invalid-code", address })
     throw new HttpError(401, "Pairing code is invalid or expired", "pairing_expired")
+  }
+  const pendingCount = [...state.pending.values()].filter(
+    (item) => item.status === "pending" && item.expiresAt > nowForOffer,
+  ).length
+  if (pendingCount >= MAX_PENDING_PAIRINGS) {
+    logRemote(state.paths, { event: "remote.pair.rejected", reason: "pending-cap", address })
+    throw new HttpError(429, "Too many pending pairing requests. Try again later.", "rate_limited")
   }
   offer.used = true
   const device = body.device && typeof body.device === "object" ? (body.device as Json) : {}
