@@ -1,0 +1,26 @@
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -110,6 +110,22 @@
+     unset: () => import("./commands/handlers/service/unset"),
+   },
+   serve: () => import("./commands/handlers/serve"),
++  remote: {
++    status: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.statusHandler })),
++    start: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.start })),
++    serve: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.serve })),
++    stop: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.stop })),
++    pair: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.pair })),
++    devices: {
++      $: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.devices })),
++      rename: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.rename })),
++      revoke: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.revoke })),
++      "revoke-all": () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.revokeAll })),
++    },
++    logs: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.logs })),
++    doctor: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.doctor })),
++    config: () => import("./commands/handlers/ocx/remote").then((module) => ({ default: module.configHandler })),
++  },
+   doctor: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.doctor })),
+   version: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.version })),
+   update: () => import("./commands/handlers/ocx/basic").then((module) => ({ default: module.update })),

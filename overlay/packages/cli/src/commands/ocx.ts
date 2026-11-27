@@ -407,6 +407,72 @@ const Config = Spec.make("config", {
   ],
 })
 
+const Remote = Spec.make("remote", {
+  description: "Secure remote control from the OCX Android app",
+  commands: [
+    Spec.make("status", { description: "Show remote companion, connection and device status", params: { json } }),
+    Spec.make("start", {
+      description: "Start the remote companion in the background",
+      params: {
+        host: Flag.String("host").pipe(Flag.withDescription("Private bind address, such as a Tailscale IP"), Flag.optional),
+        json,
+      },
+    }),
+    Spec.make("serve", {
+      description: "Run the remote companion in the foreground",
+      hidden: true,
+      params: {},
+    }),
+    Spec.make("stop", { description: "Stop remote access and close all remote requests", params: { json } }),
+    Spec.make("pair", {
+      description: "Create a single-use QR pairing offer for an Android device",
+      params: {
+        remote: Flag.Boolean("remote").pipe(
+          Flag.withDescription("Enable the secure OpenTunnel route and pair over the internet"),
+          Flag.withDefault(false),
+        ),
+        host: Flag.String("host").pipe(Flag.withDescription("Private bind address, such as a Tailscale IP"), Flag.optional),
+        yes,
+        json,
+      },
+    }),
+    Spec.make("devices", {
+      description: "List, rename or revoke paired devices",
+      params: { json },
+      commands: [
+        Spec.make("rename", {
+          description: "Rename a paired device",
+          params: { id: Argument.String("id"), name: Argument.String("name"), json },
+        }),
+        Spec.make("revoke", {
+          description: "Revoke one device immediately",
+          params: { id: Argument.String("id"), yes, json },
+        }),
+        Spec.make("revoke-all", {
+          description: "Revoke every paired device",
+          params: { yes, json },
+        }),
+      ],
+    }),
+    Spec.make("logs", {
+      description: "Show recent remote access audit events",
+      params: { limit: Flag.Int("limit").pipe(Flag.withDefault(50)), json },
+    }),
+    Spec.make("doctor", { description: "Diagnose upstream, bind, tunnel and pairing readiness", params: { json } }),
+    Spec.make("config", {
+      description: "Show or update remote access policy",
+      params: {
+        set: Flag.String("set").pipe(
+          Flag.withDescription("Set key=value (repeatable): mode, host, port, pairing-ttl, device-ttl, pairing, scopes, allow-project, clear-projects, tunnel"),
+          Flag.atMost(30),
+        ),
+        yes,
+        json,
+      },
+    }),
+  ],
+})
+
 const Native = Spec.make("native", {
   description: "Run the original OpenCode command surface (escape hatch for OCX-owned names)",
   params: {
@@ -414,7 +480,7 @@ const Native = Spec.make("native", {
   },
 })
 
-export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Model, Eval, Config, Native] as const
+export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Model, Eval, Config, Remote, Native] as const
 
 export const Ocx = {
   doctor: Doctor,
@@ -429,5 +495,6 @@ export const Ocx = {
   model: Model,
   eval: Eval,
   config: Config,
+  remote: Remote,
   native: Native,
 } as const

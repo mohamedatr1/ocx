@@ -1,0 +1,142 @@
+import { describe, expect, test } from "bun:test"
+import crypto from "node:crypto"
+import {
+  createPairingCode,
+  devicePublicKey,
+  NonceCache,
+  pairingCodeMatches,
+  pairingProof,
+  signableRequest,
+  signServerValue,
+  verifyRequestSignature,
+  verifyServerValue,
+} from "../src/remote/auth"
+import { displayPairingCode, normalizePairingCode, validateConfig, defaultConfig } from "../src/remote/store"
+
+function device() {
+  const pair = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+  return {
+    privateKey: pair.privateKey,
+    publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+  }
+}
+
+function sign(key: crypto.KeyObject, canonical: string) {
+  return crypto.sign("sha256", Buffer.from(canonical), key).toString("base64")
+}
+
+describe("OCX Remote device authentication", () => {
+  test("accepts a valid ECDSA P-256 request and rejects tampering", () => {
+    const key = device()
+    const timestamp = String(Date.now())
+    const nonce = crypto.randomUUID()
+    const body = Buffer.from(JSON.stringify({ text: "hello" }))
+    const canonical = signableRequest("POST", "/v1/projects/p/sessions/s/prompt", body, timestamp, nonce)
+    const signature = sign(key.privateKey, canonical)
+    expect(
+      verifyRequestSignature({
+        method: "POST",
+        pathWithQuery: "/v1/projects/p/sessions/s/prompt",
+        body,
+        timestamp,
+        nonce,
+        signature,
+        publicKey: key.publicKey,
+      }),
+    ).toEqual({ ok: true })
+    expect(
+      verifyRequestSignature({
+        method: "POST",
+        pathWithQuery: "/v1/projects/p/sessions/s/prompt",
+        body: Buffer.from("tampered"),
+        timestamp,
+        nonce,
+        signature,
+        publicKey: key.publicKey,
+      }).ok,
+    ).toBe(false)
+    expect(
+      verifyRequestSignature({
+        method: "POST",
+        pathWithQuery: "/v1/projects/p/sessions/s/prompt",
+        body,
+        timestamp,
+        nonce,
+        signature: sign(key.privateKey, canonical.replace("POST", "GET")),
+        publicKey: key.publicKey,
+      }).ok,
+    ).toBe(false)
+  })
+
+  test("rejects stale timestamps and malformed keys", () => {
+    const key = device()
+    const timestamp = String(Date.now() - 5 * 60_000)
+    const nonce = crypto.randomUUID()
+    const body = new Uint8Array()
+    const canonical = signableRequest("GET", "/v1/projects", body, timestamp, nonce)
+    expect(
+      verifyRequestSignature({
+        method: "GET",
+        pathWithQuery: "/v1/projects",
+        body,
+        timestamp,
+        nonce,
+        signature: sign(key.privateKey, canonical),
+        publicKey: key.publicKey,
+      }).reason,
+    ).toBe("stale")
+    expect(() => devicePublicKey("not-a-key")).toThrow()
+  })
+
+  test("rejects replayed nonces", () => {
+    const cache = new NonceCache()
+    expect(cache.accept("dev_1", "nonce")).toBe(true)
+    expect(cache.accept("dev_1", "nonce")).toBe(false)
+    expect(cache.accept("dev_2", "nonce")).toBe(true)
+  })
+
+  test("pairing codes are single-domain, displayable and case-insensitive", () => {
+    const code = createPairingCode()
+    expect(code).toMatch(/^[A-Z2-9]{12}$/)
+    expect(displayPairingCode(code)).toContain("-")
+    expect(pairingCodeMatches(code.toLowerCase(), code)).toBe(true)
+    expect(normalizePairingCode(displayPairingCode(code))).toBe(code)
+    expect(new Set(Array.from({ length: 50 }, createPairingCode)).size).toBe(50)
+  })
+
+  test("server identity proof binds code, device and public key", () => {
+    const server = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
+    const deviceKey = device()
+    const proof = pairingProof({
+      code: "ABCDEFGHJKLM",
+      deviceID: "dev_test",
+      devicePublicKey: deviceKey.publicKey,
+      timestamp: 12345,
+    })
+    const signature = signServerValue(server.privateKey, proof)
+    expect(verifyServerValue(server.publicKey, proof, signature)).toBe(true)
+    expect(verifyServerValue(server.publicKey, proof.replace("dev_test", "dev_other"), signature)).toBe(false)
+  })
+})
+
+describe("OCX Remote configuration", () => {
+  test("defaults fail closed and exclude terminal", () => {
+    const config = defaultConfig()
+    expect(config.mode).toBe("private")
+    expect(config.host).toBe("auto")
+    expect(config.tunnel.enabled).toBe(false)
+    expect(config.policy.scopes).not.toContain("terminal")
+    expect(config.policy.terminal).toBe(false)
+    expect(config.pairingTtlSeconds).toBe(300)
+  })
+
+  test("rejects invalid modes, ports, scopes and pairing TTL", () => {
+    const base = defaultConfig()
+    expect(() => validateConfig({ ...base, mode: "public" } as never)).toThrow()
+    expect(() => validateConfig({ ...base, port: 0 })).toThrow()
+    expect(() => validateConfig({ ...base, pairingTtlSeconds: 10 })).toThrow()
+    expect(() =>
+      validateConfig({ ...base, policy: { ...base.policy, scopes: ["projects", "projects"] as never } }),
+    ).toThrow()
+  })
+})

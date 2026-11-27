@@ -1,0 +1,103 @@
+# OCX Remote release readiness
+
+Date: 2026-11-27  
+Candidate: OCX Remote `1.0.0-rc.1` for OCX `1.0.0-rc.1` / OpenCode `2.4.1`
+
+## 1. Verdict
+
+**Release candidate, not a production release.** The implementation is
+functional and tested against the real pinned server, but the physical-device
+UX test, mobile-data cross-network test, independent security audit and Play
+distribution decisions remain open.
+
+Do not publish the APK/AAB externally without owner authorization.
+
+## 2. Artifacts
+
+| Artifact | Path | Status |
+| --- | --- | --- |
+| Debug APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1-debug.apk` | built, signed with debug key |
+| Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
+| Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
+| SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
+| Host companion | `ocx remote ...` from the OCX binary | source integrated |
+| Screenshots | `docs/remote/screenshots/` | Robolectric renders |
+| Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
+| Signing properties | `remote/android/keystore.properties` | local, gitignored |
+
+The release key and passwords are project-local, not a publicly audited
+publisher identity. Back them up; losing them prevents updates to an installed
+release.
+
+## 2a. Android artifact identities
+
+| Artifact | Size | SHA-256 |
+| --- | ---: | --- |
+| release APK | 36,293,759 | `f0ecf01b8387383cde386b7555f19c3c0fccff2d68479ae5648c5035a9a6a6a9` |
+| release AAB | 23,978,746 | `a90253a8da077ede8f26a5006c4f3dc63efa662b016b0a6c0fc6522d92c2081d` |
+| debug APK | 43,982,344 | `e799e66c50f08aaf7d8b16869262b8cde016e0cffdd3e60d0bfbfb390e4ef777` |
+
+APK signature verified with `apksigner verify --print-certs`; signer certificate
+SHA-256: `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`.
+AAB `jarsigner -verify` reports `jar verified` (AAB JarInputStream warnings are
+normal for the bundle format). The signing key is project-local and gitignored;
+it is not a public publisher identity.
+
+## 3. Gates
+
+| Gate | Status |
+| --- | --- |
+| Pinned upstream compatibility (`2.4.x`, tested `2.4.1`) | pass |
+| Real backend auth/replay/revocation tests | pass |
+| Pairing code TTL/single-use/reuse rejection | pass |
+| Unsigned/replayed/cross-project/traversal rejection | pass |
+| Signed control over external tunnel path | pass |
+| Phone on mobile data | **not tested** |
+| Tailscale private route on another device | **not tested** |
+| Android physical camera/Keystore/notifications | **not tested** |
+| Android background/process death/network handoff | **not tested** |
+| Android UI screenshot review | onboarding/home/chat rendered |
+| Light theme/landscape/tablet screenshots | not captured |
+| Independent security audit | **open** |
+| Play App Signing / store listing | not started |
+| External publication authorization | not granted |
+
+## 4. Security/release conditions
+
+1. Keep the companion loopback-only or behind a private/tunnel route.
+2. Prefer tunnel mode until private-route phone testing is complete.
+3. Revoke test devices before distributing a host.
+4. Do not commit the keystore, passwords, runtime admin token, QR code or
+   device private material.
+5. Publish host artifacts through the normal signed six-target OCX pipeline.
+6. Re-run the remote contract tests if the upstream minor changes.
+7. Treat the tunnel provider as an operational dependency; document its
+   metadata exposure and availability risk.
+8. Keep the remote terminal, file writes and Git mutations out of the mobile
+   surface until their security model and tests are complete.
+
+## 5. Install (RC testing)
+
+```bash
+adb install -r remote/android/app/build/outputs/apk/debug/app-debug.apk
+# or, after release build:
+adb install -r remote/android/app/build/outputs/apk/release/app-release.apk
+```
+
+Host:
+
+```bash
+ocx service start
+ocx remote start
+ocx remote pair
+# or cross-network:
+ocx remote pair --remote
+```
+
+## 6. Versioning
+
+- Android `versionCode 1`, `versionName 1.0.0-rc.1`.
+- Protocol version `1`.
+- OCX/OpenCode compatibility is enforced by the companion at startup.
+- Any breaking `/v1` change must increment the protocol version and update
+  `docs/remote/API_COMPATIBILITY.md`.

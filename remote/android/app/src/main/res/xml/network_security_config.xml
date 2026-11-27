@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TLS is mandatory for tunnel connections and verified by OkHttp. The private
+  mode is carried over an authenticated WireGuard/Tailscale route; Android cannot
+  express a CGNAT CIDR in a domain-config, so cleartext is enabled at the OS
+  layer and RemoteApi rejects every non-loopback, non-CGNAT HTTP endpoint.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

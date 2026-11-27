@@ -237,6 +237,36 @@ It runs the OCX suite, CLI/TUI contract tests, full upstream typecheck, lint, se
 
 Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functional but not production-grade; a human-verified natural-speech corpus is still required. See [docs/voice/BENCHMARK_RESULTS.md](docs/voice/BENCHMARK_RESULTS.md).
 
+
+## OCX Remote (Android)
+
+OCX Remote lets an Android phone control the real OCX/OpenCode environment on
+your computer over a private Tailscale/WireGuard route or an explicitly enabled
+secure OpenTunnel route. The computer remains the execution host. Pairing uses a
+single-use five-minute QR code and a non-exportable ECDSA key in Android
+Keystore; the phone never receives the OpenCode password or a server-wide
+session token.
+
+```bash
+ocx service start
+ocx remote start
+ocx remote pair                 # scan and approve
+ocx remote pair --remote        # cross-network tunnel after explicit consent
+```
+
+The companion exposes a narrow, project-scoped `/v1` API and filters the
+volatile upstream event feed. Live chat, tool events, permission approvals,
+agents/models, files and diffs are supported. The remote terminal, file writes
+and Git mutations are intentionally not exposed in this release. See
+[docs/remote/README.md](docs/remote/README.md) and
+[docs/remote/SECURITY_MODEL.md](docs/remote/SECURITY_MODEL.md).
+
+Android source and build instructions are in `remote/android/`. The initial
+release is `1.0.0-rc.1`; a genuinely different-network phone test and physical
+device UX validation remain release gates.
+
+![OCX Remote onboarding](docs/remote/screenshots/onboarding.png)
+
 ## Security and privacy
 
 - No telemetry, no mandatory cloud, no account.

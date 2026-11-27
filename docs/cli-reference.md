@@ -34,6 +34,33 @@ ocx native <args...>
 - `upstream` reads `upstream.lock`; `check` queries the remote read-only and never merges.
 - `native` forwards arguments unchanged to the native OpenCode command surface.
 
+
+## Remote
+
+```text
+ocx remote status [--json]
+ocx remote start [--host <private-address>] [--json]
+ocx remote stop [--json]
+ocx remote pair [--remote] [--host <private-address>] [--yes] [--json]
+ocx remote devices [--json]
+ocx remote devices rename <device-id> <name> [--json]
+ocx remote devices revoke <device-id> [--yes] [--json]
+ocx remote devices revoke-all [--yes] [--json]
+ocx remote logs [--limit <n>] [--json]
+ocx remote doctor [--json]
+ocx remote config [--set key=value ...] [--yes] [--json]
+```
+
+`pair` creates a single-use five-minute code and prints a QR plus a fallback
+code. The owner approves the requesting device on the computer. `--remote`
+enables the maintained OpenTunnel route for the companion only; it never
+exposes the OpenCode port. `start` binds loopback unless `--host` names a
+private address; `host=auto` prefers a Tailscale CGNAT address. `stop` closes
+the public and admin listeners and disables remote mode without touching local
+OpenCode. `devices revoke` removes the device public key server-side; `revoke-all` does this for every device; `rename` changes only the display name. `config --set pairing=off` disables new pairing immediately in a running companion; `tunnel=on` requires consent or `--yes`. See
+[remote/README.md](remote/README.md) and
+[remote/SECURITY_MODEL.md](remote/SECURITY_MODEL.md).
+
 ## Voice
 
 ```text

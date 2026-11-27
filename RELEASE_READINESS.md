@@ -11,6 +11,26 @@ Release: [ocx-v1.0.0-rc.1](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v
 This document separates local engineering results from the gates that still need
 independent evidence. A green local test run is not a production-readiness claim.
 
+
+## OCX Remote (Android) add-on
+
+The `1.0.0-rc.1` source also contains OCX Remote: a device-bound Android
+companion, project-scoped `/v1` protocol, private/Tailscale and explicitly
+consented OpenTunnel routes, and a native Compose app.
+
+Remote-specific evidence and gates are separated in
+[REMOTE_RELEASE_READINESS.md](REMOTE_RELEASE_READINESS.md). In summary:
+
+- real pinned-server pairing, signed authorization, replay/traversal rejection
+  and revocation are tested;
+- signed control was validated over the public tunnel through an external egress
+  path;
+- a physical Android device, cellular handoff, real camera/Keystore lifecycle,
+  independent security audit and Play distribution remain open.
+
+Do not treat the remote add-on as production-certified merely because the host
+`1.0.0-rc.1` checks pass.
+
 ## Completed locally
 
 - Local Arabic transcript repair for common small-model errors, split

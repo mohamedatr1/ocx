@@ -10,3 +10,13 @@
 
 /install/
 
+
+# Android build and local signing material
+remote/android/.gradle/
+remote/android/**/build/
+remote/android/local.properties
+remote/android/keystore.properties
+remote/android/keystore/
+
+# JVM crash logs
+hs_err_pid*.log

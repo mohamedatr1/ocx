@@ -12,6 +12,10 @@ Release candidate for the first production-oriented OCX release.
 - Optional AI transcript polish with technical-token preservation, refusal/translation rejection, timeout, retry and local fallback.
 - Native ARM CI coverage for Linux ARM64, Windows ARM64 and macOS ARM64 in addition to x64.
 - Signed six-target release artifacts regenerated from the final voice code, with checksum signature and manifest verification.
+- `ocx remote` companion, secure device-bound pairing, project-scoped `/v1` protocol, SSE filtering, device registry/revocation and emergency stop.
+- Native OCX Remote Android app (Kotlin/Compose): QR/manual pairing, Android Keystore request signing, projects, sessions, live chat, tool cards, permission approvals, agent/model switching, files, diffs, activity, settings and local notifications.
+- Private Tailscale/WireGuard mode and explicitly consented OpenTunnel mode targeting only the companion; the OpenCode port is never exposed.
+- Remote security model, API compatibility, pairing, network, device, troubleshooting, Android build and release documentation under `docs/remote/`.
 - [RELEASE_READINESS.md](RELEASE_READINESS.md) records the remaining release-candidate limits.
 
 ### Changed
@@ -19,6 +23,7 @@ Release candidate for the first production-oriented OCX release.
 - Arabic cleanup repairs common small-model errors, split `إنترنت`, `OCX`, punctuation and spurious conjunctions before Latin acronyms.
 - Secret scanning in CI is scoped to OCX-owned paths; dependency inventory blocks critical findings and retains the full triaged OSV inventory.
 - Completion integration tests are split/portable across Linux, macOS and Windows runners.
+- Remote companion defaults to loopback; Android rejects non-CGNAT cleartext HTTP; revocation closes live SSE streams and per-device rate limits replace tunnel-wide IP limits.
 
 ## OCX 0.1.0 — 2026-11-24
 
@@ -56,6 +61,7 @@ Initial engineering release, based on OpenCode v2.4.1 (`6f05140`).
 - No public update channel is configured; `ocx update` requires an explicit HTTPS manifest. Staging, Windows activation and rollback were verified locally.
 - TUI `/voice` provides start/stop recording, microphone and language selection, with an editable transcript preview inserted into the focused composer. The terminal one-shot `ocx voice dictate` still uses a fixed `--seconds` duration. `/ocx` and command-family slash shortcuts expose the remaining OCX features, while update activation remains terminal-only.
 - The upstream permission system is not a sandbox; only an explicitly verified backend is reported as isolation.
+- OCX Remote physical-device execution and genuine cellular cross-network control are not validated in this environment; tunnel transport was validated through an external proxy and TLS. The remote terminal, file writes, Git mutations, attachments and push notifications are not exposed in this release.
 
 ## Upstream history
 

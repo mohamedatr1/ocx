@@ -1,0 +1,208 @@
+package dev.ocx.remote.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.Image
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.ocx.remote.OcxViewModel
+import dev.ocx.remote.data.FileContentDto
+import dev.ocx.remote.data.FileEntryDto
+import dev.ocx.remote.ui.components.EmptyState
+import dev.ocx.remote.ui.components.ErrorStrip
+import dev.ocx.remote.ui.components.OcxCard
+import dev.ocx.remote.ui.components.OcxTopBar
+import dev.ocx.remote.ui.components.TerminalSearchField
+import dev.ocx.remote.ui.theme.OcxAccent
+import dev.ocx.remote.ui.theme.OcxMuted
+import dev.ocx.remote.ui.theme.OcxFaint
+
+@Composable
+fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val project = state.projects.firstOrNull { it.id == projectId }
+    var path by remember { mutableStateOf("") }
+    var entries by remember { mutableStateOf<List<FileEntryDto>>(emptyList()) }
+    var loading by remember { mutableStateOf(true) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var selected by remember { mutableStateOf<String?>(null) }
+    var query by remember { mutableStateOf("") }
+
+    LaunchedEffect(projectId, path) {
+        loading = true
+        error = null
+        runCatching { viewModel.files(projectId, path) }
+            .onSuccess { entries = it.sortedWith(compareByDescending<FileEntryDto> { e -> e.isDirectory }.thenBy { e -> e.displayName.lowercase() }) }
+            .onFailure { error = it.message }
+        loading = false
+    }
+
+    if (selected != null) {
+        FileViewer(
+            projectId = projectId,
+            path = selected!!,
+            viewModel = viewModel,
+            onBack = { selected = null },
+        )
+        return
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        OcxTopBar(project?.displayName ?: "Files", subtitle = path.ifBlank { project?.directory }, onBack = onBack)
+        TerminalSearchField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = "FILTER THIS DIRECTORY",
+            modifier = Modifier.padding(horizontal = 18.dp),
+        )
+        if (error != null) {
+            Spacer(Modifier.height(6.dp))
+            ErrorStrip(error!!)
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp)) {
+            Text("/", color = OcxMuted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            val segments = path.split("/").filter { it.isNotBlank() }
+            var accumulated = ""
+            segments.forEach { segment ->
+                accumulated = if (accumulated.isBlank()) segment else "$accumulated/$segment"
+                val target = accumulated
+                Text(
+                    "$segment/",
+                    color = OcxAccent,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    modifier = Modifier.clickable { path = target }.padding(horizontal = 2.dp),
+                )
+            }
+        }
+        if (loading) {
+            Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+            }
+        } else {
+            val filtered = entries.filter { query.isBlank() || it.displayName.contains(query, true) }
+            LazyColumn(Modifier.fillMaxSize().padding(horizontal = 14.dp)) {
+                if (filtered.isEmpty()) {
+                    item { EmptyState(Icons.Rounded.FolderOpen, "Empty folder", "No visible entries in this directory.") }
+                }
+                items(filtered, key = { it.path.ifBlank { it.displayName } }) { entry ->
+                    FileRow(entry, onClick = {
+                        if (entry.isDirectory) {
+                            path = entry.path.trim('/').ifBlank { entry.displayName }
+                        } else {
+                            selected = entry.path.ifBlank { entry.displayName }
+                        }
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FileRow(entry: FileEntryDto, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 9.dp, horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (entry.isDirectory) "[DIR]" else "[FILE]",
+            style = MaterialTheme.typography.labelSmall,
+            color = if (entry.isDirectory) OcxAccent else OcxMuted,
+            modifier = Modifier.width(48.dp),
+            fontSize = 9.sp,
+        )
+        Text(entry.displayName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        if (entry.isDirectory) Text("›", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
+    }
+}
+
+@Composable
+private fun FileViewer(projectId: String, path: String, viewModel: OcxViewModel, onBack: () -> Unit) {
+    var content by remember { mutableStateOf<FileContentDto?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var loading by remember { mutableStateOf(true) }
+    LaunchedEffect(projectId, path) {
+        runCatching { viewModel.file(projectId, path) }
+            .onSuccess { content = it }
+            .onFailure { error = it.message }
+        loading = false
+    }
+    Column(Modifier.fillMaxSize()) {
+        OcxTopBar(path.substringAfterLast('/'), subtitle = path, onBack = onBack)
+        when {
+            loading -> Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+            }
+            error != null -> ErrorStrip(error!!)
+            content != null && content!!.encoding == "base64" -> {
+                EmptyState(Icons.Rounded.Image, "Binary preview unavailable", "This file is binary or too large for a text preview. Open it in your desktop editor.")
+            }
+            content != null -> {
+                val lines = content!!.content.lines()
+                LazyColumn(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF0C0C0A))) {
+                    items(lines.size) { index ->
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(
+                                "${index + 1}",
+                                color = OcxMuted,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 11.sp,
+                                modifier = Modifier.width(46.dp).padding(end = 8.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                            )
+                            Text(
+                                lines[index].ifEmpty { " " },
+                                color = MaterialTheme.colorScheme.onSurface,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                                lineHeight = 17.sp,
+                                softWrap = false,
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
