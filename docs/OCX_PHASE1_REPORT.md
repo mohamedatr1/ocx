@@ -3,6 +3,7 @@
 - Date: 2026-11-27
 - Status: **IN PROGRESS** — P0 fixes landed; native/build and remaining security hardening are not fully closed
 - Source baseline: `08820fc3bb` + Phase 1 changes
+- Host build: `1e07a3fab4`
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed changes
