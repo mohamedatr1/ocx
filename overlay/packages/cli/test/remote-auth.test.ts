@@ -1,3 +1,7 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { readFileNoFollow } from "../src/remote/server"
 import { describe, expect, test } from "bun:test"
 import crypto from "node:crypto"
 import {
@@ -138,5 +142,27 @@ describe("OCX Remote configuration", () => {
     expect(() =>
       validateConfig({ ...base, policy: { ...base.policy, scopes: ["projects", "projects"] as never } }),
     ).toThrow()
+  })
+})
+
+
+describe("host file preview safety", () => {
+  test("reads a regular file and does not follow a symlink where supported", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-file-safe-"))
+    try {
+      const file = path.join(dir, "preview.txt")
+      fs.writeFileSync(file, "preview")
+      expect(readFileNoFollow(file).toString()).toBe("preview")
+      const link = path.join(dir, "link.txt")
+      try {
+        fs.symlinkSync(file, link)
+      } catch {
+        return // Windows may require developer mode/admin for symlinks.
+      }
+      if (fs.constants.O_NOFOLLOW === undefined) return
+      expect(() => readFileNoFollow(link)).toThrow()
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

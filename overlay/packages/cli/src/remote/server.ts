@@ -1213,7 +1213,7 @@ function safeRelative(input: string) {
   return normalized
 }
 
-function readFileNoFollow(file: string) {
+export function readFileNoFollow(file: string) {
   const nofollow = typeof fs.constants.O_NOFOLLOW === "number" ? fs.constants.O_NOFOLLOW : 0
   const fd = fs.openSync(file, fs.constants.O_RDONLY | nofollow)
   try {
