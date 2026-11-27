@@ -10,6 +10,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Change:** add `dev:ocx`, `build:ocx`, `package:ocx` and `verify:ocx-release`; add the `fast-uri`, `hono` and `@hono/node-server` overrides.
 - **Reason:** OCX build entrypoints and the OSV remediation recorded in `reports/vulnerability-findings.md`.
 - **Verification:** `bun run lint`, `bun run typecheck`, OCX tests and the live OSV scan.
+- **Owner:** OCX release/build owner
+- **Removal condition:** upstream publishes equivalent `dev:ocx`/`build:ocx` scripts and overrides are no longer required
 - **Upstream status:** OCX-only; upstream does not need these scripts.
 
 ## 0002 - CLI workspace dependencies
@@ -18,6 +20,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Change:** add `@opencode/core` and `@opencode/ocx` workspace dependencies.
 - **Reason:** the OCX command handlers import the local service package and core metadata.
 - **Verification:** `bun run --cwd packages/cli typecheck` and the host build.
+- **Owner:** OCX CLI owner
+- **Removal condition:** OCX handlers no longer import core/ocx workspace packages
 - **Upstream status:** OCX-only.
 
 ## 0003 - OCX build identity
@@ -25,6 +29,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **File:** `packages/cli/script/build.ts`
 - **Change:** accept `--ocx`, name the executable `ocx`, emit `OCX_VERSION`, `OCX_BUILD_COMMIT`, `OCX_UPSTREAM_VERSION`, `OCX_UPDATE_ENDPOINT` and `OCX_BUILD`, and keep the upstream `opencode` build unchanged.
 - **Verification:** host build, `ocx version --json`, and six cross-target builds.
+- **Owner:** OCX release owner
+- **Removal condition:** upstream build provides OCX identity and defines natively
 - **Upstream status:** OCX-only.
 
 ## 0004 - CLI command registration
@@ -32,6 +38,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **File:** `packages/cli/src/commands/commands.ts`
 - **Change:** append the OCX command tree only when the binary is `ocx` or `OCX_DEV=1`; make `update` OCX-owned in that mode and restore the native alias for `OCX_NATIVE=1`.
 - **Verification:** `packages/cli/test/ocx-contract.test.ts` and `ocx native --help`.
+- **Owner:** OCX CLI owner
+- **Removal condition:** upstream exposes an extension command tree without OCX-specific registration
 - **Upstream status:** OCX-only.
 
 ## 0005 - CLI handlers and TUI plugin injection
@@ -39,6 +47,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Files:** `packages/cli/src/index.ts`, `packages/cli/src/commands/handlers/default.ts`
 - **Change:** register the OCX handler tree; pass the OCX TUI plugin list to the TUI when OCX mode is active; report the OCX version from `ocx --version`.
 - **Verification:** CLI typecheck, TUI command test, built-binary PTY smoke test.
+- **Owner:** OCX CLI/TUI owner
+- **Removal condition:** upstream provides host handler/plugin injection APIs
 - **Upstream status:** OCX-only.
 
 ## 0006 - TUI host-builtin hook
@@ -47,6 +57,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Change:** allow the host to pass additional built-in plugin definitions into the TUI plugin provider.
 - **Reason:** `/complete`, `/voice` and the OCX command families are host-owned plugins without replacing the TUI plugin loader.
 - **Verification:** `packages/tui/test/plugin-builtins.test.tsx`, `test/plugin-keymap.test.tsx`, and the prompt-completion TUI tests.
+- **Owner:** OCX TUI owner
+- **Removal condition:** upstream plugin loader accepts host built-ins generically
 - **Upstream status:** candidate for an upstream API if the plugin loader exposes host plugins generically.
 
 ## 0007 - Windows lint path normalization
@@ -55,6 +67,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Change:** normalize scanned paths to POSIX separators before matching exceptions.
 - **Reason:** `Bun.Glob.scan()` returns backslashes on Windows; the baseline lint reported 172 false positives.
 - **Verification:** `bun run lint` on Windows.
+- **Owner:** OCX CI owner
+- **Removal condition:** upstream normalizes Windows glob paths
 - **Upstream status:** candidate for an upstream bug report.
 
 ## 0008 - Bundled models.dev snapshot export
@@ -63,4 +77,37 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Change:** export the already-imported snapshot text as `bundledSnapshotText`.
 - **Reason:** OCX model recommendation needs a local metadata fallback when live plugin data is unavailable.
 - **Verification:** `ocx model list --json` and model fallback typecheck.
+- **Owner:** OCX model owner
+- **Removal condition:** upstream exposes a supported bundled-model snapshot API
 - **Upstream status:** candidate for a small additive upstream export.
+
+
+## 0009 - Remote command registration
+
+- **Files:** `packages/cli/src/commands/commands.ts`
+- **Change:** register the OCX Remote command family in OCX mode.
+- **Reason:** is the CLI entrypoint for pairing, policy and supervision.
+- **Verification:** `test/remote-auth.test.ts`, `test/remote-contract.test.ts`, and the host build.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX remote owner
+- **Removal condition:** upstream provides an equivalent extension command.
+
+## 0010 - TUI remote pairing command
+
+- **Files:** `packages/tui/src/app.tsx`, `packages/tui/src/plugin/context.tsx`
+- **Change:** expose the `/remote` pairing command to the OCX TUI.
+- **Reason:** pairing must be reachable without leaving the terminal.
+- **Verification:** TUI build, `/remote --help`, and remote pairing smoke test.
+- **Upstream status:** candidate for a generic host-command API.
+- **Owner:** OCX remote TUI owner
+- **Removal condition:** host commands can be registered without patching the TUI.
+
+## 0011 - Core provider egress plugin
+
+- **Files:** `packages/core/src/plugin/internal.ts`
+- **Change:** register the OCX egress redaction and trust-boundary plugin in the built-in plugin list.
+- **Reason:** provider requests must pass a deterministic last-mile redaction/trust boundary.
+- **Verification:** `packages/core/test/ocx-egress.test.ts` and the host build.
+- **Upstream status:** candidate for a supported core plugin/middleware API.
+- **Owner:** OCX security owner
+- **Removal condition:** core exposes a supported provider egress middleware.

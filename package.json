@@ -9,8 +9,9 @@
     "apply": "bun run scripts/apply.ts",
     "verify:separation": "bun run scripts/verify-separation.ts",
     "verify:repo": "bun run scripts/verify-repo.ts",
+    "verify:patches": "bun run scripts/verify-patches.ts",
     "build": "bun run scripts/build.ts",
     "package": "bun run scripts/package.ts",
-    "check": "bun run verify:separation && bun run verify:repo"
+    "check": "bun run verify:separation && bun run verify:repo && bun run verify:patches"
   }
 }
