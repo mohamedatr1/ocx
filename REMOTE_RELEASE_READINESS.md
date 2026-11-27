@@ -63,7 +63,7 @@ ocx remote start --host 127.0.0.1 --json
 ocx remote doctor
 ```
 
-The final Windows x64 binary reports embedded build `0952c12821`. It is copied
+The final Windows x64 binary reports embedded build `bb4e668383`. It is copied
 to `~/.local/bin/ocx-remote.exe`, and a per-user login startup entry
 (`OCX Remote.cmd`) runs `ocx-remote remote start`. The built artifact remains
 at `artifacts/ocx-windows-x64/bin/ocx.exe`. Existing `ocx.exe` service
