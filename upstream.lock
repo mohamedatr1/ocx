@@ -1,7 +1,7 @@
 {
   "$comment": "Pinned upstream baseline for OCX. Machine-readable; do not edit by hand except through the documented upstream update process.",
   "product": "OCX",
-  "ocxVersion": "0.1.0",
+  "ocxVersion": "1.0.0-rc.1",
   "upstream": {
     "repository": "https://github.com/anomalyco/opencode",
     "baselineRelease": "v2.4.1",

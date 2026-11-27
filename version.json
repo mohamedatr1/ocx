@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "product": "OCX",
+  "ocx": "1.0.0-rc.1",
+  "upstream": {
+    "version": "2.4.1",
+    "commit": "6f0514052a3c859894ad01bb14cc14dda1e44b96"
+  },
+  "android": {
+    "versionCode": 1,
+    "versionName": "1.0.0-rc.1"
+  },
+  "remoteProtocol": 1
+}

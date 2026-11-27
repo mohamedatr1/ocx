@@ -54,3 +54,12 @@ ocx upstream changelog --limit 50
 ```
 
 `check` is read-only (`git ls-remote`) and does not fetch or merge. `changelog` shows local commits since the pinned commit.
+
+
+## Version identity
+
+`version.json` is the single machine-readable identity for OCX, pinned upstream,
+Android `versionCode`/`versionName`, and the remote protocol. `bun run
+verify:identity` (also part of `bun run check`) fails if any of those sources
+disagree. Update the manifest, the source that owns the value, and the release
+notes in the same change.
