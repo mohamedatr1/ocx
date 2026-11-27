@@ -1,0 +1,46 @@
+# Completion audit (2026-11-27)
+
+This audit corrects the prior optimistic task accounting. The repository has
+substantial working code and evidence, but several roadmap items were marked
+complete when only a standalone module, a document, or a synthetic benchmark
+existed. Those items are **not** production-complete.
+
+Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
+**verified**, **partial**, **not implemented**, **blocked**.
+
+## What is genuinely verified
+
+| Area | Evidence |
+| --- | --- |
+| Prompt completion | TUI/CLI completion tests pass; signed host includes the plugin. |
+| Remote security fundamentals | Pairing proof binding, device expiry, atomic records, scoped routes, bounded bodies/streams, revocation, emulator pairing/recovery test. |
+| Provider egress | Core HTTP/WS redaction plugin and system trust boundary are registered and tested; body-signed requests are skipped. |
+| Release identity | `version.json`, `verify:identity`, contract fixture, ADRs, signed APK/AAB, checksums. |
+| Index/memory basics | SQLite FTS, symbols/imports/refs, impact query, memory CRUD/export/import/delete, private-root exclusion. |
+| Quality baseline | `bun run acceptance`, benchmark and context baseline JSON. |
+
+## Overstated or incomplete items
+
+| Item | Actual state | Gap |
+| --- | --- | --- |
+| Context retrieval integration | **Partial** | `context/pack.ts` is not imported by the runtime; no agent prompt consumes index/memory candidates. |
+| Context compression/cache | **Partial** | Deterministic packer exists; no provider-aware tokenizer, semantic cache, or task-quality comparison. |
+| Adaptive router | **Partial** | `model route` CLI policy exists; `models.autoSwitch` still does not affect request routing. |
+| Durable workflow | **Partial** | `workflow/state.ts` has tests but no CLI/TUI integration, resume command, or agent ownership enforcement. |
+| AST/test index | **Partial** | Heuristic symbol extraction; no AST parser, call graph, or persisted test-to-code table. |
+| Large-repository performance | **Partial** | Synthetic 1,000-file benchmark; no real large repository, low-resource, or cold/warm idle-RAM measurement. |
+| Memory validated learning | **Partial** | Explicit CRUD and provenance exist; no Observe → Propose → Evaluate → Compare → Approve → Apply loop. |
+| Capability model | **Partial** | Route scopes enforce actions; no fine-grained `fs.read/write/delete`, `shell.exec`, `network.fetch` capability objects. |
+| Sandbox | **Blocked** | No OS backend; docs correctly avoid a sandbox claim. |
+| Voice corpus | **Partial** | Reproducible TTS references, but no human-verified Arabic/Algerian/code-switch corpus. |
+| Physical Android | **Blocked** | Emulator substitute passed pairing/recovery/revocation; no physical phone or cellular run. |
+| CI evidence | **Partial** | Workflow definitions exist; no GitHub-hosted run in this environment, no six-target native run. |
+| Public release trust | **Partial** | Project-local signing key; no public key channel, revocation service, or trademark check. |
+| Independent review | **Blocked** | Gates are recorded, but no independent human security/speech review exists. |
+
+## Consequence
+
+The prior `49/49` task counter represented implementation scaffolding and
+documents, not completion of the mission's production standard. Do not report
+the product as production-ready or fully audited. The authoritative plan is
+`docs/PLAN_MISSION.md`.

@@ -1,0 +1,130 @@
+# OCX mission execution plan
+
+Date: 2026-11-27  
+Basis: `docs/audit/PHASE0_FORENSIC_REPORT.md`,
+`docs/audit/COMPLETION_AUDIT.md`, and the current working tree.  
+Rule: a task is complete only when its acceptance evidence exists in the
+repository or an external gate is explicitly marked blocked.
+
+## Current reality
+
+OCX is a working overlay product with verified CLI/TUI completion, remote
+security controls, release identity, signed artifacts, indexing/memory
+foundations, and emulator remote validation. It is **not** yet a complete
+implementation of the mission. Standalone context, routing, and workflow
+modules exist but are not integrated into the agent runtime; project
+intelligence is heuristic; memory has no validated-learning loop; voice has no
+human corpus; physical Android and independent review remain blocked.
+
+## Priority order
+
+### P0 — Truth, reproducibility and guardrails
+
+1. Replace optimistic roadmap checkmarks with evidence-linked statuses.
+2. Run the acceptance suite in CI (GitHub-hosted or equivalent) and retain logs.
+3. Add a clean-checkout build/apply/patch/identity/contract gate.
+4. Record supported-platform and release-evidence limits; no public trust claim.
+
+**Acceptance:** every “complete” link has a reproducible command or an explicit
+blocker; a clean checkout runs the gate.
+
+### P1 — Context and token intelligence integration
+
+1. Wire `context/retrieveContext` + `packContext` into the core `context` hook
+   with untrusted-source labelling.
+2. Add provider-aware token counting/cost and cache keys incorporating index,
+   memory, model, protocol and configuration versions.
+3. Add task-scoped progressive loading and duplicate/stale elimination.
+4. Add context expansion when an agent requests missing evidence.
+5. Evaluate against a full-context baseline on representative tasks.
+
+**Files:** `overlay/packages/core/src/plugin/ocx-egress.ts`,
+`overlay/packages/ocx/src/context/*`, core context hooks, eval fixtures.
+**Acceptance:** an agent request demonstrably receives retrieved evidence;
+tokens/cost/quality are compared; no secret or private-root content is packed.
+
+### P2 — Adaptive router integration
+
+1. Consume `routeModel` in the session/model request path behind
+   `models.autoSwitch` and explicit user overrides.
+2. Enforce privacy/provider allowlists and budget policy before routing.
+3. Add evaluation tasks for tool reliability, latency, cost and quality.
+4. Persist routing decisions and explanations; add rollback/disable controls.
+
+**Acceptance:** routing changes request model only under configured policy;
+quality gate prevents a cheaper model from silently replacing a stronger one.
+
+### P3 — Project intelligence
+
+1. Replace/augment heuristic extraction with an AST parser for supported
+   languages; retain explicit unsupported-language behavior.
+2. Persist call/dependency/test relationships and coverage-free test links.
+3. Make watch incremental with bounded workers, cancellation and backpressure.
+4. Benchmark a real large repository and low-resource host; publish before/after.
+
+**Acceptance:** traceable file/symbol references for every result; unsupported
+languages are labeled; no silent stale index.
+
+### P4 — Durable workflow and orchestration
+
+1. Integrate `workflow/state.ts` into CLI/TUI commands with resume/checkpoints.
+2. Enforce file ownership and conflict detection in multi-agent runs.
+3. Add loop, retry, no-progress and cancellation controls to the actual runner.
+4. Preserve user control of commits, destructive actions and external effects.
+
+**Acceptance:** interrupt/resume and conflict fixtures pass; failed runs are
+reported honestly.
+
+### P5 — Memory validated learning
+
+1. Implement Observe → Propose → Evaluate → Compare → Approve → Apply.
+2. Store provenance, confidence, scope, expiry and review policy.
+3. Never persist secrets or unverified model assumptions.
+4. Add correction, export, import, deletion and project-isolation tests.
+
+**Acceptance:** a proposal cannot change behavior until approved; deletion and
+export are complete.
+
+### P6 — Security and capability hardening
+
+1. Add fine-grained capabilities (`fs.read`, `fs.write`, `fs.delete`,
+   `shell.exec`, `network.fetch`, `session.control`, `model.switch`).
+2. Enforce them server-side for every remote route and destructive action.
+3. Keep project-scoped filesystem default; add race-resistant file operations.
+4. Add dependency reachability/license policy; no unverified sandbox claims.
+5. Physical Android/poor-network matrix remains a release gate.
+
+**Acceptance:** deny-by-default capability matrix tests pass; privileged actions
+require host policy, not model/client instructions.
+
+### P7 — Voice, UX and release
+
+1. Human-verified English/French/Algerian Arabic/code-switch corpus; measure WER,
+   CER, identifiers, hallucination, deletion, false rejection, CPU/RAM/noise.
+2. Command palette/search, diff review, activity timeline, accessible states,
+   responsive Android layouts and error recovery.
+3. Physical-device pairing/revocation/reconnect and poor-network validation.
+4. Public signed channel, key rotation/revocation, trademark/naming checks and
+   independent review before trust claims.
+
+**Acceptance:** human corpus and independent reviews are either complete or
+explicitly blocked; no unsupported production claim.
+
+## Milestone evidence contract
+
+Every milestone report must contain:
+
+- what changed and why;
+- files/modules affected;
+- commands/tests run and results;
+- before/after measurements;
+- remaining risks/blockers;
+- rollback path.
+
+## Execution policy
+
+- Work in small commits; run the narrowest checks per edit and the acceptance
+  suite at integration points.
+- Do not mark blocked external gates complete.
+- Do not add dependencies or split processes without measurements.
+- Preserve OpenCode behavior; adapters stay explicit and tested.
