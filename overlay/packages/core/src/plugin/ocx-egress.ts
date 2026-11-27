@@ -4,6 +4,7 @@ import { define } from "@opencode/plugin/effect/plugin"
 import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { SystemPart } from "@opencode/ai/effect"
 import { Effect } from "effect"
+import { workspaceContext } from "./ocx-context.js"
 
 type Rule = {
   readonly id: string
@@ -103,6 +104,12 @@ export const Plugin = define({
       yield* ctx.session.hook(name, (event: SessionHooks[typeof name]) =>
         Effect.sync(() => {
           ensureTrustBoundary(event.system)
+          if (name !== "context") return
+          const last = [...event.messages].reverse().find((message) => message.role === "user")
+          const query = last?.content.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n") ?? ""
+          if (!query.trim()) return
+          const context = workspaceContext(ctx.location.directory, query)
+          if (context) event.system.push(SystemPart.make(context.text))
         }),
       )
     }
