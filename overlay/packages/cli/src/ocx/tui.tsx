@@ -12,12 +12,12 @@ import { buildPolishPrompt, technicalTokens, validatePolish } from "@opencode/oc
 import { projectVocabulary, promptForLanguage } from "@opencode/ocx/voice/vocabulary"
 import { resolveEngine, resolveModel, transcribe, transcriptionTimeout } from "@opencode/ocx/voice/whisper"
 import { createMemo, createSignal, onCleanup, Show } from "solid-js"
-import { renderSVG, renderUnicodeCompact } from "@opencode/util/qr"
 import type { KeymapCommand } from "@opencode/plugin/tui/context"
 import { Plugin } from "@opencode/plugin/tui"
 import { spawnCompanion, createPairingOffer, listPending, approvePairing, rejectPairing, enableTunnel, waitForTunnel, liveRuntime, stopCompanion } from "../remote/service"
 import { readConfig, serverIdentity } from "../remote/store"
 import { resolveBind } from "../remote/service"
+import { openPairingPage, writePairingPage } from "../remote/pairing-page"
 import { completionPlugin } from "./complete/plugin"
 
 type CommandResult = { code: number; stdout: string; stderr: string }
@@ -151,15 +151,6 @@ function output(value: string) {
 
 async function show(context: Plugin.Context, title: string, value: string) {
   await context.ui.dialog.alert({ title, message: output(value) })
-}
-
-async function showWide(context: Plugin.Context, title: string, value: string) {
-  context.ui.dialog.set({ size: "xlarge", centered: true })
-  try {
-    await context.ui.dialog.alert({ title, message: output(value) })
-  } finally {
-    context.ui.dialog.set({ size: "medium", centered: false })
-  }
 }
 
 type PromptEditor = {
@@ -1139,11 +1130,14 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
   // The optional public-key suffix makes the QR needlessly tall for a terminal.
   // The fingerprint still pins the server; the app verifies the public key from health.
   const uri = `ocx://pair?v=1&u=${encodeURIComponent(offer.publicUrl)}&c=${offer.code}&f=${identity.fingerprint}`
-  const imagePath = path.join(paths.state, "remote", "pairing-qr.svg")
-  fs.mkdirSync(path.dirname(imagePath), { recursive: true })
-  fs.writeFileSync(imagePath, renderSVG(uri, { border: 4 }), { mode: 0o600 })
-  const qr = renderUnicodeCompact(uri, { border: 2 })
-  await showWide(
+  const page = writePairingPage(paths, uri, {
+    publicUrl: offer.publicUrl,
+    displayCode: offer.displayCode,
+    expiresAt: offer.expiresAt,
+    fingerprint: identity.fingerprint,
+  })
+  const opened = openPairingPage(page)
+  await show(
     context,
     "OCX Remote pairing",
     [
@@ -1151,12 +1145,12 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
       `Code:    ${offer.displayCode}`,
       `Expires: ${new Date(offer.expiresAt).toLocaleString()}`,
       `Server:  ${identity.fingerprint}`,
-      `QR image: ${imagePath}`,
+      `Page:    ${page}`,
       "",
-      qr,
-      "",
-      "If the terminal QR is distorted, open the QR image on the computer and scan that.",
-      "Scan with OCX Remote, then run /pair pending and /pair approve.",
+      opened
+        ? "The pairing QR opened in your browser. Scan it with OCX Remote."
+        : "Open the pairing page above in a browser and scan its QR.",
+      "Then run /pair pending and /pair approve.",
     ].join("\n"),
   )
 }

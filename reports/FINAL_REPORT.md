@@ -33,9 +33,9 @@ control pass:
   catalog entry. A 582-model host catalog is projected and cached server-side.
 - Voice dictation carries a persisted BCP-47 language choice from Android.
 - `/pair` is a real in-chat command that opens QR/manual pairing. The TUI
-  renders it in a wide dialog and writes the same high-contrast
-  `pairing-qr.svg` as the CLI, so terminal wrapping/font distortion cannot
-  prevent scanning.
+  opens a local high-contrast HTML pairing page in the default browser; the CLI
+  writes the same QR as SVG. Terminal width/font/dialog distortion cannot
+  corrupt the scanned image.
 - Host-wide filesystem browsing is available only with explicit operator
   consent (`filesystem=host`): every accessible disk can be browsed and a folder
   can be created. The default remains project-only.

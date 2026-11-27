@@ -73,7 +73,8 @@ revoke the device/files scope.
 From the Android app: **Files → Computer** browses all enabled roots; the
 folder-plus action creates a directory in the current folder. **Sessions →
 New** creates a session in a selected project. Typing `/pair` opens the real
-QR/manual pairing flow.
+QR/manual pairing flow. In the TUI, `/pair` opens a fixed-size local browser
+page for the QR; the CLI prints the terminal QR and writes `pairing-qr.svg`.
 
 Not exposed: remote terminal, file content writes, Git mutations, worktree
 creation, attachments, push notifications and automatic prompt resend after an

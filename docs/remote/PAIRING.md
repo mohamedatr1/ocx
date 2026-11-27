@@ -13,16 +13,24 @@ ocx remote pair --yes            # approve the next device non-interactively
 ```
 
 `ocx remote pair` prints the reachable address, a 12-character code, expiry and
-the host fingerprint. In the TUI, `/pair` does the same without blocking; after
-the phone scans, `/pair pending` / `/pair approve` completes approval. If no
-private route exists, the interactive command offers to enable the secure
-tunnel (otherwise use `--remote`). Scan the QR from **OCX Remote → Add computer → Scan QR**.
+the host fingerprint. It writes a high-contrast SVG QR at
+`~/.local/state/ocx/remote/pairing-qr.svg`.
+
+In the TUI, `/pair` writes a local pairing page at
+`~/.local/state/ocx/remote/pairing-qr.html` and opens it in the default browser.
+The page renders the QR at a fixed square size, so terminal width, font cell
+geometry and dialog clipping cannot corrupt it. After the phone scans, run
+`/pair pending` and `/pair approve` to complete approval. If the browser does
+not open, open the printed page path manually.
+
+If no private route exists, the interactive command offers to enable the secure
+tunnel (otherwise use `--remote`). Scan from **OCX Remote → Add computer → Scan QR**.
 Then approve the device on the computer.
 
 ## QR contents
 
 ```text
-ocx://pair?v=1&u=<base-url>&c=<code>&f=<fingerprint>&s=<server-public-key>
+ocx://pair?v=1&u=<base-url>&c=<code>&f=<fingerprint>[&s=<server-public-key>]
 ```
 
 - `v` — protocol version. Unknown versions are rejected.
@@ -30,7 +38,9 @@ ocx://pair?v=1&u=<base-url>&c=<code>&f=<fingerprint>&s=<server-public-key>
   `100.64.0.0/10` address.
 - `c` — 60-bit single-use pairing code, five-minute TTL.
 - `f` — SHA-256 fingerprint of the companion's ECDSA P-256 identity.
-- `s` — the companion's SPKI DER public key, base64.
+- `s` — optional companion SPKI DER public key, base64. The TUI omits it to keep
+  the QR compact; the Android app verifies the fingerprint and retrieves the
+  public key in the pairing response.
 
 The QR never contains the OpenCode password, provider keys, admin token, device
 private key, or a long-lived bearer credential.
