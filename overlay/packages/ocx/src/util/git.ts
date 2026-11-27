@@ -32,13 +32,15 @@ export async function changedFiles(root: string, staged = false) {
   const diff = await git(root, [
     "diff",
     "--name-only",
+    "--no-renames",
     "-z",
     "--diff-filter=ACMRD",
+    "--no-renames",
     ...(staged ? ["--cached"] : ["HEAD"]),
   ])
   const files = diff.code === 0 ? splitNull(diff.stdout) : []
   if (!staged && diff.code !== 0) {
-    const cached = await git(root, ["diff", "--name-only", "-z", "--cached", "--diff-filter=ACMRD"])
+    const cached = await git(root, ["diff", "--name-only", "-z", "--cached", "--diff-filter=ACMRD", "--no-renames"])
     if (cached.code === 0) files.push(...splitNull(cached.stdout))
   }
   const untracked = await git(root, ["ls-files", "-z", "--others", "--exclude-standard"])

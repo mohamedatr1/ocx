@@ -73,6 +73,11 @@ try {
 `)
   }
   Bun.spawnSync({ cmd: ["git", "init", "-q"], cwd: fixture })
+  Bun.spawnSync({ cmd: ["git", "add", "-A"], cwd: fixture })
+  Bun.spawnSync({
+    cmd: ["git", "-c", "user.email=bench@example.com", "-c", "user.name=OCX Bench", "commit", "-qm", "fixture"],
+    cwd: fixture,
+  })
 
   const startup: Sample[] = []
   for (const [name, args] of [["version", ["version", "--json"]], ["doctor", ["doctor", "--json"]], ["index-status", ["index", "status", "--json"]]] as const) {

@@ -79,10 +79,10 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   let symbols = 0
   const parsed: { file: string; content: string; language: string; size: number; mtime: number; hash: string }[] = []
 
-  const read = (file: string) => {
+  const read = (file: string, known?: fs.Stats) => {
     const absolute = path.join(projectRoot, file)
     try {
-      const stat = fs.lstatSync(absolute)
+      const stat = known ?? fs.lstatSync(absolute)
       if (!stat.isFile() || stat.isSymbolicLink()) {
         skipped++
         return undefined
@@ -118,7 +118,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     const absolute = path.join(projectRoot, normalized)
     let stat: fs.Stats
     try {
-      stat = fs.statSync(absolute)
+      stat = fs.lstatSync(absolute)
     } catch {
       skipped++
       allSeen.delete(normalized)
@@ -129,7 +129,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       allSeen.add(normalized)
       continue
     }
-    const content = read(normalized)
+    const content = read(normalized, stat)
     if (!content) {
       allSeen.delete(normalized)
       continue
@@ -303,6 +303,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const transactionStarted = performance.now()
   try {
     transaction()
+    options.db.run("PRAGMA optimize")
   } finally {
     for (const statement of Object.values(statements)) statement.finalize()
   }

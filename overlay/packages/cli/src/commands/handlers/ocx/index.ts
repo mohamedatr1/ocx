@@ -8,7 +8,7 @@ import { resolvePaths } from "@opencode/ocx/paths"
 import { appendAudit } from "@opencode/ocx/security/audit-log"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { safeRemove } from "@opencode/ocx/util/fs"
-import { changedFiles, topLevel } from "@opencode/ocx/util/git"
+import { changedFiles, isGitRepo, topLevel } from "@opencode/ocx/util/git"
 import { color, confirm, field, heading, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
 import { ocxHandler } from "./_run"
@@ -50,7 +50,16 @@ export const update = ocxHandler(Ocx.index.commands.update, async (input) => {
   const config = (await loadConfig(paths)).config
   const opened = openIndex(paths)
   try {
-    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: false, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
+    const updateRoot = await root()
+    const changed = (await isGitRepo(updateRoot)) ? await changedFiles(updateRoot) : undefined
+    const stats = await buildIndex({
+      root: updateRoot,
+      db: opened.db,
+      config,
+      full: false,
+      refresh: changed,
+      privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp],
+    })
     appendAudit(paths, { event: "index.update", root: stats.root, indexed: stats.indexed, removed: stats.removed })
     if (input.json) return printJson(stats)
     heading("Index updated")
@@ -220,10 +229,19 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
     let signature = ""
     let first = true
     while (running) {
-      const changed = (await changedFiles(watchRoot)).sort()
+      const git = await isGitRepo(watchRoot)
+      const changed = git ? (await changedFiles(watchRoot)).sort() : []
       const current = changed.join("\0")
       if (first || current !== signature) {
-        const stats = await buildIndex({ root: watchRoot, db: opened.db, config, full: false, refresh: first ? undefined : changed, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp], signal: controller.signal })
+        const stats = await buildIndex({
+          root: watchRoot,
+          db: opened.db,
+          config,
+          full: false,
+          ...(git && !first ? { refresh: changed } : {}),
+          privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp],
+          signal: controller.signal,
+        })
         if (input.json) printJson(stats)
         else if (stats.indexed > 0 || stats.removed > 0) line(`${new Date().toISOString()} indexed ${stats.indexed}, removed ${stats.removed}`)
         signature = current
