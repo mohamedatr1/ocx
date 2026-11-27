@@ -5,6 +5,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { Database } from "bun:sqlite"
+import { loadRouterPolicy } from "./ocx-router-policy.js"
 
 export type ContextResult = {
   readonly text: string
@@ -12,6 +13,7 @@ export type ContextResult = {
   readonly cacheKey: string
   readonly estimatedTokens: number
   readonly tokenBasis: string
+  readonly estimatedCostUsd: number | null
 }
 
 /** Conservative provider profiles. These are estimates, not tokenizer output. */
@@ -77,7 +79,8 @@ export function contextFromDatabases(input: {
   })
   const provider = input.provider ?? "default"
   const budget = input.budgetTokens ?? 6000
-  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, budget])).digest("hex")
+  const policy = loadRouterPolicy()
+  const key = crypto.createHash("sha256").update(JSON.stringify([input.root, input.query, vitals, provider, budget, policy?.id, policy?.inputCostPerMillion])).digest("hex")
   const hit = cache.get(key)
   if (hit) return hit
   const projectId = projectID(input.root)
@@ -107,7 +110,16 @@ export function contextFromDatabases(input: {
   const maxChars = Math.max(500, Math.floor(budget * charsPerToken(provider)))
   if (text.length > maxChars) text = text.slice(0, maxChars) + "\n[context truncated to token budget]"
   const estimatedTokens = estimateContextTokens(text, provider)
-  const result = { text, references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)], cacheKey: key, estimatedTokens, tokenBasis: `chars/${charsPerToken(provider)} estimate` }
+  const inputRate = policy?.inputCostPerMillion
+  const estimatedCostUsd = typeof inputRate === "number" ? Math.round((estimatedTokens / 1_000_000) * inputRate * 1_000_000) / 1_000_000 : null
+  const result = {
+    text,
+    references: [...files.map((f) => f.path), ...symbols.map((s) => `${s.path}:${s.line}`)],
+    cacheKey: key,
+    estimatedTokens,
+    tokenBasis: `chars/${charsPerToken(provider)} estimate`,
+    estimatedCostUsd,
+  }
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value as string)
   cache.set(key, result)
   return result

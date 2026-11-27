@@ -9,6 +9,8 @@ export type RouterPolicy = {
   readonly id: string
   readonly task?: string
   readonly appliedAt?: string
+  readonly inputCostPerMillion?: number
+  readonly outputCostPerMillion?: number
 }
 
 export function routerPolicyPath(env: NodeJS.ProcessEnv = process.env) {
@@ -23,7 +25,14 @@ export function loadRouterPolicy(env: NodeJS.ProcessEnv = process.env): RouterPo
     const value = JSON.parse(fs.readFileSync(file, "utf8")) as Partial<RouterPolicy>
     if (typeof value.providerID !== "string" || typeof value.id !== "string") return null
     if (!/^[A-Za-z0-9._-]{1,120}$/.test(value.providerID) || !/^[A-Za-z0-9._:/-]{1,160}$/.test(value.id)) return null
-    return { providerID: value.providerID, id: value.id, task: value.task, appliedAt: value.appliedAt }
+    return {
+      providerID: value.providerID,
+      id: value.id,
+      task: value.task,
+      appliedAt: value.appliedAt,
+      inputCostPerMillion: typeof value.inputCostPerMillion === "number" ? value.inputCostPerMillion : undefined,
+      outputCostPerMillion: typeof value.outputCostPerMillion === "number" ? value.outputCostPerMillion : undefined,
+    }
   } catch {
     return null
   }

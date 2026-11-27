@@ -154,8 +154,17 @@ export const route = Runtime.handler(
       const primary = decision.primary
       if (!primary) throw new Error("no eligible model to apply")
       const [providerID, ...rest] = primary.model.split("/")
+      const info = result.models.find((model) => `${model.providerID}/${model.id}` === primary.model)
+      const price = info?.cost?.find((entry) => !entry.tier) ?? info?.cost?.[0]
       fs.mkdirSync(paths.data, { recursive: true })
-      fs.writeFileSync(target, JSON.stringify({ providerID, id: rest.join("/"), task: input.task, appliedAt: new Date().toISOString() }, null, 2) + "\n")
+      fs.writeFileSync(target, JSON.stringify({
+        providerID,
+        id: rest.join("/"),
+        task: input.task,
+        appliedAt: new Date().toISOString(),
+        inputCostPerMillion: typeof price?.input === "number" ? price.input : undefined,
+        outputCostPerMillion: typeof price?.output === "number" ? price.output : undefined,
+      }, null, 2) + "\n")
       if (input.json) return printJson({ source: result.source, note: result.note, decision, applied: target })
       line(`Applied route ${primary.model} for ${input.task}.`)
     }
