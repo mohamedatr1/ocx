@@ -3,6 +3,9 @@
 ## Corpus
 
 This is a small synthetic engineering corpus, not a production accuracy claim.
+Run `scripts/voice-corpus.ps1` on Windows to regenerate the SAPI samples; the
+checked-in `docs/voice/corpus/manifest.json` records the exact references.
+Audio is not committed. Add Arabic/Piper samples only with a verified license.
 
 | Sample | Source | Reference | Category |
 | --- | --- | --- | --- |

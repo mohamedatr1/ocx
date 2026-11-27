@@ -12,6 +12,7 @@
     "verify:patches": "bun run scripts/verify-patches.ts",
     "verify:identity": "bun run scripts/verify-identity.ts",
     "bench": "bun run scripts/bench.ts",
+    "acceptance": "bun run scripts/acceptance.ts",
     "build": "bun run scripts/build.ts",
     "package": "bun run scripts/package.ts",
     "check": "bun run verify:separation && bun run verify:repo && bun run verify:patches && bun run verify:identity"
