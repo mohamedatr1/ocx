@@ -64,7 +64,10 @@ export async function redactRequest(request: Request) {
   if (process.env.OCX_EGRESS_REDACTION === "off") return request
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? ""
   const textual = contentType.includes("json") || contentType.startsWith("text/")
-  if (!textual || request.headers.has("content-encoding") || request.body === null) return request
+  if (!textual || request.body === null) return request
+  if (request.headers.has("content-encoding")) {
+    throw new Error("OCX egress redaction cannot inspect a compressed textual request body")
+  }
   // Body-signing providers (for example SigV4) would reject a rewritten body.
   if (request.headers.get("authorization")?.startsWith("AWS4-HMAC-SHA256")) return request
   if (["x-amz-content-sha256", "content-md5", "x-goog-content-sha256"].some((name) => request.headers.has(name))) return request
@@ -104,7 +107,6 @@ export const Plugin = define({
             event.request = request
           }),
         ),
-        Effect.catch(() => Effect.void),
       ),
     )
     for (const name of ["context", "generate", "compaction"] as const) {

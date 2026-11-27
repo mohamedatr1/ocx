@@ -58,7 +58,7 @@ included:
 
 | Command / inspection | Result |
 | --- | --- |
-| `bun run check` | pass; separation, repository, 16-patch ownership and identity |
+| `bun run check` | pass; separation, repository, 17-patch ownership and identity |
 | `bun run acceptance` | pass in current tree; 167 OCX tests, egress/fuzz, remote auth/contract, CLI/TUI, completion, index and context baselines; Android skipped without Gradle |
 | TUI typecheck + `test/cli/tui` | 444 TUI tests pass after the OCX logo patch |
 | `bun run license:audit --strict` | 18 allowed, 0 review, 0 missing |

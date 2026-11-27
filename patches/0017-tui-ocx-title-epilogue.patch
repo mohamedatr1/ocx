@@ -1,0 +1,44 @@
+diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+--- a/packages/tui/src/app.tsx
++++ b/packages/tui/src/app.tsx
+@@ -662,15 +662,16 @@
+     if (session) active = { id: session.id, title: session.title }
+     if (!terminalTitleEnabled()) return
+ 
++    const productName = process.env.OCX_NATIVE === "1" ? "OpenCode" : "OCX"
+     if (route.data.type === "home") {
+-      setTerminalTitle(renderer, "OpenCode")
++      setTerminalTitle(renderer, productName)
+       return
+     }
+ 
+     if (route.data.type === "session") {
+       const title = session?.title
+       if (!title || isFallbackTitle(title)) {
+-        setTerminalTitle(renderer, "OpenCode")
++        setTerminalTitle(renderer, productName)
+         return
+       }
+ 
+diff --git a/packages/tui/src/util/presentation.ts b/packages/tui/src/util/presentation.ts
+--- a/packages/tui/src/util/presentation.ts
++++ b/packages/tui/src/util/presentation.ts
+@@ -28,15 +28,16 @@
+ // Printed after the TUI closes.
+ export function epilogue(input: { readonly session?: SessionEpilogue; readonly updatedVersion?: string }) {
+   if (!input.session && !input.updatedVersion) return
++  const cli = process.env.OCX_NATIVE === "1" ? "opencode" : "ocx"
+   const row = (label: string, value: string) => `  ${dim}${label.padEnd(10, " ")}${reset}${bold}${value}${reset}`
+   return [
+     ...wordmark("  "),
+     "",
+     ...(input.updatedVersion
+-      ? [`  ${dim}Run ${reset}${bold}opencode${reset}${dim} to use ${reset}${bold}${input.updatedVersion}${reset}`, ""]
++      ? [`  ${dim}Run ${reset}${bold}${cli}${reset}${dim} to use ${reset}${bold}${input.updatedVersion}${reset}`, ""]
+       : []),
+     ...(input.session
+-      ? [row("Session", input.session.title), row("Continue", `opencode -s ${input.session.sessionID}`), ""]
++      ? [row("Session", input.session.title), row("Continue", `${cli} -s ${input.session.sessionID}`), ""]
+       : []),
+   ].join("\n")
+ }

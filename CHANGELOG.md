@@ -40,7 +40,10 @@
   detection, revalidation records and review-only learning proposals.
 - Added Phase 6 workflow evidence/review records, CLI gate flags and a
   completion gate requiring successful latest evidence plus approved review.
-- Added Phase 7 named security profiles with baseline catastrophic denies.
+- Added Phase 7 named security profiles with baseline catastrophic denies and
+  fail-closed compressed-text egress.
+- Added Phase 8 OCX terminal-title and exit/continue hints, with native-mode
+  restoration.
 
 ### Evidence
 

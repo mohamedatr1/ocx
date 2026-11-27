@@ -162,3 +162,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only branding patch.
 - **Owner:** OCX branding owner
 - **Removal condition:** the TUI exposes a supported logo/theme extension point.
+
+## 0017 - OCX TUI title and epilogue
+
+- **Files:** `packages/tui/src/app.tsx`, `packages/tui/src/util/presentation.ts`
+- **Change:** use `OCX` as the terminal title and `ocx` in the exit/continue hint; restore `OpenCode`/`opencode` under `OCX_NATIVE=1`.
+- **Reason:** remove the remaining upstream branding leaks from the primary TUI surface.
+- **Verification:** TUI typecheck/tests and host smoke.
+- **Upstream status:** OCX-only branding patch.
+- **Owner:** OCX branding owner
+- **Removal condition:** the TUI exposes configurable product title/epilogue strings.

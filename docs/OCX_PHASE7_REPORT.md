@@ -1,7 +1,7 @@
 # OCX Phase 7 — Security Engine Start
 
 - Date: 2026-11-28
-- Status: **IN PROGRESS**
+- Status: **IN PROGRESS** (core controls landed)
 - Host build: pending the next build
 
 ## Landed
@@ -14,6 +14,7 @@
 | Sensitive remote previews | `.env`/keys/credentials/SSH/AWS/GnuPG paths rejected and audited | remote server + sensitive-path policy |
 | Approval SSE filtering | approval-bearing events require `approvals` scope | remote contract test |
 | Canonical egress rules | AWS secret-key, Slack, Stripe test and env-secret coverage | core egress tests |
+| Fail-closed compressed text | compressed JSON/text request bodies are rejected instead of passed unredacted | core egress test |
 | Canonical secret scanner | local fingerprints/redaction; no values in output | existing security tests |
 | Sandbox honesty | no OS sandbox claim | security docs/status |
 

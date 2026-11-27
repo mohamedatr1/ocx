@@ -59,6 +59,15 @@ describe("pre-provider egress redaction", () => {
     expect(redactSecrets("https://hooks.slack.com/services/" + "T".repeat(10) + "/" + "B".repeat(10) + "/" + "x".repeat(20))).toContain("[REDACTED:slack-webhook]")
   })
 
+  test("fails closed for compressed textual request bodies", async () => {
+    const request = new Request("https://provider.example/v1/messages", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-encoding": "gzip" },
+      body: new Uint8Array([1, 2, 3]),
+    })
+    await expect(redactRequest(request)).rejects.toThrow(/compressed textual/)
+  })
+
   test("does not rewrite body-signed provider requests", async () => {
     const signed = new Request("https://provider.example/v1/messages", {
       method: "POST",
