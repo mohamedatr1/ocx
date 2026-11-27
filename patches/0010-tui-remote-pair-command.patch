@@ -1,0 +1,12 @@
+diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+--- a/packages/tui/src/app.tsx
++++ b/packages/tui/src/app.tsx
+@@ -1118,7 +1118,7 @@
+       {
+         name: "server.pair",
+         title: "Pair device",
+-        slash: { name: "pair", aliases: ["web"] },
++        slash: { name: "native-pair", aliases: ["web"] },
+         run: () => {
+           dialog.replace(() => <DialogPair />)
+         },
