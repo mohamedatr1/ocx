@@ -100,3 +100,6 @@ On this Windows host, `~/.local/bin/ocx-remote.exe` is installed as a login
 startup entry so the tunnel and detached companion return after a reboot or
 sign-in. Pairing survives; the QR code is not needed again. While the machine
 is off or logged out, execution is impossible.
+
+Host-wide filesystem mode is enabled on this host. Other operators must opt in
+explicitly; the product default remains project-only.

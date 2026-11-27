@@ -41,7 +41,7 @@ control pass:
 - Closing the Android app detaches its event stream but leaves the detached
   companion and host session running. A live integration assertion covers this.
 
-Final local artifacts:
+Host companion was rebuilt from `dc633cb2b0`, is running through the OpenTunnel route, and host filesystem policy is enabled (`filesystem=host`). Final local artifacts:
 
 | Artifact | Size (bytes) | SHA-256 |
 | --- | ---: | --- |
