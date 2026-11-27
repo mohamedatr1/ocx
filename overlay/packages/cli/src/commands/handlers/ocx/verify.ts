@@ -73,12 +73,7 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     const opened = openIndex(paths)
     try {
       const project = resolveProject(opened.db, root)
-      const ignore = createIgnore(root)
-      const ownRoots = [paths.data, paths.config, paths.state, paths.cache, paths.tmp].map((directory) => path.resolve(directory))
-      const impactFiles = files.filter(
-        (file) => !ignore.ignores(file) && !ownRoots.some((directory) => isInside(directory, path.resolve(root, file))),
-      )
-      for (const file of impactFiles.slice(0, 40)) {
+      for (const file of files.slice(0, 40)) {
         try {
           const report = impact(opened.db, project.id, file)
           const tests = report.relatedTests.slice(0, 3).join(", ")
