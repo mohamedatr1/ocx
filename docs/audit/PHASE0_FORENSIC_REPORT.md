@@ -2,7 +2,7 @@
 
 Date: 2026-11-27  
 Auditor: OCX engineering  
-Baseline HEAD: `23bb222`  
+Baseline source: `23bb222`; audit report commit: `c5d2e9b67e`  
 Upstream: OpenCode `2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
 Host: Windows 11 x64, Bun `1.4.5`, JDK 17, Android SDK 35  
 Scope: repository, build, CLI/TUI, voice, index, memory, quality, security, model/eval,
@@ -22,6 +22,15 @@ real pinned-OpenCode integration tests.
 
 The largest product gaps are not basic wiring. They are:
 
+0. **Immediate P0: pairing proof is not bound to the QR fingerprint when the
+   optional `s` key is absent.** The Android verifier compares the server-supplied
+   fingerprint string to the QR and verifies the server proof with the
+   server-supplied public key, but never recomputes `SHA-256(SPKI)` from that
+   key. The TUI QR intentionally omits `s`, and the CLI fallback omits it when
+   `/v1/health` fails. A malicious endpoint can return the QR fingerprint with
+   an attacker key and a valid self-signed proof. TLS tunnel mode mitigates a
+   network MITM, but private HTTP/manual pairing is exposed. This must be fixed
+   before further feature work; see the security addendum below.
 1. **The project index and memory are not connected to agent context.** They are
    queryable through `ocx index` and `ocx memory`, but no prompt/context adapter
    consumes them. The intended token-efficiency value of the index is therefore
@@ -359,6 +368,7 @@ or quality risk; **P2** important follow-up.
 
 | ID | Severity | Finding | Evidence / impact | Status |
 | --- | --- | --- | --- | --- |
+| F00 | P0 | Pairing proof is not bound to QR fingerprint when `s` is absent | Android verifier accepts server-supplied key; TUI/CLI QR can omit `s`; MITM/manual pairing risk | **Hotfix required before M0** |
 | F01 | P0 | Index/memory not connected to agent context | No imports of `index/query` or `memory/store` in prompt/agent paths; only CLI handlers | Open |
 | F02 | P0 | No pre-provider secret/redaction boundary | Redaction used in output/memory/audit/quality, not upstream provider calls | Open |
 | F03 | P0 | No adaptive model router | `models.autoSwitch` unused; `recommendModels` only CLI | Open |
@@ -415,7 +425,69 @@ benchmarks, voice WER/CER suite, upstream suite environment failures. See
 and `reports/performance-results.md`. Those documents must be treated as dated
 engineering observations, not universal guarantees.
 
-## 10. Phase 0 conclusion
+## 10. Security and performance addendum
+
+Two read-only specialist audits expanded the Phase 0 evidence after the first
+report draft. Their findings are release blockers where marked P0/P1.
+
+### Pairing identity binding (P0)
+
+- `RemoteRepository.kt:738-813` compares only the server-supplied fingerprint
+  string and verifies `serverProof` with the server-supplied `publicKey`.
+  `SHA-256(SPKI)` is never recomputed.
+- TUI pairing omits the optional `s` key (`ocx/tui.tsx`), and the CLI can omit
+  it if `/v1/health` fails. A malicious endpoint can therefore satisfy the
+  proof check with its own key while echoing the QR fingerprint.
+- Required fix: recompute the fingerprint from the pinned SPKI and reject any
+  mismatch; require `s` for non-TLS pairing or pin the key through a trusted
+  channel; add a method-level test vector for malicious-key substitution.
+- This hotfix must precede M0 feature/CI work. Tunnel TLS reduces exposure but
+  is not a substitute for binding.
+
+### Other verified security findings
+
+| Severity | Finding | Evidence / required test |
+| --- | --- | --- |
+| P0 | Default `chat + approvals` lets a paired phone approve its own host tool request; host confirmation is not required | `store.ts` default scopes; `server.ts` permission reply; threat-model update and approval-policy test |
+| P1 | `/events` is routed as `projects` scope but documented as `sessions`; a projects-only device can receive session events | `server.ts` `routeScope` vs event route; scope-matrix test |
+| P1 | Policy changes are not retroactive: old device scopes remain; enabling host filesystem instantly broadens existing `files` devices | `server.ts` authorization uses captured `device.scopes`; config reload only updates state; migration/device-scope test |
+| P1 | Request bodies are buffered before the 2 MiB limit and before authentication; tunnel traffic makes the pre-auth flood limiter global | `server.ts` `readBody`/flood limiter; pre-auth bounded-body and per-route tests |
+| P1 | No SSE per-device cap or backpressure; each stream opens an upstream subscription and unbounded buffer | `server.ts` `proxyEvents`; slow-consumer/cap tests |
+| P1 | Invalid/missing device `expiresAt` parses to `NaN` and never expires; `devices.json` writes are non-atomic | `store.ts` `readDevices`; atomic-write and invalid-record tests |
+| P1 | Android enables cleartext globally and OkHttp follows redirects; saved base URLs are not revalidated | `AndroidManifest.xml`; network-security and redirect tests |
+| P2 | Host folder target is realpath-checked at the parent but the child is created lexically; swap/TOCTOU risk remains | `server.ts` `/host/folder`; symlink/junction race test |
+| P2 | Pairing offers can be burned by malformed requests; pending offers have no cap | `server.ts` `pairRequest`; abuse tests |
+| P2 | Admin “mode 0600” is printed without a stat and is not enforceable on Windows | `remote.ts` doctor; platform-truthful reporting |
+
+### Performance addendum
+
+- **Index:** each build re-runs seven definition regexes per line plus an
+  identifier pass; one `db.run` per symbol/import/FTS/ref without prepared
+  statements; rename detection is O(n²) via `parsed.indexOf`; `removedByHash`
+  and `changedSince` are dead; truncation retains stale rows; FTS `project_id`
+  is unindexed; watch is a full polling scan. This explains the 41 s/1,050-file
+  measurement and predicts poor large-repo behavior.
+- **Voice:** every transcription starts a new whisper process; project
+  vocabulary and code suggestions open the index twice; suggestion comparison is
+  Levenshtein against thousands of symbols; benchmark RSS excludes the whisper
+  child. A warm engine and a single index read are required before accuracy
+  tuning.
+- **Android:** `messages(limit=150, order=asc)` truncates to the oldest 150;
+  refresh makes 7 calls that re-resolve project/session upstream (~14–21
+  upstream requests); reload is not single-flight; 350 ms streaming reloads can
+  overwrite newer state; reasoning deltas copy the full list; Markdown/CodeBlock
+  reparse per flush; reconnect can duplicate SSE sources.
+- **Remote:** catalog cache is global/unbounded with no single-flight; project
+  and session lookups are uncached; SSE has no backpressure; no compression or
+  ETag; `devices.json` non-atomic.
+- **Token/context:** upstream estimates tokens as chars/4, rebuilds long context
+  multiple times per step and deep-copies tool schemas; OCX has no token-aware
+  context or router code. `models.autoSwitch` is only configuration/display.
+- **Artifact hygiene:** `install/bin/` contains 14 copies of ~240 MiB binaries
+  (~3.3 GB). This is not a runtime defect but should be cleaned by distribution
+  tooling.
+
+## 11. Phase 0 conclusion
 
 The repository has a viable core and should not be rewritten. The next work
 must protect what already works while closing the P0 gaps in this order:

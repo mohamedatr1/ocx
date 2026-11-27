@@ -1,7 +1,7 @@
 # OCX engineering roadmap
 
 Status: **proposed after Phase 0 forensics; no production code changed**  
-Baseline: HEAD `23bb222`, OpenCode `2.4.1` pinned at
+Baseline source: `23bb222`; audit report commit: `c5d2e9b67e`, OpenCode `2.4.1` pinned at
 `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
 Forensic evidence: [`docs/audit/PHASE0_FORENSIC_REPORT.md`](audit/PHASE0_FORENSIC_REPORT.md)
 
@@ -51,6 +51,10 @@ and “green” claims are unreliable.
 
 **Tasks**
 
+- [ ] M0.0 **Security hotfix before CI work:** recompute the server fingerprint
+      from the SPKI in Android pairing, require or pin `s` for non-TLS pairing,
+      reject mismatches, and add a malicious-key test vector. This is a P0 fix,
+      not a feature.
 - [ ] M0.1 Add a single machine-readable version manifest covering OCX, upstream,
       Android `versionCode`/`versionName`, protocol version, and release source.
 - [ ] M0.2 Reconcile `upstream.lock`, package versions, README, final report and
@@ -67,6 +71,8 @@ and “green” claims are unreliable.
 - [ ] M0.7 Record the current baseline (154 OCX tests, 6 CLI contract tests, 41
       remote assertions, 5+7 Android tests, startup measurements) with environment
       metadata.
+- [ ] M0.8 Add artifact-retention/cleanup rules; current `install/bin` retains
+      ~3.3 GB of stale binaries.
 
 **Acceptance**
 
@@ -102,8 +108,8 @@ and do not affect runtime.
       untrusted data; policy/system instructions are separate; add context
       injection tests for malicious README/tool/memory content.
 - [ ] M1.5 Harden Android transport: replace global cleartext permission with a
-      documented private-mode policy or TLS; verify every URL path; add network
-      security tests and a release checklist.
+      documented private-mode policy or TLS; disable/validate redirects; verify
+      every URL path; add network-security tests and a release checklist.
 - [ ] M1.6 Harden remote filesystem operations against TOCTOU/symlink races:
       syntax/policy tests, realpath recheck, no write/delete without explicit
       capabilities; keep project-only default.
@@ -113,9 +119,20 @@ and do not affect runtime.
 - [ ] M1.8 Add a signer/update trust design and revocation/rotation procedure;
       do not publish a public trust claim until the key/channel exists.
 - [ ] M1.9 Add secret-redaction fuzz cases and remote negative/security tests to CI.
+- [ ] M1.10 Fix `/events` scope to require `sessions`; add per-route scope-matrix
+      tests (event leakage currently possible for a projects-only device).
+- [ ] M1.11 Make policy reload/scope narrowing retroactive for existing devices;
+      explicitly invalidate or re-authorize devices; test host-mode escalation.
+- [ ] M1.12 Bound request bodies before read/authentication and cap pending
+      pairings, SSE streams, buffers and pre-auth flood behavior.
+- [ ] M1.13 Reject invalid/missing device expiry, make `devices.json` writes
+      atomic, sanitize device names, surface Keystore encryption warnings and
+      remove paired-secret artifacts after expiry.
 
 **Acceptance**
 
+- Pairing identity binding tests reject a malicious key substitution even when
+  the QR omits the optional key.
 - Capability matrix tests prove each route rejects missing capabilities.
 - Secret egress tests prove blocked values are absent from provider payloads.
 - Android release uses the hardened network policy and is built/tested in CI.
