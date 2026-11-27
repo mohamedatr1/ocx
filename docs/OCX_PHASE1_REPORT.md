@@ -55,6 +55,7 @@ The 17 previously accumulated fixture projects were removed.
 
 ### 5. Remote file and egress hardening (partial)
 
+- CLI root help no longer contains the malformed `OCX ظ¤` description.
 - Project `/file` previews now reject sensitive paths (`.env*`, keys,
   credentials, SSH/AWS/GnuPG state) with `sensitive_file`; file list/read events
   are written to the remote audit log.
