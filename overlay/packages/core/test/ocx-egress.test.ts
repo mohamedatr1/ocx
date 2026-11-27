@@ -38,7 +38,7 @@ describe("pre-provider egress redaction", () => {
   test("registered HTTP hook rewrites the outgoing provider request", async () => {
     const hooks = new Map<string, (event: any) => Effect.Effect<void>>()
     const ctx = { session: { hook: (name: string, callback: (event: any) => Effect.Effect<void>) => { hooks.set(name, callback); return Effect.void } } }
-    await Effect.runPromise(Plugin.effect(ctx as never))
+    await Effect.runPromise(Effect.scoped(Plugin.effect(ctx as never)))
     const hook = hooks.get("http.request")
     expect(hook).toBeDefined()
     const event = {
