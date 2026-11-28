@@ -62,8 +62,12 @@ data class SessionDto(
 ) {
     val displayTitle: String get() = title?.takeIf { it.isNotBlank() } ?: "Untitled session"
     val isBusy: Boolean
-        get() = status == "busy" || status == "retry" ||
-            outcome == null && time.string("busy") != null && time.string("idle") == null
+        get() {
+            if (status == "busy" || status == "retry") return true
+            val busy = time.long("busy") ?: return false
+            val idle = time.long("idle")
+            return idle == null || busy > idle
+        }
 }
 
 @Serializable

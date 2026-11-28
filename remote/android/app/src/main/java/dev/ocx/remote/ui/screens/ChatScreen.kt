@@ -347,7 +347,7 @@ fun ChatContent(
         if (status != ConnectionStatus.Online) {
             ConnectionBanner(status, onRetry = onReconnect)
         }
-        if (chat?.running == true || chat?.stopping == true) {
+        if (chat?.running == true || chat?.stopping == true || chat?.session?.isBusy == true) {
             Row(
                 Modifier.fillMaxWidth().background(OcxError.copy(alpha = 0.10f)).padding(horizontal = 16.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -877,7 +877,7 @@ private fun Composer(
     onVoiceLanguage: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val busy = chat.running || chat.stopping
+    val busy = chat.running || chat.stopping || chat.session?.isBusy == true
     var languageMenu by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),

@@ -79,6 +79,9 @@
   and session status dialog.
 - Render the chat transcript before approvals/forms finish loading, and start
   live events before the initial transcript request completes.
+- Busy detection now compares `time.busy` with `time.idle`, so a new run in a
+  session with a previous outcome still shows the running bar and Stop control.
+- Bumped Android versionCode to 3 after a clean rebuild.
 - Cached the host project list for five seconds and bumped the Android
   versionCode to 2 so the rebuilt APK is visibly a newer install.
 

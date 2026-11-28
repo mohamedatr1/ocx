@@ -42,6 +42,7 @@ data class ChatState(
     val selectedModel: ModelRefDto? = null,
     val draft: String = "",
     val running: Boolean = false,
+    val lastPromptAt: Long = 0,
     val loading: Boolean = true,
     val syncing: Boolean = false,
     val stopping: Boolean = false,
@@ -321,8 +322,11 @@ class RemoteRepository(
         _state.update { state ->
             val chat = state.chat ?: return@update state
             if (chat.sessionId != sessionId) return@update state
+            val idle = session?.time?.long("idle") ?: 0L
+            val freshPrompt = chat.lastPromptAt > 0 && System.currentTimeMillis() - chat.lastPromptAt < 20_000
             val running = session?.isBusy == true ||
-                (chat.running && session?.outcome == null && session?.time?.string("idle") == null)
+                (chat.running && session != null && idle < chat.lastPromptAt && freshPrompt) ||
+                (chat.running && session == null)
             state.copy(
                 chat = chat.copy(
                     session = session ?: chat.session,
@@ -564,7 +568,7 @@ class RemoteRepository(
         val clean = name.trim().removePrefix("/")
         if (clean.isEmpty()) return false
         return runCatching {
-            _state.update { it.copy(chat = it.chat?.copy(running = true, error = null)) }
+            _state.update { it.copy(chat = it.chat?.copy(running = true, lastPromptAt = System.currentTimeMillis(), error = null)) }
             val output = client.runCommand(chat.projectId, chat.sessionId, clean, text)
             if (!output.isNullOrBlank()) {
                 _state.update { state ->
@@ -620,7 +624,7 @@ class RemoteRepository(
         )
         _state.update {
             val current = it.chat ?: return@update it
-            it.copy(chat = current.copy(messages = current.messages + optimistic, running = true, draft = "", error = null))
+            it.copy(chat = current.copy(messages = current.messages + optimistic, running = true, lastPromptAt = System.currentTimeMillis(), draft = "", error = null))
         }
         store.saveDraft(chat.sessionId, "")
         return try {

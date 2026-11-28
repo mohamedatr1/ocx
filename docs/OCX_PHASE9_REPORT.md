@@ -48,6 +48,9 @@ of silently closing before navigation.
   chat subtitle and session status dialog.
 - The transcript paints before approvals/forms finish; those panels fill in
   afterward. Live events start before the initial transcript refresh.
+- Busy state compares `time.busy > time.idle`, which covers a new run in a
+  session that already has a prior outcome. The running bar is driven by that
+  state as well as the optimistic prompt flag.
 - Stop sends an explicit empty JSON body; OkHttp rejects POST requests without a
   body, which left the host interrupt endpoint unreachable from the phone.
 - The chat header has an always-visible Stop action; the red running bar remains

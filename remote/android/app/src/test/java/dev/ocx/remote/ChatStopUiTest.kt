@@ -76,6 +76,27 @@ class ChatStopUiTest {
     }
 
     @Test
+    fun stopAppearsForBusySessionEvenIfRunningFlagIsStale() {
+        var stopped = false
+        val busy = state().copy(
+            running = false,
+            session = SessionDto(
+                id = "ses_test",
+                projectID = "project",
+                outcome = "succeeded",
+                time = kotlinx.serialization.json.buildJsonObject {
+                    put("busy", kotlinx.serialization.json.JsonPrimitive(2000))
+                    put("idle", kotlinx.serialization.json.JsonPrimitive(1000))
+                },
+            ),
+        )
+        render(busy) { stopped = true }
+        compose.onNodeWithText("Agent running").assertExists()
+        compose.onNodeWithText("STOP").assertExists().performClick()
+        assertTrue(stopped)
+    }
+
+    @Test
     fun runningBarStopsTheAgent() {
         var stopped = false
         render(state(running = true)) { stopped = true }
