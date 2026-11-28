@@ -13,9 +13,11 @@ Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066249d4d3ba3846ad46beab8922d
 **Release candidate; not a 1.0.0 production certification.**
 
 The tracker is **64/69 complete with 5 externally blocked gates**. The historical
-count is not an engineering-completeness claim: dependency reachability/license
-policy and a second stable agent adapter remain engineering gaps. The remaining gates need hosted CI evidence,
-physical hardware, human recordings, or independent review. P7 is explicitly
+count is not an engineering-completeness claim. Engineering work still open:
+further transaction/FTS optimization, bundled-artifact dependency proof, an
+external production agent, and OS-level fault injection. The remaining external
+gates need hosted CI evidence, physical hardware, human recordings, or independent
+review. P7 is explicitly
 blocked on those inputs; P8 is the local TUI UX follow-up and is implemented
 without a physical Android or independent UX claim.
 
@@ -126,8 +128,8 @@ Related documents:
 
 | Metric | Value |
 | --- | ---: |
-| Eligible/indexed files | 8,803 |
-| Symbols | 180,109 |
+| Eligible/indexed files | 8,807 |
+| Symbols | 180,211 |
 | Duration | 63.6 s full rebuild with MEMORY journal; 112.3 s prior WAL/source |
 | Peak RSS | 1,029,072 KiB after the lifetime fix |
 | Historical run | 441.9 s / 1,195,740 KiB (different load/code; not comparable) |
@@ -152,6 +154,14 @@ synthetic benchmark is not a substitute for the real-repository result.
 
 The Android signing key is project-local and gitignored; it is not an
 independent publisher identity.
+
+## Engineering gaps
+
+- Transaction/refs remain the largest cold-build cost (~35 s of 63.6 s).
+- No OS-kill/disk-full fault injection for activation; file-state recovery tests exist.
+- No bundled-artifact import graph for dependency reachability.
+- HTTP/SSE adapter has no external production vendor.
+- No OS sandbox.
 
 ## Open external gates
 
