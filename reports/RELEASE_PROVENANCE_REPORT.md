@@ -28,3 +28,12 @@ key owner, rotation/revocation service, or hosted CI run for this source exists.
 Rebuild Android from this source or explicitly mark it reused; attach artifact
 hashes, signing certs and build logs to a release manifest. Publish only after
 hosted CI and independent review.
+
+## Machine-readable manifest
+
+`reports/release-provenance.json` records six rebuilt host targets, the exact
+source/build identity, the low-memory build reason, and Android's **reused**
+status with its actual APK/AAB hashes. The host `SHA256SUMS` signature is present.
+
+The Android hashes are identical to the prior report because the Android
+artifacts were not rebuilt; this is now explicit provenance, not a rebuild claim.

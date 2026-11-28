@@ -15,3 +15,5 @@ The other reports are retained as development-fork evidence and audit history fr
 No report is a guarantee of absence of defects. Known limitations and unverified platforms are listed in the current reports, `docs/compatibility.md` and the individual audit files.
 
 Post-RC evidence: `POST_RC_STABILIZATION_REPORT.md`, `PERFORMANCE_PROFILING.md`, `MEMORY_ANALYSIS.md`, `INDEX_RELIABILITY_REPORT.md`, `SECURITY_THREAT_MODEL.md`, `SECURITY_HARDENING_REPORT.md`, `VERIFICATION_EVIDENCE_REPORT.md`, `DEPENDENCY_SUPPLY_CHAIN_REPORT.md`, `WORKFLOW_RELIABILITY_REPORT.md`, `UPSTREAM_MAINTAINABILITY_REPORT.md`, `ACCESSIBILITY_UX_REPORT.md`, `VOICE_VALIDATION_REPORT.md`, `ANDROID_VALIDATION_REPORT.md`, `EXTERNAL_VALIDATION_PROTOCOLS.md`.
+
+Release provenance: `release-provenance.json` and `RELEASE_PROVENANCE_REPORT.md`.
