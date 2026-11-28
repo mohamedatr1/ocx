@@ -26,7 +26,7 @@ private `<index>.rebuild` database while the active index remains untouched:
 
 ## Tests
 
-`activation.test.ts`: **6 pass**
+`activation.test.ts`: **6 pass**; `activation-fault.test.ts`: **1 pass** (SIGKILL at each phase)
 
 - Build temp + activate.
 - Previous generation retained/restored when active is missing.
@@ -61,8 +61,12 @@ Windows host, isolated `OCX_HOME`, active index 8,809 files / 180,238 symbols:
    continued serving the active index.
 5. Journal cleanup was added (`-journal` for temp/previous) and regression-tested.
 
-This is an actual OS process termination test on Windows, not a mock. Disk-full
-and kill-at-each-rename-step injection remain open.
+A second harness (`scripts/activation-fault-child.ts`) sends SIGKILL to a child
+process at each activation phase: snapshot, build, checkpoint, before-activate,
+after-previous, and after-activate. Recovery leaves a readable active index in
+every case. This is actual process termination, not a mock.
+
+Disk-full injection remains open.
 
 ## Limits
 

@@ -36,7 +36,7 @@ acceptance passed
 
 | Suite | Result |
 | --- | --- |
-| OCX unit suite | 210 pass / 0 fail, 1,585 expectations |
+| OCX unit suite | 211 pass / 0 fail, 1,597 expectations |
 | CLI TUI + remote contract | 11 pass / 0 fail, 71 expectations |
 | Security/fuzz | 24 pass / 0 fail, 973 expectations |
 | Remote auth + contract | 15 pass / 0 fail, 77 expectations |
