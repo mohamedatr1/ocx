@@ -571,13 +571,6 @@ const Remote = Spec.make("remote", {
   ],
 })
 
-const Tui = Spec.make("tui", {
-  description: "Open the OCX terminal workspace",
-  params: {
-    next: Flag.Boolean("next").pipe(Flag.withDescription("Launch the parallel OCX workspace preview"), Flag.withDefault(false)),
-  },
-})
-
 const Native = Spec.make("native", {
   description: "Run the original OpenCode command surface (escape hatch for OCX-owned names)",
   params: {
@@ -585,7 +578,7 @@ const Native = Spec.make("native", {
   },
 })
 
-export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Workflow, Model, Eval, Config, Remote, Tui, Native] as const
+export const OcxCommandList = [Doctor, Version, Update, Upstream, Voice, Index, Memory, Security, Verify, Workflow, Model, Eval, Config, Remote, Native] as const
 
 export const Ocx = {
   doctor: Doctor,
@@ -602,6 +595,5 @@ export const Ocx = {
   eval: Eval,
   config: Config,
   remote: Remote,
-  tui: Tui,
   native: Native,
 } as const

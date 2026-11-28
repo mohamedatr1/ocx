@@ -193,12 +193,3 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Owner:** OCX TUI owner
 - **Removal condition:** the TUI exposes a supported command-palette keybinding default.
 
-## 0020 - Next TUI registration
-
-- **File:** `packages/cli/src/index.ts`
-- **Change:** register the `ocx tui` handler map entry for the parallel workspace.
-- **Reason:** add the feature-flagged `ocx tui --next` frontend without changing the default TUI.
-- **Verification:** CLI typecheck, contract tests and `ocx tui --next` smoke.
-- **Upstream status:** OCX-only.
-- **Owner:** OCX TUI owner
-- **Removal condition:** host commands can be registered without patching the CLI index.
