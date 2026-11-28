@@ -1,7 +1,7 @@
 # Post-RC engineering stabilization report
 
 Date: 2026-11-28  
-Baseline: OCX `1.0.0-rc.1`, host build `489abdb8f4`, source `a86b15a5f8c6a5c4401445abcc0ac052cb912c33`  
+Baseline: OCX `1.0.0-rc.1`, host build `7cbbd386dd`, source `a86b15a5f8c6a5c4401445abcc0ac052cb912c33`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)
 
 ## Verdict
@@ -47,11 +47,11 @@ current artifact is from clean commit `f109a65` with `dirty: false`.
 
 ## Release artifact
 
-Six targets were rebuilt from source `489abdb8f4` after the index fix. The
+Six targets were rebuilt from source `93be0cebde` after the index fix. The
 standard minify+bytecode build crashed Bun 1.4.5 in the bundler on this 8 GB
 host; the opt-in `OCX_BUILD_NO_MINIFY=1`/`OCX_BUILD_NO_BYTECODE=1` fallback
-produced a valid package. Host build `489abdb8f4`, SHA-256
-`23632b3b796aa82143276722e4d3bcb9ec8d069cd3a6cab7bf655a492ba50380`; release
+produced a valid package. Host build `93be0cebde`, SHA-256
+`01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`; release
 identity verified for all six targets. The artifact is larger/slower to start
 than a bytecode build but contains the post-RC source.
 
