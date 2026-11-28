@@ -108,6 +108,7 @@ The companion checks both device and route scope:
 | `sessions` | session list/get/create/fork, agents/models listing |
 | `chat` | prompt, interrupt |
 | `commands` | explicit non-default command discovery/execution; templates can shell-interpolate |
+| `delete` | explicit non-default file deletion capability (`fs.delete`); never granted by `files` |
 | `files` | file list/read |
 | `diff` | working-tree and session diffs, Git status |
 | `approvals` | pending permissions, replies |

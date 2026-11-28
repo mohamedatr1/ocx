@@ -33,9 +33,11 @@ describe("remote protocol v1 contract", () => {
 
   test("remote commands require the explicit commands capability", () => {
     expect(routeScope("POST", "/v1/projects/p/sessions/s/command")).toBe("commands")
-    expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/command")).toEqual(["command.execute"])
+    expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/command")).toEqual(["command.execute", "shell.exec"])
     expect(capabilitiesForScopes(["chat"]).has("command.execute")).toBe(false)
     expect(capabilitiesForScopes(["commands"]).has("command.execute")).toBe(true)
+    expect(capabilitiesForScopes(["commands"]).has("shell.exec")).toBe(true)
+    expect(capabilitiesForScopes(["chat"]).has("shell.exec")).toBe(false)
   })
 
   test("fine-grained capabilities are deny-by-default and route-scoped", () => {
@@ -46,6 +48,10 @@ describe("remote protocol v1 contract", () => {
     expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/prompt")).toEqual(["session.control"])
     expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/model")).toEqual(["model.switch"])
     expect(capabilitiesForScopes([]).size).toBe(0)
+    expect(requiredCapabilities("DELETE", "/v1/projects/p/file")).toEqual(["fs.delete"])
+    expect(capabilitiesForScopes(["files"]).has("fs.delete")).toBe(false)
+    expect(capabilitiesForScopes(["delete"]).has("fs.delete")).toBe(true)
+    expect(capabilitiesForScopes(["terminal"]).has("shell.exec")).toBe(true)
   })
 
   test("every documented route resolves to its documented capability", () => {

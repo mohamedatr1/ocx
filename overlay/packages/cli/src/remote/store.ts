@@ -20,6 +20,7 @@ export const ALL_SCOPES = [
   "models",
   "commands",
   "terminal",
+  "delete",
 ] as const
 export type Scope = (typeof ALL_SCOPES)[number]
 // Approval authority is opt-in: a paired phone must not be able to approve
