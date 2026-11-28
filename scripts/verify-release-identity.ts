@@ -20,8 +20,19 @@ function fail(message: string): never {
   throw new Error(`release identity: ${message}`)
 }
 
-function sha256(file: string) {
-  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex")
+async function sha256(file: string) {
+  const hasher = new Bun.CryptoHasher("sha256")
+  const reader = Bun.file(file).stream().getReader()
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      hasher.update(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  return hasher.digest("hex")
 }
 
 const head = Bun.spawnSync({ cmd: ["git", "rev-parse", "--short", "HEAD"], cwd: root, stdout: "pipe" }).stdout.toString().trim()
@@ -59,7 +70,7 @@ for (const line of fs.readFileSync(sumsFile, "utf8").split(/\r?\n/).filter(Boole
   const file = match[2]!
   const resolved = path.resolve(dir, file)
   if (!resolved.startsWith(dir + path.sep)) fail(`unsafe checksum path: ${file}`)
-  if (sha256(resolved) !== match[1]) fail(`checksum mismatch: ${file}`)
+  if (await sha256(resolved) !== match[1]) fail(`checksum mismatch: ${file}`)
   sums.set(file.replaceAll("\\", "/"), match[1]!)
 }
 
@@ -71,9 +82,8 @@ for (const artifact of manifest.artifacts) {
   const resolved = path.resolve(dir, file)
   if (!resolved.startsWith(dir + path.sep)) fail(`unsafe artifact path: ${file}`)
   if (!fs.existsSync(resolved)) fail(`missing artifact: ${file}`)
-  const data = fs.readFileSync(resolved)
-  if (data.byteLength !== artifact.size) fail(`size mismatch: ${file}`)
-  if (sha256(resolved) !== artifact.sha256.toLowerCase()) fail(`manifest hash mismatch: ${file}`)
+  if (fs.statSync(resolved).size !== artifact.size) fail(`size mismatch: ${file}`)
+  if (await sha256(resolved) !== artifact.sha256.toLowerCase()) fail(`manifest hash mismatch: ${file}`)
   if (sums.get(file) !== artifact.sha256.toLowerCase()) fail(`checksum/manifest mismatch: ${file}`)
   seen.add(file)
 }
