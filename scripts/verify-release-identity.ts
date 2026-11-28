@@ -59,7 +59,10 @@ if (manifest.buildCommit !== expected) {
     stdout: "pipe",
     stderr: "ignore",
   }).stdout.toString().split(/\r?\n/).filter(Boolean)
-  const code = changed.filter((file) => !/^(docs\/|engineering\/|reports\/|scripts\/verify-release-identity\.ts$|README\.md$|CHANGELOG\.md$|RELEASE_READINESS\.md$)/.test(file))
+  // Test-only files and the fault-injection child do not contribute to the
+  // compiled artifact. Runtime, build, patch and manifest inputs still gate.
+  const ignored = /^(docs\/|engineering\/|reports\/|scripts\/verify-release-identity\.ts$|scripts\/activation-fault-child\.ts$|README\.md$|CHANGELOG\.md$|RELEASE_READINESS\.md$)|\.test\.(?:ts|tsx|js|jsx)$/
+  const code = changed.filter((file) => !ignored.test(file))
   if (code.length > 0) fail(`code changed after release build: ${code.slice(0, 8).join(", ")}`)
 }
 
