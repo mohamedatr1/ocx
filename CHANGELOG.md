@@ -34,6 +34,7 @@
 - Removed the N+1 test-link queries during index builds.
 - Used non-durable synchronous mode for derived full-index rebuilds, restoring
   durability afterward; incremental updates remain durable.
+- Added a bounded 16-way concurrent file-read stage to the index builder.
 - Recorded a current real cold-index baseline: 8,783 files, 444 s, 1.2 GiB peak,
   with enumerate/read/parse/transaction/refs/test-link phases.
 - Added Phase 4 token profiles, token ledger, LRU context cache, hierarchical

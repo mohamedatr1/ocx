@@ -111,3 +111,19 @@ Three 1,000-file runs on the current host:
 
 This is a meaningful synthetic improvement versus the earlier 4–5 s builds, but
 the host load differs and no real 8,783-file before/after claim is made yet.
+
+
+## Bounded concurrent reads
+
+File reads and hash preparation now run with at most 16 in-flight reads; parsing
+and SQLite writes remain serialized. Three 1,000-file runs:
+
+| Run | Build | Update | Read phase | Transaction | Peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,570 ms | 595 ms | 136 ms | 445 ms | 164,212 KiB |
+| 2 | 1,621 ms | 687 ms | 143 ms | 447 ms | 167,268 KiB |
+| 3 | 1,629 ms | 611 ms | 131 ms | 470 ms | 178,612 KiB |
+
+This is a modest improvement over the sequential read path (about 153 ms) and
+lowers observed peak RSS. It does not yet address the real-repository cold-build
+or FTS/transaction target.

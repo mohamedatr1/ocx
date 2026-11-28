@@ -42,7 +42,7 @@ previously hidden by the count.
 | Phase 9 evidence | IN PROGRESS | `docs/OCX_PHASE9_REPORT.md`; Linux device + Android voice feedback |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
-| 3 — Performance/resource | IN PROGRESS | 1k build now ~1.52 s / 180 MiB; update ~0.56 s; real cold build 444 s / 1.2 GiB |
+| 3 — Performance/resource | IN PROGRESS | 1k build ~1.6 s / 165–179 MiB with 16-way reads; real cold build 444 s / 1.2 GiB |
 | 4 — Token intelligence | DONE (core scope) | provider profiles, ledger, LRU cache, production hierarchical selection and compression primitives; provider-exact tokenizer/model-quality dashboard deferred |
 | 5 — Memory/project intelligence | DONE (core scope) | contradiction/staleness/revalidation records + review-only extraction; CLI diagnostics/semantic retrieval deferred |
 | 6 — Execution/orchestration | IN PROGRESS | evidence/review completion gate wired to workflow done; real runner/Git integration open |

@@ -79,7 +79,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   let symbols = 0
   const parsed: { file: string; content: string; language: string; size: number; mtime: number; hash: string }[] = []
 
-  const read = (file: string, known?: fs.Stats) => {
+  const read = async (file: string, known?: fs.Stats) => {
     const absolute = path.join(projectRoot, file)
     try {
       const stat = known ?? fs.lstatSync(absolute)
@@ -97,12 +97,12 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         return undefined
       }
       totalBytes += stat.size
-      const buffer = fs.readFileSync(absolute)
-      if (buffer.subarray(0, Math.min(buffer.length, 8_192)).includes(0)) {
+      const bytes = new Uint8Array(await Bun.file(absolute).arrayBuffer())
+      if (bytes.subarray(0, Math.min(bytes.length, 8_192)).includes(0)) {
         skipped++
         return undefined
       }
-      return { stat, content: buffer.toString("utf8") }
+      return { stat, content: Buffer.from(bytes).toString("utf8") }
     } catch {
       skipped++
       return undefined
@@ -110,10 +110,13 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   const readStarted = performance.now()
-  for (const file of capped) {
+  // Bounded I/O concurrency: parsing and SQLite writes remain serialized, but
+  // file reads and hash preparation no longer wait one file at a time.
+  const READ_CONCURRENCY = 16
+  const processFile = async (file: string) => {
     if (options.signal?.aborted) throw new Error("index build cancelled")
     const normalized = toPosix(file)
-    if (seen.has(normalized)) continue
+    if (seen.has(normalized)) return
     const previous = existing.get(normalized)
     const absolute = path.join(projectRoot, normalized)
     let stat: fs.Stats
@@ -122,24 +125,24 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     } catch {
       skipped++
       allSeen.delete(normalized)
-      continue
+      return
     }
     if (!options.refresh && !options.full && previous && previous.size === stat.size && previous.mtime_ms === Math.floor(stat.mtimeMs)) {
       seen.add(normalized)
       allSeen.add(normalized)
-      continue
+      return
     }
-    const content = read(normalized, stat)
+    const content = await read(normalized, stat)
     if (!content) {
       allSeen.delete(normalized)
-      continue
+      return
     }
     seen.add(normalized)
     allSeen.add(normalized)
     const hash = sha256(content.content)
     if (!options.refresh && !options.full && previous && previous.hash === hash) {
       options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])
-      continue
+      return
     }
     parsed.push({
       file: normalized,
@@ -149,6 +152,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       mtime: Math.floor(content.stat.mtimeMs),
       hash,
     })
+  }
+  for (let offset = 0; offset < capped.length; offset += READ_CONCURRENCY) {
+    await Promise.all(capped.slice(offset, offset + READ_CONCURRENCY).map(processFile))
   }
 
   const readMs = Math.round(performance.now() - readStarted)
