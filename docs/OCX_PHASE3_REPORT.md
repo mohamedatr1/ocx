@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27
 - Status: **IN PROGRESS**; instrumentation only, no speedup claim yet
-- Host build: `94840f58af`
+- Host build: `712bae647f`
 - Baseline: [`performance/PERFORMANCE_BASELINE.md`](performance/PERFORMANCE_BASELINE.md)
 
 ## Landed
@@ -36,7 +36,7 @@ Phases overlap: parse/refs/test links occur inside the transaction. Update
 enumerate was high because `index update` enumerated/statted the whole tree;
 that path is now incremental.
 
-## Incremental update result (host `94840f58af`)
+## Incremental update result (host `712bae647f`)
 
 `index update` now receives Git-changed paths (renames split into delete/add).
 The 1,000-file fixture update changed from whole-tree enumeration to:
@@ -72,7 +72,7 @@ No optimization is declared successful until the same protocol shows a
 measurable improvement without index-correctness regressions.
 
 
-## Real upstream cold build (current host `94840f58af`)
+## Real upstream cold build (current host `712bae647f`)
 
 Fresh `OCX_HOME`, pinned `upstream/` checkout, host TUI/remote running:
 
