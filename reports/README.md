@@ -1,6 +1,6 @@
 # Reports
 
-`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1` at build `7cbbd386dd`: deliverables through P8, targeted verification, signed artifacts, remaining external gates and the honest release verdict.
+`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1` at build `489abdb8f4`: deliverables through P8, targeted verification, signed artifacts, remaining external gates and the honest release verdict.
 
 `production-completion-report.md` is the historical 0.1.0 milestone and readiness report.
 

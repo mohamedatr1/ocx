@@ -1,0 +1,15 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index d9f1df9..580cecc 100755
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -200,8 +200,8 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+     ],
+     external: ["node-gyp"],
+     format: "esm",
+-    minify: true,
+-    bytecode: true,
++    minify: process.env.OCX_BUILD_NO_MINIFY !== "1",
++    bytecode: process.env.OCX_BUILD_NO_BYTECODE !== "1",
+     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
+     splitting: true,
+     compile: {

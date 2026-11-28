@@ -213,3 +213,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX memory owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+## 0022 - Low-memory build fallback
+
+- **File:** `packages/cli/script/build.ts`
+- **Change:** allow `OCX_BUILD_NO_MINIFY=1` and `OCX_BUILD_NO_BYTECODE=1` to disable those bundler options; defaults remain enabled.
+- **Reason:** Bun 1.4.5 segfaulted in the bundler on this 8 GB host with minify + bytecode enabled; the fallback produces a valid, larger artifact.
+- **Verification:** host build, six-target package, release identity and `ocx version --json`.
+- **Upstream status:** OCX-only build fallback.
+- **Owner:** OCX release owner
+- **Removal condition:** the pinned Bun build no longer crashes on the standard options.

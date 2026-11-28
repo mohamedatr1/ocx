@@ -40,6 +40,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 - CLI TUI + remote contract: **11 pass**
 - Security/fuzz: **24 pass**
 - Full acceptance: pass on clean `f109a65`; `identity.dirty: false`
+- Release artifact: **rebuilt** from `489abdb8f4`; six targets verified
 - Hosted CI: **BLOCKED**
 - Physical Android: **BLOCKED**
 - Human voice corpus: **BLOCKED**

@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27 (Phase 0 snapshot)
 - Current source tracker: 64/69 (5 externally blocked)
-- Current release source: `7cbbd386dd` (see root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md))
+- Current release source: `489abdb8f4` (see root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md))
 - Historical host build: `86825981af`
 - Canonical release document: [`../../RELEASE_READINESS.md`](../../RELEASE_READINESS.md)
 - External blockers: [`../audit/BLOCKED_GATES.md`](../audit/BLOCKED_GATES.md)
