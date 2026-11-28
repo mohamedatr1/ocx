@@ -1,7 +1,7 @@
 # Acceptance results — post-RC worktree
 
 Date: 2026-11-28  
-Source: `4d5c4aaaa170b8eaf58e14a2fd431bab56e6694e` (clean worktree)  
+Source: `f109a65aeec48e3e393a8f602c420342463163c8` (clean worktree)  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -24,8 +24,8 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Generated: `2026-11-28T19:53:49.866Z`
-- Identity recorded in the artifact: HEAD `4d5c4aa`, branch `main`, `dirty: false`,
+- Generated: `2026-11-28T19:55:03.743Z`
+- Identity recorded in the artifact: HEAD `f109a65`, branch `main`, `dirty: false`,
   upstream pin above, OCX `1.0.0-rc.1`.
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.

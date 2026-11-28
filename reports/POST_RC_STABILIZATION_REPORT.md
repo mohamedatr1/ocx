@@ -43,7 +43,7 @@ Regression checks: `src/index` tests **20 pass**; full OCX suite **198 pass**.
 - per-check command and start time.
 
 Acceptance format version is 2. A previous result now carries its identity; the
-current artifact is from clean commit `4d5c4aa` with `dirty: false`.
+current artifact is from clean commit `f109a65` with `dirty: false`.
 
 ## Measurements
 
