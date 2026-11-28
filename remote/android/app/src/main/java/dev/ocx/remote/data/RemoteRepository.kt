@@ -44,6 +44,7 @@ data class ChatState(
     val running: Boolean = false,
     val loading: Boolean = true,
     val syncing: Boolean = false,
+    val stopping: Boolean = false,
     val error: String? = null,
     val lastSync: Long = 0,
 )
@@ -648,7 +649,7 @@ class RemoteRepository(
     suspend fun stop(): Boolean {
         val client = api ?: return false
         val chat = _state.value.chat ?: return false
-        _state.update { it.copy(chat = it.chat?.copy(syncing = true, error = null)) }
+        _state.update { it.copy(chat = it.chat?.copy(stopping = true, error = null)) }
         return runCatching {
             // A single interrupt can race the transition from admitted prompt to
             // active execution. Retry once, then wait for the host to report idle
@@ -674,7 +675,7 @@ class RemoteRepository(
                 state.copy(
                     chat = current.copy(
                         running = stillRunning,
-                        syncing = false,
+                        stopping = false,
                         error = if (stillRunning) "The host is still stopping the run. Tap Stop again." else null,
                         session = latest ?: current.session,
                     ),
@@ -685,7 +686,7 @@ class RemoteRepository(
             }
             !stillRunning
         }.onFailure { error ->
-            _state.update { it.copy(chat = it.chat?.copy(syncing = false, error = error.message ?: "Stop failed")) }
+            _state.update { it.copy(chat = it.chat?.copy(stopping = false, error = error.message ?: "Stop failed")) }
         }.getOrDefault(false)
     }
 

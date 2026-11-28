@@ -66,6 +66,8 @@
   before reporting success.
 - Added a persistent “Agent running / STOP” bar at the top of chat so Stop is
   always reachable even when the keyboard or composer is obscured.
+- Separated the stop flag from reconnect sync so the red stop bar no longer
+  appears while the phone reconnects or refreshes an idle session.
 
 ### Evidence
 

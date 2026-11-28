@@ -42,7 +42,8 @@ of silently closing before navigation.
   and no longer forces offline recognition.
 - Stop retries once, then waits for the host session to become idle.
 - A persistent chat-header stop bar remains visible while the agent runs or is
-  stopping, independent of the keyboard and composer.
+  stopping, independent of the keyboard and composer. Its state is separate from
+  reconnect `syncing`, so idle refreshes no longer flash the red bar.
 
 ## Not finished
 
