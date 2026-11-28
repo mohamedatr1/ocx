@@ -171,6 +171,7 @@ function insertTranscript(editor: PromptEditor | null, transcript: string) {
 type VoicePreferences = { language: string; device: string }
 
 const WAVE_BARS = 16
+const ACCESSIBLE_TUI = process.env.OCX_TUI_ACCESSIBLE === "1" || process.env.ACCESSIBLE === "1"
 const WAVE_GLYPHS = ["·", "▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
 
 function waveGlyph(level: number) {
@@ -356,6 +357,18 @@ function createVoice(context: Plugin.Context) {
 
   function Meter() {
     const theme = context.theme
+    if (ACCESSIBLE_TUI) {
+      return (
+        <Show when={recording()}>
+          <box flexDirection="row" gap={1} flexShrink={0}>
+            <text fg={theme.text.feedback.error.base}>REC</text>
+            <text fg={theme.text.base}>{clock(elapsed())}</text>
+            <text fg={theme.text.muted}>{meterLabel()}</text>
+            <text fg={theme.text.muted}>Use /voice stop or the Stop button</text>
+          </box>
+        </Show>
+      )
+    }
     return (
       <>
         <Show when={recording()}>
@@ -1162,30 +1175,40 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
   )
 }
 
+export function commandHelp(accessible = ACCESSIBLE_TUI) {
+  return [
+    "/pair                          Show a phone pairing code, address and QR",
+    "/pair pending|approve|reject    Review or approve a scanned device",
+    "/voice                         Start/stop recording, choose microphone and language",
+    "/voice stop                    Stop and transcribe (keyboard-friendly)",
+    "/ocx doctor                    Diagnose the installation",
+    "/ocx index build|status|search Build or query the project index",
+    "/ocx memory list|remember|search",
+    "/ocx security audit|secrets|deps",
+    "/ocx verify --dry-run          Project verification plan",
+    "/ocx model list|recommend      Model metadata",
+    "/ocx workflow list|start       Durable engineering checkpoints",
+    "/ocx eval list|run             Evaluation lab",
+    "/ocx config show               OCX configuration",
+    "/ocx upstream status           Pinned upstream baseline",
+    "/ocx help                      This command list",
+    "",
+    "/ocx <any command>             Runs the OCX CLI and shows the output",
+    "",
+    accessible
+      ? "Accessibility mode: waveform bars are hidden; voice status is text. Use /voice stop instead of clicking."
+      : "Tip: set OCX_TUI_ACCESSIBLE=1 for text-only voice status and /voice stop hints.",
+  ].join("\n")
+}
+
 async function handleOcx(context: Plugin.Context, input: string | undefined) {
   const args = splitArgs(input ?? "")
   if (args.length === 0) {
-    await show(
-      context,
-      "OCX commands",
-      [
-        "/pair                          Show a phone pairing code, address and QR",
-        "/pair pending|approve|reject    Review or approve a scanned device",
-        "/voice                         Start/stop recording, choose microphone and language",
-        "/ocx doctor                    Diagnose the installation",
-        "/ocx index build|status|search Build or query the project index",
-        "/ocx memory list|remember|search",
-        "/ocx security audit|secrets|deps",
-        "/ocx verify --dry-run          Project verification plan",
-        "/ocx model list|recommend      Model metadata",
-        "/ocx workflow list|start        Durable engineering checkpoints",
-        "/ocx eval list|run             Evaluation lab",
-        "/ocx config show               OCX configuration",
-        "/ocx upstream status           Pinned upstream baseline",
-        "",
-        "/ocx <any command>             Runs the OCX CLI and shows the output",
-      ].join("\n"),
-    )
+    await show(context, "OCX commands", commandHelp())
+    return
+  }
+  if (args[0] === "help") {
+    await show(context, "OCX commands", commandHelp())
     return
   }
   if (args[0] === "update" && !args.includes("--check") && !args.includes("--stage") && !args.includes("--rollback")) {
