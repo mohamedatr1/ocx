@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27
 - Status: **DONE (core scope)** — production hierarchical selection and token/cache primitives landed; provider-exact tokenizer and model-quality dashboard deferred
-- Host build: `9fd0d32c58` (SHA-256 `23b36177ac0e360e881a7fb2efb1b67678e8af2d9870b26692681193d1edc05f`); phase measurements may predate the post-RC index fix
+- Host build: `5c83b753c8` (SHA-256 `ca8854b9127f523874ebb35759bf662ff31e288ab0ff16c1eb844cee0e63e0fb`); phase measurements may predate the post-RC index fix
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed
