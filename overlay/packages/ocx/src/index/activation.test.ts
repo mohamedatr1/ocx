@@ -10,7 +10,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-rebuild-"))
 const repo = path.join(root, "repo")
 fs.mkdirSync(path.join(repo, "src"), { recursive: true })
 fs.writeFileSync(path.join(repo, "src", "a.ts"), "export function alpha() { return 1 }\n")
-const paths = { root, indexDb: path.join(root, "data", "index.db"), backups: path.join(root, "backups"), data: path.join(root, "data"), tmp: path.join(root, "tmp") } as never
+const paths = { root, indexDb: path.join(root, "data", "index.db"), backups: path.join(root, "backups"), data: path.join(root, "data"), tmp: path.join(root, "tmp") } as any
 afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
 
 test("builds a temporary index and activates it", async () => {
