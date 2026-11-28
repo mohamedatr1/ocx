@@ -265,9 +265,9 @@ class RemoteRepository(
             .onFailure { error -> _state.update { it.copy(sessionsLoading = false, error = error.message) } }
     }
 
-    suspend fun createSession(projectId: String, title: String?, agent: String?, model: ModelRefDto?): SessionDto? {
+    suspend fun createSession(projectId: String, title: String?, agent: String?, model: ModelRefDto?, directory: String? = null): SessionDto? {
         val client = api ?: return null
-        return runCatching { client.createSession(projectId, title, agent, model) }
+        return runCatching { client.createSession(projectId, title, agent, model, directory) }
             .onSuccess { session ->
                 _state.update {
                     val list = it.sessions[projectId].orEmpty()
@@ -648,18 +648,45 @@ class RemoteRepository(
     suspend fun stop(): Boolean {
         val client = api ?: return false
         val chat = _state.value.chat ?: return false
+        _state.update { it.copy(chat = it.chat?.copy(syncing = true, error = null)) }
         return runCatching {
-            if (!client.interrupt(chat.projectId, chat.sessionId)) {
-                throw RemoteApiException("The host did not confirm the interrupt", code = "interrupt")
+            // A single interrupt can race the transition from admitted prompt to
+            // active execution. Retry once, then wait for the host to report idle
+            // instead of pretending the run stopped the moment the request returns.
+            var interrupted = client.interrupt(chat.projectId, chat.sessionId)
+            if (!interrupted) {
+                delay(300)
+                interrupted = client.interrupt(chat.projectId, chat.sessionId)
             }
+            if (!interrupted) {
+                throw RemoteApiException("The host reports no active run to stop.", code = "interrupt")
+            }
+            var latest = _state.value.chat?.session
+            val deadline = System.currentTimeMillis() + 8_000
+            while (System.currentTimeMillis() < deadline) {
+                latest = runCatching { client.session(chat.projectId, chat.sessionId) }.getOrNull()
+                if (latest == null || !latest.isBusy) break
+                delay(400)
+            }
+            val stillRunning = latest?.isBusy == true
             _state.update { state ->
                 val current = state.chat ?: return@update state
-                state.copy(chat = current.copy(running = false, error = null, session = current.session?.copy(status = "idle")))
+                state.copy(
+                    chat = current.copy(
+                        running = stillRunning,
+                        syncing = false,
+                        error = if (stillRunning) "The host is still stopping the run. Tap Stop again." else null,
+                        session = latest ?: current.session,
+                    ),
+                )
             }
-            appendActivity(ActivityItem.Kind.Task, "Generation stopped", null, chat.projectId, chat.sessionId)
+            if (!stillRunning) {
+                appendActivity(ActivityItem.Kind.Task, "Generation stopped", null, chat.projectId, chat.sessionId)
+            }
+            !stillRunning
         }.onFailure { error ->
-            _state.update { it.copy(chat = it.chat?.copy(running = false, error = error.message ?: "Stop failed")) }
-        }.isSuccess
+            _state.update { it.copy(chat = it.chat?.copy(syncing = false, error = error.message ?: "Stop failed")) }
+        }.getOrDefault(false)
     }
 
     suspend fun replyApproval(approval: Approval, decision: String) {

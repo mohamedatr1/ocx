@@ -62,8 +62,11 @@ Projects and worktrees, sessions, live chat streaming, tool cards, permission
 approvals, host questions/forms, slash-command discovery, agent/model switching,
 Android voice dictation into the composer, file browsing and previews,
 working-tree and session diffs, local notifications, multiple saved computers
-and device removal. Host command execution is disabled in this Phase 1 build;
-normal prompts remain available until host-approved command execution exists.
+and device removal. Authenticated devices with the `chat` scope can run the
+registered host command palette (`/help`, `/review`, project commands, and other
+OpenCode commands) against the active session. Command templates can perform
+host shell interpolation upstream, so revoke the chat scope from devices that
+must not execute commands.
 
 Host-wide filesystem browsing is **off by default**. Enable it explicitly with
 `ocx remote config --set filesystem=host --yes`. Every paired device with the

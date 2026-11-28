@@ -10,8 +10,8 @@ const fixture = JSON.parse(
 ) as { protocol: number; basePath: string; routes: Array<{ method: string; path: string; scope: string }> }
 
 describe("remote protocol v1 contract", () => {
-  test("remote command execution stays disabled until host-approved execution exists", () => {
-    expect(REMOTE_COMMAND_EXECUTION).toBe("disabled")
+  test("remote command execution is enabled behind device and host scopes", () => {
+    expect(REMOTE_COMMAND_EXECUTION).toBe("enabled")
   })
 
   test("remote upstream API adapter exposes a versioned boundary", () => {

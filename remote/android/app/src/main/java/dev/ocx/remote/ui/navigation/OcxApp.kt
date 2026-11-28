@@ -238,7 +238,12 @@ fun OcxApp(
                     arguments = listOf(navArgument("projectId") { type = NavType.StringType }),
                 ) { entry ->
                     val projectId = entry.arguments?.getString("projectId") ?: return@composable
-                    HostFilesScreen(viewModel, projectId, onBack = { nav.popBackStack() })
+                    HostFilesScreen(
+                        viewModel,
+                        projectId,
+                        onBack = { nav.popBackStack() },
+                        onOpenSession = { p, s -> nav.navigate("chat/$p/$s") },
+                    )
                 }
                 composable(
                     "diff/{projectId}",

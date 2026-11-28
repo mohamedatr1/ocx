@@ -26,13 +26,14 @@
 
 ## 2. Release-blocking finding
 
-### SEC-01 — Remote command scope can reach host shell execution (High) — **MITIGATED**
+### SEC-01 — Remote command scope can reach host shell execution (High) — **ACCEPTED RISK**
 
-**Phase 1 remediation:** the remote command endpoint now returns
-`403 remote_commands_disabled` for every command request. Host command execution
-remains unavailable until a host-approved, interpolation-free API exists. Normal
-prompts still work. Evidence: `docs/OCX_PHASE1_REPORT.md` and the live remote
-integration test (46 assertions).
+**Current behavior:** `POST /v1/projects/:p/sessions/:s/command` is available to
+authenticated devices with the `chat` scope, matching the host command palette.
+Command templates can perform host shell interpolation upstream. This is an
+explicit user-requested capability; revoke `chat` from a device, or stop the
+remote companion, to remove command execution. The command name and argument
+size are validated, but command templates are not sandboxed.
 
 The historical vulnerability was that the remote endpoint `POST /v1/projects/:p/sessions/:s/command` is authorized by
 the default `chat` scope and forwards client-provided command `name` and `text`

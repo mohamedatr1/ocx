@@ -178,12 +178,11 @@ describe("OCX Remote live integration", () => {
       expect(switchedSession.agent).toBe("plan")
       expect(switchedSession.model?.id).toBe(chosenModel.id)
 
-      const disabledCommand = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/command`, {
-        name: "preset",
-        text: "opencode-go",
+      const invalidCommand = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/command`, {
+        name: "bad command name",
+        text: "",
       })
-      expect(disabledCommand.status).toBe(403)
-      expect(((await disabledCommand.json()) as { error?: { code?: string } }).error?.code).toBe("remote_commands_disabled")
+      expect(invalidCommand.status).toBe(400)
       const interrupt = await signedJson("POST", `/v1/projects/${projectId}/sessions/${createdSession.id}/interrupt`, {})
       expect(interrupt.status).toBe(200)
     } finally {

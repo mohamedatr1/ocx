@@ -51,9 +51,9 @@ const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
 
 // Remote command templates can execute host shell interpolation upstream.
-// Keep the endpoint closed until a host-approved, interpolation-free command
-// API exists. Normal prompts remain available.
-export const REMOTE_COMMAND_EXECUTION = "disabled" as const
+// Authenticated devices with the chat scope may run registered commands; the
+// host policy and device scopes remain the approval boundary.
+export const REMOTE_COMMAND_EXECUTION = "enabled" as const
 
 /** Approval-bearing events must not leak to devices without the approvals scope. */
 export function eventNeedsApprovals(type: unknown) {
@@ -366,15 +366,23 @@ async function projectRoute(
     const textTitle = typeof payload.title === "string" ? payload.title.slice(0, 200) : undefined
     const agent = typeof payload.agent === "string" && /^[A-Za-z0-9._-]{1,100}$/.test(payload.agent) ? payload.agent : undefined
     const model = parseModelRef(payload.model)
+    let directory = project.canonical
+    if (typeof payload.directory === "string" && payload.directory.trim()) {
+      if (state.config.policy.filesystem !== "host") {
+        throw new HttpError(403, "Creating sessions in arbitrary folders requires host filesystem access", "filesystem_disabled")
+      }
+      directory = resolveHostPath(payload.directory.trim())
+      if (!fs.statSync(directory).isDirectory()) throw new HttpError(400, "Requested session directory is not a directory")
+    }
     const result = await state.api.json<{ data: PublicSession }>("/api/session", {
       method: "POST",
       body: {
         ...(textTitle ? { title: textTitle } : {}),
         ...(agent ? { agent } : {}),
         ...(model ? { model } : {}),
-        location: { directory: project.canonical },
+        location: { directory },
       },
-      query: { "location[directory]": project.canonical },
+      query: { "location[directory]": directory },
     })
     return json({ session: publicSession(result.data) }, 201)
   }
@@ -712,11 +720,27 @@ async function sessionRoute(
   }
   if (method === "POST" && tail === "/command") {
     if (!device.scopes.includes("chat")) throw new HttpError(403, "Device lacks chat permission")
-    throw new HttpError(
-      403,
-      "Remote command execution is disabled because command templates can run host shell interpolation without approval. Send a normal prompt instead.",
-      "remote_commands_disabled",
-    )
+    const payload = parseJsonBody(body)
+    const name = typeof payload.name === "string" ? payload.name.trim().replace(/^\//, "") : ""
+    if (!name || name.length > 100 || !/^[A-Za-z0-9._:-]+$/.test(name)) throw new HttpError(400, "Invalid command name")
+    const text = typeof payload.text === "string" ? payload.text : ""
+    if (text.length > 100_000) throw new HttpError(400, "Command arguments are limited to 100000 characters")
+    if (payload.files !== undefined || payload.agents !== undefined || payload.skills !== undefined) {
+      throw new HttpError(400, "Command attachments and agent mentions are not enabled in this remote release")
+    }
+    await state.api.json<unknown>(`/api/session/${session.id}/command`, {
+      method: "POST",
+      query: { "location[directory]": location },
+      body: { name, text, delivery: "steer" },
+    })
+    logRemote(state.paths, {
+      event: "remote.command.accepted",
+      deviceID: device.id,
+      projectID: project.id,
+      sessionID: session.id,
+      command: name,
+    })
+    return json({ ok: true })
   }
   if (method === "GET" && tail === "/forms") {
     const result = await state.api.json<{ data: unknown[] }>(`/api/session/${session.id}/form`, {

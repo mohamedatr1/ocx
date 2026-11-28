@@ -263,8 +263,11 @@ ocx remote pair --remote        # cross-network tunnel after explicit consent
 
 The companion exposes a narrow, project-scoped `/v1` API and filters the
 volatile upstream event feed. Live chat, tool events, permission approvals,
-agents/models, files and diffs are supported. The remote terminal, file writes
-and Git mutations are intentionally not exposed in this release. See
+agents/models, files and diffs are supported. Computer-files browsing includes
+“new session here” for any accessible host folder, voice dictation uses the
+phone recognizer, and registered OpenCode commands run against the active
+session under the device's `chat` scope. The remote terminal, file writes and
+Git mutations are intentionally not exposed in this release. See
 [docs/remote/README.md](docs/remote/README.md) and
 [docs/remote/SECURITY_MODEL.md](docs/remote/SECURITY_MODEL.md).
 

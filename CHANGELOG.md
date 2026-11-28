@@ -57,6 +57,13 @@
   extra background helper row under the composer.
 - Fixed silent Android session-create failures: the dialog now waits for the
   host response, shows the error and retries without losing the title.
+- Added “new session here” to the Android computer-files browser, including
+  arbitrary host directories and worktrees.
+- Enabled registered OpenCode command execution over remote chat.
+- Fixed Android voice input by requesting microphone permission, declaring
+  speech-recognition visibility, and removing the forced offline-only recognizer.
+- Stop now retries the interrupt and waits for the host session to become idle
+  before reporting success.
 
 ### Evidence
 

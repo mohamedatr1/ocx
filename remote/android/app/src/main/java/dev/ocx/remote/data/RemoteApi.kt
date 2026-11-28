@@ -147,9 +147,10 @@ class RemoteApi(
     suspend fun session(projectId: String, sessionId: String): SessionDto =
         OcxJson.decodeFromString<SingleSessionDto>(requestJson("GET", "/v1/projects/$projectId/sessions/$sessionId")).session
 
-    suspend fun createSession(projectId: String, title: String?, agent: String?, model: ModelRefDto?): SessionDto {
+    suspend fun createSession(projectId: String, title: String?, agent: String?, model: ModelRefDto?, directory: String? = null): SessionDto {
         val body = buildJsonObject {
             if (!title.isNullOrBlank()) put("title", JsonPrimitive(title))
+            if (!directory.isNullOrBlank()) put("directory", JsonPrimitive(directory))
             if (agent != null) put("agent", JsonPrimitive(agent))
             if (model != null) put("model", buildJsonObject {
                 put("providerID", JsonPrimitive(model.providerID))

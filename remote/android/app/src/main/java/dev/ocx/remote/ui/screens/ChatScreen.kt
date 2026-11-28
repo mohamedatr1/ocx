@@ -27,8 +27,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.speech.RecognizerIntent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -89,6 +91,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -217,28 +220,41 @@ fun ChatContent(
     var unknownCommand by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val context = LocalContext.current
     val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             val spoken = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull().orEmpty()
             if (spoken.isNotBlank()) onDraft((chat?.draft.orEmpty() + " " + spoken).trim())
         }
     }
-    val launchVoice: () -> Unit = {
+    val openRecognizer: () -> Unit = voice@{
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak a prompt for OCX")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
-            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             if (voiceLanguage.isNotBlank()) {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLanguage)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, voiceLanguage)
             }
         }
-        val failure = runCatching { voiceLauncher.launch(intent) }.exceptionOrNull()
-        if (failure != null) {
-            notice = "No speech recognizer is available on this device. Install or enable one, or type the prompt."
+        if (intent.resolveActivity(context.packageManager) == null) {
+            notice = "No speech recognizer is installed. Enable Google speech services or type the prompt."
+            return@voice
         }
-        Unit
+        runCatching { voiceLauncher.launch(intent) }.onFailure {
+            notice = "Voice input failed to open: ${it.message ?: "speech recognizer unavailable"}."
+        }
+    }
+    val voicePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) openRecognizer() else notice = "Microphone permission is required for voice input."
+    }
+    val launchVoice: () -> Unit = {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            openRecognizer()
+        } else {
+            voicePermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
     }
     fun submitText(raw: String) {
         val text = raw.trim()

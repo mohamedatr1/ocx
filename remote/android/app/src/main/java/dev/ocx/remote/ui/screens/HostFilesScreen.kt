@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -50,12 +51,13 @@ import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.components.TerminalSearchField
 import dev.ocx.remote.ui.theme.OcxAccent
+import dev.ocx.remote.ui.theme.OcxError
 import dev.ocx.remote.ui.theme.OcxFaint
 import dev.ocx.remote.ui.theme.OcxMuted
 import kotlinx.coroutines.launch
 
 @Composable
-fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit) {
+fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, onOpenSession: (String, String) -> Unit) {
     var roots by remember { mutableStateOf<List<HostRootDto>>(emptyList()) }
     var path by remember { mutableStateOf("") }
     var entries by remember { mutableStateOf<List<FileEntryDto>>(emptyList()) }
@@ -67,6 +69,10 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
     var newFolder by remember { mutableStateOf(false) }
     var folderName by remember { mutableStateOf("") }
     var getValue by remember { mutableStateOf(false) }
+    var newSession by remember { mutableStateOf(false) }
+    var sessionTitle by remember { mutableStateOf("") }
+    var creatingSession by remember { mutableStateOf(false) }
+    var createError by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(projectId, refresh) {
@@ -108,6 +114,16 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
             subtitle = path.ifBlank { "All accessible disks" },
             onBack = onBack,
             actions = {
+                IconButton(
+                    onClick = {
+                        sessionTitle = path.trimEnd('/', '\\').substringAfterLast('/').substringAfterLast('\\')
+                        createError = null
+                        newSession = true
+                    },
+                    enabled = path.isNotBlank(),
+                ) {
+                    Icon(Icons.Rounded.Add, contentDescription = "New session in this folder", tint = OcxAccent, modifier = Modifier.size(21.dp))
+                }
                 IconButton(onClick = { newFolder = true }, enabled = path.isNotBlank()) {
                     Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New folder", tint = OcxMuted, modifier = Modifier.size(20.dp))
                 }
@@ -210,6 +226,63 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
                 ) { Text("Create", color = OcxAccent) }
             },
             dismissButton = { TextButton(onClick = { newFolder = false }) { Text("Cancel", color = OcxMuted) } },
+            containerColor = MaterialTheme.colorScheme.surface,
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+        )
+    }
+
+    if (newSession) {
+        AlertDialog(
+            onDismissRequest = { if (!creatingSession) { newSession = false; createError = null } },
+            title = { Text("New session here") },
+            text = {
+                Column {
+                    Text(path, style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Spacer(Modifier.height(10.dp))
+                    Text("The session runs in this host folder. You can switch agent and model from chat.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Spacer(Modifier.height(12.dp))
+                    TerminalField(
+                        label = "Title (optional)",
+                        value = sessionTitle,
+                        onValueChange = { sessionTitle = it },
+                        placeholder = "SESSION TITLE",
+                    )
+                    if (createError != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(createError!!, style = MaterialTheme.typography.bodyMedium, color = OcxError)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !creatingSession && path.isNotBlank(),
+                    onClick = {
+                        creatingSession = true
+                        createError = null
+                        viewModel.createSessionInDirectory(
+                            projectId = projectId,
+                            directory = path,
+                            title = sessionTitle.ifBlank { null },
+                            onCreated = { session ->
+                                creatingSession = false
+                                newSession = false
+                                sessionTitle = ""
+                                onOpenSession(session.projectID, session.id)
+                            },
+                            onFailed = { message ->
+                                creatingSession = false
+                                createError = message
+                            },
+                        )
+                    },
+                ) { Text(if (creatingSession) "Creating..." else "Create", color = OcxAccent) }
+            },
+            dismissButton = {
+                TextButton(
+                    enabled = !creatingSession,
+                    onClick = { newSession = false; createError = null },
+                ) { Text("Cancel", color = OcxMuted) }
+            },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
         )

@@ -84,6 +84,20 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun createSessionInDirectory(
+        projectId: String,
+        directory: String,
+        title: String?,
+        onCreated: (dev.ocx.remote.data.SessionDto) -> Unit,
+        onFailed: (String) -> Unit = {},
+    ) {
+        viewModelScope.launch {
+            val session = repository.createSession(projectId, title, null, null, directory)
+            if (session != null) onCreated(session)
+            else onFailed(state.value.error ?: "Could not create a session in this folder.")
+        }
+    }
+
     suspend fun worktrees(projectId: String): List<String> = repository.worktrees(projectId)
 
     fun refreshChat() {

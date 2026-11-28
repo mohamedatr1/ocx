@@ -31,6 +31,17 @@ home and a Windows system directory; all returned 201. The Android create dialog
 now stay open on failure, display the host error, and show `Creating...` instead
 of silently closing before navigation.
 
+## Remote controls
+
+- Computer files now has “new session here”; the host accepts a validated
+  absolute directory and creates the session in that folder.
+- Registered OpenCode commands run on the active session through the remote
+  chat endpoint. Command templates are trusted host configuration; the device
+  must have the `chat` scope.
+- Android voice input requests `RECORD_AUDIO`, declares speech-service queries
+  and no longer forces offline recognition.
+- Stop retries once, then waits for the host session to become idle.
+
 ## Not finished
 
 - Human-recorded multilingual/Arabic/code-switch corpus and WER/CER/human review.
