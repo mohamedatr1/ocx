@@ -113,6 +113,21 @@ describe("project index", () => {
     }
   })
 
+  test("bounds file FTS preview while retaining symbols for a large changed file", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-fts-"))
+    const db = openIndex({ root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") } as never)
+    try {
+      fs.writeFileSync(path.join(repo, "large.ts"), "// " + "x".repeat(300_000) + "\nexport function boundedPreview() { return 1 }\n")
+      const stats = await buildIndex({ root: repo, db: db.db, config, full: true })
+      const row = db.db.query("SELECT LENGTH(content) AS length FROM file_fts WHERE project_id = ? AND path = 'large.ts'").get(stats.projectId) as { length: number }
+      expect(row.length).toBe(262_144)
+      expect(db.db.query("SELECT 1 FROM symbols WHERE project_id = ? AND name = 'boundedPreview'").get(stats.projectId)).toBeTruthy()
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
+  })
+
   test("full builds skip redundant per-file FTS scans", async () => {
     const spy = spyOn(opened.db, "run")
     try {

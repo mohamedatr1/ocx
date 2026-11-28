@@ -42,9 +42,8 @@ Regression checks: `src/index` tests **20 pass**; full OCX suite **198 pass**.
 - OCX version;
 - per-check command and start time.
 
-Acceptance format version is 2. A previous result now carries its identity, but
-a clean release still requires a clean worktree; the current artifact is
-explicitly `dirty: true`.
+Acceptance format version is 2. A previous result now carries its identity; the
+current artifact is from clean commit `4d5c4aa` with `dirty: false`.
 
 ## Measurements
 

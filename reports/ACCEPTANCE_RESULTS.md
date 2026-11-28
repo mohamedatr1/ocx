@@ -1,7 +1,7 @@
 # Acceptance results — post-RC worktree
 
 Date: 2026-11-28  
-Source: `a86b15a5f8c6a5c4401445abcc0ac052cb912c33` plus post-RC changes (dirty worktree)  
+Source: `4d5c4aaaa170b8eaf58e14a2fd431bab56e6694e` (clean worktree)  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -24,8 +24,8 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Generated: `2026-11-28T19:50:51.961Z`
-- Identity recorded in the artifact: HEAD `a86b15a`, branch `main`, `dirty: true`,
+- Generated: `2026-11-28T19:53:49.866Z`
+- Identity recorded in the artifact: HEAD `4d5c4aa`, branch `main`, `dirty: false`,
   upstream pin above, OCX `1.0.0-rc.1`.
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.
@@ -41,9 +41,8 @@ acceptance passed
 
 ## Limitations
 
-- Full acceptance was run on a **dirty** worktree. The identity is recorded, so
-  the evidence cannot silently certify a different commit, but a clean-commit
-  rerun is required for release evidence.
+- Full acceptance was run on a **clean** worktree at `4d5c4aa`. The published
+  `7cbbd386dd` binary predates that commit; a new release build is still required.
 - Android was not built/run; Gradle is absent on this host.
 - Hosted CI evidence is absent.
 - No human voice or physical Android validation.
