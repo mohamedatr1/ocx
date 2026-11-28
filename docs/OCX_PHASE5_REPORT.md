@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27
 - Status: **DONE (core scope)**
-- Host build: `7cbbd386dd` (SHA-256 `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`)
+- Host build: `93be0cebde` (SHA-256 `01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`); phase measurements may predate the post-RC index fix
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed

@@ -18,7 +18,7 @@ external gates are resolved.
 
 ## Current evidence
 
-- Current `bun run check`: pass; 21-patch ownership and identity (Phase 0 snapshot said 19).
+- Current `bun run check`: pass; 22-patch ownership and identity (Phase 0 snapshot said 19).
 - `bun run acceptance`: pass in the current tree; Android skipped when Gradle is
   absent.
 - TUI tests: 444 pass.

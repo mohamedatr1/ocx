@@ -4,7 +4,9 @@
 **Current source version:** `1.0.0-rc.1`  
 **Status:** `1.0.0-rc.1` published as a pre-release. CI was green on six native
 runner targets for the tagged source; the current source has local acceptance
-and host build `93be0cebde` evidence, not a retained hosted run. The tracker is
+and host build `93be0cebde` evidence, not a retained hosted run. Six targets were
+rebuilt locally from the post-RC source; the public pre-release assets still
+predate that rebuild. The tracker is
 **64/69 complete with 5 externally blocked gates**; final `1.0.0` still needs
 hosted CI for the final commit, a human-verified natural speech corpus, physical
 device/cellular validation, accessibility review, and an independent
@@ -62,8 +64,10 @@ Do not treat the remote add-on as production-certified merely because the host
   `delete` scope; command execution requires `shell.exec`; `files` cannot delete.
 - TUI `/ocx activity` timeline, text-only accessible voice status and
   `/ocx doctor` recovery hints.
-- Host build `93be0cebde`; TUI 4, memory 15, workflow/ports 11 and remote
-  capability contract 7 targeted tests pass.
+- Host build `93be0cebde` (SHA-256 `01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`);
+  full acceptance on clean code `f109a65` passed with 198 OCX tests; Android skipped.
+- Six targets rebuilt locally from post-RC source; host and release identity verified.
+  The public pre-release assets remain the older published build.
 
 ## Measured evidence
 
@@ -91,9 +95,10 @@ Do not treat the remote add-on as production-certified merely because the host
    `1.0.0-rc.1` source. A final `1.0.0` version bump still needs its own hosted
    run and retained logs.
 
-3. **Regenerated six-target artifacts.**
-   `1.0.0-rc.1` artifacts are built from `2d5d376`, signed, verified and
-   published. A final `1.0.0` tag still needs its own rebuild and signature.
+3. **Published six-target artifacts for the final source.**
+   A local six-target rebuild from `93be0cebde` is signed and verified. The
+   public pre-release assets still predate the post-RC changes; a final `1.0.0`
+   tag needs a published rebuild and signature.
 
 4. **Accessibility and Android UX review.**
    No accessibility audit or independent Android UX validation exists.

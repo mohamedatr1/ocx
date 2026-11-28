@@ -1,4 +1,4 @@
-# OCX final report — current worktree
+# OCX final report — current release build
 
 Date: 2026-11-28  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
@@ -12,8 +12,9 @@ Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066249d4d3ba3846ad46beab8922d
 
 **Release candidate; not a 1.0.0 production certification.**
 
-The tracker is **64/69 complete with 5 externally blocked gates**. No tracker engineering task is claimed open; P6 dependency policy, P7 human
-corpus and P8 responsive Android remain listed limits. The remaining gates need hosted CI evidence,
+The tracker is **64/69 complete with 5 externally blocked gates**. The historical
+count is not an engineering-completeness claim: dependency reachability/license
+policy and a second stable agent adapter remain engineering gaps. The remaining gates need hosted CI evidence,
 physical hardware, human recordings, or independent review. P7 is explicitly
 blocked on those inputs; P8 is the local TUI UX follow-up and is implemented
 without a physical Android or independent UX claim.
@@ -103,8 +104,8 @@ Related documents:
 
 | Check | Result |
 | --- | --- |
-| `bun run check` | pass; separation, identity and 21-patch ownership |
-| Release identity | 6 artifacts verified against `93be0cebde` |
+| `bun run check` | pass; separation, identity and 22-patch ownership |
+| Release identity | 6 artifacts verified against `93be0cebde` (low-memory build fallback) |
 | TUI tests | 4 pass |
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
@@ -112,7 +113,7 @@ Related documents:
 | Full acceptance | pass on clean code `f109a65`; 198 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
-| Index tests | 16 pass |
+| Index tests | 20 pass |
 | License audit | strict pass; 18 linked packages allowed |
 | Android unit/screenshot/protocol | 15 pass |
 | Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `93be0cebde` |
@@ -121,17 +122,16 @@ Related documents:
 
 | Metric | Value |
 | --- | ---: |
-| Eligible/indexed files | 8,783 |
-| Symbols | 179,830 |
-| Duration | 441.9 s current loaded-host run |
-| Peak RSS | 1,195,740 KiB |
-| Earlier run | 233.9 s (different code/load; not comparable) |
+| Eligible/indexed files | 8,803 |
+| Symbols | 180,109 |
+| Duration | 112.3 s warm/source; 235.7 s first cold |
+| Peak RSS | 1,029,072 KiB after the lifetime fix |
+| Historical run | 441.9 s / 1,195,740 KiB (different load/code; not comparable) |
 | Truncated | false |
 
-The build is functional but too slow for the mission target. A 1,000-file
-synthetic run measured 1,192 ms build / 839 ms update before the prepared
-statement attempt; the later 3,081/1,693 ms run under host load is not presented
-as a speedup.
+The build is functional but still too slow for the mission target; the SQLite
+transaction/FTS path dominates. The 1,000-file synthetic benchmark is not a
+substitute for the real-repository result.
 
 ## Artifacts
 
@@ -170,8 +170,9 @@ Additional documented limits:
 - The context baseline measures retrieval sufficiency, not model-answer quality.
 - AST call extraction is JS/TS-only; other languages use heuristic symbols.
 - Watch refresh is not a separate thread-worker pool.
-- Dependency reachability/license policy is not implemented; scanning remains
+- Dependency reachability/license policy remains open; scanning is still
   vulnerability-focused.
+- A second stable production-grade agent adapter is not demonstrated.
 - P6 `fs.delete` is enforced in the capability matrix but no remote deletion
   route is exposed.
 - P7 human corpus and P8 responsive Android work are explicitly blocked/deferred.

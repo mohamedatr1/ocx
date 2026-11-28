@@ -21,5 +21,5 @@ sufficiency (9/10 required files retained), not model-answer quality; exact
 provider tokenizers remain unmeasured.
 
 
-> **Status note (2026-11-28):** Historical gate record against `dbf694de24`; current host build is `7cbbd386dd`. The five external gates remain open.
+> **Status note (2026-11-28):** Historical gate record against `dbf694de24`; current host build is `93be0cebde`. The five external gates remain open.
 

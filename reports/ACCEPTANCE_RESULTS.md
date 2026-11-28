@@ -29,6 +29,8 @@ acceptance passed
   upstream pin above, OCX `1.0.0-rc.1`.
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.
+- The post-RC six-target release was rebuilt from `93be0cebde`; host SHA-256
+  `01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`.
 
 ## Targeted reruns after post-RC changes
 
@@ -42,7 +44,8 @@ acceptance passed
 ## Limitations
 
 - Full acceptance was run on a **clean** worktree at `4d5c4aa`. The published
-  `7cbbd386dd` binary predates that commit; a new release build is still required.
+  The six-target release was rebuilt from `93be0cebde`, which includes that code;
+  host SHA-256 is recorded above.
 - Android was not built/run; Gradle is absent on this host.
 - Hosted CI evidence is absent.
 - No human voice or physical Android validation.
