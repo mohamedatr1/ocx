@@ -43,15 +43,15 @@ Regression checks: `src/index` tests **20 pass**; full OCX suite **202 pass**.
 - per-check command and start time.
 
 Acceptance format version is 2. A previous result now carries its identity; the
-current artifact is from clean commit `f109a65` with `dirty: false`.
+current artifact is from clean commit `9fd0d32` with `dirty: false`.
 
 ## Release artifact
 
-Six targets were rebuilt from source `93be0cebde` after the index fix. The
+Six targets were rebuilt from source `9fd0d32c58` after the index fix. The
 standard minify+bytecode build crashed Bun 1.4.5 in the bundler on this 8 GB
 host; the opt-in `OCX_BUILD_NO_MINIFY=1`/`OCX_BUILD_NO_BYTECODE=1` fallback
-produced a valid package. Host build `93be0cebde`, SHA-256
-`01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`; release
+produced a valid package. Host build `9fd0d32c58`, SHA-256
+`23b36177ac0e360e881a7fb2efb1b67678e8af2d9870b26692681193d1edc05f`; release
 identity verified for all six targets. The fallback disables minification/bytecode; startup and size differences
 must be validated separately. The artifact contains the post-RC source.
 

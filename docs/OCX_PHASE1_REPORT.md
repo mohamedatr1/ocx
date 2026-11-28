@@ -6,7 +6,7 @@
 - Host build: `dbf694de24`
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
-- Current release source: `93be0cebde`; measurements/build ids below are historical Phase snapshots.
+- Current release source: `9fd0d32c58`; measurements/build ids below are historical Phase snapshots.
 ## Landed changes
 
 ### 1. Remote command execution disabled (P0)
