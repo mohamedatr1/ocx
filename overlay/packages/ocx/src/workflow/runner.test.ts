@@ -25,6 +25,15 @@ test("runs a successful workflow and records a completed checkpoint", async () =
   expect(result.state.checkpoints[0]?.status).toBe("complete")
 })
 
+test("cancels at the host boundary before starting an agent", async () => {
+  const state = createWorkflow("cancel runner")
+  const controller = new AbortController()
+  controller.abort()
+  const result = await runWorkflow(adapter([{ type: "done", outcome: "succeeded" }]), state, { task: "cancel", directory: process.cwd() }, { signal: controller.signal })
+  expect(result.outcome).toBe("cancelled")
+  expect(result.state.checkpoints[0]?.status).toBe("cancelled")
+})
+
 test("stops after bounded failures and reports failure", async () => {
   const state = createWorkflow("fail runner")
   const result = await runWorkflow(adapter([{ type: "error", message: "nope" }]), state, { task: "fail", directory: process.cwd() }, { maxAttempts: 1, maxFailures: 1, sleep: async () => {} })

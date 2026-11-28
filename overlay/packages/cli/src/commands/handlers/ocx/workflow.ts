@@ -20,10 +20,12 @@ import {
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
 import { resolvePaths } from "@opencode/ocx/paths"
+import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
+import { runWorkflow } from "@opencode/ocx/workflow/runner"
 import { memoryProject, openMemory } from "@opencode/ocx/memory/store"
 import { observeOutcome } from "@opencode/ocx/memory/observe"
 import { OcxError } from "@opencode/ocx/util/errors"
-import { safeEnvironment, run } from "@opencode/ocx/util/process"
+import { safeEnvironment, run as runProcess } from "@opencode/ocx/util/process"
 import { git } from "@opencode/ocx/util/git"
 import { heading, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
@@ -57,7 +59,7 @@ async function executeEvidence(command: string, root: string, timeoutMs: number,
   const shell = process.platform === "win32"
     ? { file: process.env.COMSPEC ?? "cmd.exe", args: ["/d", "/s", "/c", command] }
     : { file: "sh", args: ["-c", command] }
-  const result = await run(shell.file, shell.args, {
+  const result = await runProcess(shell.file, shell.args, {
     cwd: root,
     timeoutMs,
     maxOutputBytes: 1_000_000,
@@ -201,6 +203,32 @@ export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
   if (input.json) return printJson(state)
   line(`Checkpoint ${input.checkpoint} completed in ${state.id}.`)
   if (next === "done") line("Completion evidence and review gate passed.")
+})
+
+export const run = ocxHandler(Ocx.workflow.commands.run, async (input) => {
+  if (!input.yes) throw new OcxError("workflow-run", "refusing to start an external agent without --yes", 4)
+  if (input.agent !== "codex") throw new OcxError("workflow-run", `unsupported agent adapter: ${input.agent}`, 2)
+  let state = load(input.id)
+  const controller = new AbortController()
+  const onSignal = () => controller.abort()
+  process.once("SIGINT", onSignal)
+  try {
+    const result = await runWorkflow(
+      codexCliAdapter(),
+      state,
+      { task: state.task, directory: process.cwd(), context: input.file?.join("\n") },
+      { files: input.file, maxAttempts: input.maxAttempts, signal: controller.signal },
+    )
+    state = result.state
+    saveWorkflow(fileFor(state.id), state)
+    if (input.json) return printJson({ workflow: state, outcome: result.outcome, attempts: result.attempts })
+    line(`Workflow ${state.id}: ${result.outcome} after ${result.attempts} attempt(s).`)
+    const last = [...result.events].reverse().find((event) => event.type === "text")
+    if (last?.type === "text") line(last.text)
+    if (result.outcome !== "succeeded") process.exitCode = 1
+  } finally {
+    process.removeListener("SIGINT", onSignal)
+  }
 })
 
 export const integrate = ocxHandler(Ocx.workflow.commands.integrate, async (input) => {

@@ -321,6 +321,17 @@ const Workflow = Spec.make("workflow", {
         json,
       },
     }),
+    Spec.make("run", {
+      description: "Run one checkpoint through an explicitly approved external agent adapter",
+      params: {
+        id: Argument.String("id"),
+        agent: Flag.String("agent").pipe(Flag.withDescription("Agent adapter id (currently: codex)"), Flag.withDefault("codex")),
+        file: Flag.String("file").pipe(Flag.withDescription("File owned by this checkpoint (repeatable)"), Flag.atMost(50)),
+        maxAttempts: Flag.Int("max-attempts").pipe(Flag.withDefault(3)),
+        yes: Flag.Boolean("yes").pipe(Flag.withDescription("Approve starting the external agent"), Flag.withDefault(false)),
+        json,
+      },
+    }),
     Spec.make("integrate", {
       description: "Complete a checkpoint with its result artifact and advance to review",
       params: {
