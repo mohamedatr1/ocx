@@ -55,6 +55,8 @@
   speech-launch failure feedback; added offline preference.
 - Fixed Android Stop state so the interrupt button returns to Send; removed the
   extra background helper row under the composer.
+- Fixed silent Android session-create failures: the dialog now waits for the
+  host response, shows the error and retries without losing the title.
 
 ### Evidence
 

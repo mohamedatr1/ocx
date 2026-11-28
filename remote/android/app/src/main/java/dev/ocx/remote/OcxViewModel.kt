@@ -69,9 +69,18 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.loadSessions(projectId, search) }
     }
 
-    fun createSession(projectId: String, title: String?, agent: String?, model: dev.ocx.remote.data.ModelRefDto?, onCreated: (String) -> Unit) {
+    fun createSession(
+        projectId: String,
+        title: String?,
+        agent: String?,
+        model: dev.ocx.remote.data.ModelRefDto?,
+        onCreated: (String) -> Unit,
+        onFailed: (String) -> Unit = {},
+    ) {
         viewModelScope.launch {
-            repository.createSession(projectId, title, agent, model)?.let { onCreated(it.id) }
+            val session = repository.createSession(projectId, title, agent, model)
+            if (session != null) onCreated(session.id)
+            else onFailed(state.value.error ?: "Could not create a session on the host.")
         }
     }
 

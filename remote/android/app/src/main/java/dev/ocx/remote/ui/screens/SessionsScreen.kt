@@ -37,6 +37,7 @@ import dev.ocx.remote.ui.components.TerminalSearchField
 import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxAccent
+import dev.ocx.remote.ui.theme.OcxError
 
 @Composable
 fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> Unit) {
@@ -45,6 +46,8 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
     var createOpen by remember { mutableStateOf(false) }
     var createProjectId by remember { mutableStateOf<String?>(null) }
     var createTitle by remember { mutableStateOf("") }
+    var creating by remember { mutableStateOf(false) }
+    var createError by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { viewModel.refreshHome() }
     val sessions = state.recentSessions.filter { (_, session) ->
         query.isBlank() || session.displayTitle.contains(query, true)
@@ -101,23 +104,40 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
                             placeholder = "New OCX session",
                         )
                     }
+                    if (createError != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(createError!!, style = MaterialTheme.typography.bodyMedium, color = OcxError)
+                    }
                 }
             },
             confirmButton = {
                 TextButton(
-                    enabled = createProjectId != null,
+                    enabled = createProjectId != null && !creating,
                     onClick = {
                         val projectId = createProjectId ?: return@TextButton
-                        viewModel.createSession(projectId, createTitle.ifBlank { null }, null, null) { sessionId ->
-                            createOpen = false
-                            createTitle = ""
-                            createProjectId = null
-                            onOpenSession(projectId, sessionId)
-                        }
+                        creating = true
+                        createError = null
+                        viewModel.createSession(
+                            projectId,
+                            createTitle.ifBlank { null },
+                            null,
+                            null,
+                            onCreated = { sessionId ->
+                                creating = false
+                                createOpen = false
+                                createTitle = ""
+                                createProjectId = null
+                                onOpenSession(projectId, sessionId)
+                            },
+                            onFailed = { message ->
+                                creating = false
+                                createError = message
+                            },
+                        )
                     },
-                ) { Text("Create", color = OcxAccent) }
+                ) { Text(if (creating) "Creating..." else "Create", color = OcxAccent) }
             },
-            dismissButton = { TextButton(onClick = { createOpen = false; createTitle = "" }) { Text("Cancel", color = OcxMuted) } },
+            dismissButton = { TextButton(enabled = !creating, onClick = { createOpen = false; createTitle = ""; createError = null }) { Text("Cancel", color = OcxMuted) } },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(14.dp),
         )

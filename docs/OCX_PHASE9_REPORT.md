@@ -23,6 +23,14 @@
 - Removed the extra helper row below the composer to reduce background text
   clutter. The composer retains its primary status controls.
 
+## Remote session creation
+
+Verified the signed remote `POST /v1/projects/{id}/sessions` path against eight
+registered host folders, including a repository root, a worktree root, a user
+home and a Windows system directory; all returned 201. The Android create dialogs
+now stay open on failure, display the host error, and show `Creating...` instead
+of silently closing before navigation.
+
 ## Not finished
 
 - Human-recorded multilingual/Arabic/code-switch corpus and WER/CER/human review.
