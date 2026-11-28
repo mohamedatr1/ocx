@@ -65,8 +65,11 @@ must be validated separately. The artifact contains the post-RC source.
   parallel suite and verified repeatedly.
 - Added generic HTTP/SSE protocol adapter with conformance tests. It is a second
   integration path, not a production-certified external vendor.
-- SQLite `temp_store=MEMORY` experiment showed no reliable improvement and was
-  reverted; transaction/FTS optimization remains open.
+- SQLite `temp_store=MEMORY` showed no reliable improvement and was reverted.
+- Full-build `journal_mode=MEMORY` reduced real-fixture wall time **81.2 → 63.6 s**
+  (transaction 52.6 → 35.3 s), with WAL restored afterward and verified by a
+  regression test. The tradeoff is a rebuildable derived index after a crash
+  during a full rebuild; incremental builds remain WAL.
 
 ## Measurements
 

@@ -124,7 +124,7 @@ Related documents:
 | --- | ---: |
 | Eligible/indexed files | 8,803 |
 | Symbols | 180,109 |
-| Duration | 112.3 s warm/source; 235.7 s first cold |
+| Duration | 63.6 s full rebuild with MEMORY journal; 112.3 s prior WAL/source |
 | Peak RSS | 1,029,072 KiB after the lifetime fix |
 | Historical run | 441.9 s / 1,195,740 KiB (different load/code; not comparable) |
 | Truncated | false |

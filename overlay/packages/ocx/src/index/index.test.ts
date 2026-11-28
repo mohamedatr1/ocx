@@ -41,6 +41,8 @@ describe("project index", () => {
     expect(stats.phasesMs.enumerate).toBeGreaterThanOrEqual(0)
     expect(stats.phasesMs.read).toBeGreaterThanOrEqual(0)
     expect(stats.phasesMs.transaction).toBeGreaterThanOrEqual(0)
+    const journal = opened.db.query("PRAGMA journal_mode").get() as { journal_mode?: string }
+    expect(String(journal.journal_mode).toLowerCase()).toBe("wal")
     const status = indexStatus(opened.db, stats.projectId)
     expect(status.files).toBeGreaterThanOrEqual(3)
     const pathsInIndex = opened.db.query("SELECT path FROM files WHERE project_id = ?").all(stats.projectId) as { path: string }[]

@@ -13,6 +13,8 @@ Index code: `overlay/packages/ocx/src/index/`
 - Full builds skip redundant per-path FTS deletes; symbol FTS rows do not multiply.
 - FTS preview is bounded to 262,144 chars; a large-file regression test verifies the cap while retaining symbols.
 - Index memory lifetime was reduced by parsing changed files before the write transaction and removing duplicate retained AST maps.
+- Full rebuilds use a MEMORY journal only for the derived-index transaction and
+  restore WAL afterward; the suite asserts restoration. Incremental builds stay WAL.
 - Non-git watch signatures retain fractional nanosecond timestamps and a bounded content hash for small files. Windows can report identical timestamps for same-tick writes; the hash closes that gap. Repeated watch/full-suite runs pass.
 
 ## Correctness limits

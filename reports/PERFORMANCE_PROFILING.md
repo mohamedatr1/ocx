@@ -104,3 +104,20 @@ immediate baseline runs on the same fixture:
 Transaction time was essentially unchanged and total time was worse under load.
 The change was reverted; it is not part of the release. This is a negative result,
 not a claimed optimization.
+
+## Full-build journal mode
+
+The dominant remaining cost was the WAL write/commit path for a derived full
+rebuild. Full builds now switch to `journal_mode=MEMORY` for the transaction and
+restore the previous WAL mode afterward. Incremental builds remain WAL.
+
+| Full rebuild | Total | Transaction + refs |
+| --- | ---: | ---: |
+| WAL baseline | 81.2 s | 52.6 s |
+| MEMORY journal | 63.6 s | 35.3 s |
+
+This is a **~22% wall-time improvement** on the same fixture and host, with
+symbol/ref counts unchanged (180,211 symbols). The tradeoff is explicit: a crash
+during a full derived-index rebuild can leave the index unusable; the source is
+untouched and the index must be rebuilt. Incremental user data paths keep WAL.
+The unit suite now asserts that WAL is restored after a successful build.

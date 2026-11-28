@@ -41,6 +41,11 @@ export type BuildStats = {
     readonly transaction: number
     readonly refs: number
     readonly testLinks: number
+    readonly symbols: number
+    readonly imports: number
+    readonly calls: number
+    readonly fileFts: number
+    readonly optimize: number
   }
 }
 
@@ -180,6 +185,10 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const readMs = Math.round(performance.now() - readStarted)
   let refsMs = 0
   let testLinksMs = 0
+  let symbolsMs = 0
+  let importsMs = 0
+  let callsMs = 0
+  let fileFtsMs = 0
 
   // Reuse rows for renames: a new path with the same content hash as a removed path.
   const removed = truncated ? [] : [...existing.keys()].filter((file) => !allSeen.has(file))
@@ -261,15 +270,23 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       }
       const result = item.extraction
       fileIds.set(item.file, fileId)
+      const symbolsStarted = performance.now()
       for (const symbol of result.symbols) {
         statements.insertSymbol.run(project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence)
         statements.insertSymbolFts.run(project.id, symbol.name, symbol.kind, item.file)
       }
+      symbolsMs += performance.now() - symbolsStarted
+      const importsStarted = performance.now()
       for (const imported of result.imports) {
         statements.insertImport.run(project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind)
       }
+      importsMs += performance.now() - importsStarted
+      const callsStarted = performance.now()
       for (const call of result.calls) statements.insertCall.run(project.id, fileId, call.name, call.line)
+      callsMs += performance.now() - callsStarted
+      const ftsStarted = performance.now()
       statements.insertFileFts.run(project.id, item.file, item.content)
+      fileFtsMs += performance.now() - ftsStarted
       indexed++
       symbols += result.symbols.length
     }
@@ -328,13 +345,22 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const previousSynchronous = options.full
     ? Number((options.db.query("PRAGMA synchronous").get() as { synchronous?: number } | null)?.synchronous ?? 2)
     : undefined
-  if (options.full) options.db.run("PRAGMA synchronous=OFF")
+  const previousJournal = options.full ? String((options.db.query("PRAGMA journal_mode").get() as { journal_mode?: string } | null)?.journal_mode ?? "wal") : undefined
+  if (options.full) {
+    options.db.run("PRAGMA synchronous=OFF")
+    options.db.run("PRAGMA journal_mode=MEMORY")
+  }
   const transactionStarted = performance.now()
+  let optimizeStarted = 0
+  let optimizeMs = 0
   try {
     transaction()
+    optimizeStarted = performance.now()
     options.db.run("PRAGMA optimize")
+    optimizeMs = Math.round(performance.now() - optimizeStarted)
   } finally {
     if (previousSynchronous !== undefined) options.db.run(`PRAGMA synchronous=${previousSynchronous}`)
+    if (previousJournal !== undefined) options.db.run(`PRAGMA journal_mode=${previousJournal}`)
     for (const statement of Object.values(statements)) statement.finalize()
   }
 
@@ -357,6 +383,11 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       transaction: Math.round(performance.now() - transactionStarted),
       refs: refsMs,
       testLinks: testLinksMs,
+      symbols: Math.round(symbolsMs),
+      imports: Math.round(importsMs),
+      calls: Math.round(callsMs),
+      fileFts: Math.round(fileFtsMs),
+      optimize: optimizeMs,
     },
   }
 }
