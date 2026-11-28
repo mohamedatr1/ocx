@@ -19,7 +19,7 @@ blocked on those inputs; P8 is the local TUI UX follow-up and is implemented
 without a physical Android or independent UX claim.
 
 This report supersedes older release narratives. **Post-RC source note:** the
-current worktree additionally contains an index-memory-lifetime fix and
+current source `f109a65` additionally contains an index-memory-lifetime fix and
 acceptance-evidence version 2; the published `7cbbd386dd` artifact predates those
 changes and has not been rebuilt. See `POST_RC_STABILIZATION_REPORT.md`. The
 engineering audit in `engineering/audit/` is the status source.
