@@ -36,11 +36,11 @@ a verified OS backend.
 
 ## P3-4 — TUI accessibility/discoverability
 
-Status: **candidate next**.
+Status: **implemented (terminal accessibility slice)**.
 
-This is the least risky P3 slice, but no implementation is claimed here. A
-future change must include terminal-native semantics where possible, command
-discovery tests and a TUI smoke test.
+`/ocx help` now shares a complete command reference, `/voice stop` is explicitly
+documented, and `OCX_TUI_ACCESSIBLE=1` hides waveform bars in favor of text-only
+recording status. This is not a claim of complete screen-reader certification.
 
 ## P3-5 — Voice profiles/TTS
 
