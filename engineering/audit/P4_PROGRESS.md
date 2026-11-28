@@ -2,6 +2,7 @@
 
 Date: 2026-11-28  
 Code: workflow runner core plus `ocx workflow run`  
+Release source: `d47d00805b`; host SHA-256: `f5f77708951a2fffa936e98b6f197b16767de82b6f1b845b9ca925d4ba7fd1db`  
 Status: **core complete; external Codex adapter execution is opt-in and not CI-verified**
 
 ## Delivered
@@ -23,7 +24,9 @@ Status: **core complete; external Codex adapter execution is opt-in and not CI-v
 - Existing workflow state tests cover resume, checkpoints, evidence freshness
   and ownership conflicts.
 - Mock adapter tests do not prove that a real Codex account/model is available.
-  The command fails honestly if the external adapter cannot start.
+  A live smoke test without `--yes` refused; an approved run reached the adapter
+  and exited with `failed after 1 attempt(s)` in this environment. That failure
+  is reported, not masked.
 
 ## Limits
 

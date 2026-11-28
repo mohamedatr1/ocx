@@ -193,3 +193,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Owner:** OCX TUI owner
 - **Removal condition:** the TUI exposes a supported command-palette keybinding default.
 
+
+## 0020 - Workflow run registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register `ocx workflow run` with the workflow handler map.
+- **Reason:** expose the bounded, explicitly approved external-agent runner through the existing workflow command family.
+- **Verification:** CLI typecheck, `ocx workflow run --help`, refusal-without-`--yes` smoke, and approved-run failure reporting.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX workflow owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.
