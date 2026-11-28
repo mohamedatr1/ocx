@@ -20,9 +20,11 @@ blocked on those inputs; P8 is the local TUI UX follow-up and is implemented
 without a physical Android or independent UX claim.
 
 This report supersedes older release narratives. **Post-RC source note:** the
-current code `0ee84aa` additionally contains an index-memory-lifetime fix and
-acceptance-evidence version 2. Six targets were rebuilt from `0ee84aa259`
-(post-RC code plus docs) with the low-memory build fallback and identity-verified.
+current code `0ee84aa` contains the index-memory-lifetime fix, full-build memory
+journal, watch-invalidation fix, dependency reachability/license policy, HTTP/SSE
+protocol adapter and acceptance-evidence version 2. Six targets were rebuilt from
+`0ee84aa259` (post-RC code plus docs) with the low-memory build fallback and
+identity-verified.
 See `POST_RC_STABILIZATION_REPORT.md`. The engineering audit in
 `engineering/audit/` is the status source.
 
@@ -113,7 +115,7 @@ Related documents:
 | Full acceptance | pass on clean code `0ee84aa`; 204 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
-| Index tests | 20 pass |
+| Index tests | 21 pass |
 | License audit | strict pass; 18 linked packages allowed |
 | Android unit/screenshot/protocol | 15 pass |
 | Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `0ee84aa259` |
@@ -129,9 +131,9 @@ Related documents:
 | Historical run | 441.9 s / 1,195,740 KiB (different load/code; not comparable) |
 | Truncated | false |
 
-The build is functional but still too slow for the mission target; the SQLite
-transaction/FTS path dominates. The 1,000-file synthetic benchmark is not a
-substitute for the real-repository result.
+The build is substantially faster than the WAL baseline but still dominates cold
+startup; the SQLite transaction/FTS path remains the largest cost. The 1,000-file
+synthetic benchmark is not a substitute for the real-repository result.
 
 ## Artifacts
 
@@ -170,9 +172,12 @@ Additional documented limits:
 - The context baseline measures retrieval sufficiency, not model-answer quality.
 - AST call extraction is JS/TS-only; other languages use heuristic symbols.
 - Watch refresh is not a separate thread-worker pool.
-- Dependency reachability/license policy remains open; scanning is still
-  vulnerability-focused.
-- A second stable production-grade agent adapter is not demonstrated.
+- Dependency reachability/license policy is implemented conservatively; it is
+  not an import graph from the bundled artifact.
+- A generic HTTP/SSE protocol adapter is conformance-tested, but no external
+  production vendor is verified.
+- Full rebuilds use MEMORY journal; an interrupted full rebuild may require
+  rebuilding the derived index.
 - P6 `fs.delete` is enforced in the capability matrix but no remote deletion
   route is exposed.
 - P7 human corpus and P8 responsive Android work are explicitly blocked/deferred.

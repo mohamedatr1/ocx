@@ -66,6 +66,12 @@ Do not treat the remote add-on as production-certified merely because the host
   `/ocx doctor` recovery hints.
 - Host build `0ee84aa259` (SHA-256 `2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`);
   full acceptance on clean code `0ee84aa` passed with 204 OCX tests; Android skipped.
+- Full index rebuild improved **81.2 s → 63.6 s** by using a MEMORY journal for
+  the derived-index transaction and restoring WAL afterward.
+- Generic HTTP/SSE protocol adapter is conformance-tested; no external vendor is
+  production-verified.
+- Dependency reachability/license policy library and report are implemented;
+  source-import evidence is conservative, not a bundled import graph.
 - Six targets rebuilt locally from post-RC source; host and release identity verified.
   The public pre-release assets remain the older published build.
 
@@ -113,6 +119,14 @@ Do not treat the remote add-on as production-certified merely because the host
 
 Exact blockers and unblock criteria are in
 [docs/audit/BLOCKED_GATES.md](docs/audit/BLOCKED_GATES.md).
+
+## Engineering gaps (not external blockers)
+
+- Transaction/FTS remains the largest cold-build cost.
+- HTTP/SSE adapter lacks a production external vendor.
+- Dependency reachability is manifest/source-derived, not artifact import proof.
+- No OS sandbox; capability detection is not isolation.
+- An interrupted MEMORY-journal full rebuild may require rebuilding the index.
 
 7. **Native ARM execution.**
    Native host builds and tests now pass on `ubuntu-24.04-arm`, `macos-15` and
