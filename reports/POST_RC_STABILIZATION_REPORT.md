@@ -52,8 +52,8 @@ standard minify+bytecode build crashed Bun 1.4.5 in the bundler on this 8 GB
 host; the opt-in `OCX_BUILD_NO_MINIFY=1`/`OCX_BUILD_NO_BYTECODE=1` fallback
 produced a valid package. Host build `93be0cebde`, SHA-256
 `01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`; release
-identity verified for all six targets. The artifact is larger/slower to start
-than a bytecode build but contains the post-RC source.
+identity verified for all six targets. The fallback disables minification/bytecode; startup and size differences
+must be validated separately. The artifact contains the post-RC source.
 
 ## Measurements
 
