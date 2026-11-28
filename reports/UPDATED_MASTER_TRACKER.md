@@ -1,7 +1,7 @@
 # Updated master tracker — post-RC
 
 Date: 2026-11-28  
-Source baseline: `21a7ec7726e0a5749baa178316b54e0c84894ca2`  
+Source baseline: `0ee84aa2596e35b6323823f7099f50c93a941968`  
 Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 
 ## Status vocabulary
@@ -39,8 +39,8 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 - OCX unit suite: **204 pass**
 - CLI TUI + remote contract: **11 pass**
 - Security/fuzz: **24 pass**
-- Full acceptance: pass on clean `21a7ec7`; `identity.dirty: false`
-- Release artifact: **rebuilt** from `21a7ec7726`; six targets verified
+- Full acceptance: pass on clean `0ee84aa`; `identity.dirty: false`
+- Release artifact: **rebuilt** from `0ee84aa259`; six targets verified
 - Hosted CI: **BLOCKED**
 - Physical Android: **BLOCKED**
 - Human voice corpus: **BLOCKED**

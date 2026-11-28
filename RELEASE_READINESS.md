@@ -4,7 +4,7 @@
 **Current source version:** `1.0.0-rc.1`  
 **Status:** `1.0.0-rc.1` published as a pre-release. CI was green on six native
 runner targets for the tagged source; the current source has local acceptance
-and host build `21a7ec7726` evidence, not a retained hosted run. Six targets were
+and host build `0ee84aa259` evidence, not a retained hosted run. Six targets were
 rebuilt locally from the post-RC source; the public pre-release assets still
 predate that rebuild. The tracker is
 **64/69 complete with 5 externally blocked gates**; final `1.0.0` still needs
@@ -64,8 +64,8 @@ Do not treat the remote add-on as production-certified merely because the host
   `delete` scope; command execution requires `shell.exec`; `files` cannot delete.
 - TUI `/ocx activity` timeline, text-only accessible voice status and
   `/ocx doctor` recovery hints.
-- Host build `21a7ec7726` (SHA-256 `801365c0d6057833fb723795f5c307cf4398b750750c4a7dcecde812ded19ae2`);
-  full acceptance on clean code `21a7ec7` passed with 204 OCX tests; Android skipped.
+- Host build `0ee84aa259` (SHA-256 `2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`);
+  full acceptance on clean code `0ee84aa` passed with 204 OCX tests; Android skipped.
 - Six targets rebuilt locally from post-RC source; host and release identity verified.
   The public pre-release assets remain the older published build.
 
@@ -96,7 +96,7 @@ Do not treat the remote add-on as production-certified merely because the host
    run and retained logs.
 
 3. **Published six-target artifacts for the final source.**
-   A local six-target rebuild from `21a7ec7726` is signed and verified. The
+   A local six-target rebuild from `0ee84aa259` is signed and verified. The
    public pre-release assets still predate the post-RC changes; a final `1.0.0`
    tag needs a published rebuild and signature.
 

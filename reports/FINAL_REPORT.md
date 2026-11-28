@@ -3,8 +3,8 @@
 Date: 2026-11-28  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Host build: `21a7ec7726`  
-Host binary SHA-256: `801365c0d6057833fb723795f5c307cf4398b750750c4a7dcecde812ded19ae2`  
+Host build: `0ee84aa259`  
+Host binary SHA-256: `2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`  
 Android release APK SHA-256: `b92e92bd106a8b9a701b66fe7a6e993d9f3be2a1010fe469d37519b0798d8fb7`  
 Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066249d4d3ba3846ad46beab8922dc8d8f5`
 
@@ -20,8 +20,8 @@ blocked on those inputs; P8 is the local TUI UX follow-up and is implemented
 without a physical Android or independent UX claim.
 
 This report supersedes older release narratives. **Post-RC source note:** the
-current code `21a7ec7` additionally contains an index-memory-lifetime fix and
-acceptance-evidence version 2. Six targets were rebuilt from `21a7ec7726`
+current code `0ee84aa` additionally contains an index-memory-lifetime fix and
+acceptance-evidence version 2. Six targets were rebuilt from `0ee84aa259`
 (post-RC code plus docs) with the low-memory build fallback and identity-verified.
 See `POST_RC_STABILIZATION_REPORT.md`. The engineering audit in
 `engineering/audit/` is the status source.
@@ -105,18 +105,18 @@ Related documents:
 | Check | Result |
 | --- | --- |
 | `bun run check` | pass; separation, identity and 22-patch ownership |
-| Release identity | 6 artifacts verified against `21a7ec7726` (low-memory build fallback) |
+| Release identity | 6 artifacts verified against `0ee84aa259` (low-memory build fallback) |
 | TUI tests | 4 pass |
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `21a7ec7`; 204 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `0ee84aa`; 204 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 20 pass |
 | License audit | strict pass; 18 linked packages allowed |
 | Android unit/screenshot/protocol | 15 pass |
-| Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `21a7ec7726` |
+| Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `0ee84aa259` |
 
 ### Real-repository benchmark
 
@@ -137,7 +137,7 @@ substitute for the real-repository result.
 
 | Artifact | Path | Status |
 | --- | --- | --- |
-| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `21a7ec7726`, SHA-256 above |
+| Host | `artifacts/ocx-windows-x64/bin/ocx.exe` | build `0ee84aa259`, SHA-256 above |
 | Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | signed |
 | Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | signed |
 | Checksums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
