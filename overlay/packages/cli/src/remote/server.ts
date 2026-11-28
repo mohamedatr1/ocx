@@ -295,11 +295,11 @@ async function handlePublic(
   const device = { ...authenticatedDevice, scopes: effectiveScopes }
   const scope = routeScope(method, url.pathname)
   if (!effectiveScopes.includes(scope)) {
-    if (pathname.endsWith("/command") || pathname.endsWith("/commands")) {
+    if (url.pathname.endsWith("/command") || url.pathname.endsWith("/commands")) {
       logRemote(state.paths, {
         event: "remote.command.denied",
         deviceID: authenticatedDevice.id,
-        path: pathname,
+        path: url.pathname,
         reason: "scope",
       })
     }
@@ -308,11 +308,11 @@ async function handlePublic(
   const availableCapabilities = capabilitiesForScopes(effectiveScopes)
   const missingCapabilities = requiredCapabilities(method, url.pathname).filter((capability) => !availableCapabilities.has(capability))
   if (missingCapabilities.length > 0) {
-    if (pathname.endsWith("/command") || pathname.endsWith("/commands")) {
+    if (url.pathname.endsWith("/command") || url.pathname.endsWith("/commands")) {
       logRemote(state.paths, {
         event: "remote.command.denied",
         deviceID: authenticatedDevice.id,
-        path: pathname,
+        path: url.pathname,
         reason: `capability:${missingCapabilities.join(",")}`,
       })
     }

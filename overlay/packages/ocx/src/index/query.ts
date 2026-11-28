@@ -2,6 +2,7 @@ import path from "node:path"
 import type { Database } from "bun:sqlite"
 import { OcxError } from "../util/errors.js"
 import { getProject, latestProject, type ProjectRow } from "./store.js"
+import { projectDna, type ProjectDna } from "./dna.js"
 
 export function resolveProject(db: Database, root?: string): ProjectRow {
   const project = root ? getProject(db, root) : latestProject(db)
@@ -187,6 +188,7 @@ export type IndexStatus = {
   builtAt: number | null
   durationMs: number | null
   languages: { language: string; files: number }[]
+  dna: ProjectDna
 }
 
 export function indexStatus(db: Database, projectId: string): IndexStatus {
@@ -209,6 +211,7 @@ export function indexStatus(db: Database, projectId: string): IndexStatus {
     builtAt: meta?.builtAt ?? null,
     durationMs: meta?.durationMs ?? null,
     languages,
+    dna: projectDna(db, projectId, project.root),
   }
 }
 

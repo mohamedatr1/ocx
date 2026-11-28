@@ -95,6 +95,8 @@ export const status = ocxHandler(Ocx.index.commands.status, async (input) => {
     field("Built", report.builtAt ? new Date(report.builtAt).toISOString() : "never")
     field("Duration", report.durationMs === null ? "n/a" : `${report.durationMs}ms`)
     for (const language of report.languages) line(`  ${language.language}: ${language.files} file(s)`)
+    if (report.dna.entryPoints.length > 0) line(`Entry points: ${report.dna.entryPoints.slice(0, 5).join(", ")}`)
+    if (report.dna.testFiles.length > 0) line(`Tests: ${report.dna.testFiles.length} file(s)`)
   } finally {
     opened.db.close()
   }

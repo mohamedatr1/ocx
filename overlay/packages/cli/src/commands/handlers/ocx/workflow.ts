@@ -20,6 +20,8 @@ import {
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
 import { resolvePaths } from "@opencode/ocx/paths"
+import { memoryProject, openMemory } from "@opencode/ocx/memory/store"
+import { observeOutcome } from "@opencode/ocx/memory/observe"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { safeEnvironment, run } from "@opencode/ocx/util/process"
 import { git } from "@opencode/ocx/util/git"
@@ -70,6 +72,29 @@ async function executeEvidence(command: string, root: string, timeoutMs: number,
     outputDigest: digest,
     treeId,
     durationMs: result.durationMs,
+  }
+}
+
+async function observeCompletedWorkflow(state: WorkflowState) {
+  const paths = resolvePaths()
+  const config = await loadConfig(paths)
+  if (!config.config.memory.enabled) return
+  const memory = openMemory(paths)
+  try {
+    const project = await memoryProject(memory.db, process.cwd())
+    const proposals = observeOutcome(memory.db, project.id, {
+      outcome: "success",
+      task: state.task,
+      files: [...new Set(state.checkpoints.flatMap((checkpoint) => checkpoint.files))],
+      commands: (state.evidence ?? []).filter((item) => item.command).map((item) => ({ command: item.command!, exitCode: item.exitCode ?? 1 })),
+      evidence: `tree:${state.lastEvidenceTree ?? "unknown"}; workflow:${state.id}`,
+      commit: state.lastEvidenceTree,
+    })
+    if (proposals.length > 0) line(`Recorded ${proposals.length} review-only memory proposal(s).`)
+  } catch (error) {
+    line(`Workflow completed; memory observation skipped: ${error instanceof Error ? error.message : String(error)}`)
+  } finally {
+    memory.db.close()
   }
 }
 
@@ -172,6 +197,7 @@ export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
     state = advance(state, phase(next))
   }
   saveWorkflow(fileFor(state.id), state)
+  if (next === "done") await observeCompletedWorkflow(state)
   if (input.json) return printJson(state)
   line(`Checkpoint ${input.checkpoint} completed in ${state.id}.`)
   if (next === "done") line("Completion evidence and review gate passed.")
