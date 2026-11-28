@@ -345,6 +345,26 @@ fun ChatContent(
         if (status != ConnectionStatus.Online) {
             ConnectionBanner(status, onRetry = onReconnect)
         }
+        if (chat?.running == true || chat?.syncing == true || chat?.session?.isBusy == true) {
+            Row(
+                Modifier.fillMaxWidth().background(OcxError.copy(alpha = 0.10f)).padding(horizontal = 16.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(6.dp).background(OcxError, CircleShape))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (chat?.syncing == true) "Stopping agent..." else "Agent running",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OcxError,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onStop) {
+                    Icon(Icons.Rounded.Stop, null, tint = OcxError, modifier = Modifier.size(15.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(if (chat?.syncing == true) "STOP AGAIN" else "STOP", style = MaterialTheme.typography.labelSmall, color = OcxError)
+                }
+            }
+        }
         if (chat == null || chat.loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = OcxAccent, strokeWidth = 1.5.dp, modifier = Modifier.size(22.dp))
@@ -841,7 +861,7 @@ private fun Composer(
     onVoiceLanguage: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val busy = chat.running
+    val busy = chat.running || chat.syncing || chat.session?.isBusy == true
     var languageMenu by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),

@@ -64,6 +64,8 @@
   speech-recognition visibility, and removing the forced offline-only recognizer.
 - Stop now retries the interrupt and waits for the host session to become idle
   before reporting success.
+- Added a persistent “Agent running / STOP” bar at the top of chat so Stop is
+  always reachable even when the keyboard or composer is obscured.
 
 ### Evidence
 

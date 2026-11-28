@@ -41,6 +41,8 @@ of silently closing before navigation.
 - Android voice input requests `RECORD_AUDIO`, declares speech-service queries
   and no longer forces offline recognition.
 - Stop retries once, then waits for the host session to become idle.
+- A persistent chat-header stop bar remains visible while the agent runs or is
+  stopping, independent of the keyboard and composer.
 
 ## Not finished
 
