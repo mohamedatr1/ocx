@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { loadConfig } from "@opencode/ocx/config"
 import { buildIndex } from "@opencode/ocx/index/builder"
+import { rebuildIndex, recoverIndexRebuild } from "@opencode/ocx/index/activation"
 import { dependencies, explain, impact, indexStatus, resolveProject, searchFiles, searchSymbols } from "@opencode/ocx/index/query"
 import { clearProject, listProjects, openIndex } from "@opencode/ocx/index/store"
 import { resolvePaths } from "@opencode/ocx/paths"
@@ -20,6 +21,7 @@ async function root() {
 
 function requireIndex() {
   const paths = resolvePaths()
+  recoverIndexRebuild(paths)
   if (!fs.existsSync(paths.indexDb)) {
     throw new OcxError("index-missing", 'no index database found; run "ocx index build"', 3)
   }
@@ -29,21 +31,21 @@ function requireIndex() {
 export const build = ocxHandler(Ocx.index.commands.build, async (input) => {
   const paths = resolvePaths()
   const config = (await loadConfig(paths)).config
-  const opened = openIndex(paths)
-  try {
-    const stats = await buildIndex({ root: await root(), db: opened.db, config, full: true, privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp] })
-    appendAudit(paths, { event: "index.build", root: stats.root, files: stats.files, indexed: stats.indexed })
-    if (input.json) return printJson(stats)
-    heading("Index built")
-    field("Project", stats.root)
-    field("Files", String(stats.files))
-    field("Indexed", String(stats.indexed))
-    field("Skipped", String(stats.skipped))
-    field("Symbols", String(stats.symbols))
-    field("Duration", `${stats.durationMs}ms`)
-  } finally {
-    opened.db.close()
-  }
+  const stats = await rebuildIndex({
+    paths,
+    root: await root(),
+    config,
+    privateRoots: [paths.config, paths.data, paths.state, paths.cache, paths.tmp],
+  })
+  appendAudit(paths, { event: "index.build", root: stats.root, files: stats.files, indexed: stats.indexed })
+  if (input.json) return printJson(stats)
+  heading("Index built")
+  field("Project", stats.root)
+  field("Files", String(stats.files))
+  field("Indexed", String(stats.indexed))
+  field("Skipped", String(stats.skipped))
+  field("Symbols", String(stats.symbols))
+  field("Duration", `${stats.durationMs}ms`)
 })
 
 export const update = ocxHandler(Ocx.index.commands.update, async (input) => {
@@ -195,7 +197,7 @@ export const clean = ocxHandler(Ocx.index.commands.clean, async (input) => {
   }
   if (input.all) {
     if (!fs.existsSync(paths.indexDb)) throw new OcxError("index-missing", "index database does not exist", 3)
-    for (const suffix of ["", "-wal", "-shm"]) {
+    for (const suffix of ["", "-wal", "-shm", ".rebuild", ".rebuild-wal", ".rebuild-shm", ".previous", ".previous-wal", ".previous-shm"]) {
       const file = paths.indexDb + suffix
       if (fs.existsSync(file)) safeRemove(file, [paths.data])
     }

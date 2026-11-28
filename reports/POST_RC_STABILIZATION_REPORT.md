@@ -60,6 +60,9 @@ must be validated separately. The artifact contains the post-RC source.
 - Added dependency license/reachability policy library and `dependency:policy`
   report; 18 installed packages classified, 2 runtime, 5 dev-only, 11
   not-reached, no runtime license failures.
+- Full index builds now use a private temporary DB, validate completion and
+  integrity, then activate with a one-generation previous index. Active data is
+  untouched on failure.
 - Fixed non-git watch invalidation: nanosecond timestamps plus a bounded content
   hash for small files prevent same-tick edits from hiding. Reproduced under the
   parallel suite and verified repeatedly.

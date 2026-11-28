@@ -53,6 +53,8 @@ Related documents:
 
 - Local SQLite index with symbols, imports, refs, AST-backed JS/TS call edges,
   persisted test links, FTS search, dependencies, impact and explain.
+- Full rebuilds use a temporary database, integrity/completion validation and
+  one-generation atomic activation; active index is retained on failure.
 - Changed-path refresh and private-root exclusion.
 - Packed-vs-full context baseline: 454 full tokens vs an 80-token budget; 9/10
   required files retained (`reports/context-quality-baseline.md`).
@@ -176,8 +178,9 @@ Additional documented limits:
   not an import graph from the bundled artifact.
 - A generic HTTP/SSE protocol adapter is conformance-tested, but no external
   production vendor is verified.
-- Full rebuilds use MEMORY journal; an interrupted full rebuild may require
-  rebuilding the derived index.
+- Full rebuilds use MEMORY journal only in the temporary database; activation is
+  validated and previous-generation recovery exists. OS-level kill/disk-full
+  fault injection is not implemented.
 - P6 `fs.delete` is enforced in the capability matrix but no remote deletion
   route is exposed.
 - P7 human corpus and P8 responsive Android work are explicitly blocked/deferred.

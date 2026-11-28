@@ -18,8 +18,8 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 | P3 performance | IN PROGRESS | real 8,803-file build 112–236 s; transaction dominant; memory fix and watch timestamp precision landed |
 | P4 token intelligence | DONE (core) | token profiles/ledger/cache/hierarchy/compression; provider tokenizer deferred |
 | P5 memory | DONE (core) | compare/expiry/export v2; semantic retrieval and global scope deferred |
-| P6 execution | DONE (core) | workflow runner, ownership, cancellation; worktree isolation open |
-| P7 security | IN PROGRESS | capability matrix, egress, profiles and dependency license/reachability policy; sandbox/independent review open |
+| P6 execution | PARTIALLY IMPLEMENTED | workflow runner, ownership, cancellation; second vendor and worktree isolation open |
+| P7 security | PARTIALLY IMPLEMENTED | capability matrix, egress, profiles, dependency policy; sandbox/independent review open |
 | P8 TUI | DONE (local UX) | `/ocx activity`, accessible text mode, recovery hint |
 | P9 voice/remote validation | BLOCKED | human corpus, physical Android/cellular, macOS/ARM voice assets |
 | P10 certification | BLOCKED | hosted CI, independent reviews, public trust channel |
@@ -32,6 +32,8 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 - Acceptance evidence now records HEAD/branch/dirty/upstream/version and per-test
   command/timestamp.
 - No production feature was added to inflate tracker counts.
+- Full rebuilds now build in a temporary DB and activate only after integrity
+  validation; active index is preserved on failure/interruption.
 
 ## Verification snapshot
 
@@ -41,6 +43,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 - Security/fuzz: **24 pass**
 - Full acceptance: pass on clean `0ee84aa`; `identity.dirty: false`
 - Release artifact: **rebuilt** from `0ee84aa259`; six targets verified
+- Crash-safe full rebuild: temporary DB + previous-generation recovery; 3 tests
 - Hosted CI: **BLOCKED**
 - Physical Android: **BLOCKED**
 - Human voice corpus: **BLOCKED**
