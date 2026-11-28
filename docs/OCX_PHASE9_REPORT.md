@@ -15,6 +15,14 @@
 | Android offline preference | `EXTRA_PREFER_OFFLINE` requested; still subject to the device recognizer |
 | Voice local-only claim | not made for Android; it remains a system recognizer path |
 
+## Android remote fixes
+
+- Stop now uses `chat.running` as the authoritative busy state and clears the
+  session's stale busy flag; the red Stop button returns to Send immediately.
+- Failed interrupt attempts now surface an error instead of silently doing nothing.
+- Removed the extra helper row below the composer to reduce background text
+  clutter. The composer retains its primary status controls.
+
 ## Not finished
 
 - Human-recorded multilingual/Arabic/code-switch corpus and WER/CER/human review.

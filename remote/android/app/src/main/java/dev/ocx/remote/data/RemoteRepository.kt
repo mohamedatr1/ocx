@@ -649,9 +649,16 @@ class RemoteRepository(
         val client = api ?: return false
         val chat = _state.value.chat ?: return false
         return runCatching {
-            client.interrupt(chat.projectId, chat.sessionId)
-            _state.update { it.copy(chat = it.chat?.copy(running = false)) }
+            if (!client.interrupt(chat.projectId, chat.sessionId)) {
+                throw RemoteApiException("The host did not confirm the interrupt", code = "interrupt")
+            }
+            _state.update { state ->
+                val current = state.chat ?: return@update state
+                state.copy(chat = current.copy(running = false, error = null, session = current.session?.copy(status = "idle")))
+            }
             appendActivity(ActivityItem.Kind.Task, "Generation stopped", null, chat.projectId, chat.sessionId)
+        }.onFailure { error ->
+            _state.update { it.copy(chat = it.chat?.copy(running = false, error = error.message ?: "Stop failed")) }
         }.isSuccess
     }
 

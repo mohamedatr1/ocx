@@ -825,7 +825,7 @@ private fun Composer(
     onVoiceLanguage: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val busy = chat.running || chat.session?.isBusy == true
+    val busy = chat.running
     var languageMenu by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().background(colors.background).navigationBarsPadding().imePadding().padding(horizontal = 12.dp, vertical = 8.dp),
@@ -934,12 +934,6 @@ private fun Composer(
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(
-            if (busy) "Stop interrupts the active host run." else "Messages are signed by this device. / opens commands.",
-            style = MaterialTheme.typography.labelSmall,
-            color = OcxFaint,
-        )
     }
 }
 

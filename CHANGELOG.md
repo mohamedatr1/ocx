@@ -52,6 +52,8 @@
 - Removed the full TUI redesign from the plan; stable TUI retained.
 - Fixed Linux `parecord` device forwarding, TTS playback feedback and Android
   speech-launch failure feedback; added offline preference.
+- Fixed Android Stop state so the interrupt button returns to Send; removed the
+  extra background helper row under the composer.
 
 ### Evidence
 
