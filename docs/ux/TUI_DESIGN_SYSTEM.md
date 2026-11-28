@@ -1,6 +1,6 @@
 # OCX TUI Design System — Phase 0
 
-- Status: target specification; **not implemented**
+- Status: reference specification only; **full TUI redesign is not planned**
 - Audit basis: `overlay/packages/cli/src/ocx/*`, `overlay/packages/tui/test/*`,
   `ANDROID_UX_REVIEW.md`, `docs/feature-matrix.md`
 - Related audit: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
@@ -92,7 +92,7 @@ must have a dismiss key and an accessible alternative to buffer painting.
 - Voice stop is mouse-only; no push-to-talk keybinding.
 - No TUI token/context dashboard.
 
-## 6. Implementation gates (Phase 8)
+## 6. Reference gates (not planned)
 
 - Real TUI tests for layout, key flows, resize, focus, approval/diff.
 - Contrast/fallback validation.

@@ -47,6 +47,7 @@
   restoration; set the default dark TUI palette to OCX surfaces/text/lime focus;
   Escape now dismisses a visible completion suggestion; `Ctrl+K` opens the
   command palette while retaining `Ctrl+P`.
+- Removed the full TUI redesign from the plan; stable TUI retained.
 - Fixed Linux `parecord` device forwarding, TTS playback feedback and Android
   speech-launch failure feedback; added offline preference.
 

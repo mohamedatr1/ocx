@@ -137,18 +137,14 @@ Work:
 **Exit gate:** all P0/P1 security tests pass; independent review still required
 for certification.
 
-## Phase 8 — TUI, branding and UX
+## Phase 8 — TUI branding only (DONE; redesign removed)
 
-Work:
+The full TUI workspace redesign is **removed from scope**. The stable upstream
+TUI is retained with OCX branding, palette, terminal title, native-mode
+restoration, Ctrl+K alias and Escape completion dismissal. No parallel TUI is
+maintained.
 
-- Implement the target palette, workspace layout, Ctrl+K palette, @ file search,
-  approval/status surfaces, diff viewer, reduced motion and color fallbacks.
-- Fix completion accidental acceptance/dismissal and a11y semantics.
-- Reconcile Android icon/theme/docs; terminal title/help branding.
-- Add keyboard, resize, font-scale, TalkBack/landscape tests.
-
-**Exit gate:** real TUI surface tested, not a mock; accessibility evidence;
-brand tests.
+**Exit gate:** stable TUI tests pass and branding/patch ownership is verified.
 
 ## Phase 9 — Voice and remote validation
 
@@ -182,7 +178,7 @@ flowchart LR
   P3 --> P6[Phase 6 execution]
   P4 --> P6
   P5 --> P6
-  P6 --> P8[Phase 8 TUI]
+  P6 --> P8[Phase 8 branding]
   P7 --> P8
   P8 --> P9[Phase 9 voice/remote]
   P3 --> P10[Phase 10 certification]

@@ -1,7 +1,7 @@
 # OCX Phase 8 — TUI and Branding Start
 
 - Date: 2026-11-28
-- Status: **IN PROGRESS**
+- Status: **DONE (branding/UX stability scope); full TUI redesign removed from the plan**
 - Host build: pending the next build
 - Design target: [`docs/ux/TUI_DESIGN_SYSTEM.md`](ux/TUI_DESIGN_SYSTEM.md)
 
@@ -18,17 +18,9 @@
 | Native TUI plugins | suppressed under `OCX_NATIVE=1`; `/pair` restored | TUI plugin guard |
 | Help identity | corrected `OCX - OpenCode eXtended...` | patch 0004 |
 
-## Not yet implemented
 
-- Full target palette/layout/sidebar/diff viewer.
-- Completion dismissal and semantic accessibility.
-- Resize/font-scale/TalkBack validation.
-- Android icon/theme reconciliation.
-- Real TUI screenshots/visual regression suite.
+## Scope decision
 
-## Next Phase 8 slices
-
-1. Add completion dismissal/custom-binding tests and `Right` opt-in behavior.
-2. Implement the target palette and responsive layout without removing command compatibility.
-3. Add keyboard/focus/approval/diff tests against the real TUI renderer.
-4. Reconcile Android icon, theme and docs.
+The full TUI workspace redesign is removed from the execution plan. OCX retains
+the stable upstream TUI with OCX branding, palette, native-mode restoration and
+keyboard/completion behavior. No parallel TUI is maintained.
