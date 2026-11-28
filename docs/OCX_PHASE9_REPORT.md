@@ -44,6 +44,8 @@ of silently closing before navigation.
 - A persistent chat-header stop bar remains visible while the agent runs or is
   stopping, independent of the keyboard and composer. Its state is separate from
   reconnect `syncing`, so idle refreshes no longer flash the red bar.
+- Stop sends an explicit empty JSON body; OkHttp rejects POST requests without a
+  body, which left the host interrupt endpoint unreachable from the phone.
 
 ## Not finished
 

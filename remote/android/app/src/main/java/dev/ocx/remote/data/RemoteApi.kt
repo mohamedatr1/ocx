@@ -180,7 +180,9 @@ class RemoteApi(
     }
 
     suspend fun interrupt(projectId: String, sessionId: String): Boolean {
-        val result = Json.parseToJsonElement(requestJson("POST", "/v1/projects/$projectId/sessions/$sessionId/interrupt")).jsonObject
+        val result = Json.parseToJsonElement(
+            requestJson("POST", "/v1/projects/$projectId/sessions/$sessionId/interrupt", buildJsonObject {}),
+        ).jsonObject
         return result["interrupted"]?.jsonPrimitive?.content?.toBooleanStrictOrNull() ?: false
     }
 

@@ -68,6 +68,8 @@
   always reachable even when the keyboard or composer is obscured.
 - Separated the stop flag from reconnect sync so the red stop bar no longer
   appears while the phone reconnects or refreshes an idle session.
+- Fixed the Android interrupt request: OkHttp rejects bodyless POSTs, so Stop
+  never reached the host. Interrupt now sends an empty JSON body.
 
 ### Evidence
 
