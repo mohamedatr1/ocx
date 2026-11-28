@@ -40,7 +40,14 @@ export function openDatabase(file: string, migrations: readonly Migration[], bac
     )
   }
   if (current > 0 && current < target && backupDir) backupDatabase(db, file, backupDir, current)
-  applyMigrations(db, migrations, current)
+  try {
+    applyMigrations(db, migrations, current)
+  } catch (error) {
+    // Migrations run in a transaction, but a failed migration must not leave a
+    // live SQLite handle behind (Windows keeps the file locked).
+    db.close()
+    throw error
+  }
   return { db, path: file, version: readVersion(db) }
 }
 
