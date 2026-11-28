@@ -2,7 +2,7 @@
 
 Running `ocx` with no arguments launches the original OpenCode terminal experience. Native OpenCode commands keep their behavior except for the documented `update` name collision.
 
-In the TUI, `/voice` opens the local voice menu and accepts direct subcommands such as `/voice dictate 15 fr`. `/ocx` runs any OCX command and shows its output; `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` are shortcuts for the corresponding command families.
+In the TUI, `/voice` opens the local voice menu and accepts direct subcommands such as `/voice dictate 15 fr`. `/ocx` runs any OCX command and shows its output; `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` are shortcuts for the corresponding command families. `/ocx activity` shows recent audit events and workflow checkpoints as plain text. Set `OCX_TUI_ACCESSIBLE=1` (or `ACCESSIBLE=1`) for text-only voice status and `/voice stop` hints.
 
 Prompt completion is enabled by default: the composer shows a muted ghost-text word or next-word suggestion at the cursor, and `Tab` or `Right` accepts it. Next words come from bundled prompt phrases even without history and accepted next words add a trailing space for chaining. When an assistant turn finishes and the composer is empty, it also offers a short next-move prompt such as `Run the tests` or `Review the changes`, extracting the offered action when the assistant asks to proceed. `/complete` toggles the feature, `/complete on|off` sets it explicitly, `/complete shell on|off` controls shell-mode command completion, `/complete clear` forgets learned words and word pairs, `/complete clear casing` forgets learned capitalization, and `/complete status` reports whether the plugin found the composer and why a suggestion is unavailable. Predictions are local and never sent to a provider.
 
@@ -107,6 +107,12 @@ ocx memory remember <content...> [--title <title>] [--category <category>] [--fi
 ocx memory list [--category <category>] [--limit 50] [--json]
 ocx memory search <query...> [--category <category>] [--json]
 ocx memory show <id> [--json]
+ocx memory propose <content...> [--title ...] [--category ...] [--confidence 0..1] [--evidence ...] [--expires-at <unix-ms>] [--json]
+ocx memory proposals [--status proposed|approved|rejected] [--json]
+ocx memory evaluate <id> [--json]
+ocx memory compare <id> [--json]
+ocx memory approve <id> [--note ...] [--yes] [--json]
+ocx memory reject <id> [--note ...] [--yes] [--json]
 ocx memory edit <id> [--title ...] [--content ...] [--category ...] [--verification ...] [--json]
 ocx memory delete <id> [--yes] [--json]
 ocx memory export [--file <path>] [--json]
@@ -115,7 +121,23 @@ ocx memory stats [--json]
 ocx memory clean --expired [--yes] [--json]
 ```
 
-Categories: architecture, convention, constraint, bug, defect, dependency, deployment, testing, fact, discovery, other.
+Categories: architecture, convention, constraint, bug, defect, dependency, deployment, testing, fact, discovery, other. Proposal approval is the only path that applies a proposed memory. Export v2 includes memories, proposals and revalidations; import applies only memory records.
+
+## Workflows
+
+```text
+ocx workflow start <task...> [--json]
+ocx workflow list [--json]
+ocx workflow status <id> [--json]
+ocx workflow checkpoint <id> [--phase ...] [--agent ...] [--file ...] [--progress ...] [--json]
+ocx workflow done <id> <checkpoint> [--phase ...] [--evidence <command>] [--review-approved] [--json]
+ocx workflow run <id> [--agent codex] [--file ...] [--max-attempts 3] --yes [--json]
+ocx workflow integrate <id> <checkpoint> [--result ...] [--json]
+ocx workflow cancel <id> [--json]
+ocx workflow resume <id> [--phase ...] [--json]
+```
+
+`run` refuses to start without `--yes`. It executes the experimental Codex CLI adapter, records checkpoint status, applies bounded retry/no-progress policy and never commits or resets. Failed external runs are reported as failed.
 
 ## Security
 

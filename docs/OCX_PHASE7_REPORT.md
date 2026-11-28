@@ -2,7 +2,7 @@
 
 - Date: 2026-11-28
 - Status: **IN PROGRESS** (core controls landed)
-- Host build: pending the next build
+- Host build: `7cbbd386dd` (SHA-256 `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`)
 
 ## Landed
 
@@ -15,16 +15,17 @@
 | Approval SSE filtering | approval-bearing events require `approvals` scope | remote contract test |
 | Canonical egress rules | AWS secret-key, Slack, Stripe test and env-secret coverage | core egress tests |
 | Fail-closed compressed text | compressed JSON/text request bodies are rejected instead of passed unredacted | core egress test |
+| Method-aware capabilities | `fs.read/write/delete`, `shell.exec`, `session.control`, `model.switch`; `files` cannot delete | `remote-contract.test.ts` |
+| Non-default delete scope | file deletion requires the explicit `delete` scope, absent from default pairing | capability tests |
 | Canonical secret scanner | local fingerprints/redaction; no values in output | existing security tests |
 | Sandbox honesty | no OS sandbox claim | security docs/status |
 
 ## Still open
 
-- Fail-closed behavior for compressed/multipart/unsupported egress bodies.
+- Dependency reachability/license policy.
 - Structural prompt-injection separation beyond instruction text.
-- Host-mode file policy, full remote event/project isolation tests and CI-run
-  live authorization coverage.
-- OS-level sandbox backend; current capability detection is not isolation.
+- Full remote event/project isolation and hosted live-authorization coverage.
+- OS-level sandbox backend; capability detection is not isolation.
 - Independent security review and public trust channel remain external gates.
 
 No security certification is claimed.

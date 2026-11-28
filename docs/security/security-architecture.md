@@ -70,6 +70,18 @@ This document describes how the security controls are structured. It is intentio
 - Recursive deletion validates the resolved path against an allowlist of OCX-owned roots and never operates on `/`, a drive root, the home directory, or a path containing `..`.
 - Atomic write pattern: write to a sibling temporary file with restrictive permissions, fsync where available, rename over the target, keep a backup for config edits.
 
+### 8a. Remote capabilities
+
+- Every public remote route is authenticated, scope-checked and then checked
+  against a method-aware capability matrix.
+- `fs.read`, `fs.write`, `fs.delete`, `shell.exec`, `session.control`,
+  `model.switch`, `command.execute` and `approval.decide` are host-side checks.
+- `files` grants only read/write; deletion requires the separate non-default
+  `delete` scope. Command execution requires both `command.execute` and
+  `shell.exec`.
+- Capabilities cannot be added by a model prompt, request body or client claim;
+  the device grant and current host policy are intersected server-side.
+
 ### 9. Diagnostics and audit
 
 - `ocx doctor` reports capability and integrity status without dumping private values.

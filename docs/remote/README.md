@@ -73,8 +73,10 @@ extended.
 Host-wide filesystem browsing is **off by default**. Enable it explicitly with
 `ocx remote config --set filesystem=host --yes`. Every paired device with the
 `files` scope can then read files and create folders anywhere the host user can
-on every mounted disk. Disable it again with `--set filesystem=project`, or
-revoke the device/files scope.
+on every mounted disk. The `files` scope does **not** permit deletion; a file
+`DELETE` path additionally requires the explicit non-default `delete` scope
+(`fs.delete`), and no remote deletion route is exposed in this build. Disable
+host browsing with `--set filesystem=project`, or revoke the device/files scope.
 
 From the Android app: **Files → Computer** browses all enabled roots; the
 folder-plus action creates a directory in the current folder. **Sessions →

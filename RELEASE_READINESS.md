@@ -54,6 +54,16 @@ Do not treat the remote add-on as production-certified merely because the host
   translation rejection, timeout, one retry and local fallback.
 - Regression coverage for Arabic repair, mixed terms, confidence, prompt shape,
   hallucination phrases and polish validation.
+- Durable workflow runner with bounded retries, no-progress stopping, host
+  cancellation and explicit `--yes` external-agent approval.
+- Memory compare, proposal expiry, export v2 (memories/proposals/revalidations)
+  and complete revalidation deletion.
+- Method-aware remote capability matrix: `fs.delete` requires the non-default
+  `delete` scope; command execution requires `shell.exec`; `files` cannot delete.
+- TUI `/ocx activity` timeline, text-only accessible voice status and
+  `/ocx doctor` recovery hints.
+- Host build `7cbbd386dd`; TUI 4, memory 15, workflow/ports 11 and remote
+  capability contract 7 targeted tests pass.
 
 ## Measured evidence
 

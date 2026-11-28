@@ -19,3 +19,7 @@ packed-vs-full context measurement, AST call/test indexing, and changed-path
 incremental refresh with cancellation. The context baseline measures retrieval
 sufficiency (9/10 required files retained), not model-answer quality; exact
 provider tokenizers remain unmeasured.
+
+
+> **Status note (2026-11-28):** Historical gate record against `dbf694de24`; current host build is `7cbbd386dd`. The five external gates remain open.
+

@@ -54,3 +54,7 @@ The tracker is **64/69 complete with 5 open tasks**, all externally blocked;
 no engineering task remains open. This is not a production certification. Do
 not report the product as production-ready or fully audited. The authoritative
 plan is `docs/PLAN_MISSION.md`; release scope is `docs/RELEASE_SCOPE.md`.
+
+
+> **Status note (2026-11-28):** Historical completion audit; the 64/69 external-gate count is retained for continuity. See `reports/FINAL_REPORT.md` and `engineering/audit/` for current P2–P8 status.
+

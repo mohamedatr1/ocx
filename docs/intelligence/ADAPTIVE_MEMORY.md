@@ -1,6 +1,6 @@
 # Adaptive Memory — Phase 0 Assessment
 
-- Status: existing CRUD/proposal workflow verified; adaptive learning **not implemented**
+- Status: **core workflow implemented** — observe/propose/evaluate/compare/approve/reject/apply, expiry and export v2; measured learning quality and semantic retrieval remain open
 - Code: `overlay/packages/ocx/src/memory/store.ts`,
   `overlay/packages/cli/src/commands/handlers/ocx/memory.ts`
 - Audit: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
@@ -16,7 +16,7 @@
 | FTS search, category filter | VERIFIED | `memories_fts` |
 | Proposal/evaluate/compare/approve/reject/apply | VERIFIED for CLI workflow | `memory_proposals`, proposal handlers/tests |
 | Export/import/delete/cleanup | VERIFIED | store functions/tests |
-| Adaptive extraction from successes/failures | MISSING | no automatic evidence pipeline |
+| Adaptive extraction from successes/failures | **IMPLEMENTED (review-only)** | `learning.ts`/`observe.ts` generate proposals; no auto-apply |
 | Contradiction detection | **VERIFIED (review-only)** | same-category/title conflicts return `review` + `conflictOf`; no automatic overwrite |
 | Revalidation after code changes | **PARTIAL/VERIFIED helper** | `staleMemories` + `revalidateMemory` records status/reason/evidence; CLI automation deferred |
 | Measured learning quality | MISSING | no precision/recall or usefulness evaluation |

@@ -5,6 +5,7 @@
 - Host build: recorded after the next build
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
+- Current release source: `7cbbd386dd`; measurements/build ids below are historical Phase snapshots.
 ## Landed
 
 | Boundary | Implementation | Evidence |

@@ -1,6 +1,6 @@
 # OCX Token Intelligence — Phase 0 Assessment
 
-- Status: assessment and target design; **not implemented**
+- Status: **core primitives implemented** — token profiles, ledger, LRU cache, hierarchical selection and compression; provider-exact tokenizer, usage reconciliation and model-quality dashboard remain deferred
 - Audit: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
 - Related: `docs/architecture/CONTEXT.md`, `overlay/packages/ocx/src/context/pack.ts`,
   `overlay/packages/core/src/plugin/ocx-context.ts`
@@ -16,12 +16,11 @@ The repository contains two different context systems:
    and packs candidates. It is used by tests and benchmark scripts, not by the
    production hook.
 
-The production symbol query is broken: it selects `line` from `symbol_fts`,
-which stores `name`, `kind`, `path`; the query error is swallowed. The existing
-unit test creates a fake four-column table and therefore does not catch the
-schema mismatch. Production context can silently contain files but no symbols.
+The production symbol-query defect described in the Phase 0 snapshot was
+remediated: the production context joins real symbol/file rows and returns line
+evidence. The Phase 0 snapshot below is retained as historical assessment.
 
-Other current limits:
+Other historical limits:
 
 - chars/4 (or provider-profile) estimates; no provider tokenizer.
 - cache key uses main DB mtime; WAL writes may change only `index.db-wal`.

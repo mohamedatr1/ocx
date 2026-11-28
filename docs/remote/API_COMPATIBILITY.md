@@ -11,6 +11,7 @@ preview.
 - All other public routes require `x-ocx-device`, `x-ocx-timestamp`,
   `x-ocx-nonce`, `x-ocx-signature`, `x-ocx-protocol: 1`.
 - Admin routes are on a **separate loopback server**, not this surface.
+- After the scope check, routes are checked against a method-aware capability matrix. A file `DELETE` requires `fs.delete` and the non-default `delete` scope; command execution requires `command.execute` plus `shell.exec`. No remote deletion route is exposed in v1.
 
 ## Routes
 

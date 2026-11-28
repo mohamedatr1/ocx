@@ -24,6 +24,13 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
 
 `OCX_HOME` changes the home used to derive defaults. It never redirects global `XDG_*` variables for other applications.
 
+### TUI accessibility
+
+Set `OCX_TUI_ACCESSIBLE=1` (or `ACCESSIBLE=1`) before launching `ocx` for
+text-only recording status: waveform bars are hidden and `/voice stop` guidance
+is shown. `/ocx activity` prints audit events and workflow checkpoints as plain
+text.
+
 ## Example
 
 ```jsonc

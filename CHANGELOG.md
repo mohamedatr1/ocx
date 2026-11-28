@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased — P4–P8 hardening (2026-11-28)
+
+### Added
+
+- Durable workflow runner with bounded retries, no-progress stopping, host
+  cancellation, ownership preflight and explicit `--yes` external-agent
+  approval (`ocx workflow run`).
+- Memory proposal comparison (`ocx memory compare`), proposal expiry and review
+  policy; export v2 includes memories, proposals and revalidations.
+- Method-aware remote capabilities and a non-default `delete` scope;
+  `shell.exec` is required for command execution and `files` cannot delete.
+- TUI `/ocx activity` audit/workflow timeline and `/ocx doctor` recovery hint.
+- `OCX_TUI_ACCESSIBLE=1` text-only recording status and keyboard-friendly
+  `/voice stop` guidance.
+
+### Fixed
+
+- Memory deletion removes revalidation history and FTS rows.
+- TUI failed commands now report a recovery path instead of only an exit code.
+
 ## Unreleased — OCX Evolution Phase 1 (2026-11-27)
 
 ### Security

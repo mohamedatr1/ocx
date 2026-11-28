@@ -1,8 +1,8 @@
 # OCX Phase 6 — Execution Gate Start
 
 - Date: 2026-11-28
-- Status: **IN PROGRESS** (core gate wired)
-- Host build: pending the next build
+- Status: **DONE (core scope)** — gate, durable state and bounded external runner landed; worktree isolation remains open
+- Host build: `7cbbd386dd` (SHA-256 `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`)
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed
@@ -31,20 +31,20 @@ A real host smoke test confirmed:
 - `--evidence "echo ok" --review-approved` executes the command and completes;
 - changing the tree after evidence makes the next completion fail with exit 4.
 
+## Runner and TUI integration
+
+- `ocx workflow run ID --agent codex --yes` uses the bounded runner with
+  ownership preflight, retry/no-progress stopping, cancellation and checkpoint
+  status.
+- `/ocx workflow run` is listed in TUI help; `/ocx activity` shows recent
+  workflow/audit state.
+- The runner never commits, resets, or performs destructive actions.
+
 ## Honest limits
 
-- Evidence/review are wired to the CLI `done` path, not the real agent runner or
-  TUI.
+- Evidence/review remain explicit CLI gates; the external runner does not
+  automatically produce review approval.
 - Diff/Git intelligence and automated review findings are not implemented.
-- No end-to-end autonomous execution with permissions yet.
-- Existing `workflow done`/`integrate` commands do not yet enforce the new gate.
-
-## Next Phase 6 slices
-
-1. Add `workflow evidence` and `workflow review` CLI/TUI commands (requires
-   registration patch).
-2. Make `workflow done`/`integrate` enforce `completionReadiness`.
-3. Record changed files, diff summary and command output artifacts.
-4. Integrate the real runner with explicit approval boundaries, retry/cancel and
-   post-run verification.
-5. Add Git diff/impact/commit-suggestion and safe rollback utilities.
+- Git worktree/parallel-agent isolation is not implemented.
+- The experimental Codex adapter requires a local executable/login and is not
+  CI-verified.

@@ -2,7 +2,7 @@
 
 - Date: 2026-11-28
 - Status: **DONE (branding/UX stability scope); full TUI redesign removed from the plan**
-- Host build: pending the next build
+- Host build: `7cbbd386dd` (SHA-256 `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`)
 - Design target: [`docs/ux/TUI_DESIGN_SYSTEM.md`](ux/TUI_DESIGN_SYSTEM.md)
 
 ## Landed

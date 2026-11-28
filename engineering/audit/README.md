@@ -4,7 +4,8 @@ Read-only audit and roadmap for OCX `1.0.0-rc.1`, pinned upstream OpenCode
 `2.4.1`.
 
 - Audit date: 2026-11-28
-- HEAD: `913ae1706355bacfa961a489dfec95bedd5325b7`
+- Audit HEAD: `913ae1706355bacfa961a489dfec95bedd5325b7`
+- Current release source: `7cbbd386dd`; progress notes P2–P8 supersede audit-time counts
 - Upstream commit: `6f0514052a3c859894ad01bb14cc14dda1e44b96`
 - Scope: repository discovery, architecture, upstream coupling, index/context/
   memory, verification, security, performance, CLI/DX, agent interop, voice/

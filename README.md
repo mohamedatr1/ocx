@@ -5,7 +5,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0-rc.1 release candidate.** Published six-target artifacts are signed with a project-local Ed25519 key and verified; the [pre-release assets](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1) are published. The current source adds AST-backed JS/TS calls/test links, model-priced context accounting, a packed-context baseline and changed-path index refresh; local host build `7cbbd386dd` and `bun run acceptance` pass. The release tracker is **64/69 complete with 5 externally blocked gates** (hosted CI evidence, human-verified voice corpus, accessibility/Android UX, physical-device/cellular validation, independent security/speech review plus public trust channel). This is a release candidate, not a 1.0.0 production certification. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
+> **Status: 1.0.0-rc.1 release candidate.** Published six-target artifacts are signed with a project-local Ed25519 key and verified; the [pre-release assets](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1) are published. The current source adds AST-backed JS/TS calls/test links, model-priced context accounting, a packed-context baseline, changed-path index refresh, a durable workflow runner, memory compare/expiry/export v2, method-aware remote capabilities, and a TUI activity timeline; local host build `7cbbd386dd` and targeted suites pass. The release tracker is **64/69 complete with 5 externally blocked gates** (hosted CI evidence, human-verified voice corpus, accessibility/Android UX, physical-device/cellular validation, independent security/speech review plus public trust channel). This is a release candidate, not a 1.0.0 production certification. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
 >
 > **Phase 0 evolution audit (2026-11-27):** P0/P1 engineering defects were reopened, including remote command authorization and production context symbol retrieval. See [docs/OCX_EVOLUTION_AUDIT.md](docs/OCX_EVOLUTION_AUDIT.md). The tracker count is not a production claim.
 
@@ -15,12 +15,13 @@ OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c85
 
 - Local voice dictation: whisper.cpp, pinned models, Silero speech detection, speech-only auto gain, non-speech masking, Arabic-aware cleanup, boilerplate-hallucination rejection, optional AI transcript polish, a visible transcription/polish progress panel, editable transcript review, and a live microphone meter.
 - Project index: FTS search, symbols, imports, references, impact and `explain`, AST-backed JS/TS call edges and persisted test links, backed by a local SQLite database.
-- Project memory: opt-in, project-scoped notes with provenance, expiry, export/import and secret rejection.
+- Project memory: opt-in, project-scoped notes with provenance, expiry, proposal evaluation/comparison, owner approval, export/import v2 and secret rejection.
+- Durable workflows: checkpoints, ownership conflicts, evidence freshness, activity timeline, and an explicitly approved external-agent runner.
 - Security tooling: secret scanning with redaction, dependency/OSV inventory, policy profiles, audit log, server/sandbox inspection.
 - Verification gate: ecosystem-aware checks, changed/staged modes, JSON/Markdown evidence, and security integration.
 - Model routing, local benchmarks and an evaluation harness.
 - Prompt completion: local ghost-text word and next-word suggestions in the composer, plus a suggested next prompt after an assistant turn finishes. Accept either with `Tab` or `Right`; learned from your own prompts plus bundled English and software-term priors.
-- TUI commands: `/complete`, `/voice`, `/ocx`, `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
+- TUI commands: `/complete`, `/voice`, `/ocx` (including `/ocx activity`), `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config`, `/upstream`.
 
 Everything is local by default. Dictation and completion never submit automatically.
 

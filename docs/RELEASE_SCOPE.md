@@ -1,7 +1,7 @@
 # Release scope and evidence limits
 
 This document prevents checkmarks from becoming unsupported release claims.
-Current tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`.
+Current tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`. P4–P8 progress is recorded in `engineering/audit/` and `reports/FINAL_REPORT.md`; P7 remains externally blocked.
 Phase 0 evolution audit reopens P0/P1 engineering defects; see
 `docs/OCX_EVOLUTION_AUDIT.md`. The count is not a production-readiness claim.
 
@@ -14,7 +14,7 @@ Phase 0 evolution audit reopens P0/P1 engineering defects; see
 | Remote companion | auth, contract, live pinned-OpenCode integration 46 assertions | tunnel depends on external relay |
 | Android companion | unit/screenshot/protocol tests; emulator pairing, recovery, revocation and re-pair | emulator only; no physical phone/cellular run |
 | Release identity | `version.json`, `verify:identity`, signed APK/AAB | signing key is project-local |
-| Index/memory | unit tests (16 index tests), synthetic benchmark, 1,000-file fixture, 8,775-file cold-build measurement | real cold build 233.9 s; changed-path watch reduces idle rescans only |
+| Index/memory | unit tests (16 index tests), synthetic benchmark, 1,000-file fixture, 8,775-file cold-build measurement, memory lifecycle tests | real cold build 233.9 s historical / 441.9 s loaded; changed-path watch reduces idle rescans only |
 
 ## Cross-built but not natively exercised
 

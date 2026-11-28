@@ -32,9 +32,11 @@ gradle -p remote/android :app:testDebugUnitTest :app:assembleRelease
 apksigner verify --print-certs artifacts/remote-*/ocx-remote-*.apk
 ```
 
-Unsigned or hash-mismatched artifacts are not release evidence. The public
-channel and independent signing identity do not exist for this RC; the key is
-project-local and must not be described as an external trust anchor.
+Current host build: `7cbbd386dd`, SHA-256
+`39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`. Unsigned
+or hash-mismatched artifacts are not release evidence. The public channel and
+independent signing identity do not exist for this RC; the key is project-local
+and must not be described as an external trust anchor.
 
 ## SBOM
 

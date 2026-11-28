@@ -363,3 +363,7 @@ See `docs/OCX_MASTER_TRACKER.md` for phase status and evidence links.
   `docs/voice/*`, `ANDROID_UX_REVIEW.md`.
 - Tests/acceptance: `scripts/acceptance.ts`, `.github/workflows/ocx-ci.yml`,
   `artifacts/acceptance.json`, `artifacts/context-baseline.json`.
+
+
+> **Status note (2026-11-28):** This is the Phase 0 audit snapshot. Counts and build ids below are historical; current progress is in `engineering/audit/P2_PROGRESS.md` through `P8_PROGRESS.md`, `docs/OCX_MASTER_TRACKER.md` and `reports/FINAL_REPORT.md`.
+

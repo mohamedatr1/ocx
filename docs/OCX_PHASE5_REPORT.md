@@ -2,7 +2,7 @@
 
 - Date: 2026-11-27
 - Status: **DONE (core scope)**
-- Host build: pending the next build
+- Host build: `7cbbd386dd` (SHA-256 `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`)
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed
@@ -31,13 +31,12 @@
 - Review-only learning extraction creates success/failure/observation proposals
   with explicit evidence and confidence; it never auto-applies them.
 - Tests cover revalidation history, conflict listing and failure proposals.
+- Added read-only `memory compare`, proposal expiry/review policy, export v2
+  (memories/proposals/revalidations) and explicit revalidation deletion.
 
-## Next Phase 5 slices
+## Remaining
 
-1. Add explicit `memory revalidate`/`memory conflicts` CLI diagnostics.
-2. Add revalidation records (reason, checker, timestamp) rather than only
-   returning stale IDs.
-3. Measure contradiction precision/recall and retrieval usefulness on a fixed
-   project fixture.
-4. Add adaptive extraction from verified successes/failures with human review.
-5. Add semantic retrieval only if measured quality justifies the dependency.
+1. Semantic retrieval only if measured quality justifies the dependency.
+2. Global memory scope, expiry UI and automatic revalidation workflow.
+3. Contradiction precision/recall and retrieval usefulness on a fixed fixture.
+4. Model-generated assumptions remain review-only; no automatic apply.

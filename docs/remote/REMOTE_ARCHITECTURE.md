@@ -115,7 +115,9 @@ The companion checks both device and route scope:
 | `models` | agent/model switch |
 | `terminal` | reserved; no terminal route is exposed in this release |
 
-Default paired scopes exclude `commands` and `terminal`; `approvals` is opt-in because a phone
+After scope authorization, the companion applies a method-aware capability check: `fs.read`, `fs.write`, `fs.delete`, `shell.exec`, `session.control`, `model.switch`, `command.execute` and `approval.decide`. `files` cannot delete; command execution requires `shell.exec` in addition to `command.execute`.
+
+Default paired scopes exclude `commands`, `terminal` and `delete`; `approvals` is opt-in because a phone
 with that scope can authorize host tool execution. Effective scopes are the
 intersection of the device grant and the current host policy. Device records also have an expiry
 (default 90 days) and an owner-controlled project allowlist. Empty allowlist

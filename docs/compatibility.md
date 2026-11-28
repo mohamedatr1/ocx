@@ -37,7 +37,7 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 | macOS ARM64 | built + executed in CI | full host test/build/smoke | Native `macos-15` Apple Silicon runner. |
 | Linux ARM64 | built + executed in CI | full host test/build/smoke | Native `ubuntu-24.04-arm` runner. |
 
-Prompt completion, voice cleanup and the six-target release artifacts are covered by `1.0.0-rc.1` CI on all six native runners. The release assets are signed and published at `ocx-v1.0.0-rc.1`.
+Current local build `7cbbd386dd` passes `bun run check`, release identity verification and targeted TUI/memory/workflow/remote suites. The platform matrix counts below are retained from the tagged `1.0.0-rc.1` CI evidence; they are not a new hosted run. Prompt completion, voice cleanup and the six-target release artifacts are covered by `1.0.0-rc.1` CI on all six native runners. The release assets are signed and published at `ocx-v1.0.0-rc.1`.
 
 The upstream CLI test suite on the Windows build host has known environment-sensitive failures (askpass/service/PTY timeouts, one path-rendering assertion). They are recorded in `docs/baseline/baseline-tests.md` and are not OCX regressions. CI runs the full OCX suite, the CLI/TUI contract tests, the full monorepo typecheck and lint; the complete upstream CLI/TUI suites remain environment-sensitive.
 

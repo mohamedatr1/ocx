@@ -82,15 +82,18 @@ must have a dismiss key and an accessible alternative to buffer painting.
   accept/dismiss commands).
 - Keyboard-only access to voice start/stop/retry/discard; no mouse-only stop.
 
-## 5. Current gaps (Phase 0)
+## 5. Current state
 
-- `Right` accepts by default; no dismissal key; end-of-draft-only default.
-- Ghost text is painted to the renderer buffer, not a semantic renderable.
-- Only 3 TUI completion behavior tests; no dismissal/resize/a11y/custom-key tests.
-- Terminal title/exit hint still say `OpenCode`; CLI help has mojibake.
-- Splash logo at narrow widths falls back to the Go/upstream mark.
-- Voice stop is mouse-only; no push-to-talk keybinding.
-- No TUI token/context dashboard.
+- Branding, title, help identity, palette and `Ctrl+K`/`Ctrl+P` are in place.
+- Ghost completion has `Tab`/`Right` acceptance and `Escape` dismissal; it is
+  end-of-draft scoped.
+- `/voice stop` is keyboard-accessible; `OCX_TUI_ACCESSIBLE=1` hides waveform
+  bars and keeps recording status textual.
+- `/ocx activity` provides a plain-text audit/workflow timeline; failed commands
+  point to `/ocx doctor`.
+- Remaining gaps: ghost text is still painted to the renderer buffer rather than
+  a semantic renderable; no push-to-talk binding; no independent accessibility
+  audit, responsive Android review, or TUI token/context dashboard.
 
 ## 6. Reference gates (not planned)
 

@@ -8,7 +8,8 @@ OCX is a thin, independently maintained extension layer around the upstream Open
 - isolated OCX configuration and storage;
 - local voice input;
 - local prompt completion in the TUI;
-- a local project index and project memory;
+- a local project index and project memory with review-only proposals;
+- durable workflow checkpoints and a bounded external runner;
 - security scanning and policy integration;
 - a project verification gate;
 - model recommendations and an evaluation harness;
@@ -53,7 +54,8 @@ packages/ocx
   src/storage/*                   SQLite open, migrations, integrity, backup
   src/security/*                  redaction, secrets, deps, profile, audit, sandbox, server
   src/index/*                     ignore, symbols, store, builder, query
-  src/memory/*                    store, service, export
+  src/memory/*                    store, service, proposals, export
+  src/workflow/*                  durable state, bounded runner
   src/quality/*                   detection, runner, report
   src/models/*                    recommendation engine
   src/eval/*                      corpus, runner
@@ -135,6 +137,8 @@ FTS5 is probed at initialization; if unavailable, the command fails with an acti
 
 Memory is opt-in. A memory record has: id, project key, category, title, content, created/updated timestamps, source, optional file references, optional commit hash, verification status, confidence, optional expiry. Writes are screened for secrets. Search is FTS5 with category and file filters, scoped by project key. Retrieved records are labelled as untrusted stored information when surfaced to the agent.
 
+Proposals live in a separate table and never affect retrieval until owner approval. The review path is observe → propose → evaluate → compare → approve/reject → apply. Compare is deterministic token overlap; export format v2 includes memories, proposals and revalidations, while import applies only memory records.
+
 ## Security
 
 - Redaction is a single module used by all output paths.
@@ -146,6 +150,9 @@ Memory is opt-in. A memory record has: id, project key, category, title, content
 - Server checks inspect configuration and bind information. The optional OCX
   Remote command starts its own signed listener and a loopback admin listener
   only when explicitly requested; other OCX commands add no listeners.
+- Remote routes are checked server-side against method-aware capabilities after
+  device signature, nonce and host-policy scope validation. `files` grants read
+  and write only; deletion needs the non-default `delete` scope.
 
 ## Quality gate
 
@@ -171,6 +178,11 @@ The `ocx.complete` builtin TUI plugin is registered through the public TUI plugi
 - acceptance edits the focused editor through its public API and never submits.
 
 The plugin uses a bundled spoken-English frequency list, a curated software-term prior and bundled prompt-phrase bigrams/trigrams. It also learns words, word pairs and casing from the open session's user messages and shell messages. No prompt text or completion candidate leaves the machine. Next-move prompts after a successful assistant turn are derived locally from the last message text and tool activity, with no model call.
+
+The same TUI plugin provides `/ocx activity`, a plain-text projection of recent
+redacted audit events and workflow checkpoints. `OCX_TUI_ACCESSIBLE=1` switches
+the recording footer to text-only status; failed commands show a `/ocx doctor`
+recovery hint.
 
 ## Distribution
 

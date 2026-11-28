@@ -61,7 +61,8 @@ Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. Th
 ### 5. Persistent project memory
 
 - **Existing:** session history and compaction. Neither is project-scoped durable knowledge with explicit provenance and deletion.
-- **Missing:** categorized, searchable, project-isolated memory with export/import, provenance, verification status and expiry.
+- **Original gap:** categorized, searchable, project-isolated memory with export/import, provenance, verification status and expiry.
+- **Implemented:** proposal lifecycle Observe → Propose → Evaluate → Compare → Approve/Reject → Apply; provenance, confidence, project scope, expiry, review notes, export v2 and revalidation deletion.
 - **OCX value:** decisions and constraints survive sessions without replaying transcripts.
 - **Core change:** no. Separate SQLite database and CLI commands.
 - **Risks:** secret persistence, cross-project leakage, prompt injection from stored text. Mitigate with opt-in, secret rejection, project keys, labels, and explicit user approval.
@@ -69,7 +70,8 @@ Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. Th
 ### 6. Security guardian
 
 - **Existing:** a permission prompt system and hard policies; upstream `SECURITY.md` states there is no sandbox. Server mode supports optional Basic Auth via `OPENCODE_SERVER_PASSWORD`.
-- **Missing:** secret scanning, dependency vulnerability scanning, a conservative optional profile, audit logging, sandbox capability detection, server exposure checks, update integrity checks.
+- **Original gap:** secret scanning, dependency vulnerability scanning, a conservative optional profile, audit logging, sandbox capability detection, server exposure checks, update integrity checks.
+- **Implemented:** fine-grained remote capabilities (`fs.read`, `fs.write`, `fs.delete`, `shell.exec`, `network.fetch`, `session.control`, `model.switch`), method-aware route checks, non-default `delete` scope and host-policy scope filtering.
 - **OCX value:** deterministic security checks and truthful reporting around the agent, without pretending the permission system is a sandbox.
 - **Core change:** no. Read existing config and DBs; write only OCX-owned files and an explicitly installed profile.
 - **Risks:** false positives, secret leakage in scanner output, claiming isolation, altering user policy unexpectedly. Mitigate with redaction, opt-in profile edits, backups, and exact capability statuses.
@@ -123,4 +125,4 @@ The native command tree already uses `update` as an alias of `upgrade` (`package
 
 ## TUI integration decision
 
-The public TUI plugin API at v2.4.1 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/complete`, `/voice` and the other OCX command families as TUI slash commands. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. Prompt completion uses the same public editor and renderer APIs plus the `prompt.footer` slot to find the composer and paint ghost text after the cursor; after a successful assistant turn it offers a local next-move prompt in an empty composer. It never edits the draft until `Tab` or `Right` accepts the suggestion. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.
+The public TUI plugin API at v2.4.1 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/complete`, `/voice` and the other OCX command families as TUI slash commands. `/ocx activity` projects recent audit events and workflow checkpoints as plain text; `OCX_TUI_ACCESSIBLE=1` hides waveform bars and keeps voice status textual. Failed commands show a `/ocx doctor` recovery hint. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. Prompt completion uses the same public editor and renderer APIs plus the `prompt.footer` slot to find the composer and paint ghost text after the cursor; after a successful assistant turn it offers a local next-move prompt in an empty composer. It never edits the draft until `Tab` or `Right` accepts the suggestion. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.
