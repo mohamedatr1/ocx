@@ -3,7 +3,7 @@
 - Date: 2026-11-27
 - Status: **COMPLETE for the Phase 1 boundary/safety scope**; remaining items listed below are Phase 3/7 work or explicitly unsupported native-build targets
 - Source baseline: `08820fc3bb` + Phase 1 changes
-- Host build: `81525f0323`
+- Host build: `cec5bf8ede`
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed changes
