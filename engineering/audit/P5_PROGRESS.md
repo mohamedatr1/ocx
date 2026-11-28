@@ -1,7 +1,8 @@
 # P5 Progress — Memory Validated Learning
 
 Date: 2026-11-28  
-Status: **core complete; semantic quality and model-generated assumptions remain out of scope**
+Status: **core complete; semantic quality and model-generated assumptions remain out of scope**  
+Release source: `cbd8e1007e`; host SHA-256: `b98462ce23ccf5d88ab0ab4d066808296dcda016b7a2a366577031a2e2c6f1cf`
 
 ## Delivered
 

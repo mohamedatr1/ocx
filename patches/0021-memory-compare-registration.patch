@@ -7,3 +7,5 @@ diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
 +    compare: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.compare })),
      approve: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.approve })),
      reject: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.reject })),
+     edit: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.edit })),
+     delete: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.deleteHandler })),
