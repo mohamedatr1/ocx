@@ -15,6 +15,7 @@ import {
   openMemory,
   proposeMemory,
   evaluateProposal,
+  compareProposal,
   approveProposal,
   listProposals,
   rejectProposal,
@@ -134,6 +135,43 @@ describe("project memory", () => {
     expect(revalidationHistory(opened.db, project.id, stale.id)[0]?.reason).toBe("referenced file changed")
   })
 
+  test("compares proposals without mutating them", () => {
+    const proposed = proposeMemory(opened.db, project.id, {
+      category: "fact",
+      title: "Comparison target",
+      content: "A database migration must remain reversible.",
+      confidence: 0.9,
+      evidence: "reviewed migration policy",
+    })
+    expect(compareProposal(opened.db, project.id, proposed.id).recommendation).toBe("apply")
+    const existing = remember(opened.db, project.id, {
+      category: "fact",
+      title: "Comparison target",
+      content: "A database migration must remain reversible.",
+      verification: "verified",
+      confidence: 1,
+    })
+    const comparison = compareProposal(opened.db, project.id, proposed.id)
+    expect(comparison.recommendation).toBe("reject")
+    expect(comparison.memories.some((candidate) => candidate.id === existing.id && candidate.similarity === 1)).toBe(true)
+    expect(listProposals(opened.db, project.id).find((item) => item.id === proposed.id)?.status).toBe("proposed")
+  })
+
+  test("requires review for expired proposals but keeps them unapplied", () => {
+    const proposed = proposeMemory(opened.db, project.id, {
+      category: "fact",
+      title: "Expired proposal",
+      content: "This should not be applied automatically.",
+      confidence: 0.9,
+      evidence: "temporary",
+      expiresAt: Date.now() - 1000,
+    })
+    const evaluation = evaluateProposal(opened.db, project.id, proposed.id)
+    expect(evaluation.decision).toBe("review")
+    expect(evaluation.reasons.join(" ")).toContain("expired")
+    expect(listMemories(opened.db, project.id).some((item) => item.title === "Expired proposal")).toBe(false)
+  })
+
   test("requires review for low-confidence proposals and supports rejection", () => {
     const proposed = proposeMemory(opened.db, project.id, { category: "fact", title: "Low confidence", content: "Maybe true." })
     expect(evaluateProposal(opened.db, project.id, proposed.id).decision).toBe("review")
@@ -153,6 +191,8 @@ describe("project memory", () => {
 
   test("exports and imports without overwriting duplicates", () => {
     const payload = exportMemories(opened.db, project.id)
+    expect(payload.version).toBe(2)
+    expect(payload.proposals.length).toBeGreaterThan(0)
     const result = importMemories(opened.db, project.id, payload)
     expect(result.skipped).toBeGreaterThan(0)
     const countBefore = listMemories(opened.db, project.id).length

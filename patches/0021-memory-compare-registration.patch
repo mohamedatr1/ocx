@@ -1,0 +1,9 @@
+diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+--- a/packages/cli/src/index.ts
++++ b/packages/cli/src/index.ts
+@@ -172,6 +172,7 @@
+     proposals: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.proposals })),
+     evaluate: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.evaluate })),
++    compare: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.compare })),
+     approve: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.approve })),
+     reject: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.reject })),

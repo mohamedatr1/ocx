@@ -15,6 +15,7 @@ import {
   proposeMemory,
   listProposals,
   evaluateProposal,
+  compareProposal,
   approveProposal,
   rejectProposal,
   remember,
@@ -93,6 +94,7 @@ export const propose = ocxHandler(Ocx.memory.commands.propose, async (input) => 
       files: [...input.file],
       confidence,
       evidence: optional(input.evidence),
+      expiresAt: optional(input.expiresAt),
     })
     appendAudit(ctx.paths, { event: "memory.proposed", id: proposal.id, category: proposal.category })
     if (input.json) return printJson(proposal)
@@ -126,6 +128,21 @@ export const evaluate = ocxHandler(Ocx.memory.commands.evaluate, async (input) =
     heading(`Proposal ${result.proposal.id}`)
     field("Decision", result.decision)
     for (const reason of result.reasons) line(`  ${reason}`)
+  } finally {
+    ctx.opened.db.close()
+  }
+})
+
+export const compare = ocxHandler(Ocx.memory.commands.compare, async (input) => {
+  const ctx = await context()
+  try {
+    const result = compareProposal(ctx.opened.db, ctx.project.id, input.id)
+    if (input.json) return printJson(result)
+    heading(`Proposal ${result.proposal.id}`)
+    field("Recommendation", result.recommendation)
+    for (const reason of result.reasons) line(`  ${reason}`)
+    for (const candidate of result.memories) line(`  memory ${candidate.id}  ${candidate.similarity.toFixed(2)}  ${candidate.title}`)
+    for (const candidate of result.proposals) line(`  proposal ${candidate.id}  ${candidate.similarity.toFixed(2)}  ${candidate.title}`)
   } finally {
     ctx.opened.db.close()
   }

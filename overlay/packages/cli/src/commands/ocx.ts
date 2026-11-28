@@ -223,6 +223,7 @@ const Memory = Spec.make("memory", {
         file: Flag.String("file").pipe(Flag.withDescription("Related project file (repeatable)"), Flag.atMost(100)),
         confidence: Flag.String("confidence").pipe(Flag.withDescription("0..1 confidence"), Flag.optional),
         evidence: Flag.String("evidence").pipe(Flag.withDescription("Why this is trustworthy"), Flag.optional),
+        expiresAt: Flag.Int("expires-at").pipe(Flag.withDescription("Optional Unix-ms expiry"), Flag.optional),
         json,
       },
     }),
@@ -231,6 +232,7 @@ const Memory = Spec.make("memory", {
       params: { status: Flag.String("status").pipe(Flag.optional), json },
     }),
     Spec.make("evaluate", { description: "Evaluate a memory proposal", params: { id: Argument.String("id"), json } }),
+    Spec.make("compare", { description: "Compare a proposal with memories and competing proposals", params: { id: Argument.String("id"), json } }),
     Spec.make("approve", {
       description: "Approve a proposal and apply it",
       params: { id: Argument.String("id"), note: Flag.String("note").pipe(Flag.optional), yes, json },

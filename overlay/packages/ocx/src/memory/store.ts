@@ -95,6 +95,14 @@ export const MEMORY_MIGRATIONS: readonly Migration[] = [
       `CREATE INDEX memory_revalidations_memory ON memory_revalidations(project_id, memory_id, created_at DESC)`,
     ],
   },
+  {
+    version: 4,
+    name: "proposal-expiry-and-compare",
+    statements: [
+      `ALTER TABLE memory_proposals ADD COLUMN expires_at INTEGER`,
+      `CREATE INDEX memory_proposals_review ON memory_proposals(project_id, status, expires_at)`,
+    ],
+  },
 ]
 
 export type MemoryRecord = {
@@ -290,6 +298,7 @@ export function editMemory(db: Database, projectId: string, id: string, input: E
 export function deleteMemory(db: Database, projectId: string, id: string) {
   const record = show(db, projectId, id)
   db.transaction(() => {
+    db.run("DELETE FROM memory_revalidations WHERE project_id = ? AND memory_id = ?", [projectId, id])
     db.run("DELETE FROM memories_fts WHERE project_id = ? AND memory_id = ?", [projectId, id])
     db.run("DELETE FROM memories WHERE project_id = ? AND id = ?", [projectId, id])
   })()
@@ -311,6 +320,7 @@ export function cleanMemories(db: Database, projectId: string, options: { expire
   const rows = db.query("SELECT id FROM memories WHERE project_id = ? AND expires_at IS NOT NULL AND expires_at < ?").all(projectId, Date.now()) as { id: string }[]
   db.transaction(() => {
     for (const row of rows) {
+      db.run("DELETE FROM memory_revalidations WHERE project_id = ? AND memory_id = ?", [projectId, row.id])
       db.run("DELETE FROM memories_fts WHERE project_id = ? AND memory_id = ?", [projectId, row.id])
       db.run("DELETE FROM memories WHERE project_id = ? AND id = ?", [projectId, row.id])
     }
@@ -319,12 +329,22 @@ export function cleanMemories(db: Database, projectId: string, options: { expire
 }
 
 export function exportMemories(db: Database, projectId: string) {
+  const revalidations = (db.query("SELECT * FROM memory_revalidations WHERE project_id = ? ORDER BY created_at DESC").all(projectId) as Record<string, unknown>[]).map((row) => ({
+    id: String(row.id),
+    memoryId: String(row.memory_id),
+    status: String(row.status),
+    reason: String(row.reason),
+    evidence: String(row.evidence ?? ""),
+    createdAt: Number(row.created_at),
+  }))
   return {
     format: "ocx-memory-export",
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     projectId,
     memories: listMemories(db, projectId, { limit: 100_000 }),
+    proposals: listProposals(db, projectId),
+    revalidations,
   }
 }
 
@@ -333,7 +353,7 @@ export type ImportResult = { imported: number; skipped: number }
 export function importMemories(db: Database, projectId: string, payload: unknown): ImportResult {
   if (typeof payload !== "object" || payload === null) throw new OcxError("memory-import", "import must be a JSON object", 2)
   const root = payload as { format?: unknown; version?: unknown; memories?: unknown }
-  if (root.format !== "ocx-memory-export" || root.version !== 1 || !Array.isArray(root.memories)) {
+  if (root.format !== "ocx-memory-export" || (root.version !== 1 && root.version !== 2) || !Array.isArray(root.memories)) {
     throw new OcxError("memory-import", "unsupported memory export format", 2)
   }
   const existing = new Set(
@@ -484,6 +504,7 @@ export type ProposalRecord = {
   evidence: string
   status: ProposalStatus
   createdAt: number
+  expiresAt: number | null
   reviewedAt: number | null
   reviewNote: string | null
 }
@@ -497,6 +518,7 @@ export type ProposeInput = {
   source?: string
   confidence?: number
   evidence?: string
+  expiresAt?: number
 }
 
 export type ProposalEvaluation = {
@@ -521,13 +543,14 @@ function proposalRow(row: Record<string, unknown>): ProposalRecord {
     evidence: String(row.evidence ?? ""),
     status: String(row.status) as ProposalStatus,
     createdAt: Number(row.created_at),
+    expiresAt: row.expires_at === null || row.expires_at === undefined ? null : Number(row.expires_at),
     reviewedAt: row.reviewed_at === null || row.reviewed_at === undefined ? null : Number(row.reviewed_at),
     reviewNote: row.review_note === null || row.review_note === undefined ? null : String(row.review_note),
   }
 }
 
 const PROPOSAL_COLUMNS =
-  "id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at, reviewed_at, review_note"
+  "id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at, reviewed_at, review_note, expires_at"
 
 export function proposeMemory(db: Database, projectId: string, input: ProposeInput) {
   if (!MEMORY_CATEGORIES.includes(input.category)) throw new OcxError("memory-category", `unknown category: ${input.category}`, 2)
@@ -537,8 +560,8 @@ export function proposeMemory(db: Database, projectId: string, input: ProposeInp
   const id = "prop_" + crypto.randomUUID().replaceAll("-", "").slice(0, 24)
   const now = Date.now()
   db.run(
-    `INSERT INTO memory_proposals (id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'proposed', ?)`,
+    `INSERT INTO memory_proposals (id, project_id, category, title, content, files_json, commit_hash, source, confidence, evidence, status, created_at, expires_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'proposed', ?, ?)`,
     [
       id,
       projectId,
@@ -551,6 +574,7 @@ export function proposeMemory(db: Database, projectId: string, input: ProposeInp
       Math.max(0, Math.min(1, input.confidence ?? 0.5)),
       input.evidence?.trim() ?? "",
       now,
+      input.expiresAt ?? null,
     ],
   )
   return showProposal(db, projectId, id)
@@ -586,7 +610,8 @@ export function evaluateProposal(db: Database, projectId: string, id: string): P
   if (conflict) reasons.push(`conflicting memory with the same title exists: ${conflict.id}`)
   if (proposal.confidence < 0.5) reasons.push("confidence below 0.5")
   if (!proposal.evidence.trim()) reasons.push("no explicit evidence supplied")
-  if (similar || conflict || proposal.confidence < 0.5 || !proposal.evidence.trim()) {
+  if (proposal.expiresAt !== null && proposal.expiresAt < Date.now()) reasons.push("proposal has expired")
+  if (similar || conflict || proposal.confidence < 0.5 || !proposal.evidence.trim() || (proposal.expiresAt !== null && proposal.expiresAt < Date.now())) {
     return {
       proposal,
       decision: "review",
@@ -596,6 +621,59 @@ export function evaluateProposal(db: Database, projectId: string, id: string): P
     }
   }
   return { proposal, decision: "approve", reasons: ["no exact duplicate", "confidence and evidence satisfy review policy"] }
+}
+
+export type ProposalComparisonCandidate = {
+  readonly id: string
+  readonly title: string
+  readonly status: string
+  readonly similarity: number
+}
+
+export type ProposalComparison = {
+  readonly proposal: ProposalRecord
+  readonly memories: readonly ProposalComparisonCandidate[]
+  readonly proposals: readonly ProposalComparisonCandidate[]
+  readonly recommendation: "apply" | "merge" | "reject"
+  readonly reasons: readonly string[]
+}
+
+function comparisonTokens(value: string) {
+  return new Set(value.toLowerCase().split(/[^\p{L}\p{N}_]+/u).filter((token) => token.length > 2))
+}
+
+function similarity(left: string, right: string) {
+  const a = comparisonTokens(left)
+  const b = comparisonTokens(right)
+  if (a.size === 0 || b.size === 0) return 0
+  let shared = 0
+  for (const token of a) if (b.has(token)) shared++
+  return shared / new Set([...a, ...b]).size
+}
+
+/** Read-only comparison used before approval; it never mutates memory. */
+export function compareProposal(db: Database, projectId: string, id: string): ProposalComparison {
+  const proposal = showProposal(db, projectId, id)
+  const memories = listMemories(db, projectId, { limit: 100_000 })
+    .map((memory) => ({ id: memory.id, title: memory.title, status: memory.verification, similarity: similarity(proposal.title + " " + proposal.content, memory.title + " " + memory.content) }))
+    .filter((candidate) => candidate.similarity > 0)
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, 5)
+  const proposals = listProposals(db, projectId)
+    .filter((candidate) => candidate.id !== proposal.id)
+    .map((candidate) => ({ id: candidate.id, title: candidate.title, status: candidate.status, similarity: similarity(proposal.title + " " + proposal.content, candidate.title + " " + candidate.content) }))
+    .filter((candidate) => candidate.similarity > 0)
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, 5)
+  const exact = memories.find((candidate) => candidate.similarity === 1)
+  const close = memories.find((candidate) => candidate.similarity >= 0.8)
+  const competing = proposals.find((candidate) => candidate.status === "proposed" && candidate.similarity >= 0.8)
+  const reasons: string[] = []
+  if (exact) reasons.push(`duplicates memory ${exact.id}`)
+  if (close) reasons.push(`overlaps memory ${close.id}`)
+  if (competing) reasons.push(`overlaps proposed ${competing.id}`)
+  const recommendation = exact ? "reject" : close || competing ? "merge" : "apply"
+  return { proposal, memories, proposals, recommendation, reasons }
 }
 
 export function approveProposal(db: Database, projectId: string, id: string, note?: string) {
@@ -611,6 +689,7 @@ export function approveProposal(db: Database, projectId: string, id: string, not
     source: `proposal:${proposal.id}`,
     verification: "verified",
     confidence: proposal.confidence,
+    expiresAt: proposal.expiresAt ?? undefined,
   })
   db.run("UPDATE memory_proposals SET status = 'approved', reviewed_at = ?, review_note = ? WHERE project_id = ? AND id = ?", [
     Date.now(),

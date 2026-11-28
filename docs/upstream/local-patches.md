@@ -203,3 +203,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX workflow owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+## 0021 - Memory compare registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register `ocx memory compare`.
+- **Reason:** add the explicit Compare step between proposal evaluation and owner approval.
+- **Verification:** memory store/CLI typecheck and compare fixtures.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX memory owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.
