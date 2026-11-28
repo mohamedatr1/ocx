@@ -4,8 +4,8 @@ Date: 2026-11-27
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
 Host build: `712bae647f`  
-Android release APK SHA-256: `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c`  
-Android AAB SHA-256: `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2`
+Android release APK SHA-256: `cbecdf9d2b67585d89e19c26832a47e4049edb378e752c4d18b9e76e744faa93`  
+Android AAB SHA-256: `ab02dcd10a0270d90b9db986ef25c97735ddbcec0aad0f4cfd34858c1c7a6574`
 
 ## Verdict
 
