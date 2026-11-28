@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { loadConfig, updateConfig, type OcxConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
+import { readAudit } from "@opencode/ocx/security/audit-log"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
 import { readAudioLevel } from "@opencode/ocx/voice/level"
@@ -1175,6 +1176,56 @@ async function handlePair(context: Plugin.Context, input: string | undefined) {
   )
 }
 
+export type ActivityEntry = { time?: unknown; event?: unknown; id?: unknown; projectID?: unknown }
+export type ActivityWorkflow = { id: string; phase: string; task: string; updatedAt: string }
+
+/** Plain-text activity projection; never include audit payloads or secrets. */
+export function formatActivity(events: readonly ActivityEntry[], workflows: readonly ActivityWorkflow[] = []): string {
+  const lines: string[] = []
+  const recent = events.slice(-12).reverse()
+  if (recent.length > 0) {
+    lines.push("Recent audit events")
+    for (const entry of recent) {
+      const time = typeof entry.time === "string" ? entry.time : "unknown-time"
+      const event = typeof entry.event === "string" ? entry.event : "unknown"
+      const id = typeof entry.id === "string" ? ` (${entry.id})` : ""
+      lines.push(`${time}  ${event}${id}`)
+    }
+  }
+  if (workflows.length > 0) {
+    if (lines.length > 0) lines.push("")
+    lines.push("Recent workflows")
+    for (const workflow of workflows.slice(0, 8)) {
+      lines.push(`${workflow.updatedAt}  ${workflow.id}  ${workflow.phase}  ${workflow.task}`)
+    }
+  }
+  if (lines.length === 0) {
+    return "No OCX activity recorded yet.\nRun /ocx doctor, /ocx workflow list, or a project command, then open /ocx activity again."
+  }
+  return lines.join("\n")
+}
+
+function recentWorkflows(): ActivityWorkflow[] {
+  const dir = path.join(resolvePaths().state, "workflows")
+  try {
+    return fs.readdirSync(dir)
+      .filter((file) => file.endsWith(".json"))
+      .flatMap((file) => {
+        try {
+          const value = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")) as Partial<ActivityWorkflow>
+          if (typeof value.id !== "string" || typeof value.phase !== "string" || typeof value.task !== "string" || typeof value.updatedAt !== "string") return []
+          return [{ id: value.id, phase: value.phase, task: value.task, updatedAt: value.updatedAt }]
+        } catch {
+          return []
+        }
+      })
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .slice(0, 8)
+  } catch {
+    return []
+  }
+}
+
 export function commandHelp(accessible = ACCESSIBLE_TUI) {
   return [
     "/pair                          Show a phone pairing code, address and QR",
@@ -1189,6 +1240,7 @@ export function commandHelp(accessible = ACCESSIBLE_TUI) {
     "/ocx model list|recommend      Model metadata",
     "/ocx workflow list|start      Durable engineering checkpoints",
     "/ocx workflow run ID --yes    Run an approved external agent checkpoint",
+    "/ocx activity                  Recent audit events and workflows",
     "/ocx eval list|run             Evaluation lab",
     "/ocx config show               OCX configuration",
     "/ocx upstream status           Pinned upstream baseline",
@@ -1221,10 +1273,14 @@ async function handleOcx(context: Plugin.Context, input: string | undefined) {
     return
   }
   if (args[0] === "model" && args[1] === "list" && args.length === 2) return modelList(context)
+  if (args[0] === "activity") {
+    await show(context, "OCX activity", formatActivity(readAudit(resolvePaths(), 100), recentWorkflows()))
+    return
+  }
   const result = await runOcx(args, { allowFailure: true })
   const text = [result.stdout, result.stderr].filter(Boolean).join("\n\n") || `(exit ${result.code})`
   await show(context, `ocx ${args.join(" ")}`, text)
-  if (result.code !== 0) context.ui.toast.show({ message: `Command exited with code ${result.code}`, variant: "warning" })
+  if (result.code !== 0) context.ui.toast.show({ message: `Command exited with code ${result.code}. Run /ocx doctor for recovery.`, variant: "warning" })
 }
 
 function forward(context: Plugin.Context, name: string, title: string, description: string, defaultArgs = ""): KeymapCommand {

@@ -1,0 +1,30 @@
+# P8 Progress — TUI UX Hardening
+
+Date: 2026-11-28  
+Status: **implemented locally; responsive Android and independent UX review remain external**
+
+## Delivered
+
+- `/ocx activity` text timeline:
+  - recent audit events (time, event, optional id only)
+  - recent workflow id/phase/task/update time
+  - no audit payloads or secrets are rendered
+  - empty-state recovery points to `/ocx doctor`, `/ocx workflow list` and
+    `/ocx activity`
+- Existing command palette/search (`Ctrl+K`/`Ctrl+P`) and accessible text mode
+  remain.
+- Non-zero TUI command exits now show a recovery hint: `/ocx doctor`.
+- Activity output is plain text, suitable for terminal screen readers.
+
+## Verification
+
+- `ocx-tui.test.ts`: 4 pass, including empty-state and secret-projection checks.
+- CLI typecheck: pass.
+- No Android layout or physical-device claim is made.
+
+## Limits
+
+- Responsive Android layouts, accessibility audit and independent UX review are
+  not implemented.
+- The activity timeline is a read-only TUI projection, not a full event history
+  or searchable audit UI.
