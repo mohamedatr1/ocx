@@ -15,11 +15,11 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 | --- | --- | --- |
 | P0/P1 boundary/safety | DONE | boundary/import tests; no native-isolation claim |
 | P2 ports/adapters | DONE (boundary) | versioned ports, core store/remote API adapters |
-| P3 performance | IN PROGRESS | real 8,803-file build 112–236 s; transaction dominant; memory fix landed |
+| P3 performance | IN PROGRESS | real 8,803-file build 112–236 s; transaction dominant; memory fix and watch timestamp precision landed |
 | P4 token intelligence | DONE (core) | token profiles/ledger/cache/hierarchy/compression; provider tokenizer deferred |
 | P5 memory | DONE (core) | compare/expiry/export v2; semantic retrieval and global scope deferred |
 | P6 execution | DONE (core) | workflow runner, ownership, cancellation; worktree isolation open |
-| P7 security | IN PROGRESS | capability matrix, egress, profiles; dependency policy/sandbox/independent review open |
+| P7 security | IN PROGRESS | capability matrix, egress, profiles and dependency license/reachability policy; sandbox/independent review open |
 | P8 TUI | DONE (local UX) | `/ocx activity`, accessible text mode, recovery hint |
 | P9 voice/remote validation | BLOCKED | human corpus, physical Android/cellular, macOS/ARM voice assets |
 | P10 certification | BLOCKED | hosted CI, independent reviews, public trust channel |
@@ -36,7 +36,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 ## Verification snapshot
 
 - `bun run check`: pass; 22 patches
-- OCX unit suite: **198 pass**
+- OCX unit suite: **202 pass**
 - CLI TUI + remote contract: **11 pass**
 - Security/fuzz: **24 pass**
 - Full acceptance: pass on clean `f109a65`; `identity.dirty: false`

@@ -1,0 +1,296 @@
+{
+  "root": "F:\\ocx-standalone",
+  "packages": [
+    {
+      "name": "@ast-grep/cli",
+      "version": "0.44.0",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/@ast-grep/cli"
+    },
+    {
+      "name": "@hona/strobe",
+      "version": "0.44.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/@hona/strobe"
+    },
+    {
+      "name": "@opencode/client",
+      "version": "2.4.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "runtime",
+      "evidence": [
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
+      ],
+      "path": "upstream/node_modules/@opencode/client"
+    },
+    {
+      "name": "@opencode/plugin",
+      "version": "2.4.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "runtime",
+      "evidence": [
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
+      ],
+      "path": "upstream/node_modules/@opencode/plugin"
+    },
+    {
+      "name": "@opencode/script",
+      "version": "?",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "dev-only",
+      "evidence": [
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
+      ],
+      "path": "upstream/node_modules/@opencode/script"
+    },
+    {
+      "name": "@oxlint/plugins",
+      "version": "1.93.0",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/@oxlint/plugins"
+    },
+    {
+      "name": "@tsconfig/bun",
+      "version": "1.0.9",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "dev-only",
+      "evidence": [
+        "F:\\ocx-standalone\\overlay\\packages\\ocx\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
+      ],
+      "path": "upstream/node_modules/@tsconfig/bun"
+    },
+    {
+      "name": "@types/bun",
+      "version": "1.4.3",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "dev-only",
+      "evidence": [
+        "F:\\ocx-standalone\\overlay\\packages\\ocx\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
+      ],
+      "path": "upstream/node_modules/@types/bun"
+    },
+    {
+      "name": "@types/mime-types",
+      "version": "3.0.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/@types/mime-types"
+    },
+    {
+      "name": "@types/react",
+      "version": "19.2.17",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/@types/react"
+    },
+    {
+      "name": "@typescript/native",
+      "version": "7.1.0-beta",
+      "license": "Apache-2.0",
+      "licenseStatus": "allowed",
+      "reachability": "dev-only",
+      "evidence": [
+        "F:\\ocx-standalone\\overlay\\packages\\ocx\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
+        "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
+      ],
+      "path": "upstream/node_modules/@typescript/native"
+    },
+    {
+      "name": "glob",
+      "version": "13.0.5",
+      "license": "BlueOak-1.0.0",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/glob"
+    },
+    {
+      "name": "husky",
+      "version": "9.1.7",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/husky"
+    },
+    {
+      "name": "oxlint",
+      "version": "1.93.0",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/oxlint"
+    },
+    {
+      "name": "prettier",
+      "version": "3.6.2",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/prettier"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.5",
+      "license": "ISC",
+      "licenseStatus": "allowed",
+      "reachability": "dev-only",
+      "evidence": [
+        "dev dependency of @opencode/script"
+      ],
+      "path": "upstream/node_modules/semver"
+    },
+    {
+      "name": "turbo",
+      "version": "2.10.2",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/turbo"
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.2",
+      "license": "Apache-2.0",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "path": "upstream/node_modules/typescript"
+    }
+  ],
+  "summary": {
+    "allowed": 18,
+    "review": 0,
+    "denied": 0,
+    "missing": 0,
+    "runtime": 2,
+    "dev-only": 5,
+    "not-reached": 11
+  },
+  "policy": {
+    "allow": [
+      "MIT",
+      "ISC",
+      "Apache-2.0",
+      "BSD-2-Clause",
+      "BSD-3-Clause",
+      "0BSD",
+      "BlueOak-1.0.0",
+      "Unlicense",
+      "CC0-1.0",
+      "Python-2.0",
+      "MPL-2.0"
+    ],
+    "review": [
+      "GPL-2.0",
+      "GPL-3.0",
+      "AGPL-3.0",
+      "LGPL-2.1",
+      "LGPL-3.0",
+      "EUPL-1.2",
+      "CC-BY-SA-4.0"
+    ],
+    "deny": []
+  },
+  "unresolved": [
+    "@agentclientprotocol/sdk",
+    "@babel/parser",
+    "@clack/core",
+    "@clack/prompts",
+    "@effect/platform-node",
+    "@ff-labs/fff-bin-darwin-arm64",
+    "@ff-labs/fff-bin-linux-arm64-gnu",
+    "@ff-labs/fff-bin-linux-x64-gnu",
+    "@ff-labs/fff-bin-win32-arm64",
+    "@ff-labs/fff-bin-win32-x64",
+    "@lydell/node-pty-darwin-arm64",
+    "@lydell/node-pty-darwin-x64",
+    "@lydell/node-pty-linux-arm64",
+    "@lydell/node-pty-linux-x64",
+    "@lydell/node-pty-win32-arm64",
+    "@lydell/node-pty-win32-x64",
+    "@opencode/core",
+    "@opencode/ocx",
+    "@opencode/protocol",
+    "@opencode/pty",
+    "@opencode/schema",
+    "@opencode/server",
+    "@opencode/tui",
+    "@opencode/util",
+    "@opentui/core",
+    "@opentui/solid",
+    "@opentunnel/client",
+    "@parcel/watcher",
+    "@parcel/watcher-darwin-arm64",
+    "@parcel/watcher-linux-arm64-glibc",
+    "@parcel/watcher-linux-x64-glibc",
+    "@parcel/watcher-win32-arm64",
+    "@parcel/watcher-win32-x64",
+    "@silvia-odwyer/photon-node",
+    "@yuuang/ffi-rs-darwin-arm64",
+    "@yuuang/ffi-rs-linux-arm64-gnu",
+    "@yuuang/ffi-rs-linux-x64-gnu",
+    "@yuuang/ffi-rs-win32-arm64-msvc",
+    "@yuuang/ffi-rs-win32-x64-msvc",
+    "diff",
+    "effect",
+    "immer",
+    "jsonc-parser",
+    "minimatch",
+    "picocolors",
+    "solid-js",
+    "solid-refresh",
+    "vite",
+    "vite-plugin-solid",
+    "web-tree-sitter",
+    "ws"
+  ]
+}

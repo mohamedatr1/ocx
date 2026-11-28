@@ -1,0 +1,38 @@
+# Upstream maintainability report
+
+Date: 2026-11-28
+
+## Structure
+
+- Upstream is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`).
+- OCX-owned services live in `overlay/packages/ocx`; CLI/TUI adapters in
+  `overlay/packages/cli`; upstream changes are patch files.
+- Current patch count: **22**, documented in `docs/upstream/local-patches.md`.
+- `bun run apply` resets the pinned checkout, copies overlay files, applies patches
+  in order and verifies identity.
+- `bun run check` enforces separation, imports, patch ownership and identity.
+
+## Ownership risks
+
+- CLI/TUI integration still patches upstream internal files (`index.ts`,
+  `app.tsx`, plugin context/build script). Patch 0022 is a build fallback, not a
+  product feature.
+- `overlay/packages/ocx` must not import CLI/server/core internals; the import gate
+  enforces the current boundary.
+- Upstream updates require re-reading patch contexts and rerunning the contract/
+  TUI tests; a clean apply is not proof of behavioral compatibility.
+
+## Verification
+
+- 22-patch ownership check passes.
+- Clean overlay apply and six-target build were performed.
+- Full acceptance passes on the current source (Android skipped).
+
+## Recommended next steps
+
+- Reduce CLI index registrations through a supported handler-injection API when
+  upstream exposes one.
+- Add a patch-conflict fixture that proves an upstream change fails loudly rather
+  than silently dropping OCX behavior.
+- Keep OCX adapter contracts versioned (`ports/agent.ts`) and avoid copying
+  upstream session/provider implementations.

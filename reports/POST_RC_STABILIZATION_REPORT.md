@@ -30,7 +30,7 @@ Minimal fix (`overlay/packages/ocx/src/index/builder.ts`):
 - release the full source string before the transaction;
 - remove the duplicate `extracted` map; refs use the parsed extraction.
 
-Regression checks: `src/index` tests **20 pass**; full OCX suite **198 pass**.
+Regression checks: `src/index` tests **20 pass**; full OCX suite **202 pass**.
 
 ### Verification evidence identity
 
@@ -54,6 +54,15 @@ produced a valid package. Host build `93be0cebde`, SHA-256
 `01c1b0057cc7124882cc47afb6c45a4b8f25595ce037e130c8ef2fbe968d3ae0`; release
 identity verified for all six targets. The fallback disables minification/bytecode; startup and size differences
 must be validated separately. The artifact contains the post-RC source.
+
+## Additional hardening
+
+- Added dependency license/reachability policy library and `dependency:policy`
+  report; 18 installed packages classified, 2 runtime, 5 dev-only, 11
+  not-reached, no runtime license failures.
+- Fixed non-git watch signature precision: fractional mtime/ctime prevents
+  same-size edits within one clock tick from being missed. Reproduced under the
+  parallel suite and verified repeatedly.
 
 ## Measurements
 
