@@ -12,11 +12,14 @@ completion integration.
 
 - `ocx tui --next` launcher and `Ctrl+C`/`Escape` handling.
 - `Ctrl+K` overlay command palette preview.
-- OCX palette and workspace hierarchy:
-  - brand/status header;
-  - project/session/context rail;
-  - main milestone panel;
+- Single-column Claude Code-style layout:
+  - compact welcome banner with version and cwd;
+  - transcript column with bullet/gutter language;
+  - status row above the composer;
+  - bordered composer placeholder;
+  - in-flow Ctrl+K command palette above the composer;
   - keyboard/status footer.
+- No sidebar in this shell; the conversation is the primary surface.
 - Real OpenTUI renderer; not a static mock or web page.
 - Works in an alternate terminal screen.
 

@@ -20,8 +20,9 @@
 
 ## Parallel workspace preview
 
-`ocx tui --next` now launches a real OpenTUI workspace shell with a project
-rail, status header, milestone panel, footer and Ctrl+K command-palette preview.
+`ocx tui --next` now launches a real OpenTUI workspace shell with a
+single-column Claude Code-style transcript, welcome header, status row,
+composer, footer and Ctrl+K command-palette preview.
 It is feature-flagged and remains behind the stable `ocx` TUI. See
 [`TUI_NEXT.md`](ux/TUI_NEXT.md).
 
