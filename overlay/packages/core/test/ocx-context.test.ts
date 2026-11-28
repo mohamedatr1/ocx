@@ -22,6 +22,7 @@ describe("OCX workspace context retrieval", () => {
     db.run("INSERT INTO symbols (id, project_id, file_id, name, kind, line) VALUES (?, ?, ?, ?, ?, ?)", [1, project, 1, "validateUser", "function", 12])
     db.run("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)", [project, "src/auth.ts", "validateUser login token"])
     db.run("INSERT INTO symbol_fts (project_id, name, kind, path) VALUES (?, ?, ?, ?)", [project, "validateUser", "function", "src/auth.ts"])
+    db.run("INSERT INTO file_fts (project_id, path, content) VALUES (?, ?, ?)", [project, "src/auth.ts", "validateUser login token"])
     db.close()
     try {
       const first = contextFromDatabases({ indexDb: dbFile, root: process.cwd(), query: "validateUser auth" })
@@ -33,6 +34,10 @@ describe("OCX workspace context retrieval", () => {
       expect(second?.cacheKey).toBe(first?.cacheKey)
       expect(second?.cacheHit).toBe(true)
       expect(contextCacheStats().hits).toBeGreaterThan(0)
+      // Duplicate FTS rows must not multiply the same evidence. Use a distinct
+      // query so this assertion is not answered from the cache above.
+      const duplicate = contextFromDatabases({ indexDb: dbFile, root: process.cwd(), query: "validateUser login" })
+      expect((duplicate?.text.match(/\[file\] src\/auth\.ts/g) ?? []).length).toBe(1)
     } finally {
       fs.rmSync(dir, { recursive: true, force: true })
     }

@@ -294,10 +294,28 @@ async function handlePublic(
   // narrowed. The persisted device record is intentionally left untouched.
   const device = { ...authenticatedDevice, scopes: effectiveScopes }
   const scope = routeScope(method, url.pathname)
-  if (!effectiveScopes.includes(scope)) throw new HttpError(403, `Device lacks the ${scope} permission`, "forbidden")
+  if (!effectiveScopes.includes(scope)) {
+    if (pathname.endsWith("/command") || pathname.endsWith("/commands")) {
+      logRemote(state.paths, {
+        event: "remote.command.denied",
+        deviceID: authenticatedDevice.id,
+        path: pathname,
+        reason: "scope",
+      })
+    }
+    throw new HttpError(403, `Device lacks the ${scope} permission`, "forbidden")
+  }
   const availableCapabilities = capabilitiesForScopes(effectiveScopes)
   const missingCapabilities = requiredCapabilities(method, url.pathname).filter((capability) => !availableCapabilities.has(capability))
   if (missingCapabilities.length > 0) {
+    if (pathname.endsWith("/command") || pathname.endsWith("/commands")) {
+      logRemote(state.paths, {
+        event: "remote.command.denied",
+        deviceID: authenticatedDevice.id,
+        path: pathname,
+        reason: `capability:${missingCapabilities.join(",")}`,
+      })
+    }
     throw new HttpError(403, `Device lacks capability: ${missingCapabilities.join(", ")}`, "forbidden")
   }
 

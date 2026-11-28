@@ -57,7 +57,18 @@ function evidenceTokens(evidence: Evidence, provider: string, model?: string) {
 function selectEvidence(evidence: Evidence, budget: number, provider: string, model?: string): { selected: Evidence; omitted: number; level: "L1" | "L2" | "L3" } {
   const selected: { files: { path: string; snippet: string }[]; symbols: { name: string; kind: string; path: string; line: number }[]; memories: { title: string; content: string }[] } = { files: [], symbols: [], memories: [] }
   let omitted = 0
+  const seen = new Set<string>()
   const add = (kind: "memories" | "symbols" | "files", item: Evidence[typeof kind][number]) => {
+    const key = kind === "files"
+      ? `${kind}:${(item as Evidence["files"][number]).path}:${(item as Evidence["files"][number]).snippet}`
+      : kind === "symbols"
+        ? `${kind}:${(item as Evidence["symbols"][number]).path}:${(item as Evidence["symbols"][number]).name}:${(item as Evidence["symbols"][number]).line}`
+        : `${kind}:${(item as Evidence["memories"][number]).title}:${(item as Evidence["memories"][number]).content}`
+    if (seen.has(key)) {
+      omitted++
+      return false
+    }
+    seen.add(key)
     const candidate = {
       files: kind === "files" ? [...selected.files, item as Evidence["files"][number]] : selected.files,
       symbols: kind === "symbols" ? [...selected.symbols, item as Evidence["symbols"][number]] : selected.symbols,

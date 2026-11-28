@@ -84,6 +84,21 @@ describe("project index", () => {
     expect(links.some((item) => item.target_path === "src/app.ts")).toBe(true)
   })
 
+  test("aborted builds fail before mutating the index", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-abort-"))
+    const db = openIndex({ root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") } as never)
+    try {
+      fs.writeFileSync(path.join(repo, "a.ts"), "export const a = 1\n")
+      const controller = new AbortController()
+      controller.abort()
+      await expect(buildIndex({ root: repo, db: db.db, config, full: true, signal: controller.signal })).rejects.toThrow(/cancelled/)
+      expect(db.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 0 })
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
+  })
+
   test("fails safely when the parsed-content memory bound is exceeded", async () => {
     const bounded = { ...config, index: { ...config.index, maxFileBytes: 2 * 1024 * 1024, maxBuildBytes: 1024 * 1024 } }
     const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-memory-"))

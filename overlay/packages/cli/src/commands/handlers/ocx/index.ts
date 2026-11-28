@@ -9,6 +9,7 @@ import { appendAudit } from "@opencode/ocx/security/audit-log"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { safeRemove } from "@opencode/ocx/util/fs"
 import { changedFiles, isGitRepo, topLevel } from "@opencode/ocx/util/git"
+import { treeSignature } from "@opencode/ocx/index/watch"
 import { color, confirm, field, heading, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
 import { ocxHandler } from "./_run"
@@ -231,7 +232,7 @@ export const watch = ocxHandler(Ocx.index.commands.watch, async (input) => {
     while (running) {
       const git = await isGitRepo(watchRoot)
       const changed = git ? (await changedFiles(watchRoot)).sort() : []
-      const current = changed.join("\0")
+      const current = git ? changed.join("\0") : await treeSignature(watchRoot, config.index.exclude)
       if (first || current !== signature) {
         const stats = await buildIndex({
           root: watchRoot,
