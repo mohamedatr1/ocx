@@ -5,7 +5,7 @@
 - Host build: `dbf694de24`
 - Baseline: [`performance/PERFORMANCE_BASELINE.md`](performance/PERFORMANCE_BASELINE.md)
 
-- Current release source: `0ee84aa259`; measurements/build ids below are historical Phase snapshots.
+- Current release source: `550deecbd9`; measurements/build ids below are historical Phase snapshots.
 ## Landed
 
 `buildIndex` now returns `phasesMs`:

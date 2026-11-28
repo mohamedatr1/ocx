@@ -2,7 +2,7 @@
 
 - Date: 2026-11-28
 - Status: **DONE (core scope)** — gate, durable state and bounded external runner landed; worktree isolation remains open
-- Host build: `0ee84aa259` (SHA-256 `2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`); phase measurements may predate the post-RC index fix
+- Host build: `550deecbd9` (SHA-256 `727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`); phase measurements may predate the post-RC index fix
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed

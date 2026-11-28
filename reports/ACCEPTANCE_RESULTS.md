@@ -1,7 +1,7 @@
 # Acceptance results — post-RC worktree
 
 Date: 2026-11-28  
-Source: `0ee84aa2596e35b6323823f7099f50c93a941968` (clean worktree)  
+Source: `550deecbd922ff43a4d961e4966ddb8c5e9b9748` (clean worktree)  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -24,19 +24,19 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Generated: `2026-11-28T21:22:49.927Z`
-- Identity recorded in the artifact: HEAD `0ee84aa`, branch `main`, `dirty: false`,
+- Generated: `2026-11-28T21:42:56.071Z`
+- Identity recorded in the artifact: HEAD `550deec`, branch `main`, `dirty: false`,
   upstream pin above, OCX `1.0.0-rc.1`.
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.
-- The post-RC six-target release was rebuilt from `0ee84aa259`; host SHA-256
-  `2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`.
+- The post-RC six-target release was rebuilt from `550deecbd9`; host SHA-256
+  `727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`.
 
 ## Targeted reruns after post-RC changes
 
 | Suite | Result |
 | --- | --- |
-| OCX unit suite | 204 pass / 0 fail, 1,564 expectations |
+| OCX unit suite | 207 pass / 0 fail, 1,575 expectations |
 | CLI TUI + remote contract | 11 pass / 0 fail, 71 expectations |
 | Security/fuzz | 24 pass / 0 fail, 973 expectations |
 | Remote auth + contract | 15 pass / 0 fail, 77 expectations |
@@ -44,7 +44,7 @@ acceptance passed
 ## Limitations
 
 - Full acceptance was run on a **clean** worktree at `4d5c4aa`. The published
-  The six-target release was rebuilt from `0ee84aa259`, which includes that code;
+  The six-target release was rebuilt from `550deecbd9`, which includes that code;
   host SHA-256 is recorded above.
 - Android was not built/run; Gradle is absent on this host.
 - Hosted CI evidence is absent.

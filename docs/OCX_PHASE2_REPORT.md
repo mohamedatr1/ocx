@@ -2,10 +2,10 @@
 
 - Date: 2026-11-27
 - Status: **DONE for the boundary slice**; full upstream removal is a later migration, not a current claim
-- Host build: `0ee84aa259` (current release; historical phase measurements retained)
+- Host build: `550deecbd9` (current release; historical phase measurements retained)
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
-- Current release source: `0ee84aa259`; measurements/build ids below are historical Phase snapshots.
+- Current release source: `550deecbd9`; measurements/build ids below are historical Phase snapshots.
 ## Landed
 
 | Boundary | Implementation | Evidence |

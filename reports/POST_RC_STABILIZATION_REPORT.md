@@ -30,7 +30,7 @@ Minimal fix (`overlay/packages/ocx/src/index/builder.ts`):
 - release the full source string before the transaction;
 - remove the duplicate `extracted` map; refs use the parsed extraction.
 
-Regression checks: `src/index` tests **20 pass**; full OCX suite **204 pass**.
+Regression checks: `src/index` tests **20 pass**; full OCX suite **207 pass**.
 
 ### Verification evidence identity
 
@@ -43,15 +43,15 @@ Regression checks: `src/index` tests **20 pass**; full OCX suite **204 pass**.
 - per-check command and start time.
 
 Acceptance format version is 2. A previous result now carries its identity; the
-current artifact is from clean commit `0ee84aa` with `dirty: false`.
+current artifact is from clean commit `550deec` with `dirty: false`.
 
 ## Release artifact
 
-Six targets were rebuilt from source `0ee84aa259` after the index fix. The
+Six targets were rebuilt from source `550deecbd9` after the index fix. The
 standard minify+bytecode build crashed Bun 1.4.5 in the bundler on this 8 GB
 host; the opt-in `OCX_BUILD_NO_MINIFY=1`/`OCX_BUILD_NO_BYTECODE=1` fallback
-produced a valid package. Host build `0ee84aa259`, SHA-256
-`2e3990d012b27398a30eadce1bfcf0dfb2ddceefbfe2500265ae909feef4eb2b`; release
+produced a valid package. Host build `550deecbd9`, SHA-256
+`727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`; release
 identity verified for all six targets. The fallback disables minification/bytecode; startup and size differences
 must be validated separately. The artifact contains the post-RC source.
 
