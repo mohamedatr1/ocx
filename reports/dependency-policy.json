@@ -10,6 +10,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/@ast-grep/cli"
     },
     {
@@ -21,6 +23,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/@hona/strobe"
     },
     {
@@ -31,6 +35,11 @@
       "reachability": "runtime",
       "evidence": [
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
+      ],
+      "importEvidence": "source-import",
+      "importFiles": [
+        "overlay/packages/cli/src/commands/handlers/ocx/model.ts",
+        "overlay/packages/cli/src/commands/handlers/ocx/model.ts"
       ],
       "path": "upstream/node_modules/@opencode/client"
     },
@@ -43,6 +52,19 @@
       "evidence": [
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
       ],
+      "importEvidence": "source-import",
+      "importFiles": [
+        "overlay/packages/cli/src/ocx/complete/keymap.ts",
+        "overlay/packages/cli/src/ocx/complete/plugin.tsx",
+        "overlay/packages/cli/src/ocx/tui.tsx",
+        "overlay/packages/cli/src/ocx/tui.tsx",
+        "overlay/packages/cli/test/ocx-complete-tui.test.ts",
+        "overlay/packages/cli/test/ocx-complete-tui.test.ts",
+        "overlay/packages/cli/test/ocx-tui.test.ts",
+        "overlay/packages/cli/test/ocx-tui.test.ts",
+        "overlay/packages/core/src/plugin/ocx-egress.ts",
+        "overlay/packages/core/src/plugin/ocx-egress.ts"
+      ],
       "path": "upstream/node_modules/@opencode/plugin"
     },
     {
@@ -54,6 +76,8 @@
       "evidence": [
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json"
       ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/@opencode/script"
     },
     {
@@ -65,6 +89,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/@oxlint/plugins"
     },
     {
@@ -78,6 +104,8 @@
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
         "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
       ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/@tsconfig/bun"
     },
     {
@@ -91,6 +119,8 @@
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
         "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
       ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/@types/bun"
     },
     {
@@ -102,6 +132,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/@types/mime-types"
     },
     {
@@ -113,6 +145,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/@types/react"
     },
     {
@@ -126,6 +160,8 @@
         "F:\\ocx-standalone\\upstream\\packages\\cli\\package.json",
         "F:\\ocx-standalone\\upstream\\packages\\ocx\\package.json"
       ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/@typescript/native"
     },
     {
@@ -137,6 +173,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/glob"
     },
     {
@@ -148,6 +186,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/husky"
     },
     {
@@ -159,6 +199,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/oxlint"
     },
     {
@@ -170,6 +212,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/prettier"
     },
     {
@@ -181,6 +225,8 @@
       "evidence": [
         "dev dependency of @opencode/script"
       ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/semver"
     },
     {
@@ -192,6 +238,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/turbo"
     },
     {
@@ -203,6 +251,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/typescript"
     }
   ],

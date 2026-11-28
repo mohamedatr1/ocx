@@ -23,6 +23,8 @@ export type DependencyPackage = {
   readonly licenseStatus: LicenseStatus
   readonly reachability: Reachability
   readonly evidence: readonly string[]
+  readonly importEvidence: "source-import" | "manifest-only" | "none"
+  readonly importFiles: readonly string[]
   readonly path: string
 }
 
@@ -119,6 +121,36 @@ function installedPackages(root: string) {
   return result
 }
 
+function sourceImports(root: string): Map<string, string[]> {
+  const result = new Map<string, string[]>()
+  const roots = [path.join(root, "overlay/packages"), path.join(root, "scripts")]
+  const pattern = /(?:from\s*["']|require\(\s*["']|import\(\s*["'])(@?[^"'\s]+)/g
+  const visit = (directory: string) => {
+    if (!fs.existsSync(directory)) return
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      if (entry.name === "node_modules" || entry.name.startsWith(".")) continue
+      const target = path.join(directory, entry.name)
+      if (entry.isDirectory()) {
+        visit(target)
+        continue
+      }
+      if (!/\.(?:ts|tsx|js|jsx|mjs|cjs)$/.test(entry.name)) continue
+      let text: string
+      try { text = fs.readFileSync(target, "utf8") } catch { continue }
+      for (const match of text.matchAll(pattern)) {
+        const specifier = match[1]
+        if (!specifier || specifier.startsWith(".") || specifier.startsWith("/")) continue
+        const name = specifier.startsWith("@") ? specifier.split("/").slice(0, 2).join("/") : specifier.split("/")[0]!
+        const files = result.get(name) ?? []
+        files.push(path.relative(root, target).replaceAll("\\", "/"))
+        result.set(name, files)
+      }
+    }
+  }
+  for (const directory of roots) visit(directory)
+  return result
+}
+
 function manifestPaths(root: string) {
   return [
     path.join(root, "package.json"),
@@ -176,6 +208,7 @@ export function evaluateDependencyPolicy(
       if (!installed.has(name)) unresolved.add(name)
     }
   }
+  const imports = sourceImports(resolved)
   const packages: DependencyPackage[] = [...installed.entries()].map(([name, pkg]) => {
     const license = licenseOf(pkg.manifest)
     const reachability: Reachability = runtime.has(name) ? "runtime" : dev.has(name) ? "dev-only" : "not-reached"
@@ -186,6 +219,8 @@ export function evaluateDependencyPolicy(
       licenseStatus: classifyLicense(license, policy),
       reachability,
       evidence: evidence.get(name) ?? ["not reachable from entry manifests"],
+      importEvidence: imports.has(name) ? "source-import" : runtime.has(name) || dev.has(name) ? "manifest-only" : "none",
+      importFiles: [...(imports.get(name) ?? [])].slice(0, 10),
       path: path.relative(resolved, pkg.dir).replaceAll("\\", "/"),
     }
   }).sort((a, b) => a.name.localeCompare(b.name))

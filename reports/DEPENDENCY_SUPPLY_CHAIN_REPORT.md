@@ -10,6 +10,8 @@ Date: 2026-11-28
 - derives runtime vs dev-only reachability from actual entry manifests and
   transitive `dependencies`/`optionalDependencies`;
 - labels all other installed packages `not-reached`, not “unused”;
+- scans OCX source imports for source-level evidence and distinguishes
+  `source-import` from manifest-only reachability;
 - normalizes simple SPDX expressions, including `OR`/`AND`;
 - classifies licenses as `allowed`, `review`, `denied`, or `missing`;
 - never treats `UNKNOWN`/`SEE LICENSE` as allowed;
@@ -32,7 +34,8 @@ Date: 2026-11-28
 ```
 
 The count is from installed packages visible to this checkout, not the entire
-upstream monorepo graph. Reachability is a conservative manifest-derived
+upstream monorepo graph. Source imports found in this checkout: `@opencode/client`
+and `@opencode/plugin`. Reachability is a conservative manifest/source
 approximation, not proof of runtime use or exploitability.
 
 ## Tests
