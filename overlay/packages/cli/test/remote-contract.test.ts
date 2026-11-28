@@ -10,8 +10,8 @@ const fixture = JSON.parse(
 ) as { protocol: number; basePath: string; routes: Array<{ method: string; path: string; scope: string }> }
 
 describe("remote protocol v1 contract", () => {
-  test("remote command execution is enabled behind device and host scopes", () => {
-    expect(REMOTE_COMMAND_EXECUTION).toBe("enabled")
+  test("remote command execution requires an explicit non-default capability", () => {
+    expect(REMOTE_COMMAND_EXECUTION).toBe("explicit")
   })
 
   test("remote upstream API adapter exposes a versioned boundary", () => {
@@ -29,6 +29,13 @@ describe("remote protocol v1 contract", () => {
     const { PROTOCOL_VERSION } = await import("../src/remote/store")
     expect(fixture.protocol).toBe(PROTOCOL_VERSION)
     expect(fixture.basePath).toBe("/v1")
+  })
+
+  test("remote commands require the explicit commands capability", () => {
+    expect(routeScope("POST", "/v1/projects/p/sessions/s/command")).toBe("commands")
+    expect(requiredCapabilities("POST", "/v1/projects/p/sessions/s/command")).toEqual(["command.execute"])
+    expect(capabilitiesForScopes(["chat"]).has("command.execute")).toBe(false)
+    expect(capabilitiesForScopes(["commands"]).has("command.execute")).toBe(true)
   })
 
   test("fine-grained capabilities are deny-by-default and route-scoped", () => {

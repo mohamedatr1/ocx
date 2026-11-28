@@ -22,12 +22,16 @@ export type WorkflowEvidence = {
   readonly summary: string
   readonly command?: string
   readonly exitCode?: number
+  readonly outputDigest?: string
+  readonly treeId?: string
+  readonly durationMs?: number
   readonly at: string
 }
 
 export type WorkflowReview = {
   readonly approved: boolean
   readonly findings: readonly string[]
+  readonly treeId?: string
   readonly at: string
 }
 
@@ -40,6 +44,7 @@ export type WorkflowState = {
   readonly checkpoints: readonly WorkflowCheckpoint[]
   readonly evidence?: readonly WorkflowEvidence[]
   readonly review?: WorkflowReview
+  readonly lastEvidenceTree?: string
   readonly updatedAt: string
 }
 
@@ -93,14 +98,20 @@ export function recordEvidence(state: WorkflowState, input: Omit<WorkflowEvidenc
     id: "ev_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16),
     at: new Date().toISOString(),
   }
-  return { ...state, evidence: [...(state.evidence ?? []), evidence], updatedAt: evidence.at }
+  return {
+    ...state,
+    evidence: [...(state.evidence ?? []), evidence],
+    lastEvidenceTree: evidence.treeId ?? state.lastEvidenceTree,
+    updatedAt: evidence.at,
+  }
 }
 
-export function recordReview(state: WorkflowState, input: { approved: boolean; findings?: readonly string[] }): WorkflowState {
+export function recordReview(state: WorkflowState, input: { approved: boolean; findings?: readonly string[]; treeId?: string }): WorkflowState {
   if (state.cancelled) throw new Error("workflow is cancelled")
   const review: WorkflowReview = {
     approved: input.approved,
     findings: [...(input.findings ?? [])],
+    treeId: input.treeId,
     at: new Date().toISOString(),
   }
   return { ...state, review, phase: input.approved ? "review" : state.phase, updatedAt: review.at }
@@ -113,11 +124,16 @@ export function completionReadiness(state: WorkflowState) {
   const evidence = [...latest.values()]
   const passed = evidence.filter((item) => (item.kind === "command" || item.kind === "test") && item.exitCode === 0)
   const failed = evidence.filter((item) => item.exitCode !== undefined && item.exitCode !== 0)
+  const treeIds = [...new Set(evidence.map((item) => item.treeId).filter((value): value is string => Boolean(value)))]
   const reasons: string[] = []
   if (passed.length === 0) reasons.push("no successful command/test evidence")
   if (failed.length > 0) reasons.push(`${failed.length} failing command/test evidence item(s)`)
+  if (treeIds.length === 0) reasons.push("evidence is not bound to a code tree")
+  else if (treeIds.length > 1) reasons.push("evidence belongs to multiple code trees")
+  else if (state.lastEvidenceTree && treeIds[0] !== state.lastEvidenceTree) reasons.push("latest evidence tree does not match workflow state")
   if (!state.review) reasons.push("no independent review recorded")
   else if (!state.review.approved) reasons.push("review not approved")
+  else if (treeIds.length === 1 && state.review.treeId !== treeIds[0]) reasons.push("review does not match evidence tree")
   return { ready: reasons.length === 0, reasons }
 }
 

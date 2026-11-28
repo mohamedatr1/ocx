@@ -49,11 +49,16 @@ The private key must never be committed or uploaded as an artifact. Back it up o
 bun run overlay/script/ocx-verify-release.ts artifacts [artifacts/release-signing-key.pub]
 ```
 
-Run the host binary:
+Run the identity gate and host binary:
 
 ```sh
+bun run verify:release
 artifacts/ocx-windows-x64/bin/ocx.exe version --json
 ```
+
+`verify:release` additionally requires the manifest `buildCommit` to match the
+source HEAD and the host binary's reported `build`; checksum-only verification
+is not sufficient.
 
 Run the TUI smoke test on the host, then test `/voice` and `/ocx`.
 

@@ -51,9 +51,10 @@ const MAX_FILE = 2 * 1024 * 1024
 const RATE_WINDOW = 60_000
 
 // Remote command templates can execute host shell interpolation upstream.
-// Authenticated devices with the chat scope may run registered commands; the
-// host policy and device scopes remain the approval boundary.
-export const REMOTE_COMMAND_EXECUTION = "enabled" as const
+// This is an explicit, non-default capability: `commands` is absent from the
+// default device scopes and must be granted by the host policy and paired
+// device. The command route is never authorized by `chat` alone.
+export const REMOTE_COMMAND_EXECUTION = "explicit" as const
 
 /** Approval-bearing events must not leak to devices without the approvals scope. */
 export function eventNeedsApprovals(type: unknown) {
@@ -844,7 +845,7 @@ function authenticate(state: CompanionState, request: Request, url: URL, body: U
 }
 
 export function routeScope(method: string, pathname: string): Scope {
-  if (pathname.endsWith("/commands") || pathname.endsWith("/command")) return "chat"
+  if (pathname.endsWith("/commands") || pathname.endsWith("/command")) return "commands"
   if (pathname.includes("/forms")) return "approvals"
   if (pathname.includes("/diff")) return "diff"
   if (/\/(agent|model)$/.test(pathname)) return "models"

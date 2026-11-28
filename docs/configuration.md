@@ -58,6 +58,7 @@ OCX follows the same XDG-style roots as upstream on every platform, under the `o
   "index": {
     "maxFileBytes": 1000000,
     "maxFiles": 200000,
+    "maxBuildBytes": 805306368,
     "exclude": ["fixtures/**"],
     "include": []
   },

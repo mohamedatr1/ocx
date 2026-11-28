@@ -67,7 +67,7 @@ previously hidden by the count.
 
 | Item | Severity | Evidence |
 | --- | --- | --- |
-| Remote command → host shell interpolation | P0 High | audit §8, `remote/server.ts`, upstream command template |
+| Remote command → host shell interpolation | P0 High / mitigated | explicit non-default `commands` scope; per-command approval remains open |
 | Production context symbol query | P0 | `ocx-context.ts` selects absent `line` from `symbol_fts` |
 | Watch misses tracked deletions | P0 | `changedFiles` uses `ACMR`; stale index entries |
 | Benchmark index pollution | P1 | `scripts/bench.ts` no temp `OCX_HOME`; cleanup no-op |

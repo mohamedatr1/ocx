@@ -22,9 +22,9 @@ Evidence:
 - live `OCX_REMOTE_INTEGRATION=1` test now expects 403 and passes 46 assertions
 - `docs/remote/API_COMPATIBILITY.md`, `docs/remote/README.md`
 
-This was a deliberate safety regression at the time. Phase 9 re-enabled the
-registered command palette behind the `chat` device scope at the user's request;
-see `docs/security/SECURITY_HARDENING.md` for the accepted risk.
+This was a deliberate safety regression at the time. The later command feature
+was moved behind the explicit non-default `commands` scope; `chat` alone no
+longer reaches the command route. See `docs/security/SECURITY_HARDENING.md`.
 
 ### 2. Production context retrieval fixed (P0)
 

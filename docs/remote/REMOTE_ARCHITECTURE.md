@@ -107,13 +107,14 @@ The companion checks both device and route scope:
 | `projects` | project list, project detail, diagnostics, `/v1/me` |
 | `sessions` | session list/get/create/fork, agents/models listing |
 | `chat` | prompt, interrupt |
+| `commands` | explicit non-default command discovery/execution; templates can shell-interpolate |
 | `files` | file list/read |
 | `diff` | working-tree and session diffs, Git status |
 | `approvals` | pending permissions, replies |
 | `models` | agent/model switch |
 | `terminal` | reserved; no terminal route is exposed in this release |
 
-Default paired scopes exclude `terminal`; `approvals` is opt-in because a phone
+Default paired scopes exclude `commands` and `terminal`; `approvals` is opt-in because a phone
 with that scope can authorize host tool execution. Effective scopes are the
 intersection of the device grant and the current host policy. Device records also have an expiry
 (default 90 days) and an owner-controlled project allowlist. Empty allowlist

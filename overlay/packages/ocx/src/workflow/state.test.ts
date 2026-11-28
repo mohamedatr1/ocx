@@ -31,13 +31,23 @@ describe("durable workflow state", () => {
   test("requires successful evidence and an approved review before completion", () => {
     let state = createWorkflow("verify change")
     expect(completionReadiness(state).ready).toBe(false)
-    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 1 })
+    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 1, treeId: "tree-a" })
     expect(completionReadiness(state).ready).toBe(false)
-    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 0 })
+    state = recordEvidence(state, { kind: "test", summary: "bun test", command: "bun test", exitCode: 0, treeId: "tree-a" })
     expect(completionReadiness(state).ready).toBe(false)
-    state = recordReview(state, { approved: true, findings: ["reviewed diff"] })
+    state = recordReview(state, { approved: true, findings: ["reviewed diff"], treeId: "tree-a" })
     expect(completionReadiness(state).ready).toBe(true)
     expect(completeWorkflow(state).phase).toBe("done")
+  })
+
+  test("rejects evidence and review from different code trees", () => {
+    let state = createWorkflow("verify tree")
+    state = recordEvidence(state, { kind: "test", summary: "test", command: "test", exitCode: 0, treeId: "tree-a" })
+    state = recordReview(state, { approved: true, treeId: "tree-b" })
+    expect(completionReadiness(state).ready).toBe(false)
+    expect(completionReadiness(state).reasons.join(" ")).toContain("review does not match")
+    state = recordEvidence(state, { kind: "test", summary: "test again", command: "test again", exitCode: 0, treeId: "tree-b" })
+    expect(completionReadiness(state).ready).toBe(false)
   })
 
   test("stops or backs off on failed or progress-free loops", () => {

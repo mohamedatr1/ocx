@@ -10,6 +10,7 @@ export const CAPABILITIES = [
   "diff.read",
   "approval.decide",
   "model.switch",
+  "command.execute",
 ] as const
 export type Capability = (typeof CAPABILITIES)[number]
 
@@ -21,6 +22,7 @@ const BY_SCOPE: Record<string, readonly Capability[]> = {
   diff: ["diff.read"],
   approvals: ["approval.decide"],
   models: ["model.switch", "session.read"],
+  commands: ["command.execute"],
 }
 
 export function capabilitiesForScopes(scopes: readonly string[]): Set<Capability> {
@@ -35,7 +37,8 @@ export function requiredCapabilities(method: string, pathname: string): Capabili
   if (pathname.endsWith("/events")) return ["session.read"]
   if (pathname.includes("/permissions") || pathname.includes("/forms") || pathname.endsWith("/approvals")) return ["approval.decide"]
   if (/\/(agent|model)$/.test(pathname)) return ["model.switch"]
-  if (pathname.includes("/prompt") || pathname.includes("/interrupt") || pathname.includes("/command")) return ["session.control"]
+  if (pathname.endsWith("/command") || pathname.endsWith("/commands")) return ["command.execute"]
+  if (pathname.includes("/prompt") || pathname.includes("/interrupt")) return ["session.control"]
   if (pathname.includes("/diff") || pathname.includes("/git/")) return ["diff.read"]
   if (pathname.endsWith("/sessions") || pathname.includes("/sessions/") || pathname.endsWith("/sessions") || pathname.endsWith("/agents") || pathname.endsWith("/models")) return ["session.read"]
   if (pathname === "/v1/projects" || pathname.startsWith("/v1/projects/") || pathname.startsWith("/v1/me") || pathname.startsWith("/v1/diagnostics")) return ["project.read"]

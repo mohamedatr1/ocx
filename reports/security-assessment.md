@@ -11,7 +11,7 @@
 - Path containment, symlink skipping, validated recursive deletion, atomic config writes, private permissions for databases/backups/temporary audio/transcripts, and ownership/symlink checks on shared temporary directories.
 - Project command execution via argv arrays, timeouts and output caps; no shell interpolation.
 - Local audit log with rotation and restrictive permissions.
-- Sandbox capability status without overclaiming; server exposure inspection; no new listener.
+- Sandbox capability status without overclaiming; server exposure inspection; the optional remote companion adds listeners only after explicit start.
 - Update manifest validation (HTTPS, strict semver, matching channel, same-host artifacts, SHA-256, size, executable magic, optional Ed25519), redirect rejection, streamed download cap, staged activation and rollback.
 - Voice engine archives are hash-pinned, host-allowlisted, checked for traversal and link entries before extraction, extracted into private staging and checked again.
 - No telemetry; voice/index/memory local by default.

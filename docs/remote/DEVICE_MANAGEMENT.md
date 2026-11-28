@@ -44,7 +44,7 @@ Stored at `~/.local/state/ocx/remote/devices.json` (0600):
 
 No private key and no bearer token are stored on the host. The default grant
 omits `approvals`; add it explicitly with `ocx remote config --set
-scopes=projects,sessions,chat,files,diff,approvals,models` only when the phone
+scopes=projects,sessions,chat,files,diff,approvals,models` (add `commands` only for trusted command execution) only when the phone
 is trusted to authorize host tool execution.
 
 ## Policy
@@ -63,7 +63,7 @@ is trusted to authorize host tool execution.
 `tunnel`. Enabling the tunnel requires consent or `--yes`. The `terminal`
 scope is reserved and rejected because no terminal route is exposed.
 
-The default scope set excludes terminal and file modification. A non-empty
+The default scope set excludes terminal, file modification and remote command execution. A non-empty
 `allowedProjects` list is matched by project ID. Empty means all projects
 visible to the local server.
 

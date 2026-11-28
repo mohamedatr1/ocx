@@ -7,7 +7,7 @@ OCX must be safe to run without a configuration ceremony. These are the defaults
 - No telemetry. No analytics endpoint. No crash upload.
 - Voice: local engine only; no cloud fallback; no automatic model download without `ocx voice setup`; downloads require checksum verification.
 - Index, memory, verify, doctor, model list/recommend: local only. Dependency scanning performs a network request only with `--online` (or explicit `ocx security deps --online`). Upstream checking performs a network request only with `ocx upstream check`.
-- Server mode: never started implicitly by an OCX command except where an upstream command already requires a server (for example `ocx models`). OCX does not add a listener.
+- Server mode: never started implicitly by an OCX command except where an upstream command already requires a server (for example `ocx models`). The optional remote companion adds public/admin listeners only after explicit `ocx remote start`; it is off by default.
 - Model downloads and update manifests use HTTPS with strict host allowlists, redirect validation and size caps; update redirects are rejected.
 
 ## Secrets

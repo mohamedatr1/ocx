@@ -18,6 +18,7 @@ export const ALL_SCOPES = [
   "diff",
   "approvals",
   "models",
+  "commands",
   "terminal",
 ] as const
 export type Scope = (typeof ALL_SCOPES)[number]

@@ -130,6 +130,7 @@ describe("OCX Remote configuration", () => {
     expect(config.host).toBe("auto")
     expect(config.tunnel.enabled).toBe(false)
     expect(config.policy.scopes).not.toContain("terminal")
+    expect(config.policy.scopes).not.toContain("commands")
     expect(config.policy.terminal).toBe(false)
     expect(config.pairingTtlSeconds).toBe(300)
   })

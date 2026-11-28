@@ -41,6 +41,7 @@ export type VoiceConfig = {
 export type IndexConfig = {
   maxFileBytes: number
   maxFiles: number
+  maxBuildBytes: number
   exclude: string[]
   include: string[]
 }
@@ -91,6 +92,7 @@ export function defaultConfig(): OcxConfig {
     index: {
       maxFileBytes: 1_000_000,
       maxFiles: 200_000,
+      maxBuildBytes: 768 * 1024 * 1024,
       exclude: [],
       include: [],
     },
@@ -285,6 +287,7 @@ export function validateConfig(raw: unknown, file: string): OcxConfig {
     index: {
       maxFileBytes: count(index.maxFileBytes, file, "index.maxFileBytes", defaults.index.maxFileBytes, 1024),
       maxFiles: count(index.maxFiles, file, "index.maxFiles", defaults.index.maxFiles, 1),
+      maxBuildBytes: count(index.maxBuildBytes, file, "index.maxBuildBytes", defaults.index.maxBuildBytes, 1024 * 1024),
       exclude: stringArray(index.exclude, file, "index.exclude"),
       include: stringArray(index.include, file, "index.include"),
     },

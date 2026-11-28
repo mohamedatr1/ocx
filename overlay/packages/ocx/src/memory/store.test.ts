@@ -70,8 +70,8 @@ describe("project memory", () => {
   })
 
   test("edits and deletes scoped records", () => {
-    const record = listMemories(opened.db, project.id)[0]
-    if (!record) throw new Error("expected a record")
+    const record = listMemories(opened.db, project.id).find((item) => item.title === "Run bun test")
+    if (!record) throw new Error("expected the testing record")
     const edited = editMemory(opened.db, project.id, record.id, { title: "Renamed", verification: "disputed" })
     expect(edited.title).toBe("Renamed")
     expect(edited.verification).toBe("disputed")

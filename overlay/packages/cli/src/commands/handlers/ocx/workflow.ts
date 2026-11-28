@@ -1,5 +1,7 @@
+import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
+import { loadConfig } from "@opencode/ocx/config"
 import {
   addCheckpoint,
   advance,
@@ -19,9 +21,57 @@ import {
 } from "@opencode/ocx/workflow/state"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { OcxError } from "@opencode/ocx/util/errors"
+import { safeEnvironment, run } from "@opencode/ocx/util/process"
+import { git } from "@opencode/ocx/util/git"
 import { heading, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
 import { ocxHandler, optional } from "./_run"
+
+
+async function treeIdentity(root: string) {
+  const hash = crypto.createHash("sha256")
+  const head = await git(root, ["rev-parse", "HEAD"])
+  hash.update(head.code === 0 ? head.stdout : `not-git:${path.resolve(root)}`)
+  const status = await git(root, ["status", "--porcelain=v1", "-z"])
+  hash.update(status.stdout)
+  const diff = await git(root, ["diff", "--binary", "--no-color"])
+  hash.update(diff.stdout)
+  // Untracked file contents are not covered by git diff. Include bounded content
+  // so a verification result cannot be reused after an untracked edit.
+  const untracked = await git(root, ["ls-files", "-z", "--others", "--exclude-standard"])
+  let bytes = 0
+  for (const file of untracked.stdout.split("\0").filter(Boolean).slice(0, 1_000)) {
+    try {
+      const content = fs.readFileSync(path.resolve(root, file))
+      bytes += content.byteLength
+      if (bytes > 16 * 1024 * 1024) break
+      hash.update(file).update(content)
+    } catch {}
+  }
+  return hash.digest("hex")
+}
+
+async function executeEvidence(command: string, root: string, timeoutMs: number, treeId: string) {
+  const shell = process.platform === "win32"
+    ? { file: process.env.COMSPEC ?? "cmd.exe", args: ["/d", "/s", "/c", command] }
+    : { file: "sh", args: ["-c", command] }
+  const result = await run(shell.file, shell.args, {
+    cwd: root,
+    timeoutMs,
+    maxOutputBytes: 1_000_000,
+    env: safeEnvironment(),
+  })
+  const digest = crypto.createHash("sha256").update(result.stdout).update(result.stderr).digest("hex")
+  return {
+    kind: /test|spec|check|lint|typecheck/i.test(command) ? "test" as const : "command" as const,
+    summary: command,
+    command,
+    exitCode: result.code,
+    outputDigest: digest,
+    treeId,
+    durationMs: result.durationMs,
+  }
+}
 
 function directory() {
   const dir = path.join(resolvePaths().state, "workflows")
@@ -99,19 +149,23 @@ export const checkpoint = ocxHandler(Ocx.workflow.commands.checkpoint, async (in
 
 export const done = ocxHandler(Ocx.workflow.commands.done, async (input) => {
   let state = load(input.id)
+  const root = process.cwd()
+  const tree = await treeIdentity(root)
+  const timeoutMs = (await loadConfig(resolvePaths())).config.quality.timeoutMs
   for (const summary of input.evidence ?? []) {
-    state = recordEvidence(state, {
-      kind: /test|spec|check/i.test(summary) ? "test" : "command",
-      summary,
-      command: summary,
-      exitCode: optional(input.exitCode) ?? 0,
-    })
+    const result = await executeEvidence(summary, root, timeoutMs, tree)
+    state = recordEvidence(state, result)
+    if (result.exitCode !== 0) line(`Evidence failed (${result.exitCode}): ${summary}`)
   }
-  if (input.reviewApproved) state = recordReview(state, { approved: true, findings: input.finding ?? [] })
+  if (input.reviewApproved) state = recordReview(state, { approved: true, findings: input.finding ?? [], treeId: tree })
   state = finishCheckpoint(state, input.checkpoint, "complete", optional(input.progress))
   const next = optional(input.phase)
   if (next) {
     if (next === "done") {
+      const currentTree = await treeIdentity(root)
+      if (!state.lastEvidenceTree || state.lastEvidenceTree !== currentTree) {
+        throw new OcxError("workflow-evidence", "completion blocked: the code tree changed after the recorded evidence", 4)
+      }
       const readiness = completionReadiness(state)
       if (!readiness.ready) throw new OcxError("workflow-evidence", `workflow cannot complete: ${readiness.reasons.join("; ")}`, 4)
     }

@@ -26,14 +26,15 @@
 
 ## 2. Release-blocking finding
 
-### SEC-01 — Remote command scope can reach host shell execution (High) — **ACCEPTED RISK**
+### SEC-01 — Remote command scope can reach host shell execution (High) — **MITIGATED BY EXPLICIT CAPABILITY**
 
-**Current behavior:** `POST /v1/projects/:p/sessions/:s/command` is available to
-authenticated devices with the `chat` scope, matching the host command palette.
-Command templates can perform host shell interpolation upstream. This is an
-explicit user-requested capability; revoke `chat` from a device, or stop the
-remote companion, to remove command execution. The command name and argument
-size are validated, but command templates are not sandboxed.
+**Current behavior:** `POST /v1/projects/:p/sessions/:s/command` and command
+discovery require the non-default `commands` scope, whose capability is
+`command.execute`. `commands` is absent from `DEFAULT_SCOPES`; a device must be
+paired after the host explicitly adds it. The `chat` scope alone is insufficient.
+Command templates can still perform host shell interpolation upstream, so
+`commands` is a high-trust grant; command arguments are size-limited but templates
+are not sandboxed. Every accepted command is audited.
 
 The historical vulnerability was that the remote endpoint `POST /v1/projects/:p/sessions/:s/command` is authorized by
 the default `chat` scope and forwards client-provided command `name` and `text`
@@ -52,8 +53,10 @@ can therefore cause host command execution.
    commands, missing/denied approvals and cross-project scope.
 4. Keep the endpoint disabled in release configurations until the test exists.
 
-The endpoint is no longer a release blocker while disabled; any future
-re-enablement requires the approval/safe-template work and regression tests.
+The endpoint remains a high-risk capability, but it is no longer reachable
+through the default device scopes. Enabling it requires an explicit host policy
+change and a new pairing; it is not a default chat capability. Regression tests
+cover the scope gate; per-invocation approval remains a roadmap item.
 
 ## 3. Other findings
 
@@ -71,9 +74,9 @@ re-enablement requires the approval/safe-template work and regression tests.
 | SEC-11 | Low | Key/runtime files follow symlinks and directory mode is not explicitly 0700 | PARTIAL |
 | SEC-12 | Testing | Live remote authorization/integration test is opt-in and absent from CI | MISSING |
 | SEC-13 | Low | No pinned/rotation store for update signing keys | PARTIAL |
-| SEC-14 | Low | Unused `terminal` scope / `shell.exec` capability; route/capability inconsistency | PARTIAL |
+| SEC-14 | Low | `terminal` scope remains unused; command route now has explicit `commands`/`command.execute` | MITIGATED for command route |
 | SEC-15 | Medium | Core egress rule set was a divergent subset of the canonical scanner | **MITIGATED (critical forms)** — AWS secret-key, Slack webhook, Stripe test and env-secret rules added; broader parity remains |
-| SEC-16 | Wrong claim | Architecture docs say no listener; remote starts listeners | BROKEN docs |
+| SEC-16 | Wrong claim | Architecture docs previously said no listener; remote starts listeners only when explicitly started | FIXED in docs; add docs check |
 | SEC-17 | Wrong claim | Native mode is not behaviorally unchanged: core plugin, logo and `/pair` changes apply unconditionally | BROKEN |
 
 ## 4. Threat-model corrections
@@ -88,7 +91,7 @@ re-enablement requires the approval/safe-template work and regression tests.
 
 ## 5. Hardening sequence
 
-1. **P0:** SEC-01 remote command execution; add tests; disable until fixed.
+1. **P0:** SEC-01 remote command execution; command route now requires the explicit non-default `commands` scope; add per-command approval before treating it as low risk.
 2. **P0:** SEC-15 canonical redaction/secret rules; SEC-03/04 bounds/filtering.
 3. **P1:** SEC-02/07 file audit/redaction; SEC-05 fail-closed policy; SEC-06
    structural evidence separation; SEC-08 Android transport.

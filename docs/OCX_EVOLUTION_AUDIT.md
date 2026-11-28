@@ -48,7 +48,8 @@ disabled, production context symbols/root/WAL cache were fixed, watch deletions
 and benchmark isolation were fixed, and a 512 MiB read cap plus the
 `OCX_NATIVE` core-plugin guard landed. Native TUI branding/`/pair`, canonical
 egress rules, remote file/SSE hardening and worker-based indexing remain open.
-This audit's Phase 0 findings remain the historical baseline.
+This audit's Phase 0 findings remain the historical baseline. Later P0 work
+moved remote commands behind the explicit, non-default `commands` scope.
 
 ## 2. Method and evidence
 

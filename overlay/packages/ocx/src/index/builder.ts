@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Database } from "bun:sqlite"
 import type { OcxConfig } from "../config.js"
+import { OcxError } from "../util/errors.js"
 import { isInside, sha256, toPosix } from "../util/fs.js"
 import { changedFiles, isGitRepo, listFiles, topLevel } from "../util/git.js"
 import { createIgnore, isBinaryExtension, isSensitivePath } from "./ignore.js"
@@ -64,7 +65,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   const capped = eligible.slice(0, options.config.index.maxFiles)
   let truncated = eligible.length > options.config.index.maxFiles || (!git && candidates.length >= options.config.index.maxFiles * 2)
   const maxTotalBytes = 512 * 1024 * 1024
+  const maxBuildBytes = options.config.index.maxBuildBytes
   let totalBytes = 0
+  let parsedBytes = 0
   const enumerateMs = Math.round(performance.now() - started)
 
   const existing = new Map<string, FileRow>()
@@ -139,6 +142,14 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     }
     seen.add(normalized)
     allSeen.add(normalized)
+    parsedBytes += content.content.length
+    if (parsedBytes > maxBuildBytes) {
+      throw new OcxError(
+        "index-memory",
+        `index build memory limit exceeded (${maxBuildBytes} bytes); reduce index.maxFiles or raise index.maxBuildBytes`,
+        4,
+      )
+    }
     const hash = sha256(content.content)
     if (!options.refresh && !options.full && previous && previous.hash === hash) {
       options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])

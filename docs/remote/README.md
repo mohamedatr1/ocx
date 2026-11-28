@@ -62,11 +62,13 @@ Projects and worktrees, sessions, live chat streaming, tool cards, permission
 approvals, host questions/forms, slash-command discovery, agent/model switching,
 Android voice dictation into the composer, file browsing and previews,
 working-tree and session diffs, local notifications, multiple saved computers
-and device removal. Authenticated devices with the `chat` scope can run the
+and device removal. Authenticated devices with the explicit `commands` scope can run the
 registered host command palette (`/help`, `/review`, project commands, and other
-OpenCode commands) against the active session. Command templates can perform
-host shell interpolation upstream, so revoke the chat scope from devices that
-must not execute commands.
+OpenCode commands) only for devices granted the explicit non-default `commands`
+scope. Command templates can perform host shell interpolation upstream; grant
+that scope only to trusted devices, or revoke it. The default policy does not
+grant `commands` and existing devices must be re-paired after the host policy is
+extended.
 
 Host-wide filesystem browsing is **off by default**. Enable it explicitly with
 `ocx remote config --set filesystem=host --yes`. Every paired device with the

@@ -17,18 +17,19 @@
 
 ## CLI gate landed
 
-`workflow done --phase done` accepts repeatable `--evidence`, `--exit-code`,
-`--review-approved` and `--finding`, records evidence/review, and refuses `done`
-unless latest successful evidence and approved review satisfy
-`completionReadiness`.
+`workflow done --phase done` executes repeatable `--evidence` commands in a
+restricted environment, records real exit codes, output digests and a code-tree
+identity, and refuses `done` unless latest successful evidence and an approved
+review for the same tree satisfy `completionReadiness`. `--exit-code` is
+deprecated and ignored.
 
 ## CLI smoke evidence
 
 A real host smoke test confirmed:
 
 - `workflow done --phase done` without evidence/review fails with exit 4;
-- the same call with `--evidence "bun test" --exit-code 0 --review-approved`
-  completes and persists the review/evidence.
+- `--evidence "echo ok" --review-approved` executes the command and completes;
+- changing the tree after evidence makes the next completion fail with exit 4.
 
 ## Honest limits
 

@@ -266,7 +266,7 @@ volatile upstream event feed. Live chat, tool events, permission approvals,
 agents/models, files and diffs are supported. Computer-files browsing includes
 “new session here” for any accessible host folder, voice dictation uses the
 phone recognizer, and registered OpenCode commands run against the active
-session under the device's `chat` scope. The remote terminal, file writes and
+session only when the device has the explicit non-default `commands` scope. The remote terminal, file writes and
 Git mutations are intentionally not exposed in this release. See
 [docs/remote/README.md](docs/remote/README.md) and
 [docs/remote/SECURITY_MODEL.md](docs/remote/SECURITY_MODEL.md).

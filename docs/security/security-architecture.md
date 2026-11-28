@@ -49,7 +49,9 @@ This document describes how the security controls are structured. It is intentio
 
 ### 6. Network safety
 
-- Server exposure is inspected, never enabled implicitly.
+- Server exposure is inspected, never enabled implicitly. The optional remote
+  companion requires an explicit start and a separate `commands` grant for
+  command execution.
 - Remote model download and OSV queries use allowlisted HTTPS endpoints, strict URL parsing, timeouts and size caps.
 - Model downloads follow redirects only to allowlisted HTTPS hosts; update manifests and artifacts reject redirects and must share the endpoint host.
 - SSRF protections: reject loopback/private/link-local destinations for user-supplied remote URLs unless the command's explicit purpose is local access.
