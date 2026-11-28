@@ -1,7 +1,7 @@
 # Acceptance results — post-RC worktree
 
 Date: 2026-11-28  
-Source: `b6c328aaf8fabe20888760872796361c6578015f` (clean worktree)  
+Source: `414e9610c84f0014a386dd035e7fb8a744f19f99` (clean worktree)  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -24,13 +24,13 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Generated: `2026-11-28T22:00:42.992Z`
-- Identity recorded in the artifact: HEAD `b6c328a`, branch `main`, `dirty: false`,
+- Generated: `2026-11-28T22:13:58.223Z`
+- Identity recorded in the artifact: HEAD `414e961`, branch `main`, `dirty: false`,
   upstream pin above, OCX `1.0.0-rc.1`.
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.
-- The post-RC six-target release was rebuilt from `b6c328aaf8`; host SHA-256
-  `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`.
+- The post-RC six-target release was rebuilt from `414e9610c8`; host SHA-256
+  `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`.
 
 ## Targeted reruns after post-RC changes
 
@@ -44,7 +44,7 @@ acceptance passed
 ## Limitations
 
 - Full acceptance was run on a **clean** worktree at `4d5c4aa`. The published
-  The six-target release was rebuilt from `b6c328aaf8`, which includes that code;
+  The six-target release was rebuilt from `414e9610c8`, which includes that code;
   host SHA-256 is recorded above.
 - Android was not built/run; Gradle is absent on this host.
 - Hosted CI evidence is absent.

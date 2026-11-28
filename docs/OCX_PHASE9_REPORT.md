@@ -2,7 +2,7 @@
 
 - Date: 2026-11-28
 - Status: **IN PROGRESS / BLOCKED** — human corpus, macOS/ARM voice assets, Android local whisper and physical-device validation are missing
-- Host build: `b6c328aaf8` (SHA-256 `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`); phase measurements may predate the post-RC index fix
+- Host build: `414e9610c8` (SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`); phase measurements may predate the post-RC index fix
 - Voice audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed

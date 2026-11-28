@@ -5,17 +5,17 @@ Date: 2026-11-28
 ## Current identity
 
 - Version: `1.0.0-rc.1`
-- Host build: `b6c328aaf8`
-- Host SHA-256: `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`
+- Host build: `414e9610c8`
+- Host SHA-256: `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
 - Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-- Six targets rebuilt from post-RC source `b6c328aaf8` with the low-memory build fallback; signed and identity-verified.
+- Six targets rebuilt from post-RC source `414e9610c8` with the low-memory build fallback; signed and identity-verified.
 - Android APK/AAB signed with a project-local key.
 
 ## Provenance
 
 - Source identity is recorded in `ocx version --json` and release manifests.
 - Acceptance now records HEAD, branch, dirty flag, upstream pin and OCX version.
-- The post-RC release artifact is built from `b6c328aaf8`; acceptance evidence is
+- The post-RC release artifact is built from `414e9610c8`; acceptance evidence is
   bound to clean code commit `5c83b75` (docs-only commits follow).
 - `OCX_BUILD_COMMIT` is supplied by the build pipeline. It must match the
   checked-out commit; the release verifier checks artifact identity.
