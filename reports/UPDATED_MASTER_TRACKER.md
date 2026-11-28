@@ -38,7 +38,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 ## Verification snapshot
 
 - `bun run check`: pass; 22 patches
-- OCX unit suite: **207 pass**
+- OCX unit suite: **210 pass**
 - CLI TUI + remote contract: **11 pass**
 - Security/fuzz: **24 pass**
 - Full acceptance: pass on clean `b6c328a`; `identity.dirty: false`

@@ -116,10 +116,10 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `b6c328a`; 207 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `b6c328a`; 210 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
-| Index tests | 24 pass |
+| Index tests | 27 pass |
 | License audit | strict pass; 18 linked packages allowed |
 | Android unit/screenshot/protocol | 15 pass |
 | Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `b6c328aaf8` |

@@ -10,7 +10,7 @@ Date: 2026-11-28
 
 1. **Atomic full-index rebuild** (`index/activation.ts`): build in a temporary
    DB, validate, preserve active, rename with one previous generation, recover
-   interrupted activation. Tests: 3.
+   interrupted activation. Tests: 6. fault-injection phases covered.
 2. **MEMORY journal confined to temporary full rebuild**: 81.2 → 63.6 s on the
    real fixture, transaction 52.6 → 35.3 s. WAL restored; test asserts it.
 3. **OS-level interruption proof**: killed a Windows rebuild at ~5 s; active index remained healthy with 8,809 files; recovery removed temp/journal.

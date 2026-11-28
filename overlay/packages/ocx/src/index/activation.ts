@@ -12,6 +12,8 @@ type RebuildInput = {
   readonly root: string
   readonly config: OcxConfig
   readonly privateRoots?: readonly string[]
+  /** Test-only fault injection; the CLI never supplies this. */
+  readonly fault?: (phase: "snapshot" | "build" | "checkpoint" | "before-activate" | "after-previous" | "after-activate") => void
 }
 
 function filesFor(target: string) {
@@ -95,6 +97,7 @@ export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> 
   }
   // Snapshot the active database (including other projects) before rebuilding
   // this project. VACUUM INTO creates a consistent single-file copy.
+  input.fault?.("snapshot")
   if (fs.existsSync(target)) {
     const source = openIndex(paths)
     try {
@@ -104,6 +107,7 @@ export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> 
     }
   }
 
+  input.fault?.("build")
   let stats: RebuildResult
   const opened = openIndex({ ...paths, indexDb: temp })
   try {
@@ -119,17 +123,21 @@ export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> 
     opened.db.close()
   }
 
+  input.fault?.("checkpoint")
   checkpoint(temp, paths)
   // Validate again after checkpoint/close, then activate with one rollback copy.
   if (!healthy(temp, paths)) throw new OcxError("index-integrity", "rebuilt index is not healthy after checkpoint", 4)
+  input.fault?.("before-activate")
   if (fs.existsSync(previous)) removeFiles(previous)
   if (fs.existsSync(target)) fs.renameSync(target, previous)
+  input.fault?.("after-previous")
   try {
     fs.renameSync(temp, target)
   } catch (error) {
     if (fs.existsSync(previous) && !fs.existsSync(target)) fs.renameSync(previous, target)
     throw new OcxError("index-activation", `could not activate rebuilt index: ${error instanceof Error ? error.message : String(error)}`, 1)
   }
+  input.fault?.("after-activate")
   removeFiles(temp)
   // Keep `previous` until the next successful rebuild to provide one rollback
   // generation. It is cleaned by recoverIndexRebuild on startup.

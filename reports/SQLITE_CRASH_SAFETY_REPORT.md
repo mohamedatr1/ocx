@@ -26,11 +26,14 @@ private `<index>.rebuild` database while the active index remains untouched:
 
 ## Tests
 
-`activation.test.ts`: **3 pass**
+`activation.test.ts`: **6 pass**
 
 - Build temp + activate.
 - Previous generation retained/restored when active is missing.
 - Abandoned corrupt temp is removed without replacing active.
+- Injected failure before activation leaves active intact.
+- Injected failure between renames restores previous.
+- Injected failure after activation leaves a healthy active index.
 
 `index.test.ts` asserts journal mode returns to WAL after a build.
 

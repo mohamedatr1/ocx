@@ -47,3 +47,51 @@ test("removes abandoned temporary data without replacing the active index", asyn
     opened.db.close()
   }
 })
+
+test("preserves active index when activation is refused before rename", async () => {
+  await expect(rebuildIndex({
+    paths,
+    root: repo,
+    config: defaultConfig(),
+    fault: (phase) => { if (phase === "before-activate") throw new Error("injected activation failure") },
+  })).rejects.toThrow(/injected/)
+  const opened = openIndex(paths)
+  try {
+    expect(opened.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 1 })
+  } finally {
+    opened.db.close()
+  }
+})
+
+test("restores previous index when failure occurs between activation renames", async () => {
+  await expect(rebuildIndex({
+    paths,
+    root: repo,
+    config: defaultConfig(),
+    fault: (phase) => { if (phase === "after-previous") throw new Error("injected between renames") },
+  })).rejects.toThrow(/injected/)
+  expect(recoverIndexRebuild(paths)).toBe("restored")
+  const opened = openIndex(paths)
+  try {
+    expect(opened.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 1 })
+  } finally {
+    opened.db.close()
+  }
+})
+
+test("recovers a healthy new index after failure following activation", async () => {
+  await expect(rebuildIndex({
+    paths,
+    root: repo,
+    config: defaultConfig(),
+    fault: (phase) => { if (phase === "after-activate") throw new Error("injected after activation") },
+  })).rejects.toThrow(/injected/)
+  expect(fs.existsSync(paths.indexDb)).toBe(true)
+  expect(recoverIndexRebuild(paths)).toBe("cleaned")
+  const opened = openIndex(paths)
+  try {
+    expect(opened.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 1 })
+  } finally {
+    opened.db.close()
+  }
+})
