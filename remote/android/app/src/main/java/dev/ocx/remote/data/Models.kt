@@ -54,6 +54,8 @@ data class SessionDto(
     val agent: String? = null,
     val model: ModelRefDto? = null,
     val outcome: String? = null,
+    val cost: Double? = null,
+    val tokens: TokenUsageDto? = null,
     val time: JsonElement = JsonNull,
     val location: LocationDto? = null,
     val status: String? = null,
@@ -63,6 +65,19 @@ data class SessionDto(
         get() = status == "busy" || status == "retry" ||
             outcome == null && time.string("busy") != null && time.string("idle") == null
 }
+
+@Serializable
+data class TokenUsageDto(
+    val input: Long = 0,
+    val output: Long = 0,
+    val reasoning: Long = 0,
+    val cache: TokenCacheDto = TokenCacheDto(),
+) {
+    val total: Long get() = input + output + reasoning + cache.read + cache.write
+}
+
+@Serializable
+data class TokenCacheDto(val read: Long = 0, val write: Long = 0)
 
 @Serializable
 data class LocationDto(val directory: String = "")

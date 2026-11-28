@@ -7,7 +7,7 @@
     "commit": "6f0514052a3c859894ad01bb14cc14dda1e44b96"
   },
   "android": {
-    "versionCode": 1,
+    "versionCode": 2,
     "versionName": "1.0.0-rc.1"
   },
   "remoteProtocol": 1

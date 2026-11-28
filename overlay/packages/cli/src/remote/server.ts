@@ -78,6 +78,8 @@ type PublicSession = {
   model?: Json
   parentID?: string
   outcome?: string
+  cost?: number
+  tokens?: Json
   [key: string]: unknown
 }
 type PendingPairing = PairingPending & {
@@ -159,6 +161,7 @@ export type CompanionState = {
   startedAt: string
   adminToken: string
   stopped: boolean
+  projectsCache?: { at: number; data: PublicProject[] }
 }
 
 export function createCompanion(options: CompanionOptions): Companion {
@@ -1072,7 +1075,11 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
 }
 
 async function listProjects(state: CompanionState): Promise<PublicProject[]> {
-  const projects = await state.api.json<PublicProject[]>("/api/project")
+  const cached = state.projectsCache
+  const projects = cached && Date.now() - cached.at < 5_000
+    ? cached.data
+    : await state.api.json<PublicProject[]>("/api/project")
+  if (!cached || Date.now() - cached.at >= 5_000) state.projectsCache = { at: Date.now(), data: projects }
   const allowed = state.config.policy.allowedProjects
   return allowed.length ? projects.filter((project) => allowed.includes(project.id)) : projects
 }
@@ -1154,6 +1161,8 @@ function publicSession(session: PublicSession) {
     agent: session.agent,
     model: session.model,
     outcome: session.outcome,
+    cost: session.cost,
+    tokens: session.tokens,
     time: session.time,
     location: { directory: session.location.directory },
     status: session.outcome === "failed" ? "failed" : undefined,

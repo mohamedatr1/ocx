@@ -790,7 +790,7 @@ class RemoteRepository(
                     name = deviceName.ifBlank { Build.MODEL },
                     platform = "Android ${Build.VERSION.RELEASE}",
                     publicKey = signer.publicKeyBase64,
-                    appVersion = "1.0.0-rc.1",
+                    appVersion = "${dev.ocx.remote.BuildConfig.VERSION_NAME}+${dev.ocx.remote.BuildConfig.VERSION_CODE}",
                 ),
             )
             if (pair.server.fingerprint != payload.fingerprint) {

@@ -140,6 +140,7 @@ import dev.ocx.remote.ui.theme.OcxWarning
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun ChatScreen(
@@ -323,8 +324,9 @@ fun ChatContent(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                val usageLabel = chat?.session?.tokens?.takeIf { it.total > 0 }?.let { "  ·  ${compactTokens(it.total)} tok" } ?: ""
                 Text(
-                    "$projectName  /  ${sessionId.take(14)}",
+                    "$projectName  /  ${sessionId.take(14)}$usageLabel",
                     style = MaterialTheme.typography.labelSmall,
                     color = OcxMuted,
                     maxLines = 1,
@@ -335,8 +337,8 @@ fun ChatContent(
                 Icon(
                     Icons.Rounded.Stop,
                     contentDescription = "Stop agent",
-                    tint = if (chat?.running == true || chat?.stopping == true) OcxError else OcxMuted,
-                    modifier = Modifier.size(19.dp),
+                    tint = OcxError,
+                    modifier = Modifier.size(20.dp),
                 )
             }
             IconButton(onClick = onRefresh) {
@@ -498,6 +500,12 @@ fun ChatContent(
                     Text("Model  ${active?.selectedModel?.label ?: "host default"}")
                     Text("Messages  ${active?.messages?.size ?: 0} · approvals ${active?.approvals?.size ?: 0} · questions ${active?.forms?.size ?: 0}")
                     Text("Host commands  ${active?.commands?.size ?: 0}")
+                    val tokens = active?.session?.tokens
+                    if (tokens != null) {
+                        Text("Tokens  in ${compactTokens(tokens.input)} · out ${compactTokens(tokens.output)} · reason ${compactTokens(tokens.reasoning)}")
+                        Text("Cache  read ${compactTokens(tokens.cache.read)} · write ${compactTokens(tokens.cache.write)} · total ${compactTokens(tokens.total)}")
+                    }
+                    active?.session?.cost?.let { Text("Session cost  ${usd(it)}") }
                 }
             },
             confirmButton = { TextButton(onClick = { statusVisible = false }) { Text("Close") } },
@@ -526,6 +534,14 @@ fun ChatContent(
         )
     }
 }
+
+private fun compactTokens(value: Long): String = when {
+    value >= 1_000_000 -> String.format(Locale.US, "%.2fM", value / 1_000_000.0)
+    value >= 1_000 -> String.format(Locale.US, "%.1fk", value / 1_000.0)
+    else -> value.toString()
+}
+
+private fun usd(value: Double): String = String.format(Locale.US, "$%.4f", value)
 
 private data class PromptTemplate(
     val title: String,

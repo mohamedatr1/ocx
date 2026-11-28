@@ -75,6 +75,10 @@
 - Made home session rows publish incrementally per project instead of waiting
   for every project and approval request; reduced home fan-out and coalesced
   transcript reloads during tool activity.
+- Added session token/cache/cost usage to the remote session DTO, chat subtitle
+  and session status dialog.
+- Cached the host project list for five seconds and bumped the Android
+  versionCode to 2 so the rebuilt APK is visibly a newer install.
 
 ### Evidence
 
