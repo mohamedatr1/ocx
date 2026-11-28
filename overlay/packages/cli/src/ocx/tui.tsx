@@ -908,8 +908,15 @@ function createVoice(context: Plugin.Context) {
   async function speak(text: string) {
     const value = text || (await context.ui.dialog.prompt({ title: "Speak text", placeholder: "Text to speak" }))
     if (!value) return
-    await runOcx(["voice", "speak", value, "--json"])
-    context.ui.toast.show({ message: "Speech finished.", variant: "success" })
+    const result = await runOcx(["voice", "speak", value, "--json"])
+    let played = false
+    try {
+      played = Boolean((JSON.parse(result.stdout) as { played?: boolean }).played)
+    } catch {}
+    context.ui.toast.show({
+      message: played ? "Speech finished." : "Speech file written; no audio player was found.",
+      variant: played ? "success" : "warning",
+    })
   }
 
   async function clean() {

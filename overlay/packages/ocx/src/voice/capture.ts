@@ -112,7 +112,7 @@ export function recorderArgs(options: RecorderArgsOptions): string[] {
     const duration = options.seconds ? ["-d", String(options.seconds)] : []
     return ["-D", options.device ?? "default", "-f", "S16_LE", "-r", "16000", "-c", "1", ...duration, options.output]
   }
-  return ["--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
+  return ["--device", options.device || "default", "--format=s16le", "--rate=16000", "--channels=1", "--file-format=wav", options.output]
 }
 
 export async function record(options: RecordOptions) {
@@ -140,7 +140,7 @@ export async function record(options: RecordOptions) {
     chmodPrivate(options.output)
     return { file: options.output, seconds, recorder: recorder.kind, device: device ?? "default" }
   }
-  const child = Bun.spawn({ cmd: [recorder.path, ...recorderArgs({ kind: "parecord", output: options.output })], stdout: "ignore", stderr: "pipe" })
+  const child = Bun.spawn({ cmd: [recorder.path, ...recorderArgs({ kind: "parecord", device, output: options.output })], stdout: "ignore", stderr: "pipe" })
   const stderr = new Response(child.stderr).text()
   const exitedEarly = await Promise.race([
     Bun.sleep(seconds * 1000).then(() => false),
@@ -155,7 +155,7 @@ export async function record(options: RecordOptions) {
   const code = await child.exited
   if (code !== 0 && code !== 130) throw new OcxError("voice-record", `parecord failed with code ${code}`, 1)
   chmodPrivate(options.output)
-  return { file: options.output, seconds, recorder: recorder.kind, device: "default" }
+  return { file: options.output, seconds, recorder: recorder.kind, device: device ?? "default" }
 }
 
 export type ActiveRecording = {

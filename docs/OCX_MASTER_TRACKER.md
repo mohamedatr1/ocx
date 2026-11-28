@@ -39,6 +39,7 @@ previously hidden by the count.
 | Phase 6 evidence | IN PROGRESS | `docs/OCX_PHASE6_REPORT.md`; workflow gate + CLI flags |
 | Phase 7 evidence | IN PROGRESS | `docs/OCX_PHASE7_REPORT.md`; profile/security tests |
 | Phase 8 evidence | IN PROGRESS | `docs/OCX_PHASE8_REPORT.md`; patch 0017 branding |
+| Phase 9 evidence | IN PROGRESS | `docs/OCX_PHASE9_REPORT.md`; Linux device + Android voice feedback |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
 | 3 — Performance/resource | IN PROGRESS | phase timings; update changed-only (enumerate 1,048→222 ms); real cold build 444 s / 1.2 GiB |
@@ -47,7 +48,7 @@ previously hidden by the count.
 | 6 — Execution/orchestration | IN PROGRESS | evidence/review completion gate wired to workflow done; real runner/Git integration open |
 | 7 — Security hardening | IN PROGRESS | named profiles, remote/egress controls and compressed-text fail-closed landed; prompt-injection/sandbox/review open |
 | 8 — TUI/branding | IN PROGRESS | title/epilogue/logo/native branding landed; redesign/accessibility open |
-| 9 — Voice/remote validation | NOT STARTED | External evidence blocked |
+| 9 — Voice/remote validation | IN PROGRESS | Linux device/TTS/Android failure fixes; human corpus/physical validation blocked |
 | 10 — Certification | NOT STARTED | Requires hosted CI/review |
 
 ## Verified baseline capabilities

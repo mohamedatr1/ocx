@@ -228,12 +228,16 @@ fun ChatContent(
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak a prompt for OCX")
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+            putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             if (voiceLanguage.isNotBlank()) {
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, voiceLanguage)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, voiceLanguage)
             }
         }
-        runCatching { voiceLauncher.launch(intent) }
+        val failure = runCatching { voiceLauncher.launch(intent) }.exceptionOrNull()
+        if (failure != null) {
+            notice = "No speech recognizer is available on this device. Install or enable one, or type the prompt."
+        }
         Unit
     }
     fun submitText(raw: String) {

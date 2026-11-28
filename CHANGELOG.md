@@ -44,6 +44,8 @@
   fail-closed compressed-text egress.
 - Added Phase 8 OCX terminal-title and exit/continue hints, with native-mode
   restoration.
+- Fixed Linux `parecord` device forwarding, TTS playback feedback and Android
+  speech-launch failure feedback; added offline preference.
 
 ### Evidence
 
