@@ -2,7 +2,7 @@
 
 - Date: 2026-11-28
 - Status: **IN PROGRESS** (core controls landed)
-- Host build: `550deecbd9` (SHA-256 `727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`); phase measurements may predate the post-RC index fix
+- Host build: `b6c328aaf8` (SHA-256 `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`); phase measurements may predate the post-RC index fix
 
 ## Landed
 

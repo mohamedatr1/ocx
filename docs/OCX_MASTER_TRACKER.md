@@ -1,7 +1,7 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-28 (after P8 UX hardening)
-- Baseline: `550deecbd9`, host SHA-256 `727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`
+- Baseline: `b6c328aaf8`, host SHA-256 `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`
 - Source audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 - Status vocabulary: **DONE**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
   **VERIFIED**, **NOT INDEPENDENTLY VERIFIED**.
@@ -56,7 +56,7 @@ previously hidden by the count.
 
 | Capability | Verified evidence |
 | --- | --- |
-| Host build/version identity | `bun run check`, `ocx version --json`, build `550deecbd9` (local rebuild includes post-RC fix; public pre-release predates it) |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `b6c328aaf8` (local rebuild includes post-RC fix; public pre-release predates it) |
 | Acceptance evidence | v2 artifact records HEAD/branch/dirty/upstream/version and command/timestamps |
 | OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
 | Prompt completion core | predictor/ghost/keymap tests; TUI completion/activity tests |

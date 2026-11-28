@@ -47,11 +47,11 @@ current artifact is from clean commit `550deec` with `dirty: false`.
 
 ## Release artifact
 
-Six targets were rebuilt from source `550deecbd9` after the index fix. The
+Six targets were rebuilt from source `b6c328aaf8` after the index fix. The
 standard minify+bytecode build crashed Bun 1.4.5 in the bundler on this 8 GB
 host; the opt-in `OCX_BUILD_NO_MINIFY=1`/`OCX_BUILD_NO_BYTECODE=1` fallback
-produced a valid package. Host build `550deecbd9`, SHA-256
-`727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`; release
+produced a valid package. Host build `b6c328aaf8`, SHA-256
+`11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`; release
 identity verified for all six targets. The fallback disables minification/bytecode; startup and size differences
 must be validated separately. The artifact contains the post-RC source.
 

@@ -4,10 +4,10 @@ Date: 2026-11-28
 
 ## Current artifact
 
-- Source commit: `550deecbd96e35b6323823f7099f50c93a941968`
+- Source commit: `b6c328aaf86e35b6323823f7099f50c93a941968`
 - Docs: `ea0092cdad7814e8cfcddebe00e365492621a61b`
-- Build identity: `550deecbd9`
-- Host SHA-256: `727f0b2e1de160e6ccb2b1dc0e1d75cde46baa0c40d6548f4add926bdfeeb3b2`
+- Build identity: `b6c328aaf8`
+- Host SHA-256: `11957b83cd0923f47fc12a89bee4f07431d4e01198e0e76a9744c42d103266e3`
 - Six targets: signed and verified against source `ea0092c`.
 - Build command: low-memory fallback (`OCX_BUILD_NO_MINIFY=1`,
   `OCX_BUILD_NO_BYTECODE=1`) because Bun 1.4.5 segfaulted with standard options.
