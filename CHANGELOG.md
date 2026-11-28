@@ -70,6 +70,11 @@
   appears while the phone reconnects or refreshes an idle session.
 - Fixed the Android interrupt request: OkHttp rejects bodyless POSTs, so Stop
   never reached the host. Interrupt now sends an empty JSON body.
+- Added an always-visible Stop action to the chat header, in addition to the
+  red running bar, so the control cannot be covered by the keyboard.
+- Made home session rows publish incrementally per project instead of waiting
+  for every project and approval request; reduced home fan-out and coalesced
+  transcript reloads during tool activity.
 
 ### Evidence
 

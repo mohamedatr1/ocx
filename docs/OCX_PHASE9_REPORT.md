@@ -46,6 +46,9 @@ of silently closing before navigation.
   reconnect `syncing`, so idle refreshes no longer flash the red bar.
 - Stop sends an explicit empty JSON body; OkHttp rejects POST requests without a
   body, which left the host interrupt endpoint unreachable from the phone.
+- The chat header has an always-visible Stop action; the red running bar remains
+  as status. Home session rows update per project as responses arrive, and
+  transcript reloads are coalesced to 1.2 seconds during tool activity.
 
 ## Not finished
 

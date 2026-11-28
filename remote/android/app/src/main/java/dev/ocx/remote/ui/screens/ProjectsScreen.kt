@@ -110,7 +110,6 @@ fun ProjectDetailScreen(
     var worktrees by remember { mutableStateOf<List<String>>(emptyList()) }
     var creating by remember { mutableStateOf(false) }
     var createError by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(projectId) { viewModel.loadSessions(projectId) }
     LaunchedEffect(search) {
         kotlinx.coroutines.delay(250)
         viewModel.loadSessions(projectId, search.ifBlank { null })

@@ -232,28 +232,32 @@ class RemoteRepository(
         val client = api ?: return
         val projects = _state.value.projects
         if (projects.isEmpty()) return
-        val results = coroutineScope {
-            projects.take(6).map { project ->
+        // Publish each project's slice as it arrives. Waiting for all four
+        // projects (and their approval requests) made the home screen look empty
+        // for several tunnel round trips.
+        coroutineScope {
+            projects.take(4).map { project ->
                 async {
                     val sessions = runCatching { client.sessions(project.id, limit = 4) }.getOrDefault(emptyList())
+                    if (sessions.isNotEmpty()) {
+                        _state.update { state ->
+                            val recent = (state.recentSessions.filterNot { it.first.id == project.id } + sessions.map { project to it })
+                                .sortedByDescending { pair -> pair.second.time.long("updated") ?: 0L }
+                                .take(8)
+                            state.copy(recentSessions = recent, lastSync = System.currentTimeMillis())
+                        }
+                    }
                     val approvals = runCatching { client.projectApprovals(project.id) }.getOrDefault(emptyList())
-                    Triple(project, sessions, approvals)
+                    if (approvals.isNotEmpty()) {
+                        _state.update { state ->
+                            val ids = approvals.map { it.id }.toSet()
+                            state.copy(attention = state.attention.filterNot { it.id in ids } + approvals)
+                        }
+                    }
                 }
             }.awaitAll()
         }
-        val recent = mutableListOf<Pair<ProjectDto, SessionDto>>()
-        val attention = mutableListOf<Approval>()
-        for ((project, sessions, approvals) in results) {
-            sessions.forEach { recent += project to it }
-            attention += approvals
-        }
-        _state.update {
-            it.copy(
-                recentSessions = recent.sortedByDescending { pair -> pair.second.time.long("updated") ?: 0L }.take(8),
-                attention = attention,
-                lastSync = System.currentTimeMillis(),
-            )
-        }
+        _state.update { it.copy(lastSync = System.currentTimeMillis()) }
     }
 
     suspend fun loadSessions(projectId: String, search: String? = null) {
@@ -511,7 +515,7 @@ class RemoteRepository(
     private fun scheduleReload(client: RemoteApi, projectId: String, sessionId: String) {
         reloadJob?.cancel()
         reloadJob = scope.launch {
-            delay(350)
+            delay(1_200)
             if (_state.value.chat?.sessionId != sessionId) return@launch
             runCatching { refreshSession(client, projectId, sessionId) }
         }
