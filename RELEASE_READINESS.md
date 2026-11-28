@@ -65,7 +65,7 @@ Do not treat the remote add-on as production-certified merely because the host
 - TUI `/ocx activity` timeline, text-only accessible voice status and
   `/ocx doctor` recovery hints.
 - Host build `5c83b753c8` (SHA-256 `ca8854b9127f523874ebb35759bf662ff31e288ab0ff16c1eb844cee0e63e0fb`);
-  full acceptance on clean code `5c83b75` passed with 202 OCX tests; Android skipped.
+  full acceptance on clean code `5c83b75` passed with 204 OCX tests; Android skipped.
 - Six targets rebuilt locally from post-RC source; host and release identity verified.
   The public pre-release assets remain the older published build.
 

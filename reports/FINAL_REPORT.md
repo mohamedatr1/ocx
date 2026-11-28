@@ -110,7 +110,7 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `5c83b75`; 202 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `5c83b75`; 204 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 20 pass |

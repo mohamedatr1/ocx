@@ -30,7 +30,7 @@ Minimal fix (`overlay/packages/ocx/src/index/builder.ts`):
 - release the full source string before the transaction;
 - remove the duplicate `extracted` map; refs use the parsed extraction.
 
-Regression checks: `src/index` tests **20 pass**; full OCX suite **202 pass**.
+Regression checks: `src/index` tests **20 pass**; full OCX suite **204 pass**.
 
 ### Verification evidence identity
 
@@ -60,9 +60,13 @@ must be validated separately. The artifact contains the post-RC source.
 - Added dependency license/reachability policy library and `dependency:policy`
   report; 18 installed packages classified, 2 runtime, 5 dev-only, 11
   not-reached, no runtime license failures.
-- Fixed non-git watch signature precision: fractional mtime/ctime prevents
-  same-size edits within one clock tick from being missed. Reproduced under the
+- Fixed non-git watch invalidation: nanosecond timestamps plus a bounded content
+  hash for small files prevent same-tick edits from hiding. Reproduced under the
   parallel suite and verified repeatedly.
+- Added generic HTTP/SSE protocol adapter with conformance tests. It is a second
+  integration path, not a production-certified external vendor.
+- SQLite `temp_store=MEMORY` experiment showed no reliable improvement and was
+  reverted; transaction/FTS optimization remains open.
 
 ## Measurements
 

@@ -219,7 +219,7 @@ export function evaluateDependencyPolicy(
       licenseStatus: classifyLicense(license, policy),
       reachability,
       evidence: evidence.get(name) ?? ["not reachable from entry manifests"],
-      importEvidence: imports.has(name) ? "source-import" : runtime.has(name) || dev.has(name) ? "manifest-only" : "none",
+      importEvidence: (imports.has(name) ? "source-import" : runtime.has(name) || dev.has(name) ? "manifest-only" : "none") as "source-import" | "manifest-only" | "none",
       importFiles: [...(imports.get(name) ?? [])].slice(0, 10),
       path: path.relative(resolved, pkg.dir).replaceAll("\\", "/"),
     }

@@ -2,45 +2,42 @@
 
 Date: 2026-11-28
 
-## Current contract
+## Contract
 
 `overlay/packages/ocx/src/ports/agent.ts` defines versioned `AgentAdapter`:
-
-- `start(task, directory, context?, model?)`
-- streaming `AgentEvent` (`text`, `tool`, `approval`, `error`, `done`)
-- `interrupt()` and `close()`
-- capabilities: context, memory, tools, approvals, streaming, verification
-- integration class: `native`, `official-api`, `protocol`, `cli`, `experimental`
-
+start, streaming events, interrupt, close, capabilities, integration class.
 `workflow/runner.ts` consumes only this contract: ownership preflight, bounded
-retries, no-progress stop, cancellation and checkpoint status. It does not
-assume a vendor's session model.
+retries, no-progress stop, cancellation and checkpoint status.
 
-## Evaluated integrations
+## Adapters evaluated
 
 | Integration | Class | State | Evidence |
 | --- | --- | --- | --- |
-| Upstream OpenCode agent loop | host/native | Exercised by the OCX CLI/TUI | full acceptance, session tests |
-| Codex CLI process adapter | experimental CLI | Runnable only with local `codex` + login | mock runner tests; approved live attempt failed honestly after 1 attempt in this environment |
-| Deterministic mock adapter | test-only | Contract/runner tests | `workflow/runner.test.ts` |
+| Upstream OpenCode loop | native | Exercised by OCX CLI/TUI | full acceptance |
+| Codex CLI process adapter | experimental CLI | Requires local `codex` + login; not CI-verified | mock runner tests; live attempt failed honestly |
+| Generic HTTP/SSE protocol adapter | protocol | Conformance-tested against a local server | `http-agent.test.ts` |
+| Deterministic mock | test-only | Contract/runner tests | `workflow/runner.test.ts` |
 
-There are **not** two stable independent production-grade adapters. The mission
-requires demonstrating independence; that has not been demonstrated. The Codex
-adapter is explicitly experimental, is not CI-verified, and must not be marketed
-as agent independence.
+`HttpAgentAdapter` implements a documented JSON/SSE protocol: `POST /sessions`,
+`GET /sessions/:id/events`, `POST /sessions/:id/interrupt`, `POST
+/sessions/:id/close`. It validates the returned session id and rejects non-2xx
+responses. This is a genuinely different integration path, but **no external
+vendor endpoint has been validated**, so it is not a second
+production-certified agent integration.
 
-## Contract gaps
+## Conformance tests
 
-- Session identity is adapter-local; no shared resume token across adapters.
-- Approval bridging is declared but no adapter supplies a production approval UI.
-- Verification requests/results are not normalized across adapters.
-- Context/memory capability negotiation is declared but not exercised by two
-  independent implementations.
-- Tool-event schemas are generic (`name`, `status`) and not sufficient to compare
-  results across vendors.
+- Success stream (`text`, `done`).
+- Interrupt propagation.
+- Close lifecycle.
+- Non-2xx start rejection.
+- Adapter contract/version checks remain covered.
 
-## Next action
+## Gaps
 
-Add a second stable adapter with a documented official API/protocol, a common
-approval/verification exchange and cross-adapter fixtures. Until then, support is
-one native loop plus one experimental CLI adapter.
+- No real vendor protocol endpoint/credential.
+- No shared approval/verification exchange across adapters.
+- No cross-adapter resume/session identity.
+- No independent agent-vs-agent comparison.
+
+No agent-agnostic production claim is made.

@@ -89,3 +89,18 @@ OCX_HOME=<fresh> bun .cache/post-rc/profile-index-memory.ts
 
 The host is not an isolated performance lab. Do not compare these numbers to CI
 runners without the same fixture, cache state and background load.
+
+## SQLite temp-store experiment
+
+A `PRAGMA temp_store=MEMORY` experiment during full builds was measured against
+immediate baseline runs on the same fixture:
+
+| Run | Total | Transaction + refs |
+| --- | ---: | ---: |
+| Baseline before | 81.2 s | 52.6 s |
+| `temp_store=MEMORY` | 101.7 s | 51.1 s |
+| Baseline after revert | — | — |
+
+Transaction time was essentially unchanged and total time was worse under load.
+The change was reverted; it is not part of the release. This is a negative result,
+not a claimed optimization.
