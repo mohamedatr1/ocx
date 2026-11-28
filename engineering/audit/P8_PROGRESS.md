@@ -1,7 +1,8 @@
 # P8 Progress — TUI UX Hardening
 
 Date: 2026-11-28  
-Status: **implemented locally; responsive Android and independent UX review remain external**
+Status: **implemented locally; responsive Android and independent UX review remain external**  
+Release source: `7cbbd386dd`; host SHA-256: `39905cbba5597c9f29a09ead03e178d14c0c7975e737a0d739e3e9699678a1ac`
 
 ## Delivered
 
