@@ -4,7 +4,7 @@
 **Current source version:** `1.0.0-rc.1`  
 **Status:** `1.0.0-rc.1` published as a pre-release. CI was green on six native
 runner targets for the tagged source; the current source has local acceptance
-and host build `cec5bf8ede` evidence, not a retained hosted run. The tracker is
+and host build `460302e72d` evidence, not a retained hosted run. The tracker is
 **64/69 complete with 5 externally blocked gates**; final `1.0.0` still needs
 hosted CI for the final commit, a human-verified natural speech corpus, physical
 device/cellular validation, accessibility review, and an independent
