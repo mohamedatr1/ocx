@@ -36,7 +36,8 @@ Read-only audit and roadmap for OCX `1.0.0-rc.1`, pinned upstream OpenCode
    [`P3_PROGRESS.md`](P3_PROGRESS.md) and
    [`P4_PROGRESS.md`](P4_PROGRESS.md) and
    [`P5_PROGRESS.md`](P5_PROGRESS.md) and
-   [`P6_PROGRESS.md`](P6_PROGRESS.md) — fix evidence, decisions and phase progress.
+   [`P6_PROGRESS.md`](P6_PROGRESS.md) and
+   [`P7_PROGRESS.md`](P7_PROGRESS.md) — fix evidence, decisions and phase progress.
 10. [`MASTER_ROADMAP.md`](MASTER_ROADMAP.md),
    [`MILESTONE_ACCEPTANCE_CRITERIA.md`](MILESTONE_ACCEPTANCE_CRITERIA.md),
    [`RISK_REGISTER.md`](RISK_REGISTER.md), [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md).
