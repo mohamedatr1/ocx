@@ -19,7 +19,7 @@ export function resolveOptions(input: Readonly<Record<string, unknown>>): Option
     completeShell: input.completeShell !== false,
     minSuggestedWordLength: input.minSuggestedWordLength ?? 0,
     acceptKeys: keys(input.acceptKeys, ["tab", "right"], "acceptKeys"),
-    dismissKeys: keys(input.dismissKeys, [], "dismissKeys"),
+    dismissKeys: keys(input.dismissKeys, ["escape"], "dismissKeys"),
     cycleNextKeys: keys(input.cycleNextKeys, [], "cycleNextKeys"),
     cyclePreviousKeys: keys(input.cyclePreviousKeys, [], "cyclePreviousKeys"),
   }
