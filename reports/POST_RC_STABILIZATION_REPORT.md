@@ -1,0 +1,119 @@
+# Post-RC engineering stabilization report
+
+Date: 2026-11-28  
+Baseline: OCX `1.0.0-rc.1`, host build `7cbbd386dd`, source `a86b15a5f8c6a5c4401445abcc0ac052cb912c33`  
+Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)
+
+## Verdict
+
+The release remains a **release candidate**. One focused index-memory fix landed;
+full acceptance was rerun on the current worktree and passed. Hosted CI, human
+voice validation, physical Android/cellular validation and independent review
+remain blocked. No production or sandbox claim is made.
+
+## What changed
+
+### Index memory lifetime
+
+Problem: the full-index builder retained every source string, every AST
+extraction, and a duplicate extraction map until the write transaction ended.
+The real upstream build historically peaked near 1.14 GiB and the transaction
+was the dominant wall-time phase.
+
+Root cause: `parsed[]` held full file contents and `extracted` held a second
+per-file AST map for the later refs pass.
+
+Minimal fix (`overlay/packages/ocx/src/index/builder.ts`):
+
+- parse each changed file immediately after reading it;
+- retain only extracted metadata and an FTS preview capped at 262,144 chars;
+- release the full source string before the transaction;
+- remove the duplicate `extracted` map; refs use the parsed extraction.
+
+Regression checks: `src/index` tests **20 pass**; full OCX suite **198 pass**.
+
+### Verification evidence identity
+
+`scripts/acceptance.ts` now records:
+
+- HEAD and branch;
+- dirty flag;
+- upstream commit;
+- OCX version;
+- per-check command and start time.
+
+Acceptance format version is 2. A previous result now carries its identity, but
+a clean release still requires a clean worktree; the current artifact is
+explicitly `dirty: true`.
+
+## Measurements
+
+Real upstream fixture: 8,803 files, 180,109 symbols.
+
+| Metric | Baseline | Patched |
+| --- | ---: | ---: |
+| Warm/source total | 115.5 s | 112.3 s |
+| Transaction including refs | 101.5 s | 69.5 s |
+| Peak RSS (`resourceUsage.maxRSS`) | 1,106,572 KiB | 1,029,072 KiB |
+| Files/s | 76.2 | 78.4 |
+
+The ~7% peak-RSS reduction is the defensible memory result. Wall-time change is
+within host noise and is not claimed as a speedup. Transaction/FTS remains the
+largest bottleneck. See `PERFORMANCE_PROFILING.md` and `MEMORY_ANALYSIS.md`.
+
+## Acceptance
+
+`bun run acceptance` passed all executed checks:
+
+- static checks;
+- OCX unit suite;
+- core egress;
+- fuzz/abuse;
+- remote auth/contract;
+- CLI contract/TUI;
+- prompt completion;
+- synthetic index benchmark;
+- context baseline.
+
+Android was **SKIPPED** because Gradle is absent. Full details and reproduction:
+`ACCEPTANCE_RESULTS.md`.
+
+## Security
+
+No new vulnerability was confirmed. Existing negative tests cover signature,
+replay, scope/capability denial, symlink/no-follow behavior, secret redaction and
+fuzz cases. Confirmed residual limits: no independent audit, no OS sandbox,
+incomplete dependency reachability/license policy, partial prompt-injection
+separation, and skipped Windows symlink coverage when privilege is unavailable.
+See `SECURITY_HARDENING_REPORT.md`.
+
+## Agent interoperability
+
+The runner consumes the versioned `AgentAdapter` contract. Two integrations were
+evaluated: the native upstream loop (exercised by OCX) and the experimental Codex
+CLI adapter (mock-tested; live run failed without a usable Codex session). This
+does **not** demonstrate independence across two stable production adapters. See
+`AGENT_INTEROPERABILITY_REPORT.md`.
+
+## Release trust
+
+The signing chain is real but project-local. No key rotation/revocation service,
+independent publisher identity, hosted CI run for this worktree, or independent
+security/speech review exists. See `RELEASE_TRUST_REPORT.md`.
+
+## Blocked / unresolved
+
+1. Hosted CI evidence for a clean final commit.
+2. Human English/French/Algerian Arabic/code-switch corpus.
+3. Physical Android, cellular, Keystore and poor-network validation.
+4. Independent accessibility and security/speech review; public trust channel.
+5. Dependency reachability and a comprehensive license policy.
+6. Two stable independent production-grade agent adapters.
+7. Transaction/FTS optimization beyond the memory fix; current cold build remains
+   ~112–236 s depending on cache/load.
+
+## Rollback
+
+Revert the index-builder commit and the acceptance-script identity change. The
+index schema is unchanged, so no database migration/rollback is required.
+Generated index caches can be rebuilt with `ocx index build`.

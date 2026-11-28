@@ -1,0 +1,58 @@
+# Updated master tracker — post-RC
+
+Date: 2026-11-28  
+Source baseline: `a86b15a5f8c6a5c4401445abcc0ac052cb912c33` plus post-RC changes  
+Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
+
+## Status vocabulary
+
+**DONE**, **DONE (core scope)**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
+**VERIFIED**, **NOT INDEPENDENTLY VERIFIED**, **SKIPPED**.
+
+## Engineering phases
+
+| Phase | Status | Evidence / remaining |
+| --- | --- | --- |
+| P0/P1 boundary/safety | DONE | boundary/import tests; no native-isolation claim |
+| P2 ports/adapters | DONE (boundary) | versioned ports, core store/remote API adapters |
+| P3 performance | IN PROGRESS | real 8,803-file build 112–236 s; transaction dominant; memory fix landed |
+| P4 token intelligence | DONE (core) | token profiles/ledger/cache/hierarchy/compression; provider tokenizer deferred |
+| P5 memory | DONE (core) | compare/expiry/export v2; semantic retrieval and global scope deferred |
+| P6 execution | DONE (core) | workflow runner, ownership, cancellation; worktree isolation open |
+| P7 security | IN PROGRESS | capability matrix, egress, profiles; dependency policy/sandbox/independent review open |
+| P8 TUI | DONE (local UX) | `/ocx activity`, accessible text mode, recovery hint |
+| P9 voice/remote validation | BLOCKED | human corpus, physical Android/cellular, macOS/ARM voice assets |
+| P10 certification | BLOCKED | hosted CI, independent reviews, public trust channel |
+
+## Post-RC changes reviewed
+
+- Index builder memory lifetime reduced (parse-on-read, bounded FTS preview,
+  duplicate extraction map removed).
+- Full acceptance rerun on current worktree: **PASS** (Android SKIPPED).
+- Acceptance evidence now records HEAD/branch/dirty/upstream/version and per-test
+  command/timestamp.
+- No production feature was added to inflate tracker counts.
+
+## Verification snapshot
+
+- `bun run check`: pass; 21 patches
+- OCX unit suite: **198 pass**
+- CLI TUI + remote contract: **11 pass**
+- Security/fuzz: **24 pass**
+- Full acceptance: pass; `identity.dirty: true` (post-RC worktree)
+- Hosted CI: **BLOCKED**
+- Physical Android: **BLOCKED**
+- Human voice corpus: **BLOCKED**
+- Independent security/speech review: **BLOCKED**
+
+## Remaining external gates
+
+1. Hosted CI for the exact final clean commit.
+2. Human-verified multilingual/code-switch corpus.
+3. Accessibility and physical Android/cellular validation.
+4. Independent security/speech review and public trust channel.
+5. Dependency reachability/license policy and two stable independent agent adapters
+   are engineering gaps, not external gates.
+
+The 64/69 historical count is retained for continuity; it is not a production
+readiness percentage.

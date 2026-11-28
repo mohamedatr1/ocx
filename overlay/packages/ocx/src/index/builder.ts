@@ -80,7 +80,8 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   let indexed = 0
   let skipped = 0
   let symbols = 0
-  const parsed: { file: string; content: string; language: string; size: number; mtime: number; hash: string }[] = []
+  type ParsedFile = { file: string; content: string; language: string; size: number; mtime: number; hash: string; extraction: ReturnType<typeof extractFile> }
+  const parsed: ParsedFile[] = []
 
   const read = async (file: string, known?: fs.Stats) => {
     const absolute = path.join(projectRoot, file)
@@ -113,6 +114,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   const readStarted = performance.now()
+  let parseMs = 0
   // Bounded I/O concurrency: parsing and SQLite writes remain serialized, but
   // file reads and hash preparation no longer wait one file at a time.
   const READ_CONCURRENCY = 16
@@ -155,9 +157,16 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       options.db.run("UPDATE files SET mtime_ms = ? WHERE id = ?", [Math.floor(content.stat.mtimeMs), previous.id])
       return
     }
+    // Parse changed files immediately, then retain only the extracted metadata
+    // and the bounded FTS preview. Holding every source string plus every AST
+    // result until the write transaction is the dominant index memory spike.
+    const parseStarted = performance.now()
+    const extraction = extractFile(normalized, content.content)
+    parseMs += performance.now() - parseStarted
     parsed.push({
       file: normalized,
-      content: content.content,
+      content: content.content.length > 262_144 ? content.content.slice(0, 262_144) : content.content,
+      extraction,
       language: detectLanguage(normalized) ?? "unknown",
       size: content.stat.size,
       mtime: Math.floor(content.stat.mtimeMs),
@@ -169,7 +178,6 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   }
 
   const readMs = Math.round(performance.now() - readStarted)
-  let parseMs = 0
   let refsMs = 0
   let testLinksMs = 0
 
@@ -178,7 +186,6 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
   let renamed = 0
   const parsedByHash = new Map(parsed.map((item) => [item.hash, item]))
   const consumed = new Set<string>()
-  const extracted = new Map<string, ReturnType<typeof extractFile>>()
   const fileIds = new Map<string, number>()
 
   if (options.signal?.aborted) throw new Error("index build cancelled")
@@ -252,10 +259,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         statements.deleteFileFts.run(project.id, item.file)
         statements.deleteSymbolFts.run(project.id, item.file)
       }
-      const parseStarted = performance.now()
-      const result = extractFile(item.file, item.content)
-      parseMs += performance.now() - parseStarted
-      extracted.set(item.file, result)
+      const result = item.extraction
       fileIds.set(item.file, fileId)
       for (const symbol of result.symbols) {
         statements.insertSymbol.run(project.id, fileId, symbol.name, symbol.kind, symbol.line, symbol.exported ? 1 : 0, symbol.confidence)
@@ -265,8 +269,7 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
         statements.insertImport.run(project.id, fileId, imported.specifier, resolveImport(item.file, imported.specifier, allFiles) ?? null, imported.line, imported.kind)
       }
       for (const call of result.calls) statements.insertCall.run(project.id, fileId, call.name, call.line)
-      const content = item.content.length > 262_144 ? item.content.slice(0, 262_144) : item.content
-      statements.insertFileFts.run(project.id, item.file, content)
+      statements.insertFileFts.run(project.id, item.file, item.content)
       indexed++
       symbols += result.symbols.length
     }
@@ -279,10 +282,9 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     for (const item of parsed) {
       if (consumed.has(item.file)) continue
       const fileId = fileIds.get(item.file)
-      const result = extracted.get(item.file)
-      if (fileId === undefined || !result) continue
+      if (fileId === undefined) continue
       statements.deleteRefs.run(fileId)
-      for (const [name, token] of result.tokens) {
+      for (const [name, token] of item.extraction.tokens) {
         if (!known.has(name)) continue
         statements.insertRef.run(project.id, fileId, name, token.firstLine, token.count)
       }

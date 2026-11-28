@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — post-RC stabilization (2026-11-28)
+
+### Changed
+
+- Index builds parse changed files immediately and retain only extracted
+  metadata plus a bounded FTS preview, instead of holding full source strings
+  and a duplicate extraction map until the transaction. Real-fixture peak RSS
+  fell ~7% (1,106,572 → 1,029,072 KiB); no speedup is claimed.
+- Acceptance evidence version 2 records HEAD, branch, dirty flag, upstream pin,
+  OCX version, per-check command and start time.
+
 ## Unreleased — P4–P8 hardening (2026-11-28)
 
 ### Added

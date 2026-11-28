@@ -43,7 +43,7 @@ previously hidden by the count.
 | Phase P8 evidence | DONE (local UX) | `engineering/audit/P8_PROGRESS.md`; `/ocx activity`, recovery hint, accessible text status |
 | 1 — Boundary/security remediation | DONE | P0/P1 boundary/safety scope closed; Phase 3/7 items recorded |
 | 2 — Independent core ports | DONE (boundary slice) | versioned ports, import gate, core project-store adapter and remote API adapter landed; CLI/TUI remain host adapters |
-| 3 — Performance/resource | IN PROGRESS | 1k build ~1.6 s / 165–179 MiB with 16-way reads; real cold build 444 s / 1.2 GiB |
+| 3 — Performance/resource | IN PROGRESS | real 8,803-file build 112–236 s; transaction/FTS dominant; index peak RSS 1,029,072 KiB after lifetime fix |
 | 4 — Token intelligence | DONE (core scope) | provider profiles, ledger, LRU cache, production hierarchical selection and compression primitives; provider-exact tokenizer/model-quality dashboard deferred |
 | 5 — Memory/project intelligence | DONE (core scope) | contradiction/staleness/revalidation records + review-only extraction; CLI diagnostics/semantic retrieval deferred |
 | 6 — Execution/orchestration | DONE (core scope) | workflow state/CLI/TUI, ownership conflicts, bounded runner and explicit external-agent gate; worktree isolation remains open |
@@ -56,7 +56,8 @@ previously hidden by the count.
 
 | Capability | Verified evidence |
 | --- | --- |
-| Host build/version identity | `bun run check`, `ocx version --json`, build `7cbbd386dd` |
+| Host build/version identity | `bun run check`, `ocx version --json`, build `7cbbd386dd` (published artifact predates post-RC source fix) |
+| Acceptance evidence | v2 artifact records HEAD/branch/dirty/upstream/version and command/timestamps |
 | OCX service package isolation | no upstream imports in `overlay/packages/ocx/src` |
 | Prompt completion core | predictor/ghost/keymap tests; TUI completion/activity tests |
 | Index/memory/security/router/workflow unit suites | `bun run acceptance`; focused package tests |

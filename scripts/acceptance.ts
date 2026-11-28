@@ -3,18 +3,18 @@ import fs from "node:fs"
 import path from "node:path"
 
 const root = path.resolve(import.meta.dirname, "..")
-const results: Array<{ name: string; ok: boolean; durationMs: number; detail: string }> = []
+const results: Array<{ name: string; command: string; startedAt: string; ok: boolean; durationMs: number; detail: string }> = []
 function run(name: string, cmd: string[], cwd = root, env = process.env) {
   const started = performance.now()
   try {
     const result = Bun.spawnSync({ cmd, cwd, env, stdout: "pipe", stderr: "pipe" })
     const durationMs = Math.round(performance.now() - started)
     const detail = result.exitCode === 0 ? "pass" : (result.stderr.toString() || result.stdout.toString()).slice(-1200)
-    results.push({ name, ok: result.exitCode === 0, durationMs, detail })
+    results.push({ name, command: cmd.join(" "), startedAt: new Date(started).toISOString(), ok: result.exitCode === 0, durationMs, detail })
     console.log(`${result.exitCode === 0 ? "PASS" : "FAIL"} ${name} (${durationMs} ms)`)
   } catch (error) {
     const durationMs = Math.round(performance.now() - started)
-    results.push({ name, ok: false, durationMs, detail: error instanceof Error ? error.message : String(error) })
+    results.push({ name, command: cmd.join(" "), startedAt: new Date(started).toISOString(), ok: false, durationMs, detail: error instanceof Error ? error.message : String(error) })
     console.log(`FAIL ${name} (${durationMs} ms)`)
   }
 }
@@ -37,7 +37,19 @@ else {
   console.log("SKIP Android unit suite (gradle not on PATH)")
 }
 
-const report = { format: "ocx-acceptance", version: 1, generatedAt: new Date().toISOString(), platform: process.platform, arch: process.arch, ok: results.every((item) => item.ok), results }
+function gitValue(args: string[], cwd: string) {
+  const result = Bun.spawnSync({ cmd: ["git", ...args], cwd, stdout: "pipe", stderr: "ignore" })
+  return result.exitCode === 0 ? result.stdout.toString().trim() : null
+}
+const dirty = (gitValue(["status", "--porcelain"], root) ?? "").length > 0
+const identity = {
+  head: gitValue(["rev-parse", "HEAD"], root),
+  branch: gitValue(["branch", "--show-current"], root),
+  dirty,
+  upstream: gitValue(["rev-parse", "HEAD"], path.join(root, "upstream")),
+  ocxVersion: (JSON.parse(fs.readFileSync(path.join(root, "overlay/packages/ocx/package.json"), "utf8")) as { version?: string }).version ?? null,
+}
+const report = { format: "ocx-acceptance", version: 2, generatedAt: new Date().toISOString(), platform: process.platform, arch: process.arch, identity, ok: results.every((item) => item.ok), results }
 fs.mkdirSync(path.join(root, "artifacts"), { recursive: true })
 fs.writeFileSync(path.join(root, "artifacts/acceptance.json"), JSON.stringify(report, null, 2) + "\n")
 if (!report.ok) process.exit(1)
