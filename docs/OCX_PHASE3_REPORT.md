@@ -60,8 +60,8 @@ parse 887, transaction 1,601). Host load varied; no cold speedup claim.
 
 1. Avoid duplicate `stat`/`lstat` and hash work on full builds. (lstat reuse
    landed; hash reuse still open.)
-2. Update/watch now enumerate changed paths (landed); all-symbols/test-link
-   rebuilds remain.
+2. Update/watch enumerate changed paths (landed); test links now build from one
+   import query instead of an N+1 query per test. All-symbols ref rebuild remains.
 3. Batch/stream extraction with bounded workers; cap memory and add phase
    assertions to acceptance.
 4. Re-key FTS deletes by stable IDs; run `ANALYZE`/`PRAGMA optimize`.

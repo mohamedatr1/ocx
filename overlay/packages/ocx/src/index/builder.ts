@@ -277,16 +277,19 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
     const indexedPaths = (options.db.query("SELECT path FROM files WHERE project_id = ?").all(project.id) as { path: string }[]).map((row) => row.path)
     const pathSet = new Set(indexedPaths)
     const link = options.db.prepare("INSERT OR IGNORE INTO test_links (project_id, test_path, target_path) VALUES (?, ?, ?)")
-    for (const testPath of indexedPaths) {
-      if (!/\.(test|spec)\.[^.]+$/.test(testPath) && !/^test_.+\.py$/.test(path.posix.basename(testPath))) continue
+    const testPaths = indexedPaths.filter((testPath) => /\.(test|spec)\.[^.]+$/.test(testPath) || /^test_.+\.py$/.test(path.posix.basename(testPath)))
+    const testSet = new Set(testPaths)
+    for (const testPath of testPaths) {
       for (const target of testTargets(testPath)) {
         if (pathSet.has(target)) link.run(project.id, testPath, target)
       }
-      const imported = options.db.query(
-        "SELECT i.resolved_path AS path FROM imports i JOIN files f ON f.id = i.from_file_id WHERE f.project_id = ? AND f.path = ? AND i.resolved_path IS NOT NULL",
-      ).all(project.id, testPath) as { path: string }[]
-      for (const item of imported) {
-        if (pathSet.has(item.path) && item.path !== testPath) link.run(project.id, testPath, item.path)
+    }
+    const imported = options.db.query(
+      "SELECT f.path AS test_path, i.resolved_path AS target FROM imports i JOIN files f ON f.id = i.from_file_id WHERE f.project_id = ? AND i.resolved_path IS NOT NULL",
+    ).all(project.id) as { test_path: string; target: string }[]
+    for (const item of imported) {
+      if (testSet.has(item.test_path) && pathSet.has(item.target) && item.target !== item.test_path) {
+        link.run(project.id, item.test_path, item.target)
       }
     }
     link.finalize()
