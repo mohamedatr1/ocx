@@ -1,7 +1,7 @@
 # P1 Remediation Progress
 
 Date: 2026-11-28  
-P1 code commit: `2f67310f17`  
+P1 code commit: `597a1a11fe`  
 Release artifacts rebuilt from that commit with six targets.
 
 This report distinguishes completed work from P1 items that remain open. It is
@@ -39,10 +39,16 @@ Existing 15 remote auth/contract tests pass.
 Still open: per-command host approval, Android physical/accessibility validation
 and live SSE cross-scope coverage.
 
-### Reliability test
+### Reliability tests
 
-Added an aborted-build test: cancellation fails before any file rows are written,
-leaving the index unchanged. Index suite: 11 pass.
+- Aborted builds fail before any file rows are written; index remains unchanged.
+- Failed migrations close the SQLite handle, preserve the previous schema and
+  leave a backup. `storage/db.test.ts` passes.
+- Benchmark-only index projects were removed with
+  `scripts/prune-benchmark-index.ts --yes` (only temp roots matching benchmark
+  prefixes).
+
+Index suite: 11 pass; storage recovery: 1 pass.
 
 ## Existing P1 work retained
 
@@ -69,14 +75,14 @@ leaving the index unchanged. Index suite: 11 pass.
 
 - `bun run acceptance`: PASS (9 stages; Android skipped locally, separately 24
   tests from the current Android tree).
-- OCX services: 188 pass / 0 fail.
+- OCX services: 189 pass / 0 fail.
 - Core context: 3 pass / 0 fail.
 - CLI/remote: 21 pass / 0 fail.
 - `bun run check`: PASS.
 - `bun run verify:release`: PASS.
 - `ocx-verify-release --release`: PASS.
-- Six-target release rebuilt from `2f67310f17`; host hash:
-  `066d0862b5ac03f5ce9e9a9a75ff827e9d72367064434c7df0bb932621797847`.
+- Six-target release rebuilt from `597a1a11fe`; host hash:
+  `1cfb585f63a8393aa620ded695d3d176a263b2e36f3c0304aeadb81aa54bb560`.
 
 P1 is not fully closed. The next safe slice is the external corpus/fault harness
 and adapter boundary; do not mark P1-1/P1-3/P1-5 done without evidence.
