@@ -1,5 +1,9 @@
 # Security Audit
 
+> **P0 remediation status (2026-11-28):** the P0 findings in this audit were
+> addressed in commit `adcbf26e04`; see [`P0_REMEDIATION.md`](P0_REMEDIATION.md).
+> The findings below remain the historical audit baseline.
+
 ## Scope and method
 
 Static review of local execution, remote, egress, secrets, update, installers,

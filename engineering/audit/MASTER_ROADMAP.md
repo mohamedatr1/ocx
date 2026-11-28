@@ -1,7 +1,8 @@
 # Master Roadmap
 
-This is a planning artifact. No production implementation is authorized until
-the owner accepts this roadmap.
+This is a planning artifact. The owner approved P0 implementation on
+2026-11-28; the P0 slice is recorded in `P0_REMEDIATION.md`. P1+ remains
+unauthorized until reviewed.
 
 ## P0 — integrity, security and truth
 

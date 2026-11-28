@@ -1,5 +1,9 @@
 # Indexing, Context and Memory Audit
 
+> **P0 remediation status (2026-11-28):** the P0 findings in this audit were
+> addressed in commit `adcbf26e04`; see [`P0_REMEDIATION.md`](P0_REMEDIATION.md).
+> The findings below remain the historical audit baseline.
+
 ## Indexing
 
 **Verified implementation:**

@@ -8,6 +8,10 @@
 - Host: Windows 11 x64, Bun 1.4.5, Node 24.14.1
 - Scope: audit and planning only; no production source changes.
 
+> **P0 remediation status (2026-11-28):** the P0 findings in this audit were
+> addressed in commit `adcbf26e04`; see [`P0_REMEDIATION.md`](P0_REMEDIATION.md).
+> The findings below remain the historical audit baseline.
+
 ## Verdict
 
 OCX is a **real, substantial engineering layer**, not a mock or a thin rename of

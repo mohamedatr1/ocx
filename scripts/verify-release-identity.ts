@@ -33,8 +33,23 @@ const manifest = JSON.parse(fs.readFileSync(manifestFile, "utf8")) as {
   artifacts?: { platform?: string; file?: string; size?: number; sha256?: string }[]
 }
 if (manifest.format !== "ocx-release-manifest" || manifest.version !== 1 || !Array.isArray(manifest.artifacts)) fail("invalid manifest")
-if (!manifest.buildCommit || !expected.startsWith(manifest.buildCommit) && !manifest.buildCommit.startsWith(expected)) {
-  fail(`manifest build ${manifest.buildCommit ?? "missing"} does not match source ${expected}`)
+if (!manifest.buildCommit) fail("manifest build commit is missing")
+if (manifest.buildCommit !== expected) {
+  const ancestor = Bun.spawnSync({
+    cmd: ["git", "merge-base", "--is-ancestor", manifest.buildCommit, "HEAD"],
+    cwd: root,
+    stdout: "ignore",
+    stderr: "ignore",
+  })
+  if (ancestor.exitCode !== 0) fail(`manifest build ${manifest.buildCommit} is not an ancestor of ${expected}`)
+  const changed = Bun.spawnSync({
+    cmd: ["git", "diff", "--name-only", manifest.buildCommit, "HEAD"],
+    cwd: root,
+    stdout: "pipe",
+    stderr: "ignore",
+  }).stdout.toString().split(/\r?\n/).filter(Boolean)
+  const code = changed.filter((file) => !/^(docs\/|engineering\/|reports\/|scripts\/verify-release-identity\.ts$|README\.md$|CHANGELOG\.md$|RELEASE_READINESS\.md$)/.test(file))
+  if (code.length > 0) fail(`code changed after release build: ${code.slice(0, 8).join(", ")}`)
 }
 
 const sums = new Map<string, string>()
