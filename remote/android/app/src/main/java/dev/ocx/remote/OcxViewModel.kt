@@ -61,8 +61,8 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
         repository.removeConnection(id)
     }
 
-    fun refreshHome() {
-        viewModelScope.launch { repository.refreshHome() }
+    fun refreshHome(force: Boolean = false) {
+        viewModelScope.launch { repository.refreshHome(force) }
     }
 
     fun loadSessions(projectId: String, search: String? = null) {

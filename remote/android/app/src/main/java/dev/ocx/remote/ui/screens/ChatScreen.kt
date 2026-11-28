@@ -333,14 +333,6 @@ fun ChatContent(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            IconButton(onClick = onStop) {
-                Icon(
-                    Icons.Rounded.Stop,
-                    contentDescription = "Stop agent",
-                    tint = OcxError,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
             IconButton(onClick = onRefresh) {
                 Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = OcxMuted, modifier = Modifier.size(19.dp))
             }

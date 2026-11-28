@@ -83,7 +83,7 @@ fun HomeScreen(
         onActivity = onActivity,
         onSettings = onSettings,
         onHostFiles = onHostFiles,
-        onRefresh = { viewModel.refreshHome() },
+        onRefresh = { viewModel.refreshHome(force = true) },
         onReconnect = { viewModel.connect() },
     )
 }

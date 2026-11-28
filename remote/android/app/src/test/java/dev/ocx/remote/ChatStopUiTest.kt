@@ -68,19 +68,21 @@ class ChatStopUiTest {
     )
 
     @Test
-    fun headerStopIsVisibleWhenIdleAndStops() {
-        var stopped = false
-        render(state()) { stopped = true }
-        compose.onNodeWithContentDescription("Stop agent").assertExists().performClick()
-        assertTrue(stopped)
-        compose.onNode(hasText("Agent running")).assertDoesNotExist()
+    fun stopIsHiddenWhenIdle() {
+        render(state()) {}
+        compose.onNodeWithText("Agent running").assertDoesNotExist()
+        compose.onNodeWithText("STOP").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Stop").assertDoesNotExist()
     }
 
     @Test
-    fun headerStopIsVisibleWhileRunning() {
-        render(state(running = true)) {}
-        compose.onNodeWithContentDescription("Stop agent").assertExists()
+    fun runningBarStopsTheAgent() {
+        var stopped = false
+        render(state(running = true)) { stopped = true }
         compose.onNodeWithText("Agent running").assertExists()
+        compose.onNodeWithText("STOP").assertExists().performClick()
+        assertTrue(stopped)
+        compose.onNodeWithContentDescription("Stop").assertExists()
     }
 
     @Test

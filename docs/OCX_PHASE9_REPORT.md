@@ -44,9 +44,10 @@ of silently closing before navigation.
 - A persistent chat-header stop bar remains visible while the agent runs or is
   stopping, independent of the keyboard and composer. Its state is separate from
   reconnect `syncing`, so idle refreshes no longer flash the red bar.
-- The header also contains an always-red Stop action, independent of state.
 - Session token usage and cost are included in the remote DTO, shown in the
   chat subtitle and session status dialog.
+- The transcript paints before approvals/forms finish; those panels fill in
+  afterward. Live events start before the initial transcript refresh.
 - Stop sends an explicit empty JSON body; OkHttp rejects POST requests without a
   body, which left the host interrupt endpoint unreachable from the phone.
 - The chat header has an always-visible Stop action; the red running bar remains

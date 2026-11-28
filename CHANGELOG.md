@@ -70,13 +70,15 @@
   appears while the phone reconnects or refreshes an idle session.
 - Fixed the Android interrupt request: OkHttp rejects bodyless POSTs, so Stop
   never reached the host. Interrupt now sends an empty JSON body.
-- Added an always-visible Stop action to the chat header, in addition to the
-  red running bar, so the control cannot be covered by the keyboard.
+- Kept Stop out of the header when idle; the red running/stopping bar appears
+  only during an active run and remains reachable above the keyboard.
 - Made home session rows publish incrementally per project instead of waiting
   for every project and approval request; reduced home fan-out and coalesced
   transcript reloads during tool activity.
 - Added session token/cache/cost usage to the remote session DTO, chat subtitle
   and session status dialog.
+- Render the chat transcript before approvals/forms finish loading, and start
+  live events before the initial transcript request completes.
 - Cached the host project list for five seconds and bumped the Android
   versionCode to 2 so the rebuilt APK is visibly a newer install.
 

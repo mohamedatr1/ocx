@@ -299,9 +299,9 @@ class RemoteRepository(
                 ),
             )
         }
-        refreshSession(client, projectId, sessionId)
         eventsEnabled = true
         connectEvents(client, projectId, sessionId, eventGeneration)
+        refreshSession(client, projectId, sessionId)
     }
 
     private suspend fun refreshSession(client: RemoteApi, projectId: String, sessionId: String) = coroutineScope {
@@ -315,30 +315,37 @@ class RemoteRepository(
         val commandsJob: Deferred<List<CommandDto>>? = if (existing?.commands.isNullOrEmpty()) async { runCatching { client.commands(projectId) }.getOrDefault(emptyList()) } else null
         val session = sessionJob.await()
         val messages = messagesJob.await()
-        val approvals = approvalsJob.await()
-        val forms = formsJob.await()
         val chatMessages = parseChatMessages(messages)
+        // Transcript first. Approvals and forms can take additional host round
+        // trips and must not keep the conversation spinner on screen.
         _state.update { state ->
             val chat = state.chat ?: return@update state
             if (chat.sessionId != sessionId) return@update state
+            val running = session?.isBusy == true ||
+                (chat.running && session?.outcome == null && session?.time?.string("idle") == null)
             state.copy(
                 chat = chat.copy(
                     session = session ?: chat.session,
                     messages = chatMessages,
-                    approvals = approvals,
-                    forms = forms,
                     agents = existing?.agents.orEmpty(),
                     models = existing?.models.orEmpty(),
                     commands = existing?.commands.orEmpty(),
                     selectedAgent = session?.agent ?: chat.selectedAgent ?: existing?.agents?.firstOrNull()?.id,
                     selectedModel = session?.model ?: chat.selectedModel,
-                    running = session?.isBusy == true,
+                    running = running,
                     loading = false,
                     syncing = false,
                     error = null,
                     lastSync = System.currentTimeMillis(),
                 ),
             )
+        }
+        val approvals = approvalsJob.await()
+        val forms = formsJob.await()
+        _state.update { state ->
+            val chat = state.chat ?: return@update state
+            if (chat.sessionId != sessionId) return@update state
+            state.copy(chat = chat.copy(approvals = approvals, forms = forms))
         }
         // Catalogs are slower than the transcript. Show the session first, then
         // enrich controls when the host has built its provider registry.
@@ -763,7 +770,8 @@ class RemoteRepository(
     suspend fun sessionDiff(projectId: String, sessionId: String): List<DiffFileDto> =
         api?.sessionDiff(projectId, sessionId) ?: emptyList()
 
-    suspend fun refreshHome() {
+    suspend fun refreshHome(force: Boolean = false) {
+        if (!force && System.currentTimeMillis() - _state.value.lastSync < 15_000) return
         loadHome()
     }
 
