@@ -46,6 +46,8 @@
   restoration; set the default dark TUI palette to OCX surfaces/text/lime focus;
   Escape now dismisses a visible completion suggestion; `Ctrl+K` opens the
   command palette while retaining `Ctrl+P`.
+- Added the feature-flagged `ocx tui --next` OpenTUI workspace shell with
+  project/status rail and Ctrl+K palette preview; stable `ocx` remains default.
 - Fixed Linux `parecord` device forwarding, TTS playback feedback and Android
   speech-launch failure feedback; added offline preference.
 

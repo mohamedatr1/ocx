@@ -18,6 +18,13 @@
 | Native TUI plugins | suppressed under `OCX_NATIVE=1`; `/pair` restored | TUI plugin guard |
 | Help identity | corrected `OCX - OpenCode eXtended...` | patch 0004 |
 
+## Parallel workspace preview
+
+`ocx tui --next` now launches a real OpenTUI workspace shell with a project
+rail, status header, milestone panel, footer and Ctrl+K command-palette preview.
+It is feature-flagged and remains behind the stable `ocx` TUI. See
+[`TUI_NEXT.md`](ux/TUI_NEXT.md).
+
 ## Not yet implemented
 
 - Full target palette/layout/sidebar/diff viewer.

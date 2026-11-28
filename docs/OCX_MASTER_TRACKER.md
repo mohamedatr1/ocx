@@ -47,7 +47,7 @@ previously hidden by the count.
 | 5 — Memory/project intelligence | DONE (core scope) | contradiction/staleness/revalidation records + review-only extraction; CLI diagnostics/semantic retrieval deferred |
 | 6 — Execution/orchestration | IN PROGRESS | evidence/review completion gate wired to workflow done; real runner/Git integration open |
 | 7 — Security hardening | IN PROGRESS | named profiles, remote/egress controls and compressed-text fail-closed landed; prompt-injection/sandbox/review open |
-| 8 — TUI/branding | IN PROGRESS | title/epilogue/logo/palette/Escape/Ctrl+K; layout/accessibility open |
+| 8 — TUI/branding | IN PROGRESS | stable branding + feature-flagged `ocx tui --next` shell; session/layout/accessibility open |
 | 9 — Voice/remote validation | IN PROGRESS | Linux device/TTS/Android failure fixes; human corpus/physical validation blocked |
 | 10 — Certification | NOT STARTED | Requires hosted CI/review |
 
