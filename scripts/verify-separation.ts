@@ -26,6 +26,7 @@ const allowed = new Set([
   "packages/core/src/plugin/internal.ts",
   "packages/tui/src/app.tsx",
   "packages/tui/src/util/presentation.ts",
+  "packages/tui/src/theme/assets/v2/opencode.json",
   "packages/tui/src/logo.ts",
   "packages/tui/src/plugin/context.tsx",
   "packages/tui/test/fixture/app.ts",

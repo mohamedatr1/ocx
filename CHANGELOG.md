@@ -43,7 +43,7 @@
 - Added Phase 7 named security profiles with baseline catastrophic denies and
   fail-closed compressed-text egress.
 - Added Phase 8 OCX terminal-title and exit/continue hints, with native-mode
-  restoration.
+  restoration; set the default dark TUI palette to OCX surfaces/text/lime focus.
 - Fixed Linux `parecord` device forwarding, TTS playback feedback and Android
   speech-launch failure feedback; added offline preference.
 

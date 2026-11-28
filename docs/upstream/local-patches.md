@@ -172,3 +172,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only branding patch.
 - **Owner:** OCX branding owner
 - **Removal condition:** the TUI exposes configurable product title/epilogue strings.
+
+## 0018 - OCX TUI palette
+
+- **File:** `packages/tui/src/theme/assets/v2/opencode.json`
+- **Change:** set the default dark neutral surface/text hues to the OCX palette and reserve lime for primary/interactive focus.
+- **Reason:** the OCX TUI must have a distinct visual identity instead of upstream black/blue defaults.
+- **Verification:** TUI typecheck/tests and host visual smoke.
+- **Upstream status:** OCX-only theme palette.
+- **Owner:** OCX branding owner
+- **Removal condition:** the TUI exposes a supported branded theme entry point.
