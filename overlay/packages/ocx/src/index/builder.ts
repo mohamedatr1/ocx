@@ -303,11 +303,19 @@ export async function buildIndex(options: BuildOptions): Promise<BuildStats> {
       [project.id, Date.now(), Math.round(performance.now() - started), fileCount.count, symbolCount.count],
     )
   })
+  // A full build is a derived-index rebuild. Trading power-loss durability for
+  // bulk write speed is safe because a torn index can be rebuilt from source.
+  // Incremental updates keep the configured durability.
+  const previousSynchronous = options.full
+    ? Number((options.db.query("PRAGMA synchronous").get() as { synchronous?: number } | null)?.synchronous ?? 2)
+    : undefined
+  if (options.full) options.db.run("PRAGMA synchronous=OFF")
   const transactionStarted = performance.now()
   try {
     transaction()
     options.db.run("PRAGMA optimize")
   } finally {
+    if (previousSynchronous !== undefined) options.db.run(`PRAGMA synchronous=${previousSynchronous}`)
     for (const statement of Object.values(statements)) statement.finalize()
   }
 

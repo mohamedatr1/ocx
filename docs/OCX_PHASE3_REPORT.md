@@ -93,3 +93,21 @@ This is a loaded-host observation and is worse than the earlier 339 s run. It
 does not prove a regression or improvement; it does show that cold indexing and
 peak memory remain the dominant Phase 3 problem. Refs/test links occur inside
 the transaction and overlap its total.
+
+
+## Full-build durability optimization
+
+Full builds are derived-index rebuilds, so the builder temporarily uses
+`PRAGMA synchronous=OFF` and restores the previous durability setting afterward.
+Incremental updates keep normal durability.
+
+Three 1,000-file runs on the current host:
+
+| Run | Build | Update | Build transaction | Peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1,523 ms | 560 ms | 382 ms | 181,864 KiB |
+| 2 | 1,518 ms | 556 ms | 393 ms | 183,604 KiB |
+| 3 | 1,527 ms | 569 ms | 403 ms | 179,464 KiB |
+
+This is a meaningful synthetic improvement versus the earlier 4–5 s builds, but
+the host load differs and no real 8,783-file before/after claim is made yet.

@@ -157,3 +157,16 @@ The cold build on this loaded run was 5,646 ms; no cold speedup is claimed.
 
 Compared with the earlier 339 s / 1.2 GiB run, this confirms high variance under
 host load and that no cold-build speedup claim is justified yet.
+
+
+## Full-build durability optimization (1,000 files)
+
+`PRAGMA synchronous=OFF` during derived full builds; restored afterward.
+
+| Run | Build | Update | Transaction | Peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1,523 ms | 560 ms | 382 ms | 181,864 KiB |
+| 2 | 1,518 ms | 556 ms | 393 ms | 183,604 KiB |
+| 3 | 1,527 ms | 569 ms | 403 ms | 179,464 KiB |
+
+No real-repo claim yet; loaded-host comparisons vary.
