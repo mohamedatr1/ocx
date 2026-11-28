@@ -68,8 +68,8 @@ Index suite: 11 pass; storage recovery: 1 pass.
 | P1-4 | Per-command host approval, Android physical/accessibility | Partial | scope gate only; no device or approval UI |
 | P1-5 | `ocx-compat-opencode` adapter isolation | Open | CLI/TUI/core still import private host surfaces |
 | P1-6 | Worker/backpressure and watch resource budgets | Partial | polling signature; parsing/writes still serialized |
-| P1-7 | Crash/power-loss recovery proof for updater and migrations | Partial | artifact identity only |
-| P1-8 | Historical benchmark-project cleanup and DB hygiene | Open | temporary projects remain in the local index DB; code benchmark path is isolated |
+| P1-7 | Crash/power-loss recovery proof for updater and migrations | Partial | migration failure now closes the DB and preserves schema; update power-loss recovery unproven |
+| P1-8 | Historical benchmark-project cleanup and DB hygiene | Done | `scripts/prune-benchmark-index.ts` removed only temp benchmark projects; benchmark runs use a temporary OCX_HOME |
 
 ## Verification
 
