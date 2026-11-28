@@ -1,7 +1,8 @@
 # P6 Progress — Security and Capability Hardening
 
 Date: 2026-11-28  
-Status: **core capability matrix complete; physical Android/poor-network release gate remains external**
+Status: **core capability matrix complete; physical Android/poor-network release gate remains external**  
+Release source: `8dee4ae5c2`; host SHA-256: `8d7af289e33149c1b5dd142c76a47c47e7f11fdb88b1808e578387083be7d803`
 
 ## Delivered
 
