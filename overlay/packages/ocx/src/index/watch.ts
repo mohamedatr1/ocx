@@ -16,9 +16,9 @@ export async function treeSignature(root: string, exclude: readonly string[] = [
     const relative = toPosix(String(file)).replace(/^\.\//, "")
     if (!relative || ignore.ignores(relative)) continue
     try {
-      const stat = fs.lstatSync(path.join(absoluteRoot, relative))
+      const stat = fs.lstatSync(path.join(absoluteRoot, relative), { bigint: true })
       if (!stat.isFile() || stat.isSymbolicLink()) continue
-      rows.push(`${relative}\0${stat.size}\0${stat.mtimeMs}\0${stat.ctimeMs}`)
+      rows.push(`${relative}\0${stat.size}\0${stat.mtimeNs}\0${stat.ctimeNs}`)
     } catch {}
   }
   return rows.sort().join("\n")
