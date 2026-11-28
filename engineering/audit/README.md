@@ -31,7 +31,8 @@ Read-only audit and roadmap for OCX `1.0.0-rc.1`, pinned upstream OpenCode
    [`TEST_BASELINE.md`](TEST_BASELINE.md).
 9. [`P0_REMEDIATION.md`](P0_REMEDIATION.md) and
    [`P1_REMEDIATION.md`](P1_REMEDIATION.md) and
-   [`P1_DECISIONS.md`](P1_DECISIONS.md) — fix evidence and owner decisions.
+   [`P1_DECISIONS.md`](P1_DECISIONS.md) and
+   [`P2_PROGRESS.md`](P2_PROGRESS.md) — fix evidence, owner decisions and P2 progress.
 10. [`MASTER_ROADMAP.md`](MASTER_ROADMAP.md),
    [`MILESTONE_ACCEPTANCE_CRITERIA.md`](MILESTONE_ACCEPTANCE_CRITERIA.md),
    [`RISK_REGISTER.md`](RISK_REGISTER.md), [`OPEN_QUESTIONS.md`](OPEN_QUESTIONS.md).
