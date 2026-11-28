@@ -128,10 +128,10 @@ Related documents:
 
 | Metric | Value |
 | --- | ---: |
-| Eligible/indexed files | 8,807 |
-| Symbols | 180,211 |
+| Eligible/indexed files | 8,809 |
+| Symbols | 180,238 |
 | Duration | 63.6 s full rebuild with MEMORY journal; 112.3 s prior WAL/source |
-| Peak RSS | 1,029,072 KiB after the lifetime fix |
+| Peak RSS | 1,029,072 KiB after the lifetime fix (earlier run) |
 | Historical run | 441.9 s / 1,195,740 KiB (different load/code; not comparable) |
 | Truncated | false |
 

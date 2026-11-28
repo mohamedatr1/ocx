@@ -36,8 +36,10 @@ test("keeps one previous index and restores it after interruption", async () => 
 
 test("removes abandoned temporary data without replacing the active index", async () => {
   fs.writeFileSync(`${paths.indexDb}.rebuild`, "not a database")
+  fs.writeFileSync(`${paths.indexDb}.rebuild-journal`, "stale journal")
   expect(recoverIndexRebuild(paths)).toBe("cleaned")
   expect(fs.existsSync(`${paths.indexDb}.rebuild`)).toBe(false)
+  expect(fs.existsSync(`${paths.indexDb}.rebuild-journal`)).toBe(false)
   const opened = openIndex(paths)
   try {
     expect(opened.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 1 })

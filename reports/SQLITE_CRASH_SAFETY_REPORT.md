@@ -46,6 +46,21 @@ private `<index>.rebuild` database while the active index remains untouched:
 | Abandoned temp | Removed on recovery |
 | Active corrupt + previous healthy | Previous restored |
 
+## OS-level interruption evidence
+
+Windows host, isolated `OCX_HOME`, active index 8,809 files / 180,238 symbols:
+
+1. Built a complete index (activation succeeded).
+2. Started a second full rebuild and force-killed the OCX process at ~5 s.
+3. Active `index.db` retained 8,809 files / 180,238 symbols and
+   `PRAGMA quick_check = ok`.
+4. `.rebuild` + `.rebuild-journal` remained; `ocx index status` removed them and
+   continued serving the active index.
+5. Journal cleanup was added (`-journal` for temp/previous) and regression-tested.
+
+This is an actual OS process termination test on Windows, not a mock. Disk-full
+and kill-at-each-rename-step injection remain open.
+
 ## Limits
 
 - Forced process-kill/disk-full injection was not implemented; failures are

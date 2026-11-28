@@ -197,7 +197,7 @@ export const clean = ocxHandler(Ocx.index.commands.clean, async (input) => {
   }
   if (input.all) {
     if (!fs.existsSync(paths.indexDb)) throw new OcxError("index-missing", "index database does not exist", 3)
-    for (const suffix of ["", "-wal", "-shm", ".rebuild", ".rebuild-wal", ".rebuild-shm", ".previous", ".previous-wal", ".previous-shm"]) {
+    for (const suffix of ["", "-wal", "-shm", ".rebuild", ".rebuild-wal", ".rebuild-shm", ".rebuild-journal", ".previous", ".previous-wal", ".previous-shm", ".previous-journal"]) {
       const file = paths.indexDb + suffix
       if (fs.existsSync(file)) safeRemove(file, [paths.data])
     }

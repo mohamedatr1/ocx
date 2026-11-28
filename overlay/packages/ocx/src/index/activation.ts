@@ -15,7 +15,7 @@ type RebuildInput = {
 }
 
 function filesFor(target: string) {
-  return [target, `${target}-wal`, `${target}-shm`]
+  return [target, `${target}-wal`, `${target}-shm`, `${target}-journal`]
 }
 
 function removeFiles(target: string) {
