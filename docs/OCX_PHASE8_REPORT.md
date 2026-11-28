@@ -14,6 +14,7 @@
 | Splash mark | OCX wordmark; upstream mark under native mode | patch 0016 |
 | Palette | default dark neutral surfaces/text + lime focus | patch 0018 |
 | Completion dismissal | `Escape` dismisses a visible suggestion without editing the draft | keymap/options tests |
+| Command palette | `Ctrl+K` alias added while preserving `Ctrl+P` | patch 0019, palette/TUI tests |
 | Native TUI plugins | suppressed under `OCX_NATIVE=1`; `/pair` restored | TUI plugin guard |
 | Help identity | corrected `OCX - OpenCode eXtended...` | patch 0004 |
 

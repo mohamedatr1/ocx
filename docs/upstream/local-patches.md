@@ -182,3 +182,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only theme palette.
 - **Owner:** OCX branding owner
 - **Removal condition:** the TUI exposes a supported branded theme entry point.
+
+## 0019 - OCX command-palette key
+
+- **File:** `packages/tui/src/config/keybind.ts`
+- **Change:** bind the command palette to `Ctrl+K` as well as the upstream `Ctrl+P`.
+- **Reason:** match the OCX keyboard-first design while preserving the upstream binding.
+- **Verification:** TUI keybind/palette tests and host smoke.
+- **Upstream status:** OCX-only shortcut alias.
+- **Owner:** OCX TUI owner
+- **Removal condition:** the TUI exposes a supported command-palette keybinding default.
