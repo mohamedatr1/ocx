@@ -1,8 +1,8 @@
 # Master Roadmap
 
-This is a planning artifact. The owner approved P0 implementation on
-2026-11-28; the P0 slice is recorded in `P0_REMEDIATION.md`. P1+ remains
-unauthorized until reviewed.
+This is a planning artifact. The owner approved P0 and then P1 implementation
+on 2026-11-28. P0 is recorded in `P0_REMEDIATION.md`; the P1 partial slice and
+open items are recorded in `P1_REMEDIATION.md`. P1 is not yet fully closed.
 
 ## P0 — integrity, security and truth
 
