@@ -32,8 +32,8 @@ gradle -p remote/android :app:testDebugUnitTest :app:assembleRelease
 apksigner verify --print-certs artifacts/remote-*/ocx-remote-*.apk
 ```
 
-Current host build: `5c83b753c8`, SHA-256
-`ca8854b9127f523874ebb35759bf662ff31e288ab0ff16c1eb844cee0e63e0fb`. Unsigned
+Current host build: `21a7ec7726`, SHA-256
+`801365c0d6057833fb723795f5c307cf4398b750750c4a7dcecde812ded19ae2`. Unsigned
 or hash-mismatched artifacts are not release evidence. The public channel and
 independent signing identity do not exist for this RC; the key is project-local
 and must not be described as an external trust anchor.
