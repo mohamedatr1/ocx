@@ -1,7 +1,7 @@
 # P2 Progress
 
 Date: 2026-11-28  
-P2 code commit: `6340e963a6`  
+P2 code commit: `fccad9f4e9`  
 Release artifacts rebuilt from that commit.
 
 This is a partial P2 delivery. It does not claim agent-runtime or public-trust
@@ -9,9 +9,11 @@ completion.
 
 ## Completed
 
-### P2-1 — Versioned agent adapter contract
+### P2-1 — Versioned agent adapter contract and process spike
 
-Added `overlay/packages/ocx/src/ports/agent.ts`:
+Added `overlay/packages/ocx/src/ports/agent.ts` and
+`ports/process-agent.ts` (argv-only JSONL process adapter, explicit
+interrupt/close; Codex CLI factory, not wired into the runner):
 
 - `AGENT_ADAPTER_VERSION = 1`
 - capability declaration (context, memory, tools, approvals, streaming,
@@ -49,10 +51,16 @@ Added `overlay/packages/ocx/src/index/dna.ts`.
 
 Test: `dna.test.ts`.
 
+### P2-1 process adapter
+
+`ProcessAgentAdapter` is covered by a mock-process test. The Codex CLI factory
+is an experimental spike and was not run against a live model host; it is not
+wired into the product runner.
+
 ### Release
 
 Six targets rebuilt and signed from `6340e963a6`; host hash:
-`8249b2ab8e5fc08475d0fc29e07b99d44cdc75b9149f87f8c103c4c0e6ce65c8`.
+`27bcaee624ae596d9c33e24703f5c389994787ea0d7933d171ff5f6440b7e1b0`.
 
 ## Still open
 
