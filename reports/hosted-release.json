@@ -1,0 +1,45 @@
+{
+  "format": "ocx-hosted-release",
+  "version": 1,
+  "provider": "GitHub Actions",
+  "repository": "mohamedatr1/ocx",
+  "workflow": "ocx-release",
+  "runId": 46520462724,
+  "url": "https://github.com/mohamedatr1/ocx/actions/runs/46520462724",
+  "headSha": "c2dbad238a08ce9698f57178b58b64db5ba28062",
+  "status": "completed",
+  "conclusion": "failure",
+  "buildJobs": [
+    {
+      "name": "build (win32-arm64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "build (darwin-arm64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "build (win32-x64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "build (darwin-x64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "build (linux-arm64)",
+      "conclusion": "success"
+    },
+    {
+      "name": "build (linux-x64)",
+      "conclusion": "success"
+    }
+  ],
+  "verify": "success",
+  "releaseJob": {
+    "name": "release",
+    "conclusion": "failure"
+  },
+  "releaseFailure": "OCX_RELEASE_REQUIRE_SIGNING=1 but OCX_RELEASE_SIGNING_KEY is not configured; no publish occurred",
+  "note": "All six target builds and the verify job passed. Assembly/signing is blocked by the absent repository signing secret; this is an owner-controlled external gate, not a code failure."
+}

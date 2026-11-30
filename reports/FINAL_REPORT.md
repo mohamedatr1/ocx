@@ -109,6 +109,7 @@ repository, and are not a universal speed claim. Details:
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
 - Hosted CI closed locally: GitHub Actions run `46516672037`, 9/9 jobs.
+- Hosted release run `46520462724`: six target builds and verify passed; assembly/signing blocked by absent repository signing secret.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
   review, Android/human/signing/vendor/license gates.
 
