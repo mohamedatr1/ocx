@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { ensurePrivateDir } from "../util/fs.js"
+import { taskGraphReadiness, type TaskGraph } from "./task-graph.js"
 
 export const WORKFLOW_PHASES = ["plan", "implement", "verify", "review", "done", "cancelled"] as const
 export type WorkflowPhase = (typeof WORKFLOW_PHASES)[number]
@@ -45,6 +46,7 @@ export type WorkflowState = {
   readonly evidence?: readonly WorkflowEvidence[]
   readonly review?: WorkflowReview
   readonly lastEvidenceTree?: string
+  readonly graph?: TaskGraph
   readonly updatedAt: string
 }
 
@@ -66,6 +68,11 @@ export function addCheckpoint(state: WorkflowState, input: { phase: WorkflowPhas
     updatedAt: new Date().toISOString(),
   }
   return { ...state, phase: input.phase, checkpoints: [...state.checkpoints, checkpoint], updatedAt: checkpoint.updatedAt }
+}
+
+export function attachTaskGraph(state: WorkflowState, graph: TaskGraph): WorkflowState {
+  if (state.cancelled) throw new Error("workflow is cancelled")
+  return { ...state, graph, updatedAt: new Date().toISOString() }
 }
 
 export function finishCheckpoint(state: WorkflowState, checkpointId: string, status: "complete" | "failed" | "cancelled", progress?: string): WorkflowState {
@@ -131,6 +138,10 @@ export function completionReadiness(state: WorkflowState) {
   if (treeIds.length === 0) reasons.push("evidence is not bound to a code tree")
   else if (treeIds.length > 1) reasons.push("evidence belongs to multiple code trees")
   else if (state.lastEvidenceTree && treeIds[0] !== state.lastEvidenceTree) reasons.push("latest evidence tree does not match workflow state")
+  if (state.graph) {
+    const graph = taskGraphReadiness(state.graph)
+    if (!graph.ready) reasons.push(`task graph: ${graph.reasons.join("; ")}`)
+  }
   if (!state.review) reasons.push("no independent review recorded")
   else if (!state.review.approved) reasons.push("review not approved")
   else if (treeIds.length === 1 && state.review.treeId !== treeIds[0]) reasons.push("review does not match evidence tree")

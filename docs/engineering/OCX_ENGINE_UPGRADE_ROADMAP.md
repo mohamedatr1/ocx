@@ -38,7 +38,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 | Phase | Name | Priority | Current state | Depends on |
 | --- | --- | --- | --- | --- |
 | 0 | Baseline, architecture map, reproducible audit | P0 | DONE (Phase 0) | — |
-| 1 | Engineering task graph and completion evidence | P0 | Engineering gap | 0 |
+| 1 | Engineering task graph and completion evidence | P0 | PARTIAL (graph/completion gate; no auto-planner) | 0 |
 | 2 | Execution lifecycle hardening | P0 | Partial | 1 |
 | 3 | Trust boundaries and authorization | P0 | Partial | 0 |
 | 4 | Project intelligence: discovery/index/memory/context | P1 | Partial | 0 |

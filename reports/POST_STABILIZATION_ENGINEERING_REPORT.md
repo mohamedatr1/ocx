@@ -21,7 +21,7 @@ Date: 2026-11-28
 
 ## Validation
 
-- Full acceptance: **211 pass**, Android **SKIPPED**.
+- Full acceptance: **218 pass**, Android **SKIPPED**.
 - `bun run check`: 22 patches.
 - Six artifacts verified.
 - Artifact: `414e9610c8`, host SHA `5b899fac…`.
@@ -32,3 +32,7 @@ External: hosted CI, human voice, physical Android/cellular, independent review,
 public trust. Engineering: further transaction/FTS and refs optimization,
 bundled dependency graph, production external adapter, OS sandbox, interrupted
 full-rebuild fault injection at OS level.
+
+## Phase 1: task graph
+
+Dependency-aware task graph with state, evidence and completion gates; CLI starts workflows with `--plan`. See `docs/engineering/OCX_TASK_GRAPH.md`.

@@ -295,7 +295,14 @@ const Memory = Spec.make("memory", {
 const Workflow = Spec.make("workflow", {
   description: "Durable engineering workflow checkpoints",
   commands: [
-    Spec.make("start", { description: "Start a durable workflow", params: { task: Argument.String("task").pipe(Argument.variadic({ min: 1 })), json } }),
+    Spec.make("start", {
+      description: "Start a durable workflow",
+      params: {
+        task: Argument.String("task").pipe(Argument.variadic({ min: 1 })),
+        plan: Flag.String("plan").pipe(Flag.withDescription("JSON task-graph file"), Flag.optional),
+        json,
+      },
+    }),
     Spec.make("list", { description: "List workflows", params: { json } }),
     Spec.make("status", { description: "Show a workflow", params: { id: Argument.String("id"), json } }),
     Spec.make("checkpoint", {

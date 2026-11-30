@@ -5,6 +5,7 @@ import { loadConfig } from "@opencode/ocx/config"
 import {
   addCheckpoint,
   advance,
+  attachTaskGraph,
   cancelWorkflow,
   completionReadiness,
   createWorkflow,
@@ -19,6 +20,7 @@ import {
   type WorkflowPhase,
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
+import { createTaskGraph, type TaskInput } from "@opencode/ocx/workflow/task-graph"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
 import { runWorkflow } from "@opencode/ocx/workflow/runner"
@@ -123,7 +125,19 @@ function phase(value: string): WorkflowPhase {
 }
 
 export const start = ocxHandler(Ocx.workflow.commands.start, async (input) => {
-  const state = createWorkflow(input.task.join(" ").trim())
+  let state = createWorkflow(input.task.join(" ").trim())
+  const plan = optional(input.plan)
+  if (plan) {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(fs.readFileSync(path.resolve(plan), "utf8"))
+    } catch {
+      throw new OcxError("workflow-plan", `could not read task graph: ${plan}`, 2)
+    }
+    const tasks = Array.isArray(parsed) ? parsed : (parsed as { tasks?: unknown }).tasks
+    if (!Array.isArray(tasks)) throw new OcxError("workflow-plan", "task graph must be an array or { tasks: [...] }", 2)
+    state = attachTaskGraph(state, createTaskGraph(tasks as TaskInput[]))
+  }
   saveWorkflow(fileFor(state.id), state)
   if (input.json) return printJson(state)
   heading("Workflow started")
@@ -154,6 +168,10 @@ export const status = ocxHandler(Ocx.workflow.commands.status, async (input) => 
   line(`Cancelled  ${state.cancelled}`)
   line(`Task       ${state.task}`)
   for (const checkpoint of state.checkpoints) line(`  ${checkpoint.id}  ${checkpoint.phase}  ${checkpoint.status}  ${checkpoint.agent}  ${checkpoint.progress}`)
+  if (state.graph) {
+    line("Task graph:")
+    for (const task of state.graph.tasks) line(`  ${task.id}  ${task.status.padEnd(11)} ${task.title}${task.lastError ? `  (${task.lastError})` : ""}`)
+  }
   const readiness = completionReadiness(state)
   line(`Completion  ${readiness.ready ? "ready" : `blocked: ${readiness.reasons.join("; ")}`}`)
 })

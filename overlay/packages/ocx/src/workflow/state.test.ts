@@ -2,7 +2,8 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { advance, addCheckpoint, cancelWorkflow, completeWorkflow, completionReadiness, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, recordEvidence, recordReview, saveWorkflow } from "./state.js"
+import { advance, addCheckpoint, attachTaskGraph, cancelWorkflow, completeWorkflow, completionReadiness, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, recordEvidence, recordReview, saveWorkflow } from "./state.js"
+import { completeTask, createTaskGraph, startTask } from "./task-graph.js"
 
 describe("durable workflow state", () => {
   test("round-trips phases and checkpoints atomically", () => {
@@ -48,6 +49,20 @@ describe("durable workflow state", () => {
     expect(completionReadiness(state).reasons.join(" ")).toContain("review does not match")
     state = recordEvidence(state, { kind: "test", summary: "test again", command: "test again", exitCode: 0, treeId: "tree-b" })
     expect(completionReadiness(state).ready).toBe(false)
+  })
+
+  test("completion requires a ready task graph when one is attached", () => {
+    let state = createWorkflow("graph completion")
+    const graph = createTaskGraph([{ id: "impl", title: "Implement", objective: "write", scope: ["repo"], files: ["a.ts"], dependencies: [], acceptance: ["works"], tests: ["test"], risk: "low" }])
+    state = attachTaskGraph(state, graph)
+    state = recordEvidence(state, { kind: "test", summary: "test", command: "test", exitCode: 0, treeId: "tree-a" })
+    state = recordReview(state, { approved: true, treeId: "tree-a" })
+    expect(completionReadiness(state).ready).toBe(false)
+    expect(completionReadiness(state).reasons.join(" ")).toContain("task graph")
+    let next = startTask(state.graph!, "impl")
+    next = completeTask(next, "impl", { status: "verified", evidence: [{ command: "test", exitCode: 0, treeId: "tree-a" }] })
+    state = attachTaskGraph(state, next)
+    expect(completionReadiness(state).ready).toBe(true)
   })
 
   test("stops or backs off on failed or progress-free loops", () => {

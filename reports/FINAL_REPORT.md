@@ -116,10 +116,11 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `414e961`; 211 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `414e961`; 218 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 28 pass |
+| Task graph tests | 6 pass |
 | License audit | strict pass; 18 linked packages allowed |
 | Android unit/screenshot/protocol | 15 pass |
 | Host binary | `ocx version --json` reports 1.0.0-rc.1 / 2.4.1 / build `414e9610c8` |
