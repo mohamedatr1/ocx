@@ -112,4 +112,9 @@ OCX reads these only for diagnostics and explicit policy-profile integration:
 - cache: `~/.cache/opencode`;
 - CLI/TUI settings: `<opencode config>/cli.json`, plugin list key `plugins`.
 
-OCX does not migrate, overwrite or delete those files.
+As of the isolation entrypoint, OCX launches its bundled engine with
+`OCX_ISOLATED=1`: engine data, config, state, cache, sessions, service
+registration and derived service port use the OCX namespace. OCX does not
+migrate, overwrite or delete OpenCode files. The OpenCode paths above are used
+only when OCX is explicitly running without this isolation (for diagnostics or
+legacy compatibility).

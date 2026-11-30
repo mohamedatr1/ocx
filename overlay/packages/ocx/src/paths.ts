@@ -84,10 +84,11 @@ function channelName(env: PathEnv) {
 }
 
 export function opencodePaths(env: PathEnv = process.env, home: string = os.homedir()): OpencodePaths {
-  const data = path.join(env.XDG_DATA_HOME || path.join(home, ".local", "share"), "opencode")
-  const config = env.OPENCODE_CONFIG_DIR || path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "opencode")
-  const state = path.join(env.XDG_STATE_HOME || path.join(home, ".local", "state"), "opencode")
-  const cache = path.join(env.XDG_CACHE_HOME || path.join(home, ".cache"), "opencode")
+  const isolated = env.OCX_ISOLATED === "1"
+  const data = isolated ? env.OCX_DATA_DIR || path.join(env.XDG_DATA_HOME || path.join(home, ".local", "share"), "ocx") : path.join(env.XDG_DATA_HOME || path.join(home, ".local", "share"), "opencode")
+  const config = isolated ? env.OCX_CONFIG_DIR || path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "ocx") : env.OPENCODE_CONFIG_DIR || path.join(env.XDG_CONFIG_HOME || path.join(home, ".config"), "opencode")
+  const state = isolated ? env.OCX_STATE_DIR || path.join(env.XDG_STATE_HOME || path.join(home, ".local", "state"), "ocx") : path.join(env.XDG_STATE_HOME || path.join(home, ".local", "state"), "opencode")
+  const cache = isolated ? env.OCX_CACHE_DIR || path.join(env.XDG_CACHE_HOME || path.join(home, ".cache"), "ocx") : path.join(env.XDG_CACHE_HOME || path.join(home, ".cache"), "opencode")
   const channel = channelName(env)
   const stable = ["latest", "dev", "beta", "next", "prod"].includes(channel)
   const dbName = env.OPENCODE_DISABLE_CHANNEL_DB === "1" || env.OPENCODE_DISABLE_CHANNEL_DB === "true" || stable
@@ -99,7 +100,7 @@ export function opencodePaths(env: PathEnv = process.env, home: string = os.home
     config,
     state,
     cache,
-    tmp: path.join(env.TEMP || env.TMP || os.tmpdir(), "opencode"),
+    tmp: isolated ? env.OCX_TMP_DIR || path.join(os.tmpdir(), "ocx") : path.join(env.TEMP || env.TMP || os.tmpdir(), "opencode"),
     db: env.OPENCODE_DB || path.join(data, dbName),
     cliConfig: path.join(config, "cli.json"),
   }

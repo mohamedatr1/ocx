@@ -1,0 +1,16 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -186,8 +186,11 @@
+   const name = ocxBuild ? target : target.replace(binary, "cli")
+   const executablePath = await compileExecutable(item)
+   console.log(`building ${name}`)
++  const entrypoints = ocxBuild
++    ? ["./src/ocx-entry.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"]
++    : ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"]
+   const result = await Bun.build({
+-    entrypoints: ["./src/index.ts", "./src/photon-worker.ts", "./src/claude-folder-worker.ts"],
++    entrypoints,
+     tsconfig: "./tsconfig.json",
+     plugins: [
+       appAssetsPlugin,

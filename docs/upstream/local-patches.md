@@ -244,3 +244,33 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX release/supply-chain owner
 - **Removal condition:** upstream emits comparable per-artifact metafiles.
+
+## 0025 - OCX engine roots isolation
+
+- **File:** `packages/util/src/global-roots.ts`
+- **Change:** when `OCX_ISOLATED=1`, root engine data/config/state/cache/tmp under the `ocx` namespace, honor `OCX_*_DIR`/`OCX_HOME`.
+- **Reason:** OCX and OpenCode must not share engine databases, service registrations, locks or ports.
+- **Verification:** path unit tests, service namespace test, six-target build, TUI smoke with separate roots.
+- **Upstream status:** OCX-only; OpenCode behavior unchanged without the flag.
+- **Owner:** OCX runtime owner
+- **Removal condition:** upstream supports an explicit application namespace.
+
+## 0026 - OCX service registration isolation
+
+- **File:** `packages/cli/src/services/service-config.ts`
+- **Change:** when `OCX_ISOLATED=1`, use the `ocx` service channel/registration and a distinct derived port.
+- **Reason:** starting OCX and OpenCode together must not restart or replace each other's background service.
+- **Verification:** `ocx-isolation.test.ts`, service config tests, concurrent TUI/service smoke.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX runtime owner
+- **Removal condition:** upstream exposes a configurable service namespace/port.
+
+## 0027 - OCX isolated entrypoint
+
+- **File:** `packages/cli/script/build.ts`
+- **Change:** use `src/ocx-entry.ts` for OCX binaries; it sets `OCX_ISOLATED` and `OPENCODE_CLIENT=ocx` before importing the CLI.
+- **Reason:** global roots and service selection must be isolated before module evaluation.
+- **Verification:** host/version smoke, service namespace test, six-target identity.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX runtime owner
+- **Removal condition:** runtime namespace can be selected without a wrapper entrypoint.

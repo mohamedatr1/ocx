@@ -22,6 +22,8 @@ const allowed = new Set([
   "packages/cli/src/commands/commands.ts",
   "packages/cli/src/index.ts",
   "packages/cli/src/commands/handlers/default.ts",
+  "packages/cli/src/services/service-config.ts",
+  "packages/util/src/global-roots.ts",
   "packages/core/src/models-dev.ts",
   "packages/core/src/plugin/internal.ts",
   "packages/tui/src/app.tsx",

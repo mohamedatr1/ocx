@@ -1,0 +1,25 @@
+diff --git a/packages/cli/src/services/service-config.ts b/packages/cli/src/services/service-config.ts
+index 483db31..5ac0f3c 100644
+--- a/packages/cli/src/services/service-config.ts
++++ b/packages/cli/src/services/service-config.ts
+@@ -38,12 +38,18 @@ const decodeLegacy = Schema.decodeUnknownOption(
+ )
+ const decodeRegistration = Schema.decodeUnknownEffect(Schema.fromJsonString(Service.Info))
+ 
+-export function filename(channel = OPENCODE_CHANNEL) {
++// OCX uses a distinct service registration and port so it can coexist with an
++// OpenCode service. The compiled OCX entrypoint sets OCX_ISOLATED.
++function serviceChannel() {
++  return process.env.OCX_ISOLATED === "1" ? "ocx" : OPENCODE_CHANNEL
++}
++
++export function filename(channel = serviceChannel()) {
+   if (channel === "latest" || channel === "dev" || channel === "beta" || channel === "next") return "service.json"
+   return `service-${channel.replace(/[^a-zA-Z0-9._-]/g, "-")}.json`
+ }
+ 
+-export function defaultPort(channel = OPENCODE_CHANNEL, platform = process.platform) {
++export function defaultPort(channel = serviceChannel(), platform = process.platform) {
+   const port = channelPort(channel)
+   // Windows hands out 0xC000-0xFFFF for outgoing connections, Hyper-V and WinNAT reserve blocks of that range at boot,
+   // and WSL mirrored networking reserves a 4096-port block that usually covers 44620-48715. A reserved port fails as in
