@@ -24,7 +24,7 @@ Date: 2026-11-28
 - Full acceptance: **265 pass**, Android **SKIPPED**.
 - `bun run check`: 22 patches.
 - Six artifacts verified.
-- Artifact: `0bf0866008`, host SHA `fc463de8…`.
+- Artifact: `d6c59c2fbe`, host SHA `84534485…`.
 
 ## Remaining
 
