@@ -1,7 +1,7 @@
 {
   "format": "ocx-bundled-graph",
   "version": 1,
-  "generatedAt": "2026-11-30T19:46:26.334Z",
+  "generatedAt": "2026-11-30T20:21:25.242Z",
   "evidence": "Build metafiles emitted by Bun.build; packages are bundled inputs, not proof of invocation at runtime.",
   "artifacts": [
     {
@@ -9,7 +9,7 @@
       "directory": "artifacts/ocx-darwin-arm64",
       "binary": "artifacts/ocx-darwin-arm64/bin/ocx",
       "metafile": "artifacts/ocx-darwin-arm64/build-metafile.json",
-      "metafileSha256": "5e275ef91481f0300c86971f4c2784465279faf71beea7454d6449cb26ea1620",
+      "metafileSha256": "d44b71e86ddf8623a142ddaaee15c5fc129d9e6333b2bc956a661b0d1ae9b498",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -6014,7 +6014,7 @@
       "directory": "artifacts/ocx-darwin-x64",
       "binary": "artifacts/ocx-darwin-x64/bin/ocx",
       "metafile": "artifacts/ocx-darwin-x64/build-metafile.json",
-      "metafileSha256": "03e214f312a4fc58c7fba58ae271d35533e40235dd9d6c05d00ee6edde07a0ab",
+      "metafileSha256": "b24e67394a16e1adf05c127876ad1e37a24baafbaa1ebb8f8af31884b4bf34ba",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -24010,7 +24010,7 @@
       "directory": "artifacts/ocx-windows-arm64",
       "binary": "artifacts/ocx-windows-arm64/bin/ocx.exe",
       "metafile": "artifacts/ocx-windows-arm64/build-metafile.json",
-      "metafileSha256": "c488bee198e8c984952172da09b444a8ff79a80aa720e3d4f6664aa8a7d872a6",
+      "metafileSha256": "56885c85bd0b92cb496e6ae62479a5452cda5c181e252c152fac3a9984f1e009",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -30015,7 +30015,7 @@
       "directory": "artifacts/ocx-windows-x64",
       "binary": "artifacts/ocx-windows-x64/bin/ocx.exe",
       "metafile": "artifacts/ocx-windows-x64/build-metafile.json",
-      "metafileSha256": "916c6368f015cb9b4b4bc05cee023ebec4bcb68ef607e70ddab7cb822866cac1",
+      "metafileSha256": "6b4c00a932009f2a9eb94c5d6f4dc90f3c23b7868273e98f143dd663483d359d",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
