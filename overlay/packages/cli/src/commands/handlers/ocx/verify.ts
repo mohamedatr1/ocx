@@ -3,8 +3,9 @@ import path from "node:path"
 import { loadConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { detectProject } from "@opencode/ocx/quality/detect"
-import { reportMarkdown, summarize, verificationOk, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
+import { reportMarkdown, summarize, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
 import { displayCommand, runChecks, runFixes } from "@opencode/ocx/quality/runner"
+import { captureTreeIdentity, summarizeVerification, verificationEvidence } from "@opencode/ocx/quality/verification"
 import { createIgnore } from "@opencode/ocx/index/ignore"
 import { openIndex } from "@opencode/ocx/index/store"
 import { impact, resolveProject } from "@opencode/ocx/index/query"
@@ -96,7 +97,12 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
       notes.push(`fix ${fix.check}: ${fix.status}${fix.diff ? " (workspace diff captured)" : " (no diff)"}`)
     }
   }
+  const treeBefore = await captureTreeIdentity(root)
   const results = await runChecks(detection.checks, { cwd: root, timeoutMs })
+  const treeAfter = await captureTreeIdentity(root)
+  const evidence = results.map((result) => verificationEvidence(result, { currentTree: treeAfter, recordedTree: treeBefore }))
+  const verification = summarizeVerification(evidence)
+  if (treeBefore.digest !== treeAfter.digest) notes.push("source tree changed while checks were running; affected evidence is marked STALE")
 
   let security: SecuritySummary | undefined
   if (input.security) {
@@ -140,8 +146,8 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
   }
 
   const summary = summarize(results, security)
-  const verdict = verificationOk(summary, security)
-  const ok = verdict.ok
+  const securityFailed = Boolean(security && (security.secrets.findings > 0 || security.dependencies.findings > 0))
+  const ok = verification.ok && !securityFailed
   const report: VerifyReport = {
     format: "ocx-verify-report",
     version: 1,
@@ -152,10 +158,11 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     checks: results,
     security,
     summary,
+    verification: { tree: treeAfter, evidence, summary: verification },
     ok,
     notes,
   }
-  appendAudit(paths, { event: "verify.run", root, mode, ok, checks: results.length, failed: summary.failed })
+  appendAudit(paths, { event: "verify.run", root, mode, ok, state: verification.state, tree: treeAfter.digest, checks: results.length, failed: summary.failed })
 
   const reportFile = optional(input.report)
   if (reportFile) {
@@ -173,10 +180,12 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     heading("Verification")
     field("Project", root)
     field("Result", ok ? color.green("PASSED") : color.red("FAILED"))
-    for (const result of results) {
-      const status = result.status === "passed" ? color.green("passed") : result.status === "failed" ? color.red("failed") : color.yellow(result.status)
-      line(`  ${status.padEnd(18)} ${result.name} (${result.durationMs}ms)`)
-      if (result.status !== "passed" && result.reason) line(`    ${result.reason}`)
+    field("Verification state", verification.state)
+    field("Tree", `${treeAfter.commit} ${treeAfter.digest.slice(0, 12)}`)
+    for (const item of evidence) {
+      const status = item.state === "VERIFIED" ? color.green(item.state) : item.state === "FAILED" ? color.red(item.state) : color.yellow(item.state)
+      line(`  ${status.padEnd(18)} ${item.name} (${item.durationMs}ms)`)
+      if (item.state !== "VERIFIED" && item.reason) line(`    ${item.reason}`)
     }
     if (security) {
       line(`  secrets: ${security.secrets.findings} finding(s), ${security.secrets.scanned} file(s) scanned`)
@@ -184,5 +193,5 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     }
     for (const note of notes) line(color.dim(note))
   }
-  if (!ok) process.exitCode = verdict.exitCode
+  if (!ok) process.exitCode = verification.exitCode
 })

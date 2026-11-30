@@ -25,7 +25,7 @@ No external penetration testing or independent review was performed.
 | OCE-013 | Medium | Filesystem platform | Canonical containment, traversal, junction/symlink, UNC and hardlink tests added; Windows O_NOFOLLOW/TOCTOU remains residual. | `security/path-policy.ts`, `authorization.test.ts` | Windows privilege fixtures, race-safe open | PARTIAL |
 | OCE-014 | Low | Android provenance | APK/AAB hashes are reused from the prior pipeline, not rebuilt from this source. | `reports/release-provenance.json` | rebuild Android or keep explicit reused status | EXTERNAL/ENGINEERING |
 | OCE-015 | Low | Watch validation | Watch signature is stat/hash based; OS watcher event loss/coalescing is not validated. | `index/watch.ts` | watcher stress/coalescing tests | PARTIAL |
-| OCE-016 | Low | Verification | No explicit stale-evidence test mutating source after a pass; acceptance is point-in-time. | `reports/VERIFICATION_EVIDENCE_REPORT.md` | stale-source fixture + explicit STALE state | OPEN |
+| OCE-016 | Low | Verification | Explicit STALE state and tree-bound evidence tests exist; workflow acceptance still records point-in-time evidence. | `quality/verification.ts` | persist/revalidate workflow evidence | PARTIAL |
 | OCE-017 | Low | Dependency policy | License expression parser handles simple SPDX; complex SPDX/exception expressions need tests. | `dependency-policy.test.ts` | add SPDX edge fixtures | PARTIAL |
 | OCE-018 | Medium | Execution effects | Host verification effects are journaled and replay-safe; tool effects inside external agents are not intercepted, and approval is a coarse tool-capable gate. | `workflow/effects.ts`, `workflow/runner.ts` | per-tool authorization/proxy or vendor approvals | PARTIAL |
 

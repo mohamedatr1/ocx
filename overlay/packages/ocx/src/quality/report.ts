@@ -1,5 +1,6 @@
 import type { CheckResult, CheckStatus } from "./runner.js"
 import { redact } from "../security/redact.js"
+import type { TreeIdentity, VerificationEvidence, VerificationSummary } from "./verification.js"
 
 export type SecuritySummary = {
   readonly secrets: { findings: number; scanned: number; skipped: number; allowlisted?: number }
@@ -16,6 +17,11 @@ export type VerifyReport = {
   readonly checks: CheckResult[]
   readonly security?: SecuritySummary
   readonly summary: Record<CheckStatus | "total", number>
+  readonly verification?: {
+    readonly tree: TreeIdentity
+    readonly evidence: VerificationEvidence[]
+    readonly summary: VerificationSummary
+  }
   readonly ok: boolean
   readonly notes: string[]
 }
@@ -68,6 +74,15 @@ export function reportMarkdown(report: VerifyReport) {
     )
   }
   lines.push("")
+  if (report.verification) {
+    lines.push("## Verification states", "")
+    lines.push("| Check | State | Commit | Tree | Required |")
+    lines.push("| --- | --- | --- | --- | --- |")
+    for (const item of report.verification.evidence) lines.push(`| ${escapeCell(item.name)} | **${item.state}** | ${item.commit} | ${item.treeId.slice(0, 12)} | ${item.required ? "yes" : "no"} |`)
+    lines.push("")
+    lines.push(`Verification result: **${report.verification.summary.state}** (ok=${report.verification.summary.ok})`)
+    lines.push("")
+  }
   lines.push("## Evidence", "")
   for (const check of report.checks) {
     if (check.status === "passed" && !check.stderr.trim()) continue

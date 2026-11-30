@@ -6,7 +6,7 @@ Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`
 Host build: `e364c3c8f5`  
 Host binary SHA-256: `90b010f71897a6ae1ba9ab7dfa0784e3d0a7f9168fb875a3750d5c167627c88e`  
 Android release APK SHA-256: `b92e92bd106a8b9a701b66fe7a6e993d9f3be2a1010fe469d37519b0798d8fb7`  
-Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066249d4d3ba3846ad46beab8922dc8d8f5`
+Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066253d4d3ba3846ad46beab8922dc8d8f5`
 
 ## Verdict
 
@@ -116,7 +116,7 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `e364c3c8`; 249 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `e364c3c8`; 253 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 28 pass |
