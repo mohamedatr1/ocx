@@ -4,55 +4,55 @@
   "ocx": "1.0.0-rc.1",
   "upstream": "2.4.1",
   "upstreamPin": "6f0514052a3c859894ad01bb14cc14dda1e44b96",
-  "sourceCommit": "c776d23975017513fdb9f1d8f823e5fdbde07ebd",
+  "sourceCommit": "a08e1b0a38e95bf7343729aa4b0db78c01672863",
   "sourceState": "clean at final acceptance; docs-only commits may follow",
-  "buildCommit": "c776d23975",
-  "buildCommand": "OCX_BUILD_COMMIT=c776d23975 bun run build --all && bun run package",
+  "buildCommit": "a08e1b0a38",
+  "buildCommand": "OCX_BUILD_COMMIT=a08e1b0a38 bun run build --all && bun run package",
   "buildReason": "standard Bun 1.4.5 build path succeeded on this host",
   "runtime": "Bun 1.4.5",
   "platform": "win32-x64",
-  "generatedAt": "2026-11-30T18:28:29.916476+00:00",
+  "generatedAt": "2026-11-30T19:02:43.003578+00:00",
   "artifacts": [
     {
       "platform": "darwin-arm64",
       "file": "ocx-darwin-arm64/bin/ocx",
       "size": 216517122,
-      "sha256": "c0289ffc8cafb2ec930e6b1c116bc70da61ca59eb1fb8de1b7c167b71e50cdf1",
+      "sha256": "e14eb434d7b443b48135959a0f1479df62657552c81828898f0d29411c8203d7",
       "status": "rebuilt"
     },
     {
       "platform": "darwin-x64",
       "file": "ocx-darwin-x64/bin/ocx",
       "size": 217051440,
-      "sha256": "9586ba619e10c2a4d3a0c89ed90d4244d512db9d1f93f6d20a9648474f7b9790",
+      "sha256": "d661dfb02c0474d2b0dee06e9572b2d57d8b423ae2517415177009328d9a4650",
       "status": "rebuilt"
     },
     {
       "platform": "linux-arm64",
       "file": "ocx-linux-arm64/bin/ocx",
       "size": 244894712,
-      "sha256": "81013c6ef0a47351b2e77c3319e4c2cdaa5ff8493c3b9d9a493a837af8745c05",
+      "sha256": "27b3a46b7a0462fbae6cbf93a65c28b1798e97466ca63206a100ee9b6abbb0eb",
       "status": "rebuilt"
     },
     {
       "platform": "linux-x64",
       "file": "ocx-linux-x64/bin/ocx",
       "size": 250542256,
-      "sha256": "807534109d02f66d89e71649adb95f66be536919f5ab3cf9e81f836b1ad82005",
+      "sha256": "2e07204b8779dd1dacae88e065ff45268e7fa4969d71f232aa5134097356fa62",
       "status": "rebuilt"
     },
     {
       "platform": "win32-arm64",
       "file": "ocx-windows-arm64/bin/ocx.exe",
-      "size": 230932480,
-      "sha256": "dd8643ab44cb97f1e8582a4bc7f47b4893219ab06439288b0304280f43ab3dd3",
+      "size": 230936064,
+      "sha256": "1b718d87caab606445617f7cadffbd46981ff9c68dd9b133ba9defc97f7cc6c2",
       "status": "rebuilt"
     },
     {
       "platform": "win32-x64",
       "file": "ocx-windows-x64/bin/ocx.exe",
-      "size": 253758464,
-      "sha256": "8f6e6e151824524d32f30da1c2e0efff37c376db4160afccc8020a93db545148",
+      "size": 253762560,
+      "sha256": "c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f",
       "status": "rebuilt"
     }
   ],
@@ -76,6 +76,7 @@
     "bundledGraph": "artifacts/bundled-graph.json",
     "supplyChain": "docs/engineering/OCX_SUPPLY_CHAIN.md",
     "finalReview": "docs/engineering/OCX_FINAL_REVIEW.md",
-    "externalBlockers": "docs/engineering/OCX_EXTERNAL_BLOCKERS.md"
+    "externalBlockers": "docs/engineering/OCX_EXTERNAL_BLOCKERS.md",
+    "isolation": "docs/OCX_ISOLATION.md"
   }
 }

@@ -1,0 +1,48 @@
+# OCX / OpenCode Runtime Isolation
+
+Date: 2026-11-30  
+Verified build: `a08e1b0a38` (local smoke; release build hash updated in provenance)
+
+OCX bundles the pinned OpenCode engine, but from this build it owns a separate
+runtime namespace. OpenCode and OCX can run at the same time without sharing:
+
+| Resource | OCX | OpenCode |
+| --- | --- | --- |
+| data / engine DB | `$XDG_DATA_HOME/ocx` | `$XDG_DATA_HOME/opencode` |
+| config | `$XDG_CONFIG_HOME/ocx` | `$XDG_CONFIG_HOME/opencode` |
+| state / service registration | `$XDG_STATE_HOME/ocx` | `$XDG_STATE_HOME/opencode` |
+| service file | `service-ocx.json` | `service.json` |
+| service port | derived `ocx` channel port | `0x70de`/`0xc0de` |
+| sessions | OCX engine DB under `ocx` | OpenCode engine DB |
+
+The compiled OCX entrypoint sets `OCX_ISOLATED=1` and `OPENCODE_CLIENT=ocx`
+before importing the CLI. Patches 0025–0027 isolate global roots, service
+registration/port, and the entrypoint.
+
+## Verified smoke
+
+With a temporary `OCX_HOME`:
+
+```text
+ocx service start
+http://127.0.0.1:31804
+
+files:
+  .config/ocx/service-ocx.json
+  .local/state/ocx/service-ocx.json
+  .local/share/ocx/opencode.db
+```
+
+`ocx service status` reported the same port, and `ocx service stop` stopped only
+the OCX service. A normal OpenCode service uses `0x70de`/`0xc0de` and
+`service.json`, so it does not replace or restart OCX.
+
+## Notes
+
+- Existing sessions created before isolation live in the OpenCode data root and
+  are not copied or deleted. New OCX sessions are created in the OCX engine DB.
+- `OCX_HOME`, `OCX_DATA_DIR`, `OCX_CONFIG_DIR`, `OCX_STATE_DIR`, `OCX_CACHE_DIR`
+  and `OCX_TMP_DIR` control the isolated roots.
+- OpenCode's own service remains untouched when OCX starts/stops.
+- This isolation changes runtime storage only; OCX still depends on the pinned
+  upstream engine code and reports it as `upstream: 2.4.1`.

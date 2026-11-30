@@ -1,27 +1,27 @@
 # Release provenance report
 
 Date: 2026-11-30  
-Source/build: `c776d23975` (`c776d23975017513fdb9f1d8f823e5fdbde07ebd`)  
+Source/build: `a08e1b0a38` (`a08e1b0a38017513fdb9f1d8f823e5fdbde07ebd`)  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
 ## Six-target rebuild
 
 All six artifacts were rebuilt from the same source commit with
-`OCX_BUILD_COMMIT=c776d23975 bun run build --all && bun run package`.
+`OCX_BUILD_COMMIT=a08e1b0a38 bun run build --all && bun run package`.
 The standard Bun build path succeeded; the prior low-memory fallback was not
 required for this run.
 
 | Platform | SHA-256 |
 | --- | --- |
-| win32-x64 | `8f6e6e151824524d32f30da1c2e0efff37c376db4160afccc8020a93db545148` |
-| win32-arm64 | `dd8643ab44cb97f1e8582a4bc7f47b4893219ab06439288b0304280f43ab3dd3` |
-| darwin-arm64 | `c0289ffc8cafb2ec930e6b1c116bc70da61ca59eb1fb8de1b7c167b71e50cdf1` |
-| darwin-x64 | `9586ba619e10c2a4d3a0c89ed90d4244d512db9d1f93f6d20a9648474f7b9790` |
-| linux-arm64 | `81013c6ef0a47351b2e77c3319e4c2cdaa5ff8493c3b9d9a493a837af8745c05` |
-| linux-x64 | `807534109d02f66d89e71649adb95f66be536919f5ab3cf9e81f836b1ad82005` |
+| win32-x64 | `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f` |
+| win32-arm64 | `1b718d87caab606445617f7cadffbd46981ff9c68dd9b133ba9defc97f7cc6c2` |
+| darwin-arm64 | `e14eb434d7b443b48135959a0f1479df62657552c81828898f0d29411c8203d7` |
+| darwin-x64 | `d661dfb02c0474d2b0dee06e9572b2d57d8b423ae2517415177009328d9a4650` |
+| linux-arm64 | `27b3a46b7a0462fbae6cbf93a65c28b1798e97466ca63206a100ee9b6abbb0eb` |
+| linux-x64 | `2e07204b8779dd1dacae88e065ff45268e7fa4969d71f232aa5134097356fa62` |
 
 `bun run verify:release` verified the six artifacts against source
-`c776d23975`. `artifacts/release-manifest.json` is machine-readable; local
+`a08e1b0a38`. `artifacts/release-manifest.json` is machine-readable; local
 `SHA256SUMS`/signature and project-local Ed25519 key are recorded.
 
 ## Supply chain
@@ -42,6 +42,6 @@ and is not a rebuild claim.
 ## Trust limits
 
 Signing is project-local, not an independent publisher identity. No hosted CI
-run for `c776d23975`, public key owner/revocation process, physical Android test,
+run for `a08e1b0a38`, public key owner/revocation process, physical Android test,
 human voice corpus, independent security/accessibility review, or real external
 production vendor exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.
