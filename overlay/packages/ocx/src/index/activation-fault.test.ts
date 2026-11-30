@@ -16,7 +16,7 @@ afterAll(() => fs.rmSync(root, { recursive: true, force: true }))
 test("recovers after SIGKILL at every activation phase", async () => {
   await rebuildIndex({ paths, root: repo, config: defaultConfig() })
   const script = path.resolve(import.meta.dir, "../../../../scripts/activation-fault-child.ts")
-  for (const phase of ["snapshot", "build", "checkpoint", "before-activate", "after-previous", "after-activate"]) {
+  for (const phase of ["snapshot", "build", "before-checkpoint", "checkpoint", "after-checkpoint", "before-activate", "after-previous", "after-activate", "before-temp-remove"]) {
     const result = Bun.spawnSync({
       cmd: ["bun", script, phase, root, repo, paths.indexDb, paths.backups, paths.data, paths.tmp],
       stdout: "pipe",

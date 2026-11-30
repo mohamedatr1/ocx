@@ -30,13 +30,13 @@ acceptance passed
 - The Android suite is **SKIPPED**, not passed; the Android CI job is the only
   substitute and was not executed here.
 - The post-RC six-target release was rebuilt from `0bf0866008`; host SHA-256
-  `fc463de8e75cfb826322bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`.
+  `fc463de8e75cfb826522bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`.
 
 ## Targeted reruns after post-RC changes
 
 | Suite | Result |
 | --- | --- |
-| OCX unit suite | 263 pass / 0 fail, 1,765 expectations |
+| OCX unit suite | 265 pass / 0 fail, 1,775 expectations |
 | CLI TUI + remote contract | 11 pass / 0 fail, 71 expectations |
 | Security/fuzz | 24 pass / 0 fail, 973 expectations |
 | Remote auth + contract | 15 pass / 0 fail, 77 expectations |

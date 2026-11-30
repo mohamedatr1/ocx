@@ -79,6 +79,40 @@ test("restores previous index when failure occurs between activation renames", a
   }
 })
 
+test("rejects a concurrent activation and allows a stale lock to recover", async () => {
+  const repo2 = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-activation-concurrent-"))
+  const paths2 = { root: repo2, indexDb: path.join(repo2, "data", "index.db"), backups: path.join(repo2, "backups"), data: path.join(repo2, "data"), tmp: path.join(repo2, "tmp") } as any
+  try {
+    fs.mkdirSync(path.join(repo2, "src"), { recursive: true })
+    fs.writeFileSync(path.join(repo2, "src", "a.ts"), "export function alpha() { return 1 }\n")
+    const first = rebuildIndex({ paths: paths2, root: repo2, config: defaultConfig() })
+    const second = rebuildIndex({ paths: paths2, root: repo2, config: defaultConfig() })
+    const results = await Promise.allSettled([first, second])
+    expect(results.some((result) => result.status === "rejected" && /another index rebuild/.test(String((result as PromiseRejectedResult).reason)))).toBe(true)
+    fs.writeFileSync(`${paths2.indexDb}.activation.lock`, JSON.stringify({ pid: 999_999, createdAt: Date.now() }))
+    await expect(rebuildIndex({ paths: paths2, root: repo2, config: defaultConfig() })).resolves.toBeDefined()
+  } finally {
+    fs.rmSync(repo2, { recursive: true, force: true })
+  }
+})
+
+test("keeps the active index when a build fails with ENOSPC", async () => {
+  await expect(rebuildIndex({
+    paths,
+    root: repo,
+    config: defaultConfig(),
+    fault: (phase) => {
+      if (phase === "checkpoint") throw Object.assign(new Error("no space left on device"), { code: "ENOSPC" })
+    },
+  })).rejects.toThrow(/space left/)
+  const opened = openIndex(paths)
+  try {
+    expect(opened.db.query("SELECT COUNT(*) AS count FROM files").get()).toEqual({ count: 1 })
+  } finally {
+    opened.db.close()
+  }
+})
+
 test("recovers a healthy new index after failure following activation", async () => {
   await expect(rebuildIndex({
     paths,

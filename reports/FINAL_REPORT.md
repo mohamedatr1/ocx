@@ -4,9 +4,9 @@ Date: 2026-11-28
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
 Host build: `0bf0866008`  
-Host binary SHA-256: `fc463de8e75cfb826322bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`  
+Host binary SHA-256: `fc463de8e75cfb826522bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`  
 Android release APK SHA-256: `b92e92bd106a8b9a701b66fe7a6e993d9f3be2a1010fe469d37519b0798d8fb7`  
-Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066263d4d3ba3846ad46beab8922dc8d8f5`
+Android AAB SHA-256: `a4fe50b9afcc049a2269bb5bd13da066265d4d3ba3846ad46beab8922dc8d8f5`
 
 ## Verdict
 
@@ -116,7 +116,7 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `0bf08660`; 263 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `0bf08660`; 265 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 28 pass |

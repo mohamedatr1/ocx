@@ -13,11 +13,44 @@ type RebuildInput = {
   readonly config: OcxConfig
   readonly privateRoots?: readonly string[]
   /** Test-only fault injection; the CLI never supplies this. */
-  readonly fault?: (phase: "snapshot" | "build" | "checkpoint" | "before-activate" | "after-previous" | "after-activate") => void
+  readonly fault?: (phase: "snapshot" | "build" | "checkpoint" | "before-checkpoint" | "after-checkpoint" | "before-activate" | "after-previous" | "after-activate" | "before-temp-remove") => void
 }
 
 function filesFor(target: string) {
   return [target, `${target}-wal`, `${target}-shm`, `${target}-journal`]
+}
+
+function lockFile(target: string) {
+  return `${target}.activation.lock`
+}
+
+function staleLock(file: string) {
+  try {
+    const value = JSON.parse(fs.readFileSync(file, "utf8")) as { pid?: number; createdAt?: number }
+    const age = Date.now() - Number(value.createdAt ?? 0)
+    if (age > 10 * 60_000) return true
+    if (!value.pid || !Number.isInteger(value.pid)) return true
+    try { process.kill(value.pid, 0); return false } catch { return true }
+  } catch {
+    return true
+  }
+}
+
+function acquireActivationLock(target: string) {
+  const file = lockFile(target)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const fd = fs.openSync(file, "wx", 0o600)
+      try { fs.writeFileSync(fd, JSON.stringify({ pid: process.pid, createdAt: Date.now() })) } finally { fs.closeSync(fd) }
+      return () => { try { fs.rmSync(file, { force: true }) } catch {} }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error
+      if (!staleLock(file)) throw new OcxError("index-locked", `another index rebuild is active (${file})`, 4)
+      fs.rmSync(file, { force: true })
+    }
+  }
+  throw new OcxError("index-locked", `could not acquire index rebuild lock (${file})`, 4)
 }
 
 function removeFiles(target: string) {
@@ -84,6 +117,15 @@ export function recoverIndexRebuild(paths: OcxPaths): "none" | "restored" | "cle
  * only after validation. The active index remains untouched on failure.
  */
 export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> {
+  const releaseLock = acquireActivationLock(input.paths.indexDb)
+  try {
+    return await rebuildLocked(input)
+  } finally {
+    releaseLock()
+  }
+}
+
+async function rebuildLocked(input: RebuildInput): Promise<RebuildResult> {
   const { paths, root, config } = input
   recoverIndexRebuild(paths)
   const target = paths.indexDb
@@ -124,7 +166,9 @@ export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> 
   }
 
   input.fault?.("checkpoint")
+  input.fault?.("before-checkpoint")
   checkpoint(temp, paths)
+  input.fault?.("after-checkpoint")
   // Validate again after checkpoint/close, then activate with one rollback copy.
   if (!healthy(temp, paths)) throw new OcxError("index-integrity", "rebuilt index is not healthy after checkpoint", 4)
   input.fault?.("before-activate")
@@ -138,6 +182,7 @@ export async function rebuildIndex(input: RebuildInput): Promise<RebuildResult> 
     throw new OcxError("index-activation", `could not activate rebuilt index: ${error instanceof Error ? error.message : String(error)}`, 1)
   }
   input.fault?.("after-activate")
+  input.fault?.("before-temp-remove")
   removeFiles(temp)
   // Keep `previous` until the next successful rebuild to provide one rollback
   // generation. It is cleaned by recoverIndexRebuild on startup.

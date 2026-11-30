@@ -15,7 +15,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 | --- | --- | --- |
 | P0/P1 boundary/safety | DONE | boundary/import tests; no native-isolation claim |
 | P2 ports/adapters | DONE (boundary) | versioned ports, core store/remote API adapters |
-| P3 performance | IN PROGRESS | real 8,803-file build 112–263 s; transaction dominant; memory fix and watch timestamp precision landed |
+| P3 performance | IN PROGRESS | real 8,803-file build 112–265 s; transaction dominant; memory fix and watch timestamp precision landed |
 | P4 token intelligence | DONE (core) | token profiles/ledger/cache/hierarchy/compression; provider tokenizer deferred |
 | P5 memory | DONE (core) | compare/expiry/export v2; semantic retrieval and global scope deferred |
 | P6 execution | PARTIALLY IMPLEMENTED | workflow runner, ownership, cancellation; second vendor and worktree isolation open |
@@ -38,7 +38,7 @@ Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 ## Verification snapshot
 
 - `bun run check`: pass; 22 patches
-- OCX unit suite: **263 pass**
+- OCX unit suite: **265 pass**
 - CLI TUI + remote contract: **11 pass**
 - Security/fuzz: **24 pass**
 - Full acceptance: pass on clean `0bf08660`; `identity.dirty: false`

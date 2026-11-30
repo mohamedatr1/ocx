@@ -64,8 +64,8 @@ Do not treat the remote add-on as production-certified merely because the host
   `delete` scope; command execution requires `shell.exec`; `files` cannot delete.
 - TUI `/ocx activity` timeline, text-only accessible voice status and
   `/ocx doctor` recovery hints.
-- Host build `0bf0866008` (SHA-256 `fc463de8e75cfb826322bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`);
-  full acceptance on clean code `0bf08660` passed with 263 OCX tests; Android skipped.
+- Host build `0bf0866008` (SHA-256 `fc463de8e75cfb826522bbf465deb55f2aff1a50a136f0b0b487bcea5a6d3ed9`);
+  full acceptance on clean code `0bf08660` passed with 265 OCX tests; Android skipped.
 - Full index rebuild improved **81.2 s → 63.6 s** by using a MEMORY journal for
   the derived-index transaction and restoring WAL afterward.
 - Generic HTTP/SSE protocol adapter is conformance-tested; no external vendor is

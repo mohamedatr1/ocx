@@ -46,7 +46,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 | 6 | General engineering + UI engineering standards | P1 | PARTIAL (gate/TUI widths; browser viewports N/A) | 4,5 |
 | 7 | Model/provider/agent interoperability | P1 | PARTIAL (protocol lifecycle/model requirements; no real vendor) | 2,5 |
 | 8 | Performance: transaction/refs/memory/startup | P0 | PARTIAL (budgets pass on synthetic fixtures; no optimization change) | 0,2 |
-| 9 | Crash consistency and fault-injection proof | P0 | Partial | 1,2 |
+| 9 | Crash consistency and fault-injection proof | P0 | PARTIAL (lock/concurrency/SIGKILL; no real disk-full) | 1,2 |
 | 10 | Dependency/supply-chain/bundled artifact proof | P0 | Partial | 0 |
 | 11 | Release provenance, CI-ready build, Android rebuild | P0 | Partial | 10 |
 | 12 | Voice/completion/TUI product engineering | P2 | Partial | 0 |
