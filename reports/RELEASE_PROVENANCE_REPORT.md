@@ -1,39 +1,47 @@
 # Release provenance report
 
-Date: 2026-11-28
+Date: 2026-11-30  
+Source/build: `c776d23975` (`c776d23975017513fdb9f1d8f823e5fdbde07ebd`)  
+Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
-## Current artifact
+## Six-target rebuild
 
-- Source commit: `414e9610c86e35b6323823f7099f50c93a941968`
-- Docs: `ea0092cdad7814e8cfcddebe00e365492621a61b`
-- Build identity: `414e9610c8`
-- Host SHA-256: `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
-- Six targets: signed and verified against source `ea0092c`.
-- Build command: low-memory fallback (`OCX_BUILD_NO_MINIFY=1`,
-  `OCX_BUILD_NO_BYTECODE=1`) because Bun 1.4.5 segfaulted with standard options.
+All six artifacts were rebuilt from the same source commit with
+`OCX_BUILD_COMMIT=c776d23975 bun run build --all && bun run package`.
+The standard Bun build path succeeded; the prior low-memory fallback was not
+required for this run.
+
+| Platform | SHA-256 |
+| --- | --- |
+| win32-x64 | `8f6e6e151824524d32f30da1c2e0efff37c376db4160afccc8020a93db545148` |
+| win32-arm64 | `dd8643ab44cb97f1e8582a4bc7f47b4893219ab06439288b0304280f43ab3dd3` |
+| darwin-arm64 | `c0289ffc8cafb2ec930e6b1c116bc70da61ca59eb1fb8de1b7c167b71e50cdf1` |
+| darwin-x64 | `9586ba619e10c2a4d3a0c89ed90d4244d512db9d1f93f6d20a9648474f7b9790` |
+| linux-arm64 | `81013c6ef0a47351b2e77c3319e4c2cdaa5ff8493c3b9d9a493a837af8745c05` |
+| linux-x64 | `807534109d02f66d89e71649adb95f66be536919f5ab3cf9e81f836b1ad82005` |
+
+`bun run verify:release` verified the six artifacts against source
+`c776d23975`. `artifacts/release-manifest.json` is machine-readable; local
+`SHA256SUMS`/signature and project-local Ed25519 key are recorded.
+
+## Supply chain
+
+- Per-artifact `build-metafile.json` files exist.
+- `artifacts/bundled-graph.json` links 316–317 bundled packages per artifact;
+  64 packages have source-import evidence.
+- `artifacts/sbom.cdx.json` links each artifact to bundled package purls.
+- Unknown license items remain explicit (see `docs/engineering/OCX_SUPPLY_CHAIN.md`).
+- Runtime invocation and vulnerability exploitability are not inferred.
 
 ## Android
 
-APK/AAB hashes remain from the prior RC pipeline. They were **reused**, not
-rebuilt in this worktree. Their provenance is the prior release pipeline; do not
-claim a post-RC Android rebuild.
+APK/AAB/debug hashes remain from the prior RC pipeline. They were **reused**, not
+rebuilt from this source. This is explicit in `reports/release-provenance.json`
+and is not a rebuild claim.
 
-## Trust
+## Trust limits
 
-Signing key is project-local, not an independent publisher identity. No public
-key owner, rotation/revocation service, or hosted CI run for this source exists.
-
-## Required next
-
-Rebuild Android from this source or explicitly mark it reused; attach artifact
-hashes, signing certs and build logs to a release manifest. Publish only after
-hosted CI and independent review.
-
-## Machine-readable manifest
-
-`reports/release-provenance.json` records six rebuilt host targets, the exact
-source/build identity, the low-memory build reason, and Android's **reused**
-status with its actual APK/AAB hashes. The host `SHA256SUMS` signature is present.
-
-The Android hashes are identical to the prior report because the Android
-artifacts were not rebuilt; this is now explicit provenance, not a rebuild claim.
+Signing is project-local, not an independent publisher identity. No hosted CI
+run for `c776d23975`, public key owner/revocation process, physical Android test,
+human voice corpus, independent security/accessibility review, or real external
+production vendor exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.

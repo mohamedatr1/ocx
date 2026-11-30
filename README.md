@@ -5,7 +5,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0-rc.1 release candidate.** The tagged pre-release assets are signed with a project-local Ed26519 key and verified. The post-RC source was rebuilt locally from `d6c59c2fbe`; those newer artifacts are not published to the pre-release. The current source adds AST-backed JS/TS calls/test links, model-priced context accounting, a packed-context baseline, changed-path index refresh, a durable workflow runner, memory compare/expiry/export v2, method-aware remote capabilities, and a TUI activity timeline, a 22% faster full-index rebuild, and a conformance-tested HTTP/SSE adapter; local host build `d6c59c2fbe` (SHA-256 `84534485…`) and full acceptance on clean code `d6c59c2f` pass (265 tests); Android was skipped. The release tracker is **64/69 complete with 5 externally blocked gates** (hosted CI evidence, human-verified voice corpus, accessibility/Android UX, physical-device/cellular validation, independent security/speech review plus public trust channel). This is a release candidate, not a 1.0.0 production certification. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
+> **Status: 1.0.0-rc.1 release candidate.** The tagged pre-release assets are signed with a project-local Ed25519 key and verified. The post-RC source was rebuilt locally from `c776d23975`; those newer artifacts are not published to the pre-release. The current source adds AST-backed JS/TS calls/test links, model-priced context accounting, a packed-context baseline, changed-path index refresh, a durable workflow runner, memory compare/expiry/export v2, method-aware remote capabilities, and a TUI activity timeline, a 22% faster full-index rebuild, and a conformance-tested HTTP/SSE adapter; local host build `c776d23975` (SHA-256 `8f6e6e15…`) and full acceptance on clean code `c776d239` pass (265 tests); Android was skipped. The release tracker is **64/69 complete with 5 externally blocked gates** (hosted CI evidence, human-verified voice corpus, accessibility/Android UX, physical-device/cellular validation, independent security/speech review plus public trust channel). This is a release candidate, not a 1.0.0 production certification. Read [RELEASE_READINESS.md](RELEASE_READINESS.md) before deploying it broadly.
 >
 > **Phase 0 evolution audit (2026-11-27):** P0/P1 engineering defects were reopened, including remote command authorization and production context symbol retrieval. See [docs/OCX_EVOLUTION_AUDIT.md](docs/OCX_EVOLUTION_AUDIT.md). The tracker count is not a production claim.
 
@@ -197,7 +197,7 @@ ocx config set voice.language en
 
 See [release evidence and rollback](docs/release-evidence.md), [license policy](docs/security/license-policy.md) and the [optional asset policy](docs/optional-assets.md). Read [release scope and evidence limits](docs/RELEASE_SCOPE.md) before treating any artifact as production-supported.
 
-The 1.0.0-rc.1 artifacts are signed with a project-local Ed26519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
+The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
 
 ```powershell
 Get-FileHash .\ocx-windows-x64\bin\ocx.exe -Algorithm SHA256

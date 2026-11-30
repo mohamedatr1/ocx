@@ -1,0 +1,72 @@
+# OCX Final Review — Phase 14
+
+Date: 2026-11-30  
+Source/build: `c776d23975`  
+Host binary SHA-256: `8f6e6e151824524d32f30da1c2e0efff37c376db4160afccc8020a93db545148`  
+Release candidate: `1.0.0-rc.1`
+
+## Verdict
+
+**INTERNAL VALIDATION READY — not production release ready.**
+
+Local source is clean-tested and six artifacts are identity-verified. External
+evidence required for a production release remains blocked; this review does not
+convert local checks into independent or hosted evidence.
+
+## Verified on the exact source
+
+| Check | Result |
+| --- | --- |
+| `bun test` (OCX) | 265 pass / 0 fail, 1,775 assertions |
+| `bun run acceptance` | PASS at clean `c776d23975`; Android SKIPPED |
+| `bun run check` | PASS; 24 patches owned; identity passes |
+| `bun run verify:release` | six artifacts verified against `c776d23975` |
+| Artifact manifest | `artifacts/release-manifest.json` |
+| Bundled graph | six artifacts, 316–317 packages each |
+| SBOM | six artifact dependency links |
+| Release provenance | `reports/release-provenance.json` |
+
+## Phase reconciliation
+
+| Phase | Status |
+| --- | --- |
+| 0 Baseline/audit | Done; baseline evidence retained |
+| 1 Task graph | Partial; no auto-planner/retry policy |
+| 2 Execution lifecycle | Partial; agent-internal effects not intercepted |
+| 3 Trust boundaries | Partial; no OS sandbox/complete taint |
+| 4 Project intelligence | Partial; no p50/p95 or model-outcome retrieval eval |
+| 5 Verification/review | Partial; no independent human review/changed-test selection |
+| 6 General/UI | Partial; browser viewports N/A, no human visual review |
+| 7 Interoperability | Partial; no real production vendor |
+| 8 Performance | Partial; synthetic budgets pass, real-repo profiling open |
+| 9 Crash consistency | Partial; no real disk-full volume/every fsync |
+| 10 Supply chain | Partial; unknown licenses, no independent review |
+| 11 Release provenance | Partial; local six-target only, Android reused |
+| 12 Voice/completion/TUI | Partial; human multilingual corpus blocked |
+| 13 External validation | BLOCKED |
+| 14 Final review | INTERNAL VALIDATION READY |
+
+## Code-review residuals
+
+- No OS sandbox; capability checks only.
+- No complete prompt-injection taint path or per-tool authorization for external agents.
+- DNS validation is not socket-pinned; path TOCTOU and hardlink-origin limits remain.
+- Verification does not enforce regression tests mechanically; no human independent review.
+- Real-repository transaction/refs optimization and exhaustive disk-full/fault injection remain open.
+- License exceptions and bundled-package runtime reachability require review.
+
+## Claims mapping
+
+- “265 tests / acceptance” → this source, local host; not hosted CI.
+- “six artifacts” → local rebuild, verified against `c776d23975`; not independently signed.
+- “SBOM/bundled graph” → build metafiles, not runtime invocation proof.
+- “Android” → reused prior pipeline artifacts, explicitly not rebuilt.
+- “production ready” → **not claimed**.
+
+## Unblock requirements
+
+Hosted CI logs for this commit; physical Android/cellular validation; human
+English/French/Algerian-Arabic/code-switch corpus with independent scoring;
+independent security/accessibility/license review; public key owner and
+revocation/rotation process; real external vendor endpoint. Exact list:
+`docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.

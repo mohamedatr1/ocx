@@ -78,7 +78,7 @@ for (const entry of fs.readdirSync(artifactsDir, { withFileTypes: true })) {
     }
   })
   artifacts.push({
-    platform: entry.name.replace(/^ocx-/, ""),
+    platform: entry.name.replace(/^ocx-/, "").replace(/^windows-/, "win32-"),
     directory: path.relative(root, directory).replaceAll("\\", "/"),
     binary: path.relative(root, binary).replaceAll("\\", "/"),
     metafile: path.relative(root, metafile).replaceAll("\\", "/"),
@@ -115,12 +115,12 @@ if (fs.existsSync(sbomFile)) {
     const component = sbom.components?.find((item) => item.name === `ocx ${platform}`)
     if (!component?.["bom-ref"]) continue
     const ref = String(component["bom-ref"])
-    component.properties = [
+    component.properties = [...new Map([
       ...(component.properties ?? []),
       { name: "ocx:metafile", value: artifact.metafile },
       { name: "ocx:metafile-sha256", value: artifact.metafileSha256 },
       { name: "ocx:bundled-package-count", value: String(artifact.packages.length) },
-    ]
+    ].map((property) => [property.name, property])).values()]
     sbom.dependencies = sbom.dependencies.filter((item) => item.ref !== ref)
     sbom.dependencies.push({ ref, dependsOn: artifact.packages.map((item) => item.purl) })
   }
