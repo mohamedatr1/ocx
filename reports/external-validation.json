@@ -1,8 +1,8 @@
 {
   "format": "ocx-external-validation",
   "version": 1,
-  "generatedAt": "2026-11-30T19:09:47.321Z",
-  "sourceCommit": "27bff7986727bcae21f1a60025d1954b53300f27",
+  "generatedAt": "2026-11-30T19:48:02.866Z",
+  "sourceCommit": "ee957e7dd01767a05e972aefcfd20e6c507cc070",
   "status": "blocked",
   "checks": [
     {

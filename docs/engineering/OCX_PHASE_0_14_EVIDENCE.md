@@ -2,9 +2,9 @@
 
 Date: 2026-11-30  
 Release candidate: `1.0.0-rc.1` (OpenCode `2.4.1` pinned)  
-Artifact build: `a08e1b0a38`  
-Exact acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
-Host SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`  
+Artifact build: `ee957e7dd0`  
+Exact acceptance HEAD: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
+Host SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 This is the canonical phase index. Phase-specific documents below contain the
@@ -13,10 +13,10 @@ evidence exists.
 
 ## Overall evidence
 
-- OCX tests: **263 pass / 0 fail**, 1,766 assertions.
-- `bun run acceptance`: **PASS** at clean `27bff798`; Android **SKIPPED**.
+- OCX tests: **264 pass / 0 fail**, 1,767 assertions.
+- `bun run acceptance`: **PASS** at clean `ee957e7d`; Android **SKIPPED**.
 - `bun run check`: **PASS**, 27 patches owned, identity checks pass.
-- `verify:release`: six artifacts verified; host build `a08e1b0a38`.
+- `verify:release`: six artifacts verified; host build `ee957e7dd0`.
 - External validation: **BLOCKED** (`reports/external-validation.json`).
 - No installs/downloads were required for these phases. C: drive was not used
   for tool installation; if needed, use `D:`.

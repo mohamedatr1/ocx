@@ -1,11 +1,11 @@
-# OCX Final Report — Phases 0–14
+# OCX Final Report — Phases 0–15
 
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Artifact build: `a08e1b0a38`  
-Exact acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
-Host binary SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`
+Artifact build: `ee957e7dd0`  
+Exact acceptance HEAD: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
+Host binary SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`
 
 ## Verdict
 
@@ -23,11 +23,11 @@ defined in `docs/engineering/OCX_ENGINE_UPGRADE_ROADMAP.md`.
 
 | Check | Result |
 | --- | --- |
-| OCX tests | **263 pass / 0 fail**, 1,766 assertions |
-| Exact acceptance | PASS at clean `27bff798`; Android SKIPPED |
+| OCX tests | **264 pass / 0 fail**, 1,767 assertions |
+| Exact acceptance | PASS at clean `ee957e7d`; Android SKIPPED |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
-| Release identity | six artifacts verified; build `a08e1b0a38` |
-| Host SHA-256 | `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f` |
+| Release identity | six artifacts verified; build `ee957e7dd0` |
+| Host SHA-256 | `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7` |
 | SBOM / bundled graph | six artifacts; 316–317 packages each; SBOM links present |
 | External validation | **BLOCKED** |
 
@@ -68,8 +68,9 @@ Details: `docs/OCX_ISOLATION.md`.
 | 12 | PARTIAL | Synthetic voice/TUI evidence; human multilingual corpus blocked |
 | 13 | BLOCKED | Machine gate refuses release without external inputs |
 | 14 | INTERNAL VALIDATION READY | Reconciliation, exact acceptance, final release decision |
+| 15 | NOT PRODUCTION READY | Closure register, pinned egress, isolation, production acceptance; OS sandbox/external gates open |
 
-Canonical index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`.
+Canonical index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`; Phase 15: `docs/engineering/OCX_FINAL_PRODUCTION_REPORT.md`, `OCX_PRODUCTION_CLOSURE_REGISTER.md`, `OCX_PRODUCTION_ACCEPTANCE.md`.
 
 ## Phase 8 performance evidence
 

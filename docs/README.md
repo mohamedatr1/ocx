@@ -1,9 +1,9 @@
 # OCX Documentation
 
 Current candidate: **OCX `1.0.0-rc.1` / OpenCode `2.4.1`**  
-Artifact build: `a08e1b0a38`  
-Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`  
-Tests: **263 pass / 0 fail**, 1,766 assertions  
+Artifact build: `ee957e7dd0`  
+Exact acceptance: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
+Tests: **264 pass / 0 fail**, 1,767 assertions  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 ## Start here
@@ -43,5 +43,6 @@ Final status: **INTERNAL VALIDATION READY — not production ready**
 | 12 | `voice/`, completion/TUI tests |
 | 13 | `engineering/OCX_EXTERNAL_BLOCKERS.md` |
 | 14 | `engineering/OCX_FINAL_REVIEW.md` |
+| 15 | `engineering/OCX_FINAL_PRODUCTION_REPORT.md`, `OCX_PRODUCTION_CLOSURE_REGISTER.md` |
 
 Historical pre-overlay phase reports (`OCX_PHASE1_REPORT.md` … `OCX_PHASE9_REPORT.md`) are labeled historical; they are not current release evidence.

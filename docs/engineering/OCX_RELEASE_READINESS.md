@@ -6,8 +6,8 @@ Verdict: **INTERNAL VALIDATION ONLY — not production ready**
 
 ## Current evidence
 
-- Exact Phase 14 acceptance: `27bff798`, 263 pass / 0 fail.
-- Artifact build: `a08e1b0a38`, six targets identity-verified.
+- Exact Phase 14 acceptance: `ee957e7d`, 264 pass / 0 fail.
+- Artifact build: `ee957e7dd0`, six targets identity-verified.
 - Worktree includes a post-artifact DNS-pinning security change; the artifact
   must be rebuilt and accepted before any release promotion.
 - Runtime isolation from OpenCode is implemented and smoke-tested.

@@ -3,8 +3,8 @@
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Current source: post-Phase-14 security closure (DNS pinning and isolation)
-Artifact baseline: `a08e1b0a38` (predates the DNS-pinning change)  
-Exact prior acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`
+Artifact: rebuilt from the pinned-egress source; hash updated after package  
+Exact acceptance: `ee957e7dd01767a05e972aefcfd20e6c507cc070`
 
 ## Final verdict
 
@@ -15,7 +15,7 @@ production release. The remaining blockers are not cosmetic and are not waived.
 
 ## What is locally verified
 
-- 263 OCX tests pass / 0 fail, 1,766 assertions at the prior exact source.
+- 264 OCX tests pass / 0 fail, 1,767 assertions at the prior exact source.
 - OCX/OpenCode runtime isolation: separate engine data/sessions, config/state,
   `service-ocx.json` and service port.
 - Final-boundary authorization, path guards, redaction and remote replay/
@@ -26,7 +26,7 @@ production release. The remaining blockers are not cosmetic and are not waived.
 - Verification states and stale-evidence rejection.
 - Per-artifact build metafiles, bundled graph and SBOM links.
 - Synthetic 1k/10k/50k performance budgets pass.
-- Six local artifact identities verified for the prior artifact source.
+- Six local artifact identities verified for the current source.
 
 ## Not production-ready
 

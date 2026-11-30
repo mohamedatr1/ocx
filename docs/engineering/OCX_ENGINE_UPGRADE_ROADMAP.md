@@ -2,10 +2,10 @@
 
 Date: 2026-11-30  
 Current candidate: `1.0.0-rc.1`  
-Artifact build: `a08e1b0a38`  
-Exact acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
+Artifact build: `ee957e7dd0`  
+Exact acceptance HEAD: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
-Host SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`  
+Host SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`  
 Final status: **INTERNAL VALIDATION READY — not production ready**  
 Canonical phase index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`
 
@@ -22,7 +22,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 
 ## Current verified baseline
 
-- **263 OCX tests pass / 0 fail**, 1,766 assertions; Android suite skipped (no Gradle).
+- **264 OCX tests pass / 0 fail**, 1,767 assertions; Android suite skipped (no Gradle).
 - Six host targets rebuilt, signed and identity-verified.
 - Historical Phase 0 real fixture: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols; current synthetic 50k budget evidence is in `OCX_PERFORMANCE_EVIDENCE.md`.
 - Crash-safe temporary DB activation with previous-generation recovery.
@@ -35,7 +35,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 - Android APK/AAB are reused, not rebuilt from this source.
 - Hosted CI, human voice, physical Android and independent review unavailable.
 
-Phase 15 is not defined. Phase 14 is the terminal decision phase.
+Phase 15 is **Production Readiness Closure**: `docs/engineering/OCX_PHASE_15_PLAN.md`. Its final verdict is NOT PRODUCTION READY; high-severity blockers remain.
 
 ## Priority phases
 
@@ -56,6 +56,7 @@ Phase 15 is not defined. Phase 14 is the terminal decision phase.
 | 12 | Voice/completion/TUI product engineering | P2 | PARTIAL (synthetic/TUI evidence; human corpus blocked) | 0 |
 | 13 | External validation | P0 | BLOCKED (hosted CI, physical Android, human corpus/review, vendor) | 11 |
 | 14 | Final adversarial review and release decision | P0 | INTERNAL VALIDATION READY (not production) | all |
+| 15 | Production readiness closure | P0 | NOT PRODUCTION READY (closure register; OS sandbox/external gates open) | all |
 
 ## Phase 0 — Baseline and architecture map
 
