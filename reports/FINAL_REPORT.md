@@ -9,15 +9,16 @@ Host binary SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461a
 
 ## Verdict
 
-**INTERNAL VALIDATION READY — NOT PRODUCTION RELEASE READY.**
+**NOT PRODUCTION READY — INTERNAL VALIDATION ONLY.**
 
 The local source is clean-tested, the six artifacts are identity-verified, and
 OCX now has its own runtime namespace. Hosted CI, independent review, physical
 Android/cellular, human multilingual voice, public key ownership/revocation and a
 real production agent remain externally blocked.
 
-No phase is promoted to production readiness by this report. Phase 15 is not
-defined in `docs/engineering/OCX_ENGINE_UPGRADE_ROADMAP.md`.
+No phase is promoted to production readiness by this report. Phase 15 is
+defined in `docs/engineering/OCX_PHASE_15_PLAN.md`; its closure register and
+production acceptance leave high-severity blockers open.
 
 ## Current verification
 
@@ -64,7 +65,7 @@ Details: `docs/OCX_ISOLATION.md`.
 | 8 | PARTIAL | Measured 1k/10k/50k budgets, p50/p95, startup/incremental/query/RSS |
 | 9 | PARTIAL | Activation lock, concurrent rejection, stale lock, ENOSPC fault, SIGKILL phases |
 | 10 | PARTIAL | Artifact metafiles, bundled graph, SBOM links, explicit license unknowns |
-| 11 | PARTIAL | Six-target provenance, manifest/checksums/signing; Android explicitly reused |
+| 11 | PARTIAL | Six-target provenance, manifest/checksums; current build unsigned; Android explicitly reused |
 | 12 | PARTIAL | Synthetic voice/TUI evidence; human multilingual corpus blocked |
 | 13 | BLOCKED | Machine gate refuses release without external inputs |
 | 14 | INTERNAL VALIDATION READY | Reconciliation, exact acceptance, final release decision |
@@ -96,6 +97,19 @@ repository, and are not a universal speed claim. Details:
   `spdx-exceptions` (CC-BY-3.0). None is silently approved.
 - Runtime invocation is not inferred from bundling.
 
+## Phase 15 closure
+
+- Added `network-pinned.ts`: default `safeFetch` connects to the validated
+  address via custom HTTP(S) lookup while preserving Host/SNI.
+- Added controlled-server pinning test; suite is now 264 tests / 1,767
+  assertions.
+- Rebuilt six artifacts from `ee957e7dd0`; current local build is unsigned.
+- Created closure register, production acceptance, security acceptance,
+  cross-platform matrix, final benchmarks, release readiness and owner
+  validation guide.
+- Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
+  review, hosted CI, Android/human/signing/vendor/license gates.
+
 ## External blockers
 
 `reports/external-validation.json` is **blocked**:
@@ -111,7 +125,8 @@ repository, and are not a universal speed claim. Details:
 ## Residual local risks
 
 - No OS sandbox or complete prompt-injection taint tracking.
-- DNS validation is not socket-pinned; Windows path TOCTOU/hardlink limits.
+- Direct DNS-to-socket pinning is implemented; proxy-aware pinning is not.
+- Windows path TOCTOU/hardlink-origin limits remain; no OS sandbox.
 - No independent human verification review; review module is a deterministic aid.
 - No real disk-full volume or every-fsync crash test.
 - No real-repository transaction/refs optimization; scale fixture is synthetic.
