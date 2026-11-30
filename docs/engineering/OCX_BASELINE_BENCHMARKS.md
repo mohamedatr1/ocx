@@ -75,7 +75,7 @@ Cache/load differences are not controlled. Median/p95 require repeated runs.
 - No controlled 10k/50k-file fixture.
 - No p50/p95 from repeated runs.
 - Android suite skipped (no Gradle).
-- No hosted CI.
+- Hosted CI added after this baseline: GitHub Actions run `46516672037` is green (9/9 jobs).
 - No human voice/physical Android validation.
 
 ## Reproduction policy

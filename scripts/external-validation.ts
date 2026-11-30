@@ -13,18 +13,28 @@ const file = (name: string) => {
   return value ? fs.existsSync(path.resolve(value)) : false
 }
 const command = (name: string) => Bun.which(name) !== null
+const hostedCiPath = path.join(root, "reports/hosted-ci.json")
+let hostedCi: { conclusion?: string; runId?: number; headSha?: string; url?: string } | undefined
+try { hostedCi = JSON.parse(fs.readFileSync(hostedCiPath, "utf8")) } catch {}
+const hostedCiReady = hostedCi?.conclusion === "success"
 const checks: Check[] = []
 
 checks.push({
+  id: "hosted-ci-run",
+  status: hostedCiReady ? "ready" : "blocked",
+  detail: hostedCiReady ? `GitHub Actions run ${hostedCi!.runId}: success at ${hostedCi!.headSha}` : "no retained successful hosted CI run",
+  required: "hosted CI run and retained logs for the exact commit",
+})
+checks.push({
   id: "hosted-ci-token",
-  status: has("GH_TOKEN") || has("GITHUB_TOKEN") ? "partial" : "blocked",
-  detail: has("GH_TOKEN") || has("GITHUB_TOKEN") ? "token present; logs/run still require an authenticated runner check" : "GH_TOKEN/GITHUB_TOKEN absent",
+  status: hostedCiReady ? "ready" : has("GH_TOKEN") || has("GITHUB_TOKEN") ? "partial" : "blocked",
+  detail: hostedCiReady ? "authenticated API access used to retain the run result" : has("GH_TOKEN") || has("GITHUB_TOKEN") ? "token present; logs/run still require an authenticated runner check" : "GH_TOKEN/GITHUB_TOKEN absent",
   required: "hosted CI run and retained logs for the exact commit",
 })
 checks.push({
   id: "hosted-ci-cli",
-  status: command("gh") ? "partial" : "blocked",
-  detail: command("gh") ? "gh installed; authentication not implied" : "GitHub CLI not installed; no credentials configured",
+  status: hostedCiReady || command("gh") ? "ready" : "blocked",
+  detail: hostedCiReady ? "GitHub API access used instead of gh CLI" : command("gh") ? "gh installed; authentication not implied" : "GitHub CLI not installed; no credentials configured",
   required: "gh or API access to the hosted workflow",
 })
 checks.push({

@@ -32,8 +32,8 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 - Dependency license/reachability policy implemented conservatively.
 - HTTP/SSE adapter conformance-tested; no external production vendor.
 - No OS sandbox; capability checks only.
-- Android APK/AAB are reused, not rebuilt from this source.
-- Hosted CI, human voice, physical Android and independent review unavailable.
+- Android release APK/AAB were rebuilt; the debug APK remains reused.
+- Hosted CI is green (run `46516672037`); human voice, physical Android and independent review remain unavailable.
 
 Phase 15 is **Production Readiness Closure**: `docs/engineering/OCX_PHASE_15_PLAN.md`. Its final verdict is NOT PRODUCTION READY; high-severity blockers remain.
 
@@ -307,7 +307,6 @@ Exit evidence:
 
 Required inputs:
 
-- hosted CI credentials/runner
 - physical Android device + cellular SIM
 - human voice recordings/consent/reviewers
 - independent security/accessibility reviewer

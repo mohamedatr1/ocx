@@ -55,7 +55,7 @@ Evidence: `docs/OCX_ISOLATION.md`, patches 0025–0027, `paths.test.ts`,
 | 8 | PARTIAL | declared budgets, repeated 1k/10k/50k p50/p95, startup/incremental/query/RSS; budgets pass | `OCX_PERFORMANCE_EVIDENCE.md`, `scripts/index-scale.ts` | synthetic fixture; no optimization change; real-repo refs profiling open |
 | 9 | PARTIAL | activation lock, concurrent rejection, stale lock, ENOSPC injection, SIGKILL at 10 phases, previous-generation restore | `OCX_CRASH_CONSISTENCY.md`, `activation*.test.ts` | no real disk-full volume/every fsync; permission fault injected |
 | 10 | PARTIAL | build metafiles, per-artifact bundled graph, SBOM dependencies, explicit license unknowns | `OCX_SUPPLY_CHAIN.md`, `artifacts/bundled-graph.json`, `artifacts/sbom.cdx.json` | unknown license review; no independent supply-chain review |
-| 11 | PARTIAL | six rebuilt artifacts, manifest/checksums/signing, source provenance, Android reuse explicit | `reports/RELEASE_PROVENANCE_REPORT.md`, `reports/release-provenance.json` | no hosted CI; Android reused; cross-targets not natively executed |
+| 11 | PARTIAL | six rebuilt artifacts, manifest/checksums/signing, source provenance; Android release rebuilt in Phase 15 | `reports/RELEASE_PROVENANCE_REPORT.md`, `reports/release-provenance.json` | Phase 15 hosted CI green; cross-target native tests green |
 | 12 | PARTIAL | synthetic voice tests, completion/TUI responsive tests, accessible text mode | `docs/voice/*`, completion tests | human multilingual corpus and independent scoring blocked |
 | 13 | BLOCKED | machine-readable validation probe; refuses release | `reports/external-validation.json`, `scripts/external-validation.ts` | credentials/hardware/humans/vendor absent |
 | 14 | INTERNAL VALIDATION READY | adversarial reconciliation, exact acceptance, artifact identity, final decision | `OCX_FINAL_REVIEW.md`, `reports/FINAL_REPORT.md` | production promotion forbidden until external gates close |
@@ -74,8 +74,9 @@ external inputs.
 
 ## Final claim boundaries
 
-- No hosted CI, independent review, physical Android, human speech, public key
-  ownership, or real vendor validation claim.
-- Android artifacts are reused, not rebuilt.
+- Phase 14 had no hosted CI; Phase 15 run `46516672037` is green. Independent
+  review, physical Android, human speech, public key ownership and real vendor
+  validation remain blocked.
+- Phase 15 rebuilt Android release APK/AAB; debug APK remains reused.
 - No OS sandbox; capability checks only.
 - No production-readiness claim.

@@ -9,9 +9,9 @@ Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)
 ## Verdict
 
 The release remains a **release candidate**. One focused index-memory fix landed;
-full acceptance was rerun on the current worktree and passed. Hosted CI, human
-voice validation, physical Android/cellular validation and independent review
-remain blocked. No production or sandbox claim is made.
+full acceptance was rerun on the current worktree and passed. Hosted CI is green
+(run `46516672037`); human voice validation, physical Android/cellular validation
+and independent review remain blocked. No production or sandbox claim is made.
 
 ## What changed
 

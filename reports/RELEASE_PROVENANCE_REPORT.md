@@ -42,7 +42,9 @@ cellular validation remain blocked. See `reports/release-provenance.json`.
 
 ## Trust limits
 
-Signing is project-local, not an independent publisher identity. No hosted CI
-run for `7a12c49072`, public key owner/revocation process, physical Android test,
-human voice corpus, independent security/accessibility review, or real external
-production vendor exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.
+Signing is project-local, not an independent publisher identity. Hosted CI run
+`46516672037` is green for source commit `45c208ce`; the six local artifacts are
+from `7a12c49072` and are not claimed byte-identical to hosted builds. No public
+key owner/revocation process, physical Android test, human voice corpus,
+independent security/accessibility review, or real external production vendor
+exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.
