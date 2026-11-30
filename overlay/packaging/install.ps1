@@ -47,8 +47,15 @@ if ($Binary) {
   }
 }
 
-& $Target version --json | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "the installed OCX binary failed its verification run" }
+$previousImport = $env:OCX_IMPORT_OPENCODE
+$env:OCX_IMPORT_OPENCODE = "1"
+try {
+  & $Target version --json | Out-Null
+  if ($LASTEXITCODE -ne 0) { throw "the installed OCX binary failed its verification run" }
+} finally {
+  if ($null -eq $previousImport) { Remove-Item Env:OCX_IMPORT_OPENCODE -ErrorAction SilentlyContinue }
+  else { $env:OCX_IMPORT_OPENCODE = $previousImport }
+}
 
 if (-not $NoModifyPath) {
   $userPath = [Environment]::GetEnvironmentVariable("Path", "User")

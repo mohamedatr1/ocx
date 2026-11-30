@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased — OpenCode profile import (2026-12-01)
+
+### Added
+
+- Installer-triggered, additive migration of the existing OpenCode global
+  profile into OCX: `opencode.json(c)`, `cli.json`, `tui.json`, `agent/`,
+  `command/`, `auth.json`, and missing provider credentials from the OpenCode
+  engine database.
+- Relative plugin, skill and instruction paths are rewritten to absolute paths
+  so imported configuration remains usable.
+- Direct-binary import trigger: `OCX_IMPORT_OPENCODE=1 ocx version --json`.
+
+### Safety
+
+- Existing OCX config, auth, agent and command files are never overwritten.
+- OpenCode sessions, history, databases, service registration and runtime state
+  are not copied; OCX keeps its separate runtime namespace.
+- Imported secrets stay under the private OCX data root and are not printed.
+
 ## Unreleased — Phase 15 production closure (2026-11-30)
 
 ### Added

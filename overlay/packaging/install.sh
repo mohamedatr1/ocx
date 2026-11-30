@@ -93,7 +93,7 @@ else:
   install_binary "$tmp"
 fi
 
-"$TARGET" version --json >/dev/null
+OCX_IMPORT_OPENCODE=1 "$TARGET" version --json >/dev/null
 if $MODIFY_PATH; then
   line="export PATH=\"$PREFIX/bin:\$PATH\" # OCX"
   for profile in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do

@@ -70,6 +70,40 @@ bun run overlay/script/ocx-verify-release.ts artifacts [public-key.pem]
 
 Signing is performed by the packaging script when `OCX_RELEASE_SIGNING_KEY` is set. The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key; it is not an externally audited identity or a public update-channel trust anchor. The Windows installer adds `%LOCALAPPDATA%\ocx\bin` to the user PATH unless `-NoModifyPath` is passed. The Unix installer writes a marked line to existing shell profiles unless `--no-modify-path` is passed.
 
+## Existing OpenCode profile
+
+Both installers opt in to a one-time, non-destructive profile import during
+their verification run (`OCX_IMPORT_OPENCODE=1`). A direct binary install can
+request the same import explicitly:
+
+```sh
+OCX_IMPORT_OPENCODE=1 ocx version --json
+```
+
+```powershell
+$env:OCX_IMPORT_OPENCODE = "1"
+ocx version --json
+Remove-Item Env:OCX_IMPORT_OPENCODE
+```
+
+The import:
+
+- copies existing global `opencode.json(c)`, `cli.json`, `tui.json`, and the
+  `agent/` and `command/` directories when the OCX target does not already have
+  them;
+- makes relative `plugin`, `plugins`, `skills.paths`, and `instructions` paths
+  absolute so they continue to resolve from the OpenCode config tree;
+- copies `auth.json` when OCX has no auth file, and copies missing provider
+  credentials from the OpenCode engine database when the OCX database already
+  exists;
+- never overwrites OCX-owned files and is safe to repeat;
+- does not copy OpenCode sessions, history, databases, service registration, or
+  runtime state. OCX keeps its separate database/runtime namespace.
+
+Provider/model definitions from the imported `opencode.json(c)` and credentials
+then appear in OCX. Secrets are copied into the private OCX data directory and
+are not printed.
+
 Local binary install:
 
 ```sh
@@ -97,6 +131,9 @@ Local binary install:
 ## Coexistence with OpenCode
 
 - OCX writes its own config/data/state/cache under `ocx/`.
-- Existing OpenCode paths are read only for diagnostics (and for explicit optional policy-profile edits).
+- At install/first-run opt-in, OCX imports a copy of the existing OpenCode
+  profile and provider credentials; it never writes to OpenCode's config.
+- Existing OpenCode paths are otherwise read only for diagnostics (and for
+  explicit optional policy-profile edits).
 - The OCX security profile is never installed automatically.
 - Do not set global XDG overrides just for OCX; use `OCX_*_DIR` variables instead.

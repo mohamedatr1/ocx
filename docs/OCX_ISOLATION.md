@@ -37,6 +37,20 @@ files:
 the OCX service. A normal OpenCode service uses `0x70de`/`0xc0de` and
 `service.json`, so it does not replace or restart OCX.
 
+## Profile import
+
+Installing OCX (or running a direct binary with `OCX_IMPORT_OPENCODE=1`) copies
+the existing OpenCode global configuration and provider credentials into the OCX
+namespace. The import is additive and does not overwrite existing OCX files:
+
+- `opencode.json(c)`, `cli.json`, `tui.json`, `agent/`, `command/`;
+- relative plugin/skill/instruction paths are rewritten to absolute paths;
+- `auth.json` and missing credential rows from the OpenCode engine database.
+
+This restores provider and model entries such as `opencode-go`, but does not
+share the OpenCode database, sessions, service registration, or runtime state.
+Re-running the opt-in import adds only missing entries.
+
 ## Notes
 
 - Existing sessions created before isolation live in the OpenCode data root and

@@ -77,6 +77,8 @@ git clone https://github.com/mohamedatr1/ocx.git
 ./ocx/overlay/packaging/install.sh --binary ./ocx-linux-x64/bin/ocx
 ```
 
+The installers copy the existing OpenCode global config and provider credentials into OCX once, without changing OpenCode. If you run the binary directly, trigger the same additive import with `OCX_IMPORT_OPENCODE=1 ocx version --json` (`$env:OCX_IMPORT_OPENCODE = "1"` in PowerShell). Existing OCX files are not overwritten; OpenCode sessions and databases are not copied. See [docs/installation.md](docs/installation.md#existing-opencode-profile).
+
 The binaries are not code-signed by a public certificate authority. Windows SmartScreen and macOS Gatekeeper may warn. Only bypass those warnings if you trust the source and have verified the checksums below.
 
 ### From source
