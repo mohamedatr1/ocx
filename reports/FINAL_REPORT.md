@@ -116,7 +116,7 @@ Related documents:
 | Memory tests | 15 pass |
 | Workflow/ports tests | 11 pass |
 | Remote capability contract | 7 pass |
-| Full acceptance | pass on clean code `414e961`; 219 OCX tests; Android SKIPPED |
+| Full acceptance | pass on clean code `414e961`; 236 OCX tests; Android SKIPPED |
 | Core context/egress tests | 8 pass |
 | Router tests | 4 pass |
 | Index tests | 28 pass |

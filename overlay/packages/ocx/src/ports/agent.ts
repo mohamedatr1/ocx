@@ -19,13 +19,15 @@ export type AgentStartInput = {
   readonly directory: string
   readonly context?: string
   readonly model?: { readonly providerID: string; readonly id: string }
+  /** Stable across retries of the same checkpoint; adapters use it to dedupe effects. */
+  readonly idempotencyKey?: string
 }
 
 export type AgentEvent =
   | { readonly type: "text"; readonly text: string }
-  | { readonly type: "tool"; readonly name: string; readonly status: string }
+  | { readonly type: "tool"; readonly name: string; readonly status: string; readonly callId?: string }
   | { readonly type: "approval"; readonly id: string; readonly action: string }
-  | { readonly type: "error"; readonly message: string }
+  | { readonly type: "error"; readonly message: string; readonly retryable?: boolean }
   | { readonly type: "done"; readonly outcome: "succeeded" | "failed" | "interrupted" }
 
 export type AgentSession = {

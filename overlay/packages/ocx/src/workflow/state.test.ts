@@ -2,7 +2,7 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { describe, expect, test } from "bun:test"
-import { advance, addCheckpoint, attachTaskGraph, cancelWorkflow, completeWorkflow, completionReadiness, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, recordEvidence, recordReview, saveWorkflow } from "./state.js"
+import { advance, addCheckpoint, attachTaskGraph, cancelWorkflow, completeWorkflow, completionReadiness, createWorkflow, finishCheckpoint, loadWorkflow, loopDecision, ownershipConflicts, recordEvidence, recoverInterruptedWorkflow, recordReview, saveWorkflow } from "./state.js"
 import { completeTask, createTaskGraph, startTask } from "./task-graph.js"
 
 describe("durable workflow state", () => {
@@ -24,9 +24,23 @@ describe("durable workflow state", () => {
     }
   })
 
+  test("enforces ownership conflicts inside addCheckpoint", () => {
+    let state = createWorkflow("conflict")
+    state = addCheckpoint(state, { phase: "implement", agent: "a", files: ["src/a.ts"] })
+    expect(() => addCheckpoint(state, { phase: "implement", agent: "b", files: ["src/a.ts"] })).toThrow(/ownership conflict/)
+  })
+
   test("detects write ownership conflicts", () => {
     expect(ownershipConflicts([{ agent: "a", file: "src/a.ts", mode: "write" }, { agent: "b", file: "src/a.ts", mode: "write" }])).toHaveLength(1)
     expect(ownershipConflicts([{ agent: "a", file: "src/a.ts", mode: "read" }, { agent: "b", file: "src/a.ts", mode: "write" }])).toHaveLength(0)
+  })
+
+  test("recovers a checkpoint left running by a dead host", () => {
+    let state = createWorkflow("recovery")
+    state = addCheckpoint(state, { phase: "implement", agent: "old", files: ["a.ts"] })
+    const recovered = recoverInterruptedWorkflow(state)
+    expect(recovered.checkpoints[0]?.status).toBe("failed")
+    expect(recovered.checkpoints[0]?.progress).toContain("host interrupted")
   })
 
   test("requires successful evidence and an approved review before completion", () => {

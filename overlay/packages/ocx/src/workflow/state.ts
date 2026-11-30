@@ -57,6 +57,11 @@ export function createWorkflow(task: string, id = "wf_" + crypto.randomUUID().re
 
 export function addCheckpoint(state: WorkflowState, input: { phase: WorkflowPhase; agent: string; files?: readonly string[]; progress?: string }): WorkflowState {
   if (state.cancelled) throw new Error("workflow is cancelled")
+  const running = state.checkpoints
+    .filter((checkpoint) => checkpoint.status === "running")
+    .flatMap((checkpoint) => checkpoint.files.map((file) => ({ agent: checkpoint.agent, file, mode: "write" as const })))
+  const conflicts = ownershipConflicts([...running, ...(input.files ?? []).map((file) => ({ agent: input.agent, file, mode: "write" as const }))])
+  if (conflicts.length > 0) throw new Error(`ownership conflict: ${conflicts.map((item) => item.file).join(", ")}`)
   const checkpoint: WorkflowCheckpoint = {
     id: "cp_" + crypto.randomUUID().replaceAll("-", "").slice(0, 16),
     phase: input.phase,
@@ -82,6 +87,22 @@ export function finishCheckpoint(state: WorkflowState, checkpointId: string, sta
       checkpoint.id === checkpointId ? { ...checkpoint, status, progress: progress ?? checkpoint.progress, updatedAt: new Date().toISOString() } : checkpoint,
     ),
     updatedAt: new Date().toISOString(),
+  }
+}
+
+/** Mark checkpoints left running by a dead host as interrupted, preserving evidence. */
+export function recoverInterruptedWorkflow(state: WorkflowState): WorkflowState {
+  const running = state.checkpoints.filter((checkpoint) => checkpoint.status === "running")
+  if (running.length === 0) return state
+  const updatedAt = new Date().toISOString()
+  return {
+    ...state,
+    checkpoints: state.checkpoints.map((checkpoint) =>
+      checkpoint.status === "running"
+        ? { ...checkpoint, status: "failed", progress: `${checkpoint.progress ? checkpoint.progress + "; " : ""}host interrupted before completion`, updatedAt }
+        : checkpoint,
+    ),
+    updatedAt,
   }
 }
 

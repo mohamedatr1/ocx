@@ -20,7 +20,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 
 ## Current verified baseline
 
-- **211 OCX tests pass**; Android suite skipped (no Gradle).
+- **236 OCX tests pass**; Android suite skipped (no Gradle).
 - Six host targets rebuilt, signed and identity-verified.
 - Full index rebuild: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols.
 - Crash-safe temporary DB activation with previous-generation recovery.
@@ -39,7 +39,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 | --- | --- | --- | --- | --- |
 | 0 | Baseline, architecture map, reproducible audit | P0 | DONE (Phase 0) | — |
 | 1 | Engineering task graph and completion evidence | P0 | PARTIAL (graph/completion gate; no auto-planner) | 0 |
-| 2 | Execution lifecycle hardening | P0 | Partial | 1 |
+| 2 | Execution lifecycle hardening | P0 | PARTIAL (retry/process/recovery/approval; agent-internal effects open) | 1 |
 | 3 | Trust boundaries and authorization | P0 | Partial | 0 |
 | 4 | Project intelligence: discovery/index/memory/context | P1 | Partial | 0 |
 | 5 | Verification and independent review engine | P0 | Partial | 1,2 |

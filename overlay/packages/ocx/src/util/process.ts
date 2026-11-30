@@ -85,6 +85,16 @@ export function safeEnvironment(source: Record<string, string | undefined> = pro
   return result
 }
 
+/** Kill a spawned process and, on POSIX, its process group; on Windows use taskkill /T. */
+export function killProcessTree(proc: { pid: number; kill: (signal?: any) => void }, signal: NodeJS.Signals = "SIGTERM") {
+  if (process.platform === "win32") {
+    const killer = Bun.spawnSync({ cmd: ["taskkill", "/PID", String(proc.pid), "/T", "/F"], stdout: "ignore", stderr: "ignore" })
+    if (killer.exitCode !== 0) { try { proc.kill(signal) } catch {} }
+    return
+  }
+  try { process.kill(-proc.pid, signal) } catch { try { proc.kill(signal) } catch {} }
+}
+
 export async function run(command: string, args: readonly string[], options: RunOptions = {}): Promise<RunResult> {
   const started = performance.now()
   const max = options.maxOutputBytes ?? DEFAULT_MAX_OUTPUT
@@ -95,12 +105,13 @@ export async function run(command: string, args: readonly string[], options: Run
     stdin: options.stdin === undefined ? "ignore" : new TextEncoder().encode(options.stdin),
     stdout: "pipe",
     stderr: "pipe",
+    detached: process.platform !== "win32",
   })
   let timedOut = false
   const timeout = setTimeout(() => {
     timedOut = true
-    proc.kill("SIGTERM")
-    setTimeout(() => proc.kill("SIGKILL"), 1_500).unref?.()
+    killProcessTree(proc, "SIGTERM")
+    setTimeout(() => killProcessTree(proc, "SIGKILL"), 1_500).unref?.()
   }, options.timeoutMs ?? 120_000)
   const [stdout, stderr] = await Promise.all([readCapped(proc.stdout, max), readCapped(proc.stderr, max)])
   const code = await proc.exited

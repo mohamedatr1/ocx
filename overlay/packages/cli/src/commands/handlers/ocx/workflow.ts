@@ -21,6 +21,7 @@ import {
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
 import { blockTask, completeTask, createTaskGraph, failTask, startTask, taskGraphReadiness, type TaskEvidence, type TaskInput } from "@opencode/ocx/workflow/task-graph"
+import { EffectJournal, idempotencyKey } from "@opencode/ocx/workflow/effects"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
 import { runWorkflow } from "@opencode/ocx/workflow/runner"
@@ -161,10 +162,21 @@ export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
   else if (input.action === "verify") {
     if ((input.command ?? []).length === 0) throw new OcxError("workflow-task", "verify requires at least one --command", 2)
     const evidence: Omit<TaskEvidence, "at">[] = []
+    const journal = EffectJournal.open(path.join(resolvePaths().state, "effects", "workflow.json"))
     for (const summary of input.command ?? []) {
+      const key = idempotencyKey({ workflow: state.id, task: input.task, tree, command: summary })
+      const claim = journal.claim(key)
+      if (claim === "duplicate") {
+        const existing = journal.get(key)
+        if (existing?.status !== "completed") throw new OcxError("workflow-effect", `unresolved effect claim for ${summary}; inspect the effect journal`, 4)
+        evidence.push({ command: summary, exitCode: 0, treeId: tree })
+        continue
+      }
       const result = await executeEvidence(summary, root, timeoutMs, tree)
       state = recordEvidence(state, result)
       evidence.push({ command: summary, exitCode: result.exitCode ?? 1, treeId: tree })
+      if ((result.exitCode ?? 1) === 0) journal.complete(key, result.outputDigest)
+      else journal.release(key)
     }
     graph = completeTask(graph, input.task, { status: "verified", progress, evidence })
   } else if (input.action === "complete") graph = completeTask(graph, input.task, { status: "complete", progress })
@@ -267,7 +279,7 @@ export const run = ocxHandler(Ocx.workflow.commands.run, async (input) => {
       codexCliAdapter(),
       state,
       { task: state.task, directory: process.cwd(), context: input.file?.join("\n") },
-      { files: input.file, maxAttempts: input.maxAttempts, signal: controller.signal },
+      { files: input.file, maxAttempts: input.maxAttempts, signal: controller.signal, approveDestructive: input.approveDestructive },
     )
     state = result.state
     saveWorkflow(fileFor(state.id), state)

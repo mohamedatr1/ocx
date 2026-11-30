@@ -27,6 +27,7 @@ No external penetration testing or independent review was performed.
 | OCE-015 | Low | Watch validation | Watch signature is stat/hash based; OS watcher event loss/coalescing is not validated. | `index/watch.ts` | watcher stress/coalescing tests | PARTIAL |
 | OCE-016 | Low | Verification | No explicit stale-evidence test mutating source after a pass; acceptance is point-in-time. | `reports/VERIFICATION_EVIDENCE_REPORT.md` | stale-source fixture + explicit STALE state | OPEN |
 | OCE-017 | Low | Dependency policy | License expression parser handles simple SPDX; complex SPDX/exception expressions need tests. | `dependency-policy.test.ts` | add SPDX edge fixtures | PARTIAL |
+| OCE-018 | Medium | Execution effects | Host verification effects are journaled and replay-safe; tool effects inside external agents are not intercepted, and approval is a coarse tool-capable gate. | `workflow/effects.ts`, `workflow/runner.ts` | per-tool authorization/proxy or vendor approvals | PARTIAL |
 
 ## Severity rationale
 

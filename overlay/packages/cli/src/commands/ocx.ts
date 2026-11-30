@@ -349,6 +349,7 @@ const Workflow = Spec.make("workflow", {
         file: Flag.String("file").pipe(Flag.withDescription("File owned by this checkpoint (repeatable)"), Flag.atMost(50)),
         maxAttempts: Flag.Int("max-attempts").pipe(Flag.withDefault(3)),
         yes: Flag.Boolean("yes").pipe(Flag.withDescription("Approve starting the external agent"), Flag.withDefault(false)),
+        approveDestructive: Flag.Boolean("approve-destructive").pipe(Flag.withDescription("Explicitly approve an agent that can perform destructive tool actions"), Flag.withDefault(false)),
         json,
       },
     }),
