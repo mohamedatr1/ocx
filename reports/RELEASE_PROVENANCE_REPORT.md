@@ -45,7 +45,7 @@ cellular validation remain blocked. See `reports/release-provenance.json`.
 ## Trust limits
 
 Signing is project-local, not an independent publisher identity. Hosted CI run
-`46516672037` is green for source commit `45c208ce`; the six local artifacts are
+`46527195985` is green for source commit `4b9aaac`; the six local artifacts are
 from `3a8f62c081` and are not claimed byte-identical to hosted builds. No public
 key owner/revocation process, physical Android test, human voice corpus,
 independent security/accessibility review, or real external production vendor

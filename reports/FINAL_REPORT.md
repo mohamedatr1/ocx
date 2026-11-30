@@ -12,7 +12,7 @@ Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329f
 **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY.**
 
 The local source is clean-tested, the six artifacts are identity-verified, and
-OCX now has its own runtime namespace. Hosted CI is green (run `46516672037`,
+OCX now has its own runtime namespace. Hosted CI is green (run `46527195985`,
 9/9 jobs); independent review, physical Android/cellular, human multilingual
 voice, public key ownership/revocation and a real production agent remain
 externally blocked.
@@ -108,7 +108,7 @@ repository, and are not a universal speed claim. Details:
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
-- Hosted CI closed locally: GitHub Actions run `46516672037`, 9/9 jobs.
+- Hosted CI closed locally: GitHub Actions run `46527195985`, 9/9 jobs.
 - Hosted release run `46520462724`: six target builds and verify passed; assembly/signing blocked by absent repository signing secret.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
   review, Android/human/signing/vendor/license gates.

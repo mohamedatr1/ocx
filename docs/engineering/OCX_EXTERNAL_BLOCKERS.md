@@ -23,7 +23,7 @@ limited C: space was not used. If future tools are needed, install them on `D:`.
 ## Release consequence
 
 The project may be described as **INTERNAL VALIDATION READY**, not production
-release ready. Hosted CI is green (run `46516672037`); physical Android, human voice, independent review and
+release ready. Hosted CI is green (run `46527195985`); physical Android, human voice, independent review and
 real vendor claim is made.
 
 ## Phase 13 probe result

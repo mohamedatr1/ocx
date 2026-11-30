@@ -40,6 +40,6 @@ Android APK/AAB were rebuilt from the current source tree and the APK v2 signatu
 
 No production readiness, independent review, physical Android,
 human-voice, OS-sandbox or external-vendor claim is made. `1.0.0-rc.1` remains a
-release candidate; final `1.0.0` requires the external gates above. Hosted CI is green via GitHub Actions run `46516672037` (9/9 jobs). The hosted release workflow built all six targets and passed verify (run `46520462724`); its assembly/signing job is blocked by the absent owner-controlled signing secret.
+release candidate; final `1.0.0` requires the external gates above. Hosted CI is green via GitHub Actions run `46527195985` (9/9 jobs). The hosted release workflow built all six targets and passed verify (run `46520462724`); its assembly/signing job is blocked by the absent owner-controlled signing secret.
 
 Full details: `docs/engineering/OCX_FINAL_REVIEW.md`.

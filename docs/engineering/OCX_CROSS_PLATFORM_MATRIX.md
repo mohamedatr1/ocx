@@ -14,7 +14,7 @@ Date: 2026-11-30
 | Android debug APK | built in Android CI job | hosted CI unit tests pass | no | local debug artifact reused |
 
 The six host artifacts were identity-verified locally, tested by GitHub Actions
-run `46516672037`, and built for all six targets by hosted release run
+run `46527195985`, and built for all six targets by hosted release run
 `46520462724`. Hosted assembly/signing remains blocked by the absent signing
 secret; local signing is project-local. Android unit tests and the
 debug build pass in hosted CI; physical-device/cellular execution remains absent.

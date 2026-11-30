@@ -74,7 +74,7 @@ external inputs.
 
 ## Final claim boundaries
 
-- Phase 14 had no hosted CI; Phase 15 run `46516672037` is green. Independent
+- Phase 14 had no hosted CI; Phase 15 run `46527195985` is green. Independent
   review, physical Android, human speech, public key ownership and real vendor
   validation remain blocked.
 - Phase 15 rebuilt Android release APK/AAB; debug APK remains reused.

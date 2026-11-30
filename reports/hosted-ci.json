@@ -5,30 +5,14 @@
   "repository": "mohamedatr1/ocx",
   "visibility": "private",
   "workflow": "ocx-ci",
-  "runId": 46516672037,
-  "url": "https://github.com/mohamedatr1/ocx/actions/runs/46516672037",
-  "headSha": "45c208ce7f9812e944293c9df9dc73d24f4762d2",
+  "runId": 46527195985,
+  "url": "https://github.com/mohamedatr1/ocx/actions/runs/46527195985",
+  "headSha": "4b9aaacf191a62b217d5cb1ded719c93233bf3ab",
   "status": "completed",
   "conclusion": "success",
   "jobs": [
     {
-      "name": "Android companion",
-      "conclusion": "success"
-    },
-    {
-      "name": "lint, typecheck and separation",
-      "conclusion": "success"
-    },
-    {
       "name": "security inventory",
-      "conclusion": "success"
-    },
-    {
-      "name": "test (macos-15)",
-      "conclusion": "success"
-    },
-    {
-      "name": "test (windows-2022)",
       "conclusion": "success"
     },
     {
@@ -36,7 +20,11 @@
       "conclusion": "success"
     },
     {
-      "name": "test (windows-11-arm)",
+      "name": "test (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "name": "Android companion",
       "conclusion": "success"
     },
     {
@@ -44,10 +32,22 @@
       "conclusion": "success"
     },
     {
+      "name": "test (macos-15)",
+      "conclusion": "success"
+    },
+    {
       "name": "test (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "name": "lint, typecheck and separation",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (windows-11-arm)",
       "conclusion": "success"
     }
   ],
   "artifactBuildCommit": "3a8f62c081",
-  "note": "All nine CI jobs passed on commit 45c208ce7f. Local artifacts were later rebuilt at code 3a8f62c081 and packaged; hosted release run 46520462724 built all six targets and passed verify."
+  "note": "All nine CI jobs passed at final source 4b9aaacf19. Local artifacts were rebuilt at code 3a8f62c081 and packaged; hosted release run 46520462724 built all six targets and passed verify."
 }
