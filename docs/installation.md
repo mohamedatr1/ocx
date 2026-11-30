@@ -96,7 +96,10 @@ The import:
 - copies `auth.json` when OCX has no auth file, and copies missing provider
   credentials from the OpenCode engine database when the OCX database already
   exists;
-- never overwrites OCX-owned files and is safe to repeat;
+- never overwrites existing OCX config/auth/agent/command files; credentials are
+  merged only when missing, and config files are copied only when absent;
+- is safe to repeat; to import a fresh copy of an existing config file, remove
+  the OCX-owned target first;
 - does not copy OpenCode sessions, history, databases, service registration, or
   runtime state. OCX keeps its separate database/runtime namespace.
 

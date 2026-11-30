@@ -49,7 +49,8 @@ namespace. The import is additive and does not overwrite existing OCX files:
 
 This restores provider and model entries such as `opencode-go`, but does not
 share the OpenCode database, sessions, service registration, or runtime state.
-Re-running the opt-in import adds only missing entries.
+Re-running the opt-in import adds missing credential rows; existing OCX
+config files are preserved rather than overwritten.
 
 ## Notes
 
