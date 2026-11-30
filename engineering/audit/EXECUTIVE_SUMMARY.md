@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # OCX Engineering Audit — Executive Summary
 
 - Audit date: 2026-11-28
@@ -137,7 +139,7 @@ several minutes and more than 1 GiB RSS on a real repository.
 9. Remove benchmark projects from the default index DB and verify benchmark
    isolation.
 10. Reconcile release claims with the external review gates; no production claim
-    until hosted CI, independent review and physical validation exist.
+    until independent review, signing ownership and physical validation exist. Hosted CI is green (`46527195985`).
 
 See `MASTER_ROADMAP.md` for tasks, dependencies, acceptance criteria and
 milestones.

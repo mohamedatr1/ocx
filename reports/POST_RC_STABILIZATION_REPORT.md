@@ -1,4 +1,4 @@
-> **Historical report.** Current status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
+> **Historical report.** Current status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
 
 # Post-RC engineering stabilization report
 
@@ -128,17 +128,15 @@ does **not** demonstrate independence across two stable production adapters. See
 ## Release trust
 
 The signing chain is real but project-local. No key rotation/revocation service,
-independent publisher identity, hosted CI run for this worktree, or independent
-security/speech review exists. See `RELEASE_TRUST_REPORT.md`.
+independent publisher identity or independent security/speech review exists. Hosted CI is green (`46527195985`). See `RELEASE_TRUST_REPORT.md`.
 
 ## Blocked / unresolved
 
-1. Hosted CI evidence for a clean final commit.
-2. Human English/French/Algerian Arabic/code-switch corpus.
-3. Physical Android, cellular, Keystore and poor-network validation.
-4. Independent accessibility and security/speech review; public trust channel.
-5. Dependency reachability and a comprehensive license policy.
-6. Two stable independent production-grade agent adapters.
+1. Human English/French/Algerian Arabic/code-switch corpus.
+2. Physical Android, cellular, Keystore and poor-network validation.
+3. Independent accessibility and security/speech review; public trust channel.
+4. Dependency reachability and a comprehensive license policy.
+5. Two stable independent production-grade agent adapters.
 7. Transaction/FTS optimization beyond the memory fix; current cold build remains
    ~112–236 s depending on cache/load.
 

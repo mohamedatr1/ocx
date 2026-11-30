@@ -5,7 +5,7 @@
 
 OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0-rc.1 — INTERNAL VALIDATION READY, not production ready.** Artifact build `3a8f62c081`; exact acceptance `c58279075c`; 267 OCX tests pass; six artifacts identity-verified. OCX now runs in its own engine/session/service namespace (`service-ocx.json`, separate port), so it can coexist with OpenCode. Android release APK/AAB were rebuilt from the current source tree and the APK v2 signature verified; Android unit tests pass in hosted CI; physical-device validation remains blocked. Hosted CI is green (run `46527195985`, 9/9 jobs at `4b9aaac`); hosted release builds six targets and verifies source, while assembly/signing is blocked by the absent owner signing secret. Human multilingual voice, physical Android, independent review and a real external agent remain externally blocked. See [`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md), [`docs/engineering/OCX_FINAL_REVIEW.md`](docs/engineering/OCX_FINAL_REVIEW.md) and [`docs/OCX_ISOLATION.md`](docs/OCX_ISOLATION.md).
+> **Status: 1.0.0-rc.1 — INTERNAL VALIDATION READY, not production ready.** Artifact build `3a8f62c081`; exact acceptance `c58279075c`; 267 OCX tests pass; six artifacts identity-verified. OCX now runs in its own engine/session/service namespace (`service-ocx.json`, separate port), so it can coexist with OpenCode. Android release APK/AAB were rebuilt from the current source tree and the APK v2 signature verified; Android unit tests pass in hosted CI; physical-device validation remains blocked. Hosted CI is green (run `46527195985`, 9/9 jobs at `4b9aaac`); hosted release builds six targets and verifies source; its assembly/signing is blocked by the absent owner signing secret, while local artifacts are project-key signed. Human multilingual voice, physical Android, independent review and a real external agent remain externally blocked. See [`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md), [`docs/engineering/OCX_FINAL_REVIEW.md`](docs/engineering/OCX_FINAL_REVIEW.md) and [`docs/OCX_ISOLATION.md`](docs/OCX_ISOLATION.md).
 
 OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
@@ -238,6 +238,7 @@ It runs the OCX suite, CLI/TUI contract tests, full upstream typecheck, lint, se
 | Windows ARM64 | yes | executed in CI |
 | macOS ARM64 | yes | executed in CI on Apple Silicon |
 | Linux ARM64 | yes | executed in CI |
+| Android | release APK/AAB | unit tests in CI; physical device/cellular blocked |
 
 Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functional but not production-grade; a human-verified natural-speech corpus is still required. See [docs/voice/BENCHMARK_RESULTS.md](docs/voice/BENCHMARK_RESULTS.md).
 

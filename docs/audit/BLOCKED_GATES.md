@@ -1,4 +1,4 @@
-> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
+> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
 
 # Blocked external gates
 
@@ -8,7 +8,7 @@ resources. They are not marked complete.
 
 | Gate | Evidence available | Exact blocker | Unblock criterion |
 | --- | --- | --- | --- |
-| Hosted CI execution evidence | CI workflow definitions and local current-tree acceptance | No GitHub runner/credentials in this environment | Push/trigger the workflow and retain the run URL/logs |
+| Hosted CI execution evidence | CI workflow definitions and local current-tree acceptance | None; run passed | **PASS** (`46527195985`; release build `46520462724`) |
 | Human-verified multilingual voice corpus | Synthetic TTS references and benchmark code | No human recordings or speech reviewer | Record and license a natural English/French/Algerian Arabic/code-switch corpus; independent speech review |
 | Complete accessibility/Android UX validation | Screenshots, protocol tests, emulator flow | No accessibility audit or physical-device reviewer | Physical-device/accessibility review against the documented checklist |
 | Physical-device/cellular validation | Emulator pairing/recovery/revocation/re-pair | No physical phone, cellular SIM, or working accelerated emulator | Run the matrix on at least one physical device and one cellular network |
@@ -23,5 +23,5 @@ sufficiency (9/10 required files retained), not model-answer quality; exact
 provider tokenizers remain unmeasured.
 
 
-> **Status note (2026-11-28):** Historical gate record against `dbf694de24`; current host build is `414e9610c8`. The five external gates remain open.
+> **Status note (2026-11-30):** Historical gate record retained; current host build is `3a8f62c081`. Physical Android, human corpus, independent review, signing ownership and real vendor remain open; hosted CI is green.
 

@@ -1,8 +1,8 @@
 # OCX Engine Architecture — Phase 0 Baseline
 
 Date: 2026-11-30  
-Artifact build: `a08e1b0a38`  
-Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`  
+Artifact build: `3a8f62c081`  
+Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
 Status: verified baseline map; not a claim that every subsystem is mature.
 
@@ -150,18 +150,19 @@ not an OCX service dependency.
 
 ## 8. Tests and evidence
 
-- 263 OCX tests; 24+ index tests; 10-phase SIGKILL harness; runtime isolation tests.
-- Acceptance: 9 checks, Android skipped.
+- 267 OCX tests; 24+ index tests; 10-phase SIGKILL harness; runtime isolation tests.
+- Acceptance: 9 checks; Android skipped locally, Android companion PASS in hosted CI.
 - `bun run check`: 27 patches, separation/imports/identity.
-- Release: six artifacts verified against source `e884e6f`.
+- Release: six artifacts verified against source `3a8f62c081`; hosted six-target build PASS.
+- Hosted CI: run `46527195985`, 9/9 jobs.
 
 ## 9. Architectural gaps
 
 - No structured task graph/planner; workflow is phase/checkpoint oriented.
 - No OS sandbox; capabilities are application-level.
-- No bundled-artifact dependency graph.
+- Bundled-artifact dependency graph exists per target; review of every license remains open.
 - No real external production agent integration.
 - Full-rebuild disk-full/kill-at-every-fsync injection incomplete.
 - Large 10k/50k repository fixtures not established.
-- Network SSRF/DNS-rebinding policy is not a complete centralized layer.
-- Android artifact rebuild provenance remains reused.
+- Direct egress uses DNS-to-socket pinning; proxy environments are fail-closed. Not every possible egress path is centrally enforced.
+- Android release APK/AAB were rebuilt and v2-verified; physical device/cellular execution remains absent.

@@ -19,9 +19,11 @@ convert local checks into independent or hosted evidence.
 | Check | Result |
 | --- | --- |
 | `bun test` (OCX) | 267 pass / 0 fail, 1,771 assertions |
-| `bun run acceptance` | PASS at clean `c58279075c`; Android SKIPPED |
-| `bun run check` | PASS; 24 patches owned; identity passes |
+| `bun run acceptance` | PASS at clean `c58279075c`; Android skipped locally; Android companion PASS in hosted CI |
+| `bun run check` | PASS; 27 patches owned; identity passes |
 | `bun run verify:release` | six artifacts verified against `3a8f62c081` |
+| Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` |
+| Hosted release | run `46520462724`: six target builds + verify PASS |
 | Artifact manifest | `artifacts/release-manifest.json` |
 | Bundled graph | six artifacts, 316–317 packages each |
 | SBOM | six artifact dependency links |
@@ -42,31 +44,32 @@ convert local checks into independent or hosted evidence.
 | 8 Performance | Partial; synthetic budgets pass, real-repo profiling open |
 | 9 Crash consistency | Partial; no real disk-full volume/every fsync |
 | 10 Supply chain | Partial; unknown licenses, no independent review |
-| 11 Release provenance | Partial; local six-target only, Android reused |
+| 11 Release provenance | Partial; local six-target signed project-locally; hosted CI/build PASS; Android release rebuilt |
 | 12 Voice/completion/TUI | Partial; human multilingual corpus blocked |
 | 13 External validation | BLOCKED; `bun scripts/external-validation.ts` probe |
 | 14 Final review | INTERNAL VALIDATION READY |
+| 15 Production closure | NOT PRODUCTION READY; hosted CI/build PASS; OS sandbox and external gates open |
 
 ## Code-review residuals
 
 - No OS sandbox; capability checks only.
 - No complete prompt-injection taint path or per-tool authorization for external agents.
-- DNS validation is not socket-pinned; path TOCTOU and hardlink-origin limits remain.
+- DNS is socket-pinned for direct egress; proxy environments are fail-closed. Path TOCTOU and hardlink-origin limits remain.
 - Verification does not enforce regression tests mechanically; no human independent review.
 - Real-repository transaction/refs optimization and exhaustive disk-full/fault injection remain open.
 - License exceptions and bundled-package runtime reachability require review.
 
 ## Claims mapping
 
-- “264 tests / acceptance” → this source, local host; not hosted CI.
-- “six artifacts” → local rebuild, verified against `3a8f62c081`; not independently signed.
+- “267 tests / acceptance” → this source, local host; hosted CI separately green at `4b9aaacf19`.
+- “six artifacts” → local rebuild signed with the project-local key, verified against `3a8f62c081`; hosted six-target build also PASS. Not independently signed.
 - “SBOM/bundled graph” → build metafiles, not runtime invocation proof.
-- “Android” → reused prior pipeline artifacts, explicitly not rebuilt.
+- “Android” → release APK/AAB rebuilt and v2-verified; unit tests pass in hosted CI; physical device/cellular not run.
 - “production ready” → **not claimed**.
 
 ## Unblock requirements
 
-Hosted CI logs for this commit; physical Android/cellular validation; human
+Physical Android/cellular validation; human
 English/French/Algerian-Arabic/code-switch corpus with independent scoring;
 independent security/accessibility/license review; public key owner and
 revocation/rotation process; real external vendor endpoint. Exact list:

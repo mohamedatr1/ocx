@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # Testing and Compatibility Audit
 
 ## Current test inventory
@@ -30,7 +32,7 @@ deletion/rename, secret rejection and stale FTS rows.
 - No performance thresholds in CI; acceptance records numbers but does not fail
   on regression.
 - No physical Android/cellular/accessibility/font-scale test.
-- No hosted CI evidence in this environment.
+- Hosted CI is green (`46527195985`, 9/9); local environment lacks physical Android/human reviewers.
 - Remote live integration is opt-in; command-shell negative tests are absent.
 - Native-mode behavior lacks a full regression matrix.
 - Full upstream CLI suite has known Windows environment failures (recorded

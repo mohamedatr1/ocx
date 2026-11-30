@@ -1,7 +1,8 @@
 # External validation protocols
 
-These are protocols, not results. No human recording, physical phone or hosted CI
-was available in this environment.
+These are protocols, not results. At protocol publication, no human recording or
+physical phone was available. Hosted CI has since passed (`46527195985`); the
+hardware and human protocols remain unexecuted.
 
 ## Repository/index matrix
 

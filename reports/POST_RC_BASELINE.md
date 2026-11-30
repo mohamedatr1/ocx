@@ -1,4 +1,6 @@
-> **Historical report.** Current status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
+> **Current status (2026-11-30):** artifact `3a8f62c081`; exact acceptance `c58279075c`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS; local artifacts project-key signed. Physical Android, human corpus, independent review, public signing ownership and real vendor remain blocked. Historical statements below are retained.
+
+> **Historical report.** Current status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
 
 # Post-RC baseline snapshot
 
@@ -38,6 +40,6 @@ Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)
 
 ## Baseline limitations
 
-- Hosted CI evidence is absent for this worktree.
+- This baseline predates hosted CI; current GitHub Actions run `46527195985` is green (9/9).
 - Human voice corpus, physical Android/cellular, independent security/speech review and public trust channel are unavailable.
 - Baseline profiling is single-host and not an isolated performance lab.

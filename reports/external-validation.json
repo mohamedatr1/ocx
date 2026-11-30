@@ -1,8 +1,8 @@
 {
   "format": "ocx-external-validation",
   "version": 1,
-  "generatedAt": "2026-11-30T22:36:31.442Z",
-  "sourceCommit": "4b9aaacf191a62b217d5cb1ded719c93233bf3ab",
+  "generatedAt": "2026-11-30T22:44:27.251Z",
+  "sourceCommit": "7cd9ed4f823294fe8bc4bb33e8c0235a9f408da2",
   "status": "blocked",
   "checks": [
     {
@@ -52,6 +52,12 @@
       "status": "blocked",
       "detail": "OCX_ACCESSIBILITY_REVIEW absent",
       "required": "independent accessibility review"
+    },
+    {
+      "id": "independent-license-review",
+      "status": "blocked",
+      "detail": "four bundled license unknowns; no independent legal review",
+      "required": "independent license review of bundled components"
     },
     {
       "id": "signing-key-ownership",

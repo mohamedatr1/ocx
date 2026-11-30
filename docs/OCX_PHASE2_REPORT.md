@@ -1,4 +1,4 @@
-> **Historical pre-overlay phase snapshot.** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+> **Historical pre-overlay phase snapshot.** Current authoritative status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
 
 # OCX Phase 2 — Independent Core Boundary
 

@@ -1,4 +1,6 @@
-> **Historical engineering snapshot (2026-11-28).** Current final status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
+> **Current status (2026-11-30):** artifact `3a8f62c081`; exact acceptance `c58279075c`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS; local artifacts project-key signed. Physical Android, human corpus, independent review, public signing ownership and real vendor remain blocked. Historical statements below are retained.
+
+> **Historical engineering snapshot (2026-11-28).** Current final status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 263 tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
 
 # Post-stabilization engineering report
 
@@ -23,15 +25,14 @@ Date: 2026-11-28
 
 ## Validation
 
-- Full acceptance: **263 pass**, Android **SKIPPED**.
+- Full acceptance: **267 pass**, Android skipped locally; Android companion PASS in hosted CI.
 - `bun run check`: 27 patches (current final).
 - Six artifacts verified.
-- Artifact: `a08e1b0a38`, host SHA `c646426f…`.
+- Artifact: `3a8f62c081`, host SHA `c94de7d4…`; signed project-local.
 
 ## Remaining
 
-External: hosted CI, human voice, physical Android/cellular, independent review,
-public trust. Engineering: further transaction/FTS and refs optimization,
+External: human voice, physical Android/cellular, independent review, public trust. Engineering: further transaction/FTS and refs optimization,
 bundled dependency graph now partially landed; production external adapter, OS sandbox, interrupted
 full-rebuild fault injection at OS level.
 

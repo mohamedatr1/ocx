@@ -1,10 +1,12 @@
+> **Current Phase 15 status (2026-11-30):** artifact build `3a8f62c081`, exact acceptance `c58279075c`, host SHA-256 `c94de7d4…`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS. The values below are the historical Phase 0–14 baseline.
+
 # OCX Phase 0–14 Implementation Evidence
 
 Date: 2026-11-30  
 Release candidate: `1.0.0-rc.1` (OpenCode `2.4.1` pinned)  
-Artifact build: `7a12c49072`  
-Exact acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
-Host SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`  
+Historical baseline artifact build: `7a12c49072`  
+Historical baseline acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Historical baseline host SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 This is the canonical phase index. Phase-specific documents below contain the

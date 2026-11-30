@@ -1,5 +1,43 @@
 # Changelog
 
+## Unreleased — Phase 15 production closure (2026-11-30)
+
+### Added
+
+- GitHub Actions hosted CI at `4b9aaacf19`: 9/9 jobs across Linux x64/ARM64,
+  macOS Intel/ARM64, Windows x64/ARM64, Android companion, lint/type/security
+  and release verification.
+- Hosted release workflow built all six targets and passed verification
+  (`46520462724`); assembly/signing remains gated on the repository signing
+  secret.
+- Project-local Ed25519 signature over the six local artifact checksums
+  (`SHA256SUMS.sig`); explicitly not an independent publisher identity.
+
+### Fixed
+
+- Windows native-realpath comparison in path-authorization tests.
+- ARM64 benchmark binary resolution on Windows.
+- Android CI SDK licensing without the removed `tools` package.
+- Android acceptance no longer duplicates the dedicated Android CI job.
+- Windows ARM Bun setup cache poisoning.
+
+### Verified
+
+- 267 OCX tests / 1,771 assertions; acceptance PASS at clean
+  `c58279075c1374b95ca621346fae5e74229ec2f3`.
+- Local artifacts rebuilt at `3a8f62c081`; host SHA-256
+  `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`.
+- Android release APK/AAB rebuilt and APK v2-verified; Android unit tests pass
+  in hosted CI.
+
+### Still blocked
+
+- Physical Android/cellular validation.
+- Human multilingual/code-switch corpus with independent scoring.
+- Independent security/accessibility/license review.
+- Public signing-key ownership/revocation and repository signing secret.
+- Real external production-agent endpoint.
+
 ## Unreleased — post-RC stabilization (2026-11-28)
 
 ### Changed

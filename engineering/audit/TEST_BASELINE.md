@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # Test Baseline
 
 Generated from commands executed during this audit. All tests were run on the
@@ -37,7 +39,7 @@ current checkout; no production source was modified.
   environment-sensitive askpass/service/PTY/path failures.
 - The 8,783-file real index was not rerun in this audit (≈7 minutes+); its
   reported 444 s/1.2 GiB result is from a prior loaded-host run.
-- Human voice corpus, physical Android/cellular, hosted CI, macOS/Linux/ARM
+- Human voice corpus, physical Android/cellular, macOS/Linux/ARM
   native execution, external security review: **Not Tested / Blocked**.
 
 ## Interpretation

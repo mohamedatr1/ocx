@@ -1,4 +1,4 @@
-# Updated master tracker — Phases 0–14
+# Updated master tracker — Phases 0–15
 
 Date: 2026-11-30  
 Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`  
@@ -21,10 +21,11 @@ Final status: **INTERNAL VALIDATION READY — not production ready**
 | 8 Performance | PARTIAL | budgets pass on synthetic fixtures; no optimization |
 | 9 Crash consistency | PARTIAL | lock/SIGKILL/ENOSPC injection; no real disk-full |
 | 10 Supply chain | PARTIAL | per-artifact graph/SBOM; unknown licenses |
-| 11 Release provenance | PARTIAL | local six-target; Android reused; no hosted CI |
+| 11 Release provenance | PARTIAL | local six-target signed; hosted CI/build PASS; Android release rebuilt |
 | 12 Voice/TUI | PARTIAL | synthetic/TUI evidence; human corpus blocked |
 | 13 External validation | BLOCKED | machine gate; no credentials/hardware/humans/vendor |
 | 14 Final review | INTERNAL VALIDATION READY | exact acceptance and reconciliation |
+| 15 Production closure | NOT PRODUCTION READY | hosted CI/build PASS; OS sandbox and external gates open |
 
 Canonical evidence: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`  
 Final report: `reports/FINAL_REPORT.md`  
@@ -33,9 +34,9 @@ Final decision: `docs/engineering/OCX_FINAL_REVIEW.md`
 ## Check snapshot
 
 - OCX unit suite: **267 pass / 0 fail**, 1,771 assertions.
-- Full acceptance: PASS at clean `c58279075c`; Android SKIPPED.
+- Full acceptance: PASS at clean `c58279075c`; Android skipped locally; Android companion PASS in hosted CI.
 - `bun run check`: PASS; 27 patches; identity passes.
-- Six artifacts verified; host build `3a8f62c081`, SHA-256 `584b353c…`.
-- External validation gate: **BLOCKED**.
-- No production, hosted CI, independent review, physical Android or human voice
-  claim.
+- Six artifacts verified; host build `3a8f62c081`, SHA-256 `c94de7d4…`.
+- Hosted CI: `46527195985` PASS (9/9); hosted six-target build/verify `46520462724` PASS.
+- External validation gate: **BLOCKED** on physical Android, humans, independent review, signing ownership and vendor.
+- No production, independent review, physical Android or human voice claim.

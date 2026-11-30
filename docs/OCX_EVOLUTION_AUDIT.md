@@ -1,4 +1,4 @@
-> **Historical audit (Phase 0).** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+> **Historical audit (Phase 0).** Current authoritative status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
 
 # OCX Evolution Audit — Phase 0
 
@@ -62,7 +62,7 @@ included:
 | Command / inspection | Result |
 | --- | --- |
 | `bun run check` | pass; separation, repository, 19-patch ownership and identity |
-| `bun run acceptance` | pass in current tree; 167 OCX tests, egress/fuzz, remote auth/contract, CLI/TUI, completion, index and context baselines; Android skipped without Gradle |
+| `bun run acceptance` | pass in current tree; 267 OCX tests, egress/fuzz, remote auth/contract, CLI/TUI, completion, index and context baselines; Android skipped locally, Android companion PASS in hosted CI |
 | TUI typecheck + `test/cli/tui` | 444 TUI tests pass after the OCX logo patch |
 | `bun run license:audit --strict` | 18 allowed, 0 review, 0 missing |
 | `bun run bench --runs=3 --files=1000 --unsupported=200` | startup P50 280/457/463 ms; index build 5,465 ms; update 2,743 ms; peak RSS 210,220 KiB |
@@ -101,7 +101,7 @@ number as a stable universal baseline.
 | Android client | **PARTIAL / BLOCKED** | Build/screenshot/protocol tests; no physical/cellular validation; system RecognizerIntent instead of local OCX voice; accessibility gaps |
 | TUI/branding | **PARTIAL** | OCX splash patch; terminal title/exit hint still `OpenCode`; CLI help mojibake; 3 completion integration tests |
 | Offline-independent architecture | **PARTIAL** | Core service clean; CLI/core/TUI adapters tightly coupled to private upstream internals and 16 chained patches |
-| Hosted CI / clean-checkout evidence | **BLOCKED** | Workflow exists; no retained GitHub run in this environment |
+| Hosted CI / clean-checkout evidence | **PASS** | GitHub Actions run `46527195985`, 9/9 jobs at `4b9aaacf19`; hosted six-target build `46520462724` |
 | Independent security/speech review | **BLOCKED** | None performed |
 
 ## 4. Architecture assessment
@@ -275,7 +275,7 @@ Weak or missing: native-mode regression tests, remote command-interpolation
 authorization, SSE cross-scope tests, project `.env` read/audit tests,
 cache-invalidation tests, root-normalization tests, deletion-watch tests,
 performance thresholds, Android instrumentation/accessibility/font-scale,
-human voice corpus, hosted CI run, physical device/cellular, independent review.
+human voice corpus, physical device/cellular, independent review and signing ownership.
 
 The previous “all engineering complete” state is therefore **reopened** for the
 P0/P1 defects in this audit. The 64/69 tracker count is not a production claim.
@@ -317,7 +317,7 @@ P0/P1 defects in this audit. The 64/69 tracker count is not a production claim.
     bugs; add Android semantics, dynamic-type, landscape/tablet and keyboard
     tests.
 11. Reconcile Android branding and TUI title/help text; add branding tests.
-12. Complete hosted CI, physical Android/cellular, human voice corpus and
+12. Complete physical Android/cellular, human voice corpus and
     independent review gates.
 
 See `docs/OCX_MASTER_TRACKER.md` for phase status and evidence links.
@@ -336,7 +336,7 @@ See `docs/OCX_MASTER_TRACKER.md` for phase status and evidence links.
 
 ## 13. Unverified or blocked claims
 
-- Hosted CI execution evidence and clean-checkout run retention: **BLOCKED**.
+- Hosted CI execution evidence and clean-checkout run retention: **PASS** (`46527195985`).
 - Physical Android device, cellular handoff, real camera/Keystore lifecycle:
   **BLOCKED**.
 - Human-verified multilingual/Arabic code-switch voice corpus: **BLOCKED**.

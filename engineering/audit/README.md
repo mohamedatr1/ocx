@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # OCX Engineering Audit
 
 Read-only audit and roadmap for OCX `1.0.0-rc.1`, pinned upstream OpenCode
@@ -51,7 +53,7 @@ Read-only audit and roadmap for OCX `1.0.0-rc.1`, pinned upstream OpenCode
   baseline reports.
 - **Likely:** code path exists but no end-to-end/hosted proof.
 - **Not Tested:** no valid test in this environment.
-- **Blocked:** requires external hardware, reviewers, credentials or hosted CI.
+- **Blocked:** requires external hardware, reviewers, signing ownership or vendor credentials; hosted CI is green.
 
 ## Commands executed
 
@@ -65,6 +67,6 @@ results and limits are in [`TEST_BASELINE.md`](TEST_BASELINE.md).
 - Windows 11 x64, ~7 GiB RAM, loaded workstation; measurements are not isolated
   universal baselines.
 - No physical Android device; emulator not usable in this session.
-- No hosted CI credentials, external security/speech reviewer, macOS/Linux/ARM
-  native runner, or public trust channel.
+- Hosted CI is green (native macOS/Linux/ARM runners included); no external
+  security/speech reviewer or public trust channel.
 - Parallel Bun suites caused a runner segfault; sequential results are used.

@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # Milestone Acceptance Criteria
 
 Milestones are small, reversible and independently reviewable. No milestone is
@@ -64,10 +66,11 @@ only as a spike after M2/M3.
 
 ## M5 — Release trust (external)
 
-**Acceptance:** clean hosted CI evidence, independent security review, public key
-ownership/revocation, reproducible or explicitly non-reproducible artifact
-policy, physical Android/cellular evidence. Until all are satisfied, release
-status remains **release candidate**, not production.
+**Acceptance:** independent security review, public key ownership/revocation,
+reproducible or explicitly non-reproducible artifact policy, physical
+Android/cellular evidence. Hosted CI is green (`46527195985`). Until the
+remaining gates are satisfied, release status remains **release candidate**,
+not production.
 
 ## Parallelization
 

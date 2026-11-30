@@ -1,8 +1,8 @@
 # OCX Production Closure Register
 
 Date: 2026-11-30  
-Source baseline: Phase 14 artifact `3a8f62c081`; current worktree includes the
-DNS-pinning security change described below.
+Source baseline: artifact `3a8f62c081`; exact acceptance `c58279075c`; current
+worktree is docs-only after the hosted CI run at `4b9aaacf19`.
 
 Status: **NOT PRODUCTION READY**. This register does not downgrade partials.
 
@@ -18,7 +18,7 @@ Status: **NOT PRODUCTION READY**. This register does not downgrade partials.
 | PC-08 | 8/6 | Performance/UI evidence | Medium | PARTIAL | Synthetic budgets and TUI widths; real-repo p50/p95 and human visual/accessibility review absent. | No universal performance/UI claim. |
 | PC-09 | 10 | License unknowns | Medium/High | OPEN | Four bundled unknown/review licenses (`@anthropic-ai/claude-agent-sdk`, `@opentui/core-*`, `caniuse-lite`, `spdx-exceptions`). | Legal review required before production. |
 | PC-10 | 11 | Android provenance | High | PARTIAL | Release APK/AAB rebuilt from current source; v2 signature verified. Debug APK reused; no physical device/cellular. | Android release artifact provenance closed locally; device validation remains blocked. |
-| PC-11 | 11 | Signing trust | High | BLOCKED | Current local build unsigned; no public key owner/rotation/revocation. | No independent trust claim. |
+| PC-11 | 11 | Signing trust | High | BLOCKED | Local artifacts are signed with the project-local Ed25519 key (`SHA256SUMS.sig` verified); no public key owner/rotation/revocation or repository signing secret. | No independent publisher trust claim. |
 | PC-12 | 13 | Hosted CI | High | PASS | GitHub Actions run `46527195985` at `4b9aaacf19`; 9/9 jobs passed, including six OS/arch test jobs and Android companion. Hosted release run `46520462724` built all six targets and passed verify. | Hosted CI gate closed; signing secret remains external. |
 | PC-13 | 13 | Human voice corpus | High | BLOCKED | No natural English/French/Algerian-Arabic/code-switch scored corpus. | No multilingual voice production claim. |
 | PC-14 | 7 | Real vendor | High | BLOCKED | No production agent endpoint/credentials. | External-agent support remains preview. |
@@ -34,7 +34,7 @@ Host/SNI. Controlled integration test: `authorization.test.ts`.
 
 ## Decision rule
 
-No PC-01/02/03/06/09/10/11/12/13/14 item is silently waived. The supported scope
+No PC-01/02/03/06/09/11/13/14 item is silently waived; PC-10 and PC-12 are closed. The supported scope
 is **local trusted-development workflows with explicit human approvals**; OS
 sandbox and independent/external evidence remain required for broader production
 support.

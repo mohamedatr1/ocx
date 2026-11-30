@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** artifact `3a8f62c081`; exact acceptance `c58279075c`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS; local artifacts project-key signed. Physical Android, human corpus, independent review, public signing ownership and real vendor remain blocked. Historical statements below are retained.
+
 # Upstream maintainability report
 
 Date: 2026-11-28
@@ -24,9 +26,9 @@ Date: 2026-11-28
 
 ## Verification
 
-- 22-patch ownership check passes.
+- 27-patch ownership check passes.
 - Clean overlay apply and six-target build were performed.
-- Full acceptance passes on the current source (Android skipped).
+- Full acceptance passes on the current source (Android skipped locally; Android companion PASS in hosted CI).
 
 ## Recommended next steps
 

@@ -52,9 +52,9 @@ Phase 15 is **Production Readiness Closure**: `docs/engineering/OCX_PHASE_15_PLA
 | 8 | Performance: transaction/refs/memory/startup | P0 | PARTIAL (budgets pass on synthetic fixtures; no optimization change) | 0,2 |
 | 9 | Crash consistency and fault-injection proof | P0 | PARTIAL (lock/concurrency/SIGKILL; no real disk-full) | 1,2 |
 | 10 | Dependency/supply-chain/bundled artifact proof | P0 | PARTIAL (per-artifact graph/SBOM; unknown licenses) | 0 |
-| 11 | Release provenance, CI-ready build, Android rebuild | P0 | PARTIAL (local six-target provenance; external CI/Android) | 10 |
+| 11 | Release provenance, CI-ready build, Android rebuild | P0 | PARTIAL (local six-target signed; hosted CI/build PASS; Android release rebuilt) | 10 |
 | 12 | Voice/completion/TUI product engineering | P2 | PARTIAL (synthetic/TUI evidence; human corpus blocked) | 0 |
-| 13 | External validation | P0 | BLOCKED (hosted CI, physical Android, human corpus/review, vendor) | 11 |
+| 13 | External validation | P0 | BLOCKED (physical Android, human corpus/review, signing owner, vendor) | 11 |
 | 14 | Final adversarial review and release decision | P0 | INTERNAL VALIDATION READY (not production) | all |
 | 15 | Production readiness closure | P0 | NOT PRODUCTION READY (closure register; OS sandbox/external gates open) | all |
 
@@ -275,15 +275,15 @@ Tasks:
 - clean source commit for every artifact
 - six-target build from that source
 - machine-readable manifest
-- Android APK/AAB either rebuilt from the same source or explicitly reused with evidence
+- Android release APK/AAB rebuilt; debug APK explicitly reused
 - signing identity and key ownership
 - rollback/downgrade/interrupted-update behavior
-- hosted CI procedure; retain hosted logs when credentials exist
+- hosted CI procedure; hosted runs `46527195985` and `46520462724` retained
 
 Exit evidence:
 
 - artifact → source → build command → hash → signature
-- no reused artifact presented as rebuilt
+- no reused debug APK presented as rebuilt; release APK/AAB rebuilt
 - Android provenance explicit
 
 ## Phase 12 — Voice, completion and TUI

@@ -1,4 +1,4 @@
-> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
+> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
 
 # Completion audit (2026-11-27)
 
@@ -46,7 +46,7 @@ Status vocabulary follows `docs/audit/IMPLEMENTATION_INVENTORY.md`:
 | Sandbox | **Blocked** | No OS backend; docs correctly avoid a sandbox claim. |
 | Voice corpus | **Partial** | Reproducible TTS references, but no human-verified Arabic/Algerian/code-switch corpus. |
 | Physical Android | **Blocked** | Emulator substitute passed pairing/recovery/revocation; no physical phone or cellular run. |
-| CI evidence | **Partial** | `bun run acceptance` passes in the current tree (static, unit, egress, fuzz, remote auth/contract, CLI/TUI, completion, index and context baseline; Android skipped without Gradle). No GitHub-hosted run and no six-target native run were retained here. |
+| CI evidence | **Pass** | GitHub Actions run `46527195985`, 9/9 jobs at `4b9aaacf19`; hosted six-target build `46520462724`. Local acceptance also passes; Android is skipped locally but the Android companion passes in hosted CI. |
 | Public release trust | **Partial** | Project-local signing key; no public key channel, revocation service, or trademark check. |
 | Independent review | **Blocked** | Gates are recorded, but no independent human security/speech review exists. |
 

@@ -1,14 +1,16 @@
 # OCX Documentation
 
 Current candidate: **OCX `1.0.0-rc.1` / OpenCode `2.4.1`**  
-Artifact build: `7a12c49072`  
-Exact acceptance: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Artifact build: `3a8f62c081`  
+Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Hosted CI: run `46527195985` (9/9)  
+Hosted six-target build: run `46520462724`  
 Tests: **267 pass / 0 fail**, 1,771 assertions  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 ## Start here
 
-- [`../reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md) — consolidated Phase 0–14 report
+- [`../reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md) — consolidated Phase 0–15 report
 - [`engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md) — canonical phase/evidence index
 - [`engineering/OCX_FINAL_REVIEW.md`](engineering/OCX_FINAL_REVIEW.md) — final decision and claim boundaries
 - [`engineering/OCX_EXTERNAL_BLOCKERS.md`](engineering/OCX_EXTERNAL_BLOCKERS.md) — blocked external gates

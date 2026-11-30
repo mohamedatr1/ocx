@@ -11,11 +11,14 @@ Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329f
 
 **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY.**
 
-The local source is clean-tested, the six artifacts are identity-verified, and
-OCX now has its own runtime namespace. Hosted CI is green (run `46527195985`,
-9/9 jobs); independent review, physical Android/cellular, human multilingual
-voice, public key ownership/revocation and a real production agent remain
-externally blocked.
+The local source is clean-tested, the six local artifacts are identity-verified
+and signed with the project-local key, and OCX now has its own runtime
+namespace. Hosted CI is green (run `46527195985`, 9/9 jobs at `4b9aaacf19`), and
+the hosted release workflow built all six targets and passed verify
+(`46520462724`). Its assembly/signing job remains blocked by the absent
+repository signing secret. Independent review, physical Android/cellular, human
+multilingual voice, public key ownership/revocation and a real production agent
+remain externally blocked.
 
 No phase is promoted to production readiness by this report. Phase 15 is
 defined in `docs/engineering/OCX_PHASE_15_PLAN.md`; its closure register and
@@ -26,9 +29,12 @@ production acceptance leave high-severity blockers open.
 | Check | Result |
 | --- | --- |
 | OCX tests | **267 pass / 0 fail**, 1,771 assertions |
-| Exact acceptance | PASS at clean `c58279075c`; Android SKIPPED |
+| Exact acceptance | PASS at clean `c58279075c`; Android skipped locally, hosted Android companion PASS |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
 | Release identity | six artifacts verified; build `3a8f62c081` |
+| Hosted CI | GitHub Actions run `46527195985`: 9/9 jobs, `4b9aaacf19` |
+| Hosted release build jobs | run `46520462724`: all six targets + verify PASS; assembly/signing job failed only on missing signing secret |
+| Local signing | project-local Ed25519 `SHA256SUMS.sig` verified; not independent |
 | Host SHA-256 | `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03` |
 | SBOM / bundled graph | six artifacts; 316–317 packages each; SBOM links present |
 | External validation | **BLOCKED** |
@@ -66,7 +72,7 @@ Details: `docs/OCX_ISOLATION.md`.
 | 8 | PARTIAL | Measured 1k/10k/50k budgets, p50/p95, startup/incremental/query/RSS |
 | 9 | PARTIAL | Activation lock, concurrent rejection, stale lock, ENOSPC fault, SIGKILL phases |
 | 10 | PARTIAL | Artifact metafiles, bundled graph, SBOM links, explicit license unknowns |
-| 11 | PARTIAL | Six-target provenance, manifest/checksums; current build unsigned; Android APK/AAB rebuilt and v2-verified |
+| 11 | PARTIAL | Six-target provenance, manifest/checksums; local project-key signature; hosted six-target build PASS; Android APK/AAB rebuilt and v2-verified |
 | 12 | PARTIAL | Synthetic voice/TUI evidence; human multilingual corpus blocked |
 | 13 | BLOCKED | Machine gate refuses release without external inputs |
 | 14 | INTERNAL VALIDATION READY | Reconciliation, exact acceptance, final release decision |
@@ -104,12 +110,12 @@ repository, and are not a universal speed claim. Details:
   address via custom HTTP(S) lookup while preserving Host/SNI.
 - Added controlled-server pinning test; suite is now 267 tests / 1,771
   assertions.
-- Rebuilt six artifacts from `3a8f62c081`; current local build is signed with the project-local key.
+- Rebuilt six artifacts from `3a8f62c081`; local build is signed with the project-local key (`SHA256SUMS.sig` verified).
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
-- Hosted CI closed locally: GitHub Actions run `46527195985`, 9/9 jobs.
-- Hosted release run `46520462724`: six target builds and verify passed; assembly/signing blocked by absent repository signing secret.
+- Hosted CI passed: GitHub Actions run `46527195985`, 9/9 jobs at `4b9aaacf19`.
+- Hosted release run `46520462724`: six target builds and verify passed; assembly/signing job failed only because `OCX_RELEASE_SIGNING_KEY` is absent.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
   review, Android/human/signing/vendor/license gates.
 
@@ -138,11 +144,9 @@ repository, and are not a universal speed claim. Details:
 ## Claims not made
 
 - Not production-ready.
-- Not independently reviewed.
-- Not hosted-CI verified.
+- Not independently signed or independently reviewed.
 - Not physically Android/cellular validated.
 - Not human-voice validated.
-- Android release APK/AAB were rebuilt; physical-device/cellular validation was not performed.
 - No OS sandbox.
 - No “installed = reachable” or “vulnerable = exploitable” claim.
 
@@ -154,7 +158,13 @@ bun run upstream
 bun run apply
 bun run check
 bun run acceptance
-bun run build --all
+# Sequential per-target builds were used on this host (build --all crashed once)
+bun run build --target=win32-x64
+bun run build --target=win32-arm64
+bun run build --target=darwin-x64
+bun run build --target=darwin-arm64
+bun run build --target=linux-x64
+bun run build --target=linux-arm64
 bun run package
 bun run verify:release
 bun scripts/external-validation.ts

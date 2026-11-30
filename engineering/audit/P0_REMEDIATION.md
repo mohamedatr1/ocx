@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # P0 Remediation Report
 
 Date: 2026-11-28  
@@ -5,8 +7,9 @@ Baseline audit: `engineering/audit/` at `913ae17063`
 Fix commit: `adcbf26e04` (`fix(p0): gate remote commands, bind evidence and bound index memory`)
 
 No production data was deleted. The six-target release artifacts were rebuilt and
-signed; the Android APK was not rebuilt because no Android source changed in the
-P0 slice.
+signed; the Android APK was not rebuilt at that time because no Android source
+changed in the P0 slice. Phase 15 later rebuilt the release APK/AAB; the debug APK
+remains reused.
 
 ## P0-1 — Remote command execution
 
@@ -105,4 +108,4 @@ leaves zero files; current index suite 10 tests pass. Full real-repo build with
 - Full worker/streaming indexer with a real-repo RSS/time gate.
 - Full evidence output artifact and diff/commit binding.
 - Android physical-device and cellular validation.
-- Hosted CI and independent security review.
+- Independent security review (hosted CI is green).

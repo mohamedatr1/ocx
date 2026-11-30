@@ -80,11 +80,12 @@ fixtures.
 Status: **PARTIAL**.
 
 Completed: per-artifact metafiles, bundled graph, SBOM links, six-target local
-provenance, explicit Android reuse, license unknowns listed. Current local build
-is unsigned; stale signature removed.
+provenance, hosted six-target build, Android release rebuild. Local build is
+signed with the project-local Ed25519 key; hosted assembly lacks the repository
+signing secret. License unknowns remain listed.
 
-Not completed: public key ownership/rotation/revocation, independent
-license review, Android rebuild.
+Not completed: public key ownership/rotation/revocation, independent license
+review, physical Android/cellular validation.
 
 ## Stage H — Independent final review
 

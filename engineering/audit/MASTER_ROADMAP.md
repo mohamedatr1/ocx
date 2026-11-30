@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # Master Roadmap
 
 This is a planning artifact. The owner approved P0 and then P1 implementation
@@ -35,7 +37,7 @@ open items are recorded in `P1_REMEDIATION.md`. P1 is not yet fully closed.
 | P2-2 | Memory automatic observation with review | Proposal/revalidation exist; no capture | Memory audit | P1-1 | Medium: contaminated memory | M | Observe → propose → evaluate → approve; precision/recall and pollution tests. Rollback: proposals disabled. |
 | P2-3 | Project DNA/architecture summaries | Index queries only | Missing `ocx understand` | P1-1 | Medium: misleading summaries | M | Deterministic evidence with provenance; eval against human labels. Rollback: presentation-only. |
 | P2-4 | Android local voice parity | System recognizer | Voice audit | P1-4 | Medium: privacy/UX inconsistency | L | Local engine path or explicit limitation; review dialog; accessibility. Rollback: keep system path labeled. |
-| P2-5 | Public release trust | Project-local key | Release audit | P0-2 | High external | S/L | External key owner, revocation, independent review, hosted CI. Keep blocked until valid. |
+| P2-5 | Public release trust | Project-local key | Release audit | P0-2 | High external | S/L | External key owner, revocation and independent review remain. Hosted CI is green (`46527195985`). Keep signing/review blocked until valid. |
 | P2-6 | Independent runtime feasibility prototype | Not implemented | Interop audit | P2-1 | High | XL | Only after stable ports; strict scope, no production promise. Rollback: none needed if spike isolated. |
 
 ## P3 — optional improvements

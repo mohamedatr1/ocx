@@ -68,6 +68,12 @@ checks.push({
   required: "independent accessibility review",
 })
 checks.push({
+  id: "independent-license-review",
+  status: "blocked",
+  detail: "four bundled license unknowns; no independent legal review",
+  required: "independent license review of bundled components",
+})
+checks.push({
   id: "signing-key-ownership",
   status: has("OCX_PUBLIC_KEY_OWNER") && has("OCX_KEY_REVOCATION_URL") ? "partial" : "blocked",
   detail: has("OCX_PUBLIC_KEY_OWNER") ? "owner set; rotation/revocation still requires external verification" : "no public key owner/revocation policy",

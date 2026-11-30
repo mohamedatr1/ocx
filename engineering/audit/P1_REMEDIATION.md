@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # P1 Remediation Progress
 
 Date: 2026-11-28  
@@ -73,7 +75,7 @@ Index suite: 11 pass; storage recovery: 1 pass.
 
 ## Verification
 
-- `bun run acceptance`: PASS (9 stages; Android skipped locally, separately 24
+- `bun run acceptance`: PASS (9 stages; Android skipped locally, Android companion in hosted CI); 24
   tests from the current Android tree).
 - OCX services: 189 pass / 0 fail.
 - Core context: 3 pass / 0 fail.

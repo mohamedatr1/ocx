@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # P1 Owner Decisions
 
 Date: 2026-11-28  
@@ -37,7 +39,7 @@ Commands are disabled by default and require the explicit `commands` scope
 (`command.execute`). The host policy change plus re-pairing is the approval
 boundary. Per-command interactive approval and physical Android validation are
 deferred; the residual risk is documented. The Android APK was not rebuilt in
-this slice.
+this historical slice; Phase 15 later rebuilt the release APK/AAB.
 
 ### D5 — P1-5 adapter isolation: defer the package migration
 

@@ -44,9 +44,10 @@ States: **VERIFIED, FAILED, NOT_VERIFIED, BLOCKED, SKIPPED, STALE**.
 
 ## Verified evidence
 
-- Clean acceptance at `c58279075c`: PASS, 267 OCX tests, Android SKIPPED.
+- Clean acceptance at `c58279075c`: PASS, 267 OCX tests; Android skipped locally, Android companion PASS in hosted CI.
 - `bun run check`: PASS, 27 patches, identity checks.
-- `verify:release`: six artifacts verified against build `3a8f62c081`.
+- `verify:release`: six artifacts verified against build `3a8f62c081`; local checksum signature verified with the project-local key.
+- Hosted CI: run `46527195985`, 9/9 jobs; hosted six-target build `46520462724` PASS.
 - External validation: BLOCKED (`reports/external-validation.json`).
 - Stale-evidence and partial-success test fixtures exist.
 

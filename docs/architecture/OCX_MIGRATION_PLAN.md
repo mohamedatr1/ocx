@@ -159,7 +159,7 @@ Work:
 
 ## Phase 10 — Certification
 
-- Hosted CI for final commit on supported targets.
+- Hosted CI for final commit on supported targets — closed by run `46527195985` (9/9) and hosted six-target build `46520462724`.
 - Reproducible build, checksums, SBOM, dependency audit, release notes,
   migration instructions, known limitations.
 - Independent security/speech review and public trust channel.

@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** hosted CI `46527195985` PASS (9/9, `4b9aaacf19`); hosted six-target build `46520462724` PASS; local artifacts `3a8f62c081` signed project-locally. Physical Android, human corpus, independent review, signing ownership and real vendor remain blocked. Historical findings below are retained.
+
 # P2 Progress
 
 Date: 2026-11-28  
@@ -68,7 +70,7 @@ Six targets rebuilt and signed from `6340e963a6`; host hash:
 | --- | --- | --- |
 | P2-1 | Second host integration spike | `codex login status` = **Not logged in**; no local Ollama/provider; adapter is mock-tested only |
 | P2-4 | Android local voice parity | `adb devices` is empty; Android currently uses the system recognizer; local whisper requires native packaging and a physical-device test |
-| P2-5 | Public release trust | Requires an external key owner, revocation channel, hosted CI and independent review; current key is project-local |
+| P2-5 | Public release trust | Requires an external key owner, revocation channel and independent review; hosted CI is green and the current key is project-local |
 | P2-6 | Independent runtime prototype | Not safe before the adapter/context/verification contracts are proven |
 
 P2 is not fully complete. No P2 public-trust or independent-runtime claim is made.
