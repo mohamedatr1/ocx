@@ -83,7 +83,7 @@ Completed: per-artifact metafiles, bundled graph, SBOM links, six-target local
 provenance, explicit Android reuse, license unknowns listed. Current local build
 is unsigned; stale signature removed.
 
-Not completed: public key ownership/rotation/revocation, hosted CI, independent
+Not completed: public key ownership/rotation/revocation, independent
 license review, Android rebuild.
 
 ## Stage H — Independent final review

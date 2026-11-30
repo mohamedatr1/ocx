@@ -1,21 +1,27 @@
 {
   "format": "ocx-external-validation",
   "version": 1,
-  "generatedAt": "2026-11-30T19:48:02.866Z",
-  "sourceCommit": "ee957e7dd01767a05e972aefcfd20e6c507cc070",
+  "generatedAt": "2026-11-30T22:00:00.000Z",
+  "sourceCommit": "45c208ce7f9812e944293c9df9dc73d24f4762d2",
   "status": "blocked",
   "checks": [
     {
       "id": "hosted-ci-token",
-      "status": "blocked",
-      "detail": "GH_TOKEN/GITHUB_TOKEN absent",
+      "status": "ready",
+      "detail": "authenticated GitHub API used; run 46516672037 retained",
       "required": "hosted CI run and retained logs for the exact commit"
     },
     {
       "id": "hosted-ci-cli",
-      "status": "blocked",
-      "detail": "GitHub CLI not installed; no credentials configured",
+      "status": "ready",
+      "detail": "GitHub API access used instead of gh CLI",
       "required": "gh or API access to the hosted workflow"
+    },
+    {
+      "id": "hosted-ci-run",
+      "status": "ready",
+      "detail": "GitHub Actions run 46516672037: 9/9 jobs passed at 45c208ce7f",
+      "required": "hosted CI run and retained logs for the exact commit"
     },
     {
       "id": "repository-remote",

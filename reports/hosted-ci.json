@@ -1,0 +1,53 @@
+{
+  "format": "ocx-hosted-ci",
+  "version": 1,
+  "provider": "GitHub Actions",
+  "repository": "mohamedatr1/ocx",
+  "visibility": "private",
+  "workflow": "ocx-ci",
+  "runId": 46516672037,
+  "url": "https://github.com/mohamedatr1/ocx/actions/runs/46516672037",
+  "headSha": "45c208ce7f9812e944293c9df9dc73d24f4762d2",
+  "status": "completed",
+  "conclusion": "success",
+  "jobs": [
+    {
+      "name": "Android companion",
+      "conclusion": "success"
+    },
+    {
+      "name": "lint, typecheck and separation",
+      "conclusion": "success"
+    },
+    {
+      "name": "security inventory",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (macos-15)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (macos-15-intel)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (windows-11-arm)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (ubuntu-24.04-arm)",
+      "conclusion": "success"
+    },
+    {
+      "name": "test (ubuntu-24.04)",
+      "conclusion": "success"
+    }
+  ],
+  "artifactBuildCommit": "7a12c49072",
+  "note": "All nine CI jobs passed on commit 45c208ce7f. Host binary in artifacts is from the earlier 7a12c49072 build; CI exercised that source lineage plus CI-only fixes."
+}

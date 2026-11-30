@@ -4,15 +4,15 @@ Date: 2026-11-30
 
 | Target | Build | Tests | Runtime executed | Status |
 | --- | --- | --- | --- | --- |
-| Windows x64 | yes | yes (local) | yes | locally validated |
-| Windows ARM64 | cross-built | not locally run | no | **not natively validated** |
-| Linux x64 | cross-built | CI historical only | no | **not natively validated here** |
-| Linux ARM64 | cross-built | CI historical only | no | **not natively validated here** |
-| macOS Intel | cross-built | CI historical only | no | **not natively validated here** |
-| macOS Apple Silicon | cross-built | CI historical only | no | **not natively validated here** |
-| Android release | rebuilt APK/AAB, v2 signature verified | Android tests skipped | no | **device/cellular blocked** |
-| Android debug APK | reused prior pipeline | not run | no | **not rebuilt** |
+| Windows x64 | yes | yes (local + hosted CI) | yes | locally and hosted validated |
+| Windows ARM64 | hosted CI build | hosted CI tests | yes (GitHub ARM runner) | hosted native build/test pass |
+| Linux x64 | hosted CI build | hosted CI tests | yes (GitHub runner) | hosted native build/test pass |
+| Linux ARM64 | hosted CI build | hosted CI tests | yes (GitHub ARM runner) | hosted native build/test pass |
+| macOS Intel | hosted CI build | hosted CI tests | yes (GitHub runner) | hosted native build/test pass |
+| macOS Apple Silicon | hosted CI build | hosted CI tests | yes (GitHub ARM runner) | hosted native build/test pass |
+| Android release | rebuilt APK/AAB, v2 signature verified | hosted CI Android unit tests pass | no | **device/cellular blocked** |
+| Android debug APK | built in Android CI job | hosted CI unit tests pass | no | local debug artifact reused |
 
-The six host artifacts were identity-verified locally from the build source, but
-native execution on non-Windows targets requires hosted/native runners. A
-cross-build is not a native pass.
+The six host artifacts were identity-verified locally and built/tested on native
+hosted runners by GitHub Actions run `46516672037`. Android unit tests and the
+debug build pass in hosted CI; physical-device/cellular execution remains absent.

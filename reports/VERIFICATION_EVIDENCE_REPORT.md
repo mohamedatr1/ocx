@@ -54,4 +54,4 @@ States: **VERIFIED, FAILED, NOT_VERIFIED, BLOCKED, SKIPPED, STALE**.
 
 Acceptance itself is point-in-time; workflow evidence is tree-bound, but no
 persistent external acceptance service revalidates after every later commit.
-Hosted CI and independent review remain external blockers.
+Hosted CI is green (run `46516672037`, 9/9 jobs). Independent review remains an external blocker.

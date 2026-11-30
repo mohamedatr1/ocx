@@ -40,7 +40,7 @@ production release. The remaining blockers are not cosmetic and are not waived.
 | Unsigned local artifact | No public trust/signing lifecycle |
 | Android physical/cellular validation | Release APK/AAB rebuilt and v2-verified; device/cellular execution absent |
 | Unknown bundled licenses | Legal review open |
-| No hosted CI | Exact-source hosted evidence absent |
+| Hosted CI | GitHub Actions run `46516672037`, 9/9 jobs at `45c208ce7f` |
 | No human voice corpus/physical Android | Multilingual/device claims blocked |
 | No real production vendor | External agent production support blocked |
 

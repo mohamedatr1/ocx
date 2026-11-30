@@ -27,20 +27,19 @@ Evidence: `reports/FINAL_REPORT.md`,
 
 `reports/external-validation.json` reports **blocked**:
 
-1. hosted CI/runner logs for the exact commit;
-2. physical Android device + cellular SIM;
-3. human English/French/Algerian-Arabic/code-switch corpus with consent and
+1. physical Android device + cellular SIM;
+2. human English/French/Algerian-Arabic/code-switch corpus with consent and
    independent scoring;
-4. independent security, accessibility and license review;
-5. public signing-key owner plus rotation/revocation process;
-6. real external production agent endpoint/credentials.
+3. independent security, accessibility and license review;
+4. public signing-key owner plus rotation/revocation process;
+5. real external production agent endpoint/credentials.
 
 Android APK/AAB were rebuilt from the current source tree and the APK v2 signature was verified. Physical-device/cellular validation remains blocked.
 
 ## Claim boundary
 
-No production readiness, hosted CI, independent review, physical Android,
+No production readiness, independent review, physical Android,
 human-voice, OS-sandbox or external-vendor claim is made. `1.0.0-rc.1` remains a
-release candidate; final `1.0.0` requires the external gates above.
+release candidate; final `1.0.0` requires the external gates above. Hosted CI is green via GitHub Actions run `46516672037` (9/9 jobs).
 
 Full details: `docs/engineering/OCX_FINAL_REVIEW.md`.

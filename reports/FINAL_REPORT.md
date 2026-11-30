@@ -12,9 +12,10 @@ Host binary SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef9
 **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY.**
 
 The local source is clean-tested, the six artifacts are identity-verified, and
-OCX now has its own runtime namespace. Hosted CI, independent review, physical
-Android/cellular, human multilingual voice, public key ownership/revocation and a
-real production agent remain externally blocked.
+OCX now has its own runtime namespace. Hosted CI is green (run `46516672037`,
+9/9 jobs); independent review, physical Android/cellular, human multilingual
+voice, public key ownership/revocation and a real production agent remain
+externally blocked.
 
 No phase is promoted to production readiness by this report. Phase 15 is
 defined in `docs/engineering/OCX_PHASE_15_PLAN.md`; its closure register and
@@ -107,14 +108,14 @@ repository, and are not a universal speed claim. Details:
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
+- Hosted CI closed locally: GitHub Actions run `46516672037`, 9/9 jobs.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
-  review, hosted CI, Android/human/signing/vendor/license gates.
+  review, Android/human/signing/vendor/license gates.
 
 ## External blockers
 
 `reports/external-validation.json` is **blocked**:
 
-- hosted CI credentials/runner and retained logs;
 - physical Android device + cellular SIM;
 - human English/French/Algerian-Arabic/code-switch corpus with consent and
   independent scoring;
