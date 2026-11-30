@@ -51,6 +51,7 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
+          no-cache: ${{ matrix.os == 'windows-11-arm' }}
       - run: bun run upstream
       - name: Build target
         env:
