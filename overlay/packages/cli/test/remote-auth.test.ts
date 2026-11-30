@@ -15,7 +15,7 @@ import {
   verifyRequestSignature,
   verifyServerValue,
 } from "../src/remote/auth"
-import { displayPairingCode, normalizePairingCode, validateConfig, defaultConfig } from "../src/remote/store"
+import { deviceActive, displayPairingCode, normalizePairingCode, validateConfig, defaultConfig } from "../src/remote/store"
 
 function device() {
   const pair = crypto.generateKeyPairSync("ec", { namedCurve: "prime256v1" })
@@ -120,6 +120,24 @@ describe("OCX Remote device authentication", () => {
     const signature = signServerValue(server.privateKey, proof)
     expect(verifyServerValue(server.publicKey, proof, signature)).toBe(true)
     expect(verifyServerValue(server.publicKey, proof.replace("dev_test", "dev_other"), signature)).toBe(false)
+  })
+})
+
+describe("OCX Remote device lifecycle", () => {
+  const base = {
+    id: "dev_test",
+    name: "Test device",
+    platform: "test",
+    publicKey: "unused",
+    scopes: ["projects" as const],
+    createdAt: new Date(0).toISOString(),
+    expiresAt: new Date(Date.now() + 60_000).toISOString(),
+  }
+  test("rejects revoked and expired devices while accepting active ones", () => {
+    expect(deviceActive(base)).toBe(true)
+    expect(deviceActive({ ...base, revokedAt: new Date().toISOString() })).toBe(false)
+    expect(deviceActive({ ...base, expiresAt: new Date(Date.now() - 1).toISOString() })).toBe(false)
+    expect(deviceActive({ ...base, expiresAt: "not-a-date" })).toBe(false)
   })
 })
 

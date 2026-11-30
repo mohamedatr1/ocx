@@ -221,6 +221,12 @@ export async function updateConfig(paths: OcxPaths, update: (current: RemoteConf
   return writeConfig(paths, validateConfig(update(await readConfig(paths))))
 }
 
+export function deviceActive(device: DeviceRecord, now = Date.now()) {
+  if (device.revokedAt) return false
+  const expiresAt = Date.parse(device.expiresAt)
+  return Number.isFinite(expiresAt) && expiresAt > now
+}
+
 export function readDevices(paths: OcxPaths): DeviceRecord[] {
   const file = remotePaths(paths).devices
   try {

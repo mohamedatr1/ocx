@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { OcxError } from "../util/errors.js"
 import { parseJsonc } from "../util/json.js"
+import { safeFetch } from "./network-policy.js"
 
 export type PackageRef = {
   readonly name: string
@@ -149,7 +150,7 @@ async function queryOsv(packages: PackageRef[]) {
   const references: { item: PackageRef; vuln: OsvVuln }[] = []
   for (let index = 0; index < limited.length; index += 500) {
     const batch = limited.slice(index, index + 500)
-    const response = await fetch("https://api.osv.dev/v1/querybatch", {
+    const { response } = await safeFetch("https://api.osv.dev/v1/querybatch", {
       method: "POST",
       headers: { "content-type": "application/json", "user-agent": "ocx-security" },
       body: JSON.stringify({
@@ -198,7 +199,7 @@ async function fetchDetails(ids: readonly string[]) {
     const batch = ids.slice(index, index + 5)
     const responses = await Promise.all(
       batch.map(async (id) => {
-        const response = await fetch(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`, {
+        const { response } = await safeFetch(`https://api.osv.dev/v1/vulns/${encodeURIComponent(id)}`, {
           headers: { "user-agent": "ocx-security" },
           signal: AbortSignal.timeout(15_000),
         })

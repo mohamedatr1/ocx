@@ -10,7 +10,7 @@ No external penetration testing or independent review was performed.
 
 | ID | Severity | Area | Finding | Evidence | Fix / test | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| OCE-001 | High | Prompt injection | Repository/tool/remote text is labeled untrusted but there is no formal taint/authorization boundary; malicious text could influence an agent's proposed actions. | context/policy design; no taint tests | add adversarial repository/tool fixtures; enforce approval at final tool boundary | OPEN |
+| OCE-001 | High | Prompt injection | Final-boundary authorizer and repository/tool/remote injection fixtures exist; full taint tracking from every untrusted string to every tool call is still absent. | `security/authorization.ts`, `security/injection.ts` | complete taint integration | PARTIAL |
 | OCE-002 | High | Isolation | Capability matrix is not an OS sandbox; shell/agent execution has host access. | `security/sandbox.ts` reports no verified backend | choose/test Windows/Linux/macOS isolation; refuse sandbox claims without probe | OPEN |
 | OCE-003 | High | Crash safety | Full rebuild resilience is tested for file-state faults and SIGKILL phases, but not real disk-full or kill at every rename/fsync point. | `activation.test.ts`, `activation-fault.test.ts` | constrained-volume disk-full and stepwise kill harness | PARTIAL |
 | OCE-004 | High | Supply chain | Dependency reachability is manifest/source-derived, not a graph from bundled artifacts. | `dependency-policy.ts`, `reports/dependency-policy.json` | per-target bundler metafile/SBOM; map to package versions | OPEN |
@@ -21,8 +21,8 @@ No external penetration testing or independent review was performed.
 | OCE-009 | Medium | Index scale | No 10k/50k-file controlled fixture; current real fixture ~8.8k files. | baseline report | add large fixtures, measure p50/p95/RSS | OPEN |
 | OCE-010 | Medium | Language intelligence | AST call extraction is JS/TS-only; other languages use heuristic symbols/imports. | `index/symbols.ts`; docs | label confidence; add language adapters incrementally | PARTIAL |
 | OCE-011 | Medium | Planning | Task graph and completion gate implemented; no automatic plan generation or task-level retry policy. | `workflow/task-graph.ts`, `state.ts` | add planner/retry policy | PARTIAL |
-| OCE-012 | Medium | Network policy | SSRF/DNS-rebinding/redirect destination validation is not a complete centralized egress layer. | `security/deps.ts`, update/voice fetches | centralized resolved-destination policy and tests | OPEN |
-| OCE-013 | Medium | Filesystem platform | Windows junction/reparse/hardlink/TOCTOU coverage is incomplete; symlink tests can skip without privilege. | remote auth tests; Windows host | Windows junction/reparse fixtures run with privilege | PARTIAL |
+| OCE-012 | Medium | Network policy | Central URL/DNS/redirect policy implemented; not yet used by every egress call and DNS is not socket-pinned. | `security/network-policy.ts` | integrate all fetches, pin addresses | PARTIAL |
+| OCE-013 | Medium | Filesystem platform | Canonical containment, traversal, junction/symlink, UNC and hardlink tests added; Windows O_NOFOLLOW/TOCTOU remains residual. | `security/path-policy.ts`, `authorization.test.ts` | Windows privilege fixtures, race-safe open | PARTIAL |
 | OCE-014 | Low | Android provenance | APK/AAB hashes are reused from the prior pipeline, not rebuilt from this source. | `reports/release-provenance.json` | rebuild Android or keep explicit reused status | EXTERNAL/ENGINEERING |
 | OCE-015 | Low | Watch validation | Watch signature is stat/hash based; OS watcher event loss/coalescing is not validated. | `index/watch.ts` | watcher stress/coalescing tests | PARTIAL |
 | OCE-016 | Low | Verification | No explicit stale-evidence test mutating source after a pass; acceptance is point-in-time. | `reports/VERIFICATION_EVIDENCE_REPORT.md` | stale-source fixture + explicit STALE state | OPEN |

@@ -21,6 +21,7 @@ import {
   logRemote,
   normalizePairingCode,
   publicIdentity,
+  deviceActive,
   readConfig,
   readDevices,
   safeEqualText,
@@ -840,10 +841,8 @@ async function sessionRoute(
 function authenticate(state: CompanionState, request: Request, url: URL, body: Uint8Array) {
   const parsed = parseSignedHeaders(request.headers)
   if ("error" in parsed) throw new HttpError(401, parsed.error, "unauthorized")
-  const device = state.devices.find((item) => item.id === parsed.deviceID && !item.revokedAt)
-  if (!device) throw new HttpError(401, "Unknown or revoked device", "unauthorized")
-  const expiresAt = Date.parse(device.expiresAt)
-  if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw new HttpError(401, "Device credential expired", "unauthorized")
+  const device = state.devices.find((item) => item.id === parsed.deviceID && deviceActive(item))
+  if (!device) throw new HttpError(401, "Unknown, revoked or expired device", "unauthorized")
   const signature = verifyRequestSignature({
     method: request.method,
     pathWithQuery: `${url.pathname}${url.search}`,

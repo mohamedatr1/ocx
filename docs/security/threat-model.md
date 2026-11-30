@@ -103,6 +103,17 @@ Wrapper or helper leaves orphan processes or loses exit codes. **Mitigations:** 
 ### T24 — Telemetry / silent upload
 Hidden analytics or cloud fallbacks. **Mitigations:** no telemetry in OCX code; network calls only for explicit commands (model download, OSV scan, upstream check); each network command reports its destination; no automatic upload of source, transcripts, audio, index or memory.
 
+## T25 - Central authorization boundary (Phase 3)
+
+`security/authorization.ts` evaluates host-supplied rules at the final boundary
+and rejects model, repository, tool and remote text as authority. Deny wins over
+ask over allow; unmatched requests are denied. Every decision is audited with a
+redacted resource. `AuthorizedExecutor` re-checks path containment for read,
+write, delete and exec.
+
+Residual: this is not an OS sandbox, does not provide complete taint tracking,
+and DNS validation is not socket-pinned. See `docs/security/AUTHORIZATION.md`.
+
 ## Out of scope / inherited risk
 
 - Vulnerabilities in the upstream OpenCode agent runtime, provider SDKs or the user's configured LLM provider.

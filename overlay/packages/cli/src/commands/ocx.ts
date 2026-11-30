@@ -310,6 +310,7 @@ const Workflow = Spec.make("workflow", {
         task: Argument.String("task"),
         action: Argument.String("action").pipe(Argument.withDescription("start | verify | complete | fail | block")),
         command: Flag.String("command").pipe(Flag.withDescription("Verification command (repeatable; executed for verify)"), Flag.atMost(20)),
+        approveDestructive: Flag.Boolean("approve-destructive").pipe(Flag.withDescription("Explicitly approve a destructive verification command"), Flag.withDefault(false)),
         progress: Flag.String("progress").pipe(Flag.optional),
         json,
       },

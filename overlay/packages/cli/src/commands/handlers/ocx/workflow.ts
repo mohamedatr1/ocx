@@ -27,6 +27,9 @@ import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
 import { runWorkflow } from "@opencode/ocx/workflow/runner"
 import { memoryProject, openMemory } from "@opencode/ocx/memory/store"
 import { observeOutcome } from "@opencode/ocx/memory/observe"
+import { appendAudit } from "@opencode/ocx/security/audit-log"
+import { AuthorizedExecutor, Authorizer } from "@opencode/ocx/security/authorization"
+import { destructiveAction, requireDestructiveApproval } from "@opencode/ocx/security/approval"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { safeEnvironment, run as runProcess } from "@opencode/ocx/util/process"
 import { git } from "@opencode/ocx/util/git"
@@ -58,16 +61,13 @@ async function treeIdentity(root: string) {
   return hash.digest("hex")
 }
 
-async function executeEvidence(command: string, root: string, timeoutMs: number, treeId: string) {
+async function executeEvidence(command: string, root: string, timeoutMs: number, treeId: string, executor?: AuthorizedExecutor) {
   const shell = process.platform === "win32"
     ? { file: process.env.COMSPEC ?? "cmd.exe", args: ["/d", "/s", "/c", command] }
     : { file: "sh", args: ["-c", command] }
-  const result = await runProcess(shell.file, shell.args, {
-    cwd: root,
-    timeoutMs,
-    maxOutputBytes: 1_000_000,
-    env: safeEnvironment(),
-  })
+  const result = executor
+    ? await executor.exec(shell.file, shell.args, { cwd: root, timeoutMs, maxOutputBytes: 1_000_000, env: safeEnvironment() })
+    : await runProcess(shell.file, shell.args, { cwd: root, timeoutMs, maxOutputBytes: 1_000_000, env: safeEnvironment() })
   const digest = crypto.createHash("sha256").update(result.stdout).update(result.stderr).digest("hex")
   return {
     kind: /test|spec|check|lint|typecheck/i.test(command) ? "test" as const : "command" as const,
@@ -163,6 +163,12 @@ export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
     if ((input.command ?? []).length === 0) throw new OcxError("workflow-task", "verify requires at least one --command", 2)
     const evidence: Omit<TaskEvidence, "at">[] = []
     const journal = EffectJournal.open(path.join(resolvePaths().state, "effects", "workflow.json"))
+    const paths = resolvePaths()
+    const authorizer = new Authorizer(
+      [{ capability: "exec", resource: "*", effect: "allow" }, { capability: "read", resource: "*", effect: "allow" }],
+      { audit: (event) => appendAudit(paths, { event: "security.authorized", ...event }) },
+    )
+    const executor = new AuthorizedExecutor({ root, authorizer })
     for (const summary of input.command ?? []) {
       const key = idempotencyKey({ workflow: state.id, task: input.task, tree, command: summary })
       const claim = journal.claim(key)
@@ -172,7 +178,10 @@ export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
         evidence.push({ command: summary, exitCode: 0, treeId: tree })
         continue
       }
-      const result = await executeEvidence(summary, root, timeoutMs, tree)
+      const [command, ...args] = summary.trim().split(/\s+/)
+      const destructive = destructiveAction(command ?? summary, args)
+      if (destructive) requireDestructiveApproval(destructive, input.approveDestructive)
+      const result = await executeEvidence(summary, root, timeoutMs, tree, executor)
       state = recordEvidence(state, result)
       evidence.push({ command: summary, exitCode: result.exitCode ?? 1, treeId: tree })
       if ((result.exitCode ?? 1) === 0) journal.complete(key, result.outputDigest)
