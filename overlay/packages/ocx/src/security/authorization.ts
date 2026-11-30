@@ -6,6 +6,7 @@ import { run, type RunOptions, type RunResult } from "../util/process.js"
 import { finalPathCheck, rejectWindowsDeviceOrUnc, resolveWithinRoot } from "./path-policy.js"
 import { redact } from "./redact.js"
 import { safeFetch, type ResolveHost } from "./network-policy.js"
+import { runSandboxed } from "./sandbox-runner.js"
 
 export const AUTHORIZATION_CAPABILITIES = ["read", "write", "delete", "exec", "network", "host", "secret", "remote"] as const
 export type AuthorizationCapability = (typeof AUTHORIZATION_CAPABILITIES)[number]
@@ -96,6 +97,8 @@ export type ExecutorOptions = {
   readonly root: string
   readonly resolve?: ResolveHost
   readonly fetchImpl?: (input: URL, init: RequestInit) => Promise<Response>
+  /** High-risk execution is refused when no verified OS sandbox backend exists. */
+  readonly sandbox?: boolean
 }
 
 /** Central host-side executor. Every operation re-checks policy at the boundary. */
@@ -127,6 +130,7 @@ export class AuthorizedExecutor {
   async exec(command: string, args: readonly string[] = [], options: RunOptions = {}): Promise<RunResult> {
     this.options.authorizer.assert({ capability: "exec", resource: `${command} ${args.join(" ")}`.trim(), source: "host" })
     const cwd = options.cwd ? this.path("read", options.cwd) : this.options.root
+    if (this.options.sandbox) return runSandboxed(command, args, { ...options, root: cwd })
     return run(command, args, { ...options, cwd })
   }
 

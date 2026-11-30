@@ -42,7 +42,7 @@ export function pinnedRequest(
       response.on("error", reject)
       const status = response.statusCode ?? 0
       const noBody = status === 204 || status === 205 || status === 304
-      const stream = noBody ? null : Readable.toWeb(response) as ReadableStream<Uint8Array>
+      const stream = noBody ? null : Readable.toWeb(response) as unknown as ReadableStream<Uint8Array>
       const responseHeaders = new Headers()
       for (const [key, value] of Object.entries(response.headers)) {
         if (Array.isArray(value)) for (const item of value) responseHeaders.append(key, item)

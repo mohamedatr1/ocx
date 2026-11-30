@@ -93,9 +93,16 @@ export async function safeFetch(
     readonly maxRedirects?: number
     readonly allowPrivate?: boolean
     readonly allowedHosts?: readonly string[]
+    readonly proxyEnvironment?: NodeJS.ProcessEnv
   } = {},
 ): Promise<SafeFetchResult> {
   const fetchImpl = options.fetchImpl
+  if (!fetchImpl) {
+    const env = options.proxyEnvironment ?? process.env
+    if (env.HTTP_PROXY || env.HTTPS_PROXY || env.ALL_PROXY || env.http_proxy || env.https_proxy || env.all_proxy) {
+      throw new NetworkPolicyError("proxy egress is not supported by the pinned direct-connection policy")
+    }
+  }
   const maxRedirects = options.maxRedirects ?? 5
   let current = raw instanceof URL ? new URL(raw.toString()) : new URL(raw)
   for (let redirects = 0; redirects <= maxRedirects; redirects++) {

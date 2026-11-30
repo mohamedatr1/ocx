@@ -168,7 +168,7 @@ export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
       [{ capability: "exec", resource: "*", effect: "allow" }, { capability: "read", resource: "*", effect: "allow" }],
       { audit: (event) => appendAudit(paths, { event: "security.authorized", ...event }) },
     )
-    const executor = new AuthorizedExecutor({ root, authorizer })
+    const executor = new AuthorizedExecutor({ root, authorizer, sandbox: input.sandbox })
     for (const summary of input.command ?? []) {
       const key = idempotencyKey({ workflow: state.id, task: input.task, tree, command: summary })
       const claim = journal.claim(key)

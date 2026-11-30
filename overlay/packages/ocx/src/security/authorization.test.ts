@@ -139,6 +139,13 @@ describe("network policy", () => {
     }
   })
 
+  test("fails closed when a proxy environment bypasses direct pinning", async () => {
+    await expect(safeFetch("https://public.example/", {}, {
+      proxyEnvironment: { HTTPS_PROXY: "http://proxy.invalid:8080" },
+      resolve: async () => [{ address: "93.184.216.34", family: 4 }],
+    })).rejects.toThrow(/proxy/)
+  })
+
   test("revalidates DNS on every redirect hop", async () => {
     let resolved = 0
     const fetchImpl = async (input: URL) => {
