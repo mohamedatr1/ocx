@@ -2,10 +2,10 @@
 
 Date: 2026-11-30  
 Current candidate: `1.0.0-rc.1`  
-Artifact build: `7a12c49072`  
-Exact acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Artifact build: `3a8f62c081`  
+Exact acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
-Host SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`  
+Host SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`  
 Final status: **INTERNAL VALIDATION READY — not production ready**  
 Canonical phase index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`
 

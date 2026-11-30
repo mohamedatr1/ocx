@@ -48,6 +48,6 @@
       "conclusion": "success"
     }
   ],
-  "artifactBuildCommit": "7a12c49072",
-  "note": "All nine CI jobs passed on commit 45c208ce7f. Host binary in artifacts is from the earlier 7a12c49072 build; CI exercised that source lineage plus CI-only fixes."
+  "artifactBuildCommit": "3a8f62c081",
+  "note": "All nine CI jobs passed on commit 45c208ce7f. Local artifacts were later rebuilt at code 3a8f62c081 and packaged; hosted release run 46520462724 built all six targets and passed verify."
 }

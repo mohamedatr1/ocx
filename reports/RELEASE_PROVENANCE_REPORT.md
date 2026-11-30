@@ -1,28 +1,30 @@
 # Release provenance report
 
 Date: 2026-11-30  
-Source/build: `7a12c49072` (`d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`)  
+Build: `3a8f62c081`  
+Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
 ## Six-target rebuild
 
-All six artifacts were rebuilt from the same source commit with
-`OCX_BUILD_COMMIT=7a12c49072 bun run build --all && bun run package`.
-The standard Bun build path succeeded; the prior low-memory fallback was not
-required for this run.
+All six artifacts were rebuilt sequentially from the same source commit with
+`OCX_BUILD_COMMIT=3a8f62c081 bun run build --target=<target>` and
+`bun run package`. The per-target build path succeeded.
 
 | Platform | SHA-256 |
 | --- | --- |
-| win32-x64 | `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97` |
-| win32-arm64 | `c52511ff3a06f266b9916e5e9bcecd4bcf523170b536bd0f8c5032201377005f` |
-| darwin-arm64 | `6ce43b83be455f14671896a7b2cf59cb41bf2378639e8036f541da01873ab381` |
-| darwin-x64 | `b07e8925f99f62e2dd300b1dc30b15b75748c54cf99930a240f53c67d0924153` |
-| linux-arm64 | `00c36edc514d8781869cad43e0f0c16b1d8566446b36c863f17c577ae8850e69` |
-| linux-x64 | `9f502ab9784de0745fb5d248f41a1af688f003d889f258f6daedd05fc86b9cc1` |
+| win32-x64 | `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03` |
+| win32-arm64 | `110258c7a7877146cd9b56f8df47101bb5743cbb007d0f6531e60f0346588896` |
+| darwin-arm64 | `971952f7eb83e5b212c826cf1deaafb677ec76e72e59b0551a462976f93e1b64` |
+| darwin-x64 | `f051e7182ceea626f524b63c2cb8803447998cd7ec3bdbf7253c4dc0d2bdc45c` |
+| linux-arm64 | `05eb9077283d8a3ee5abecefcd98c5bd8ffcfe8a849b502cca9e550bb6fb5a02` |
+| linux-x64 | `9b1b66ce3e3ba90e52d584af339a6fe3286bd35b024f61cea1ee4c9ebea15ff0` |
 
 `bun run verify:release` verified the six artifacts against source
-`7a12c49072`. `artifacts/release-manifest.json` is machine-readable; local
-`SHA256SUMS` is recorded. The current local build is **unsigned**; a stale signature was removed. The project-local Ed25519 public key does not make this an independently signed release.
+`3a8f62c081`. `artifacts/release-manifest.json` is machine-readable; local
+`SHA256SUMS` and `SHA256SUMS.sig` are recorded. The current local build is signed
+with the project-local Ed25519 key; this is **not** an independently signed
+release.
 
 ## Supply chain
 
@@ -44,7 +46,7 @@ cellular validation remain blocked. See `reports/release-provenance.json`.
 
 Signing is project-local, not an independent publisher identity. Hosted CI run
 `46516672037` is green for source commit `45c208ce`; the six local artifacts are
-from `7a12c49072` and are not claimed byte-identical to hosted builds. No public
+from `3a8f62c081` and are not claimed byte-identical to hosted builds. No public
 key owner/revocation process, physical Android test, human voice corpus,
 independent security/accessibility review, or real external production vendor
 exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.

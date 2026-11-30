@@ -2,18 +2,18 @@
 
 **Target:** OCX `1.0.0` production release  
 **Current candidate:** `1.0.0-rc.1`  
-**Artifact build:** `7a12c49072`  
-**Exact acceptance HEAD:** `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+**Artifact build:** `3a8f62c081`  
+**Exact acceptance HEAD:** `c58279075c1374b95ca621346fae5e74229ec2f3`  
 **Final status:** **INTERNAL VALIDATION READY — NOT PRODUCTION READY**
 
 ## Verified locally
 
 - OCX unit suite: **267 pass / 0 fail**, 1,771 assertions.
-- `bun run acceptance`: PASS at clean `d0cdb6c5`; Android SKIPPED.
+- `bun run acceptance`: PASS at clean `c58279075c`; Android SKIPPED.
 - `bun run check`: PASS; 27 patches owned; identity checks pass.
-- Six targets rebuilt from `7a12c49072`; `verify:release` passes.
+- Six targets rebuilt from `3a8f62c081`; `verify:release` passes.
 - Host artifact SHA-256:
-  `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`.
+  `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`.
 - Per-artifact build metafiles, bundled graph and SBOM dependency links exist.
 - OCX runtime is isolated from OpenCode: separate engine data/sessions, config,
   state, `service-ocx.json` and derived service port. Old sessions are not

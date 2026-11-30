@@ -3,9 +3,9 @@
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Artifact build: `7a12c49072`  
-Exact acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
-Host binary SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`
+Artifact build: `3a8f62c081`  
+Exact acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`
 
 ## Verdict
 
@@ -26,10 +26,10 @@ production acceptance leave high-severity blockers open.
 | Check | Result |
 | --- | --- |
 | OCX tests | **267 pass / 0 fail**, 1,771 assertions |
-| Exact acceptance | PASS at clean `d0cdb6c5`; Android SKIPPED |
+| Exact acceptance | PASS at clean `c58279075c`; Android SKIPPED |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
-| Release identity | six artifacts verified; build `7a12c49072` |
-| Host SHA-256 | `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97` |
+| Release identity | six artifacts verified; build `3a8f62c081` |
+| Host SHA-256 | `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03` |
 | SBOM / bundled graph | six artifacts; 316–317 packages each; SBOM links present |
 | External validation | **BLOCKED** |
 
@@ -104,7 +104,7 @@ repository, and are not a universal speed claim. Details:
   address via custom HTTP(S) lookup while preserving Host/SNI.
 - Added controlled-server pinning test; suite is now 267 tests / 1,771
   assertions.
-- Rebuilt six artifacts from `7a12c49072`; current local build is unsigned.
+- Rebuilt six artifacts from `3a8f62c081`; current local build is signed with the project-local key.
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.

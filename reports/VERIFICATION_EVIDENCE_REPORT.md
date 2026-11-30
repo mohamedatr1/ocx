@@ -1,8 +1,8 @@
 # Verification evidence report
 
 Date: 2026-11-30  
-Exact acceptance: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
-Artifact build: `7a12c49072`
+Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Artifact build: `3a8f62c081`
 
 ## Evidence identity
 
@@ -44,9 +44,9 @@ States: **VERIFIED, FAILED, NOT_VERIFIED, BLOCKED, SKIPPED, STALE**.
 
 ## Verified evidence
 
-- Clean acceptance at `d0cdb6c5`: PASS, 267 OCX tests, Android SKIPPED.
+- Clean acceptance at `c58279075c`: PASS, 267 OCX tests, Android SKIPPED.
 - `bun run check`: PASS, 27 patches, identity checks.
-- `verify:release`: six artifacts verified against build `7a12c49072`.
+- `verify:release`: six artifacts verified against build `3a8f62c081`.
 - External validation: BLOCKED (`reports/external-validation.json`).
 - Stale-evidence and partial-success test fixtures exist.
 

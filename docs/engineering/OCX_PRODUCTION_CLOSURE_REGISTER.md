@@ -1,7 +1,7 @@
 # OCX Production Closure Register
 
 Date: 2026-11-30  
-Source baseline: Phase 14 artifact `7a12c49072`; current worktree includes the
+Source baseline: Phase 14 artifact `3a8f62c081`; current worktree includes the
 DNS-pinning security change described below.
 
 Status: **NOT PRODUCTION READY**. This register does not downgrade partials.

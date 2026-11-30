@@ -7,8 +7,8 @@ Verdict: **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY**
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Full local acceptance | PASS | 267 tests, clean source `d0cdb6c5`; current DNS change needs final rerun |
-| Six-target build/provenance | PARTIAL | artifact `7a12c49072`; current worktree includes post-artifact DNS-pinning code |
+| Full local acceptance | PASS | 267 tests, clean source `c58279075c`; current DNS change needs final rerun |
+| Six-target build/provenance | PARTIAL | artifact `3a8f62c081`; current worktree includes post-artifact DNS-pinning code |
 | Host runtime isolation | PASS (local) | separate engine roots, `service-ocx.json`, distinct port smoke |
 | OS sandbox against untrusted code | **FAIL/BLOCKED** | no verified backend on this Windows host; no fallback claim |
 | Race-free Windows filesystem boundary | **PARTIAL** | canonical checks/tests; handle-based TOCTOU/hardlink origin open |

@@ -3,8 +3,8 @@
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Current source: post-Phase-14 security closure (DNS pinning, sandbox fail-closed, isolation)
-Artifact: rebuilt from source `7a12c49072`; six-target identity verified  
-Exact acceptance: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`
+Artifact: rebuilt from source `3a8f62c081`; six-target identity verified  
+Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`
 
 ## Final verdict
 

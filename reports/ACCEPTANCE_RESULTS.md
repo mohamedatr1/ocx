@@ -1,8 +1,8 @@
 # Acceptance results — final RC source
 
 Date: 2026-11-30  
-Source: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4` (clean worktree at full acceptance)  
-Artifact build: `7a12c49072`  
+Source: `c58279075c1374b95ca621346fae5e74229ec2f3` (clean worktree at full acceptance)  
+Artifact build: `3a8f62c081`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -25,13 +25,13 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Recorded identity: HEAD `d0cdb6c5`, branch `main`, `dirty: false`, upstream
+- Recorded identity: HEAD `c58279075c`, branch `main`, `dirty: false`, upstream
   pin above, OCX `1.0.0-rc.1`.
 - Android is **SKIPPED**, not passed.
-- Six-target release rebuilt from `7a12c49072`; host SHA-256
-  `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`.
+- Six-target release rebuilt from `3a8f62c081`; host SHA-256
+  `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`.
 - Six artifacts verified by `bun run verify:release`; host `ocx version --json`
-  reports build `7a12c49072`.
+  reports build `3a8f62c081`.
 
 ## Unit and targeted evidence
 

@@ -4,55 +4,55 @@
   "ocx": "1.0.0-rc.1",
   "upstream": "2.4.1",
   "upstreamPin": "6f0514052a3c859894ad01bb14cc14dda1e44b96",
-  "sourceCommit": "7a12c49072bdd28f3f367004ef40863caa4c0743",
-  "sourceState": "clean code; final docs-only commit after acceptance",
-  "buildCommit": "7a12c49072",
-  "buildCommand": "OCX_BUILD_COMMIT=7a12c49072 bun run build --all && bun run package",
+  "sourceCommit": "3a8f62c0813f1eb34d9e8eeff0b7d101fa3f9294",
+  "sourceState": "clean code at build; docs-only commits after",
+  "buildCommit": "3a8f62c0813f1eb34d9e8eeff0b7d101fa3f9294",
+  "buildCommand": "sequential target builds at 3a8f62c081 + bun run package",
   "buildReason": "standard Bun 1.4.5 build path succeeded on this host",
   "runtime": "Bun 1.4.5",
   "platform": "win32-x64",
-  "generatedAt": "2026-11-30T20:24:55.199223+00:00",
+  "generatedAt": "2026-11-30T23:30:00.000Z",
   "artifacts": [
     {
       "platform": "darwin-arm64",
       "file": "ocx-darwin-arm64/bin/ocx",
       "size": 216533634,
-      "sha256": "6ce43b83be455f14671896a7b2cf59cb41bf2378639e8036f541da01873ab381",
+      "sha256": "971952f7eb83e5b212c826cf1deaafb677ec76e72e59b0551a462976f93e1b64",
       "status": "rebuilt"
     },
     {
       "platform": "darwin-x64",
       "file": "ocx-darwin-x64/bin/ocx",
       "size": 217051440,
-      "sha256": "b07e8925f99f62e2dd300b1dc30b15b75748c54cf99930a240f53c67d0924153",
+      "sha256": "f051e7182ceea626f524b63c2cb8803447998cd7ec3bdbf7253c4dc0d2bdc45c",
       "status": "rebuilt"
     },
     {
       "platform": "linux-arm64",
       "file": "ocx-linux-arm64/bin/ocx",
       "size": 244894712,
-      "sha256": "00c36edc514d8781869cad43e0f0c16b1d8566446b36c863f17c577ae8850e69",
+      "sha256": "05eb9077283d8a3ee5abecefcd98c5bd8ffcfe8a849b502cca9e550bb6fb5a02",
       "status": "rebuilt"
     },
     {
       "platform": "linux-x64",
       "file": "ocx-linux-x64/bin/ocx",
-      "size": 250550448,
-      "sha256": "9f502ab9784de0745fb5d248f41a1af688f003d889f258f6daedd05fc86b9cc1",
+      "size": 250554544,
+      "sha256": "9b1b66ce3e3ba90e52d584af339a6fe3286bd35b024f61cea1ee4c9ebea15ff0",
       "status": "rebuilt"
     },
     {
       "platform": "win32-arm64",
       "file": "ocx-windows-arm64/bin/ocx.exe",
       "size": 230947840,
-      "sha256": "c52511ff3a06f266b9916e5e9bcecd4bcf523170b536bd0f8c5032201377005f",
+      "sha256": "110258c7a7877146cd9b56f8df47101bb5743cbb007d0f6531e60f0346588896",
       "status": "rebuilt"
     },
     {
       "platform": "win32-x64",
       "file": "ocx-windows-x64/bin/ocx.exe",
       "size": 253772288,
-      "sha256": "584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97",
+      "sha256": "c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03",
       "status": "rebuilt"
     }
   ],
@@ -68,14 +68,14 @@
     "physicalDevice": "blocked"
   },
   "signing": {
-    "host": "current local build unsigned; stale signature removed",
+    "host": "SHA256SUMS.sig via project-local Ed25519 key; public key docs/release-signing-key.pub; not an independent publisher",
     "android": "project-local Android keystore; v2 signature verified on rebuilt APK",
     "independentPublisher": false
   },
   "evidence": {
-    "acceptance": "artifacts/acceptance.json (HEAD d0cdb6c5b0, clean)",
+    "acceptance": "artifacts/acceptance.json (HEAD c58279075c, clean)",
     "manifest": "artifacts/release-manifest.json",
-    "checksums": "artifacts/SHA256SUMS; no valid current signature",
+    "checksums": "artifacts/SHA256SUMS and artifacts/SHA256SUMS.sig (verified)",
     "sbom": "artifacts/sbom.cdx.json",
     "bundledGraph": "artifacts/bundled-graph.json",
     "supplyChain": "docs/engineering/OCX_SUPPLY_CHAIN.md",
