@@ -36,4 +36,5 @@ run([
   ...(process.env.OCX_RELEASE_REQUIRE_SIGNING === "1" ? ["--release"] : []),
 ])
 fs.cpSync(dist, artifacts, { recursive: true, force: true })
+run(["bun", path.join(root, "scripts/supply-chain.ts")], root)
 console.log(`packaged OCX artifacts in ${artifacts}`)

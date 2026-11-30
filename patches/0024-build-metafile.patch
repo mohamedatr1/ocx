@@ -1,0 +1,20 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -208,6 +208,7 @@
+     bytecode: process.env.OCX_BUILD_NO_BYTECODE !== "1",
+     sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
+     splitting: true,
++    metafile: true,
+     compile: {
+       autoloadBunfig: false,
+       autoloadDotenv: false,
+@@ -258,6 +259,7 @@
+       null,
+       2,
+     ),
+   )
++  await Bun.write(path.join(outdir, name, "build-metafile.json"), JSON.stringify(result.metafile))
+   await verifyArtifact(path.join(outdir, name))
+ }
+ 

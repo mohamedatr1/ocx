@@ -233,3 +233,14 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX workflow owner
 - **Removal condition:** host handlers can be registered without patching the CLI index.
+
+
+## 0024 - Build metafile
+
+- **File:** `packages/cli/script/build.ts`
+- **Change:** enable Bun build `metafile` and emit `build-metafile.json` beside each artifact.
+- **Reason:** provide artifact-specific bundled-input evidence for the dependency graph and SBOM.
+- **Verification:** CLI typecheck, six-target build, `bun run package`, supply-chain graph generation.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX release/supply-chain owner
+- **Removal condition:** upstream emits comparable per-artifact metafiles.
