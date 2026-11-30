@@ -43,7 +43,7 @@ convert local checks into independent or hosted evidence.
 | 10 Supply chain | Partial; unknown licenses, no independent review |
 | 11 Release provenance | Partial; local six-target only, Android reused |
 | 12 Voice/completion/TUI | Partial; human multilingual corpus blocked |
-| 13 External validation | BLOCKED |
+| 13 External validation | BLOCKED; `bun scripts/external-validation.ts` probe |
 | 14 Final review | INTERNAL VALIDATION READY |
 
 ## Code-review residuals

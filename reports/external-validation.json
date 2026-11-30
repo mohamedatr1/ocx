@@ -1,0 +1,68 @@
+{
+  "format": "ocx-external-validation",
+  "version": 1,
+  "generatedAt": "2026-11-30T19:05:12.979Z",
+  "sourceCommit": "49df9279facededdadd3ea2e4cec9c4addf1cd0b",
+  "status": "blocked",
+  "checks": [
+    {
+      "id": "hosted-ci-token",
+      "status": "blocked",
+      "detail": "GH_TOKEN/GITHUB_TOKEN absent",
+      "required": "hosted CI run and retained logs for the exact commit"
+    },
+    {
+      "id": "hosted-ci-cli",
+      "status": "blocked",
+      "detail": "GitHub CLI not installed; no credentials configured",
+      "required": "gh or API access to the hosted workflow"
+    },
+    {
+      "id": "repository-remote",
+      "status": "ready",
+      "detail": "https://github.com/mohamedatr1/ocx.git",
+      "required": "public origin for reproducible CI"
+    },
+    {
+      "id": "physical-android",
+      "status": "blocked",
+      "detail": "adb not installed; no physical device/cellular evidence",
+      "required": "physical Android device + cellular SIM validation"
+    },
+    {
+      "id": "human-voice-corpus",
+      "status": "blocked",
+      "detail": "OCX_HUMAN_CORPUS not configured with a human corpus",
+      "required": "English/French/Algerian-Arabic/code-switch corpus with consent and independent scoring"
+    },
+    {
+      "id": "independent-security-review",
+      "status": "blocked",
+      "detail": "OCX_SECURITY_REVIEW absent",
+      "required": "independent security review/report"
+    },
+    {
+      "id": "independent-accessibility-review",
+      "status": "blocked",
+      "detail": "OCX_ACCESSIBILITY_REVIEW absent",
+      "required": "independent accessibility review"
+    },
+    {
+      "id": "signing-key-ownership",
+      "status": "blocked",
+      "detail": "no public key owner/revocation policy",
+      "required": "public signing-key owner, rotation and revocation process"
+    },
+    {
+      "id": "external-agent",
+      "status": "blocked",
+      "detail": "OCX_EXTERNAL_AGENT_URL and credentials are not configured",
+      "required": "real production vendor endpoint/credentials and end-to-end lifecycle"
+    }
+  ],
+  "limitations": [
+    "This probes inputs only; it does not validate human judgments, physical hardware, or independent identity.",
+    "No secret values are printed.",
+    "A blocked result prevents promotion to production readiness."
+  ]
+}

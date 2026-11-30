@@ -25,3 +25,19 @@ limited C: space was not used. If future tools are needed, install them on `D:`.
 The project may be described as **INTERNAL VALIDATION READY**, not production
 release ready. No hosted CI, physical Android, human voice, independent review or
 real vendor claim is made.
+
+## Phase 13 probe result
+
+`bun scripts/external-validation.ts` (machine-readable output:
+`reports/external-validation.json`) reports **blocked**:
+
+- hosted CI token and GitHub CLI absent;
+- no `adb`/physical Android device;
+- no `OCX_HUMAN_CORPUS`;
+- no independent security/accessibility review artifacts;
+- no public key owner/revocation policy;
+- no external agent endpoint/credentials.
+
+Only the public origin is present. `--require` exits nonzero while blocked. This
+is an input gate, not evidence that human judgment, hardware, or independence
+was supplied.
