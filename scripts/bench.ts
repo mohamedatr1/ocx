@@ -8,11 +8,10 @@ const root = path.resolve(import.meta.dirname, "..")
 const runs = Number(process.argv.find((arg) => arg.startsWith("--runs="))?.slice(7) ?? 5)
 const files = Number(process.argv.find((arg) => arg.startsWith("--files="))?.slice(8) ?? 200)
 const unsupported = Number(process.argv.find((arg) => arg.startsWith("--unsupported="))?.slice(14) ?? 0)
+const target = `${process.platform === "win32" ? "windows" : process.platform}-${process.arch}`
 const binary =
   process.env.OCX_BIN ??
-  (process.platform === "win32"
-    ? path.join(root, "artifacts/ocx-windows-x64/bin/ocx.exe")
-    : path.join(root, `artifacts/ocx-${process.platform}-${process.arch}/bin/ocx`))
+  path.join(root, `artifacts/ocx-${target}/bin/ocx${process.platform === "win32" ? ".exe" : ""}`)
 if (!fs.existsSync(binary)) throw new Error(`OCX binary not found: ${binary}`)
 
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-bench-"))

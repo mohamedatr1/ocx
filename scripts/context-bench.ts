@@ -7,7 +7,8 @@ import { packContext, retrieveContext, estimateTokens } from "../upstream/packag
 import { projectKey } from "../upstream/packages/ocx/src/index/store.js"
 
 const root = path.resolve(import.meta.dirname, "..")
-const binary = process.env.OCX_BIN ?? (process.platform === "win32" ? path.join(root, "artifacts/ocx-windows-x64/bin/ocx.exe") : path.join(root, `artifacts/ocx-${process.platform}-${process.arch}/bin/ocx`))
+const target = `${process.platform === "win32" ? "windows" : process.platform}-${process.arch}`
+const binary = process.env.OCX_BIN ?? path.join(root, `artifacts/ocx-${target}/bin/ocx${process.platform === "win32" ? ".exe" : ""}`)
 const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-context-bench-"))
 const home = path.join(fixture, ".ocx-home")
 let db: Database | undefined
