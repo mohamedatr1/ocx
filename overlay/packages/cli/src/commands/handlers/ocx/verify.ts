@@ -6,6 +6,7 @@ import { detectProject } from "@opencode/ocx/quality/detect"
 import { reportMarkdown, summarize, type SecuritySummary, type VerifyReport } from "@opencode/ocx/quality/report"
 import { displayCommand, runChecks, runFixes } from "@opencode/ocx/quality/runner"
 import { captureTreeIdentity, summarizeVerification, verificationEvidence } from "@opencode/ocx/quality/verification"
+import { gateDiff } from "@opencode/ocx/quality/gate"
 import { createIgnore } from "@opencode/ocx/index/ignore"
 import { openIndex } from "@opencode/ocx/index/store"
 import { impact, resolveProject } from "@opencode/ocx/index/query"
@@ -15,7 +16,7 @@ import { scanDependencies } from "@opencode/ocx/security/deps"
 import { MAX_SCAN_FILES, scanFiles } from "@opencode/ocx/security/secrets"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { ensureDir, isInside } from "@opencode/ocx/util/fs"
-import { changedFiles, stagedContent, topLevel, trackedFiles } from "@opencode/ocx/util/git"
+import { changedFiles, git, stagedContent, topLevel, trackedFiles } from "@opencode/ocx/util/git"
 import { color, confirm, field, heading, isInteractive, line, printJson } from "@opencode/ocx/util/output"
 import { Ocx } from "../../ocx"
 import { ocxHandler, optional } from "./_run"
@@ -147,7 +148,14 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
 
   const summary = summarize(results, security)
   const securityFailed = Boolean(security && (security.secrets.findings > 0 || security.dependencies.findings > 0))
-  const ok = verification.ok && !securityFailed
+  let gate: ReturnType<typeof gateDiff> | undefined
+  if (input.gate) {
+    const diff = await git(root, ["diff", "HEAD", "--no-color", "--binary"])
+    gate = gateDiff(diff.code === 0 ? diff.stdout : "")
+    notes.push(...gate.notes)
+    for (const finding of gate.findings) notes.push(`gate ${finding.blocking ? "BLOCK" : "advisory"} ${finding.rule} ${finding.file}:${finding.line}`)
+  }
+  const ok = verification.ok && !securityFailed && (gate?.ok ?? true)
   const report: VerifyReport = {
     format: "ocx-verify-report",
     version: 1,
@@ -159,6 +167,7 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     security,
     summary,
     verification: { tree: treeAfter, evidence, summary: verification },
+    gate,
     ok,
     notes,
   }
@@ -181,6 +190,7 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     field("Project", root)
     field("Result", ok ? color.green("PASSED") : color.red("FAILED"))
     field("Verification state", verification.state)
+    if (gate) field("Implementation gate", gate.ok ? "PASSED" : "BLOCKED")
     field("Tree", `${treeAfter.commit} ${treeAfter.digest.slice(0, 12)}`)
     for (const item of evidence) {
       const status = item.state === "VERIFIED" ? color.green(item.state) : item.state === "FAILED" ? color.red(item.state) : color.yellow(item.state)

@@ -433,6 +433,7 @@ const Verify = Spec.make("verify", {
     staged: Flag.Boolean("staged").pipe(Flag.withDefault(false)),
     impact: Flag.Boolean("impact").pipe(Flag.withDescription("Use changed files and their indexed impact to annotate verification"), Flag.withDefault(false)),
     security: Flag.Boolean("security").pipe(Flag.withDescription("Include secret and dependency checks"), Flag.withDefault(false)),
+    gate: Flag.Boolean("gate").pipe(Flag.withDescription("Block changed code with placeholder/fake-success markers"), Flag.withDefault(false)),
     format: Flag.Literals("format", ["default", "json", "markdown"]).pipe(Flag.withDefault("default")),
     report: Flag.String("report").pipe(Flag.withDescription("Write the report to a file"), Flag.optional),
     fix: Flag.Boolean("fix").pipe(Flag.withDescription("Run available project fix scripts first"), Flag.withDefault(false)),

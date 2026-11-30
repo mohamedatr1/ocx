@@ -1,6 +1,7 @@
 import type { CheckResult, CheckStatus } from "./runner.js"
 import { redact } from "../security/redact.js"
 import type { TreeIdentity, VerificationEvidence, VerificationSummary } from "./verification.js"
+import type { GateResult } from "./gate.js"
 
 export type SecuritySummary = {
   readonly secrets: { findings: number; scanned: number; skipped: number; allowlisted?: number }
@@ -22,6 +23,7 @@ export type VerifyReport = {
     readonly evidence: VerificationEvidence[]
     readonly summary: VerificationSummary
   }
+  readonly gate?: GateResult
   readonly ok: boolean
   readonly notes: string[]
 }
@@ -74,6 +76,12 @@ export function reportMarkdown(report: VerifyReport) {
     )
   }
   lines.push("")
+  if (report.gate) {
+    lines.push("## Implementation gate", "")
+    lines.push(`- Result: **${report.gate.ok ? "PASSED" : "BLOCKED"}**`)
+    for (const finding of report.gate.findings) lines.push(`- ${finding.blocking ? "BLOCK" : "advisory"} **${finding.rule}** ${finding.file}:${finding.line}: ${finding.message}`)
+    lines.push("")
+  }
   if (report.verification) {
     lines.push("## Verification states", "")
     lines.push("| Check | State | Commit | Tree | Required |")

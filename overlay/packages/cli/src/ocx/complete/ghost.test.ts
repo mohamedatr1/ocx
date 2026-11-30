@@ -187,6 +187,13 @@ test("line-end dismissal does not suppress suggestions at a different logical li
   expect(fixture.ghost.visible()).toBe(true)
 })
 
+test.each([40, 80, 120])("ghost text fits within the composer at width %s", async (width) => {
+  const fixture = await setup("please comp", width)
+  await fixture.renderOnce()
+  expect(fixture.ghost.visible()).toBe(true)
+  expect(fixture.editor.plainText).toBe("please comp")
+})
+
 test.each([13, 14, 16])("line-end ghost never overwrites the next logical line when width is %s", async (width) => {
   const fixture = await setup("please comp\nright", width, true)
   fixture.editor.cursorOffset = 11

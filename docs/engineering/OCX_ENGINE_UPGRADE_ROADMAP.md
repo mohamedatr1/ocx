@@ -43,7 +43,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 | 3 | Trust boundaries and authorization | P0 | PARTIAL (final-boundary executor, path/network/injection tests; no OS sandbox/taint) | 0 |
 | 4 | Project intelligence: discovery/index/memory/context | P1 | PARTIAL (map, rename, scale runs, mandatory context, expiry; no p50/p95 or model eval) | 0 |
 | 5 | Verification and independent review engine | P0 | PARTIAL (states/stale/evidence; no independent human review or changed-test selection) | 1,2 |
-| 6 | General engineering + UI engineering standards | P1 | Gap | 4,5 |
+| 6 | General engineering + UI engineering standards | P1 | PARTIAL (gate/TUI widths; browser viewports N/A) | 4,5 |
 | 7 | Model/provider/agent interoperability | P1 | Partial | 2,5 |
 | 8 | Performance: transaction/refs/memory/startup | P0 | Partial | 0,2 |
 | 9 | Crash consistency and fault-injection proof | P0 | Partial | 1,2 |
