@@ -15,8 +15,9 @@ The local source is clean-tested, the six local artifacts are identity-verified
 and signed with the project-local key, and OCX now has its own runtime
 namespace. Hosted CI is green for the preceding feature build (run `46527195985`, 9/9 jobs
 at `4b9aaacf19`), and the hosted release workflow built all six targets and
-passed verify (`46520462724`). Both predate the OpenCode profile-import feature;
-a new hosted run is required for `251b3d9a40`. Its assembly/signing job remains blocked by the absent
+passed verify (`46520462724`). Both predate the OpenCode profile-import feature. A new hosted
+run for `251b3d9a40` failed at runner startup (no job steps executed); local
+270-test acceptance and builds pass. Its assembly/signing job remains blocked by the absent
 repository signing secret. Independent review, physical Android/cellular, human
 multilingual voice, public key ownership/revocation and a real production agent
 remain externally blocked.
@@ -33,7 +34,7 @@ production acceptance leave high-severity blockers open.
 | Exact acceptance | PASS at clean `251b3d9a40`; Android skipped locally, hosted Android companion PASS |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
 | Release identity | six artifacts verified; build `251b3d9a40` |
-| Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` (pre-profile-import); new run pending for `251b3d9a40` |
+| Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` (pre-profile-import); feature rerun failed at runner startup |
 | Hosted release build jobs | run `46520462724`: all six targets + verify PASS; assembly/signing job failed only on missing signing secret |
 | Local signing | project-local Ed25519 `SHA256SUMS.sig` verified; not independent |
 | Host SHA-256 | `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68` |
@@ -116,7 +117,7 @@ repository, and are not a universal speed claim. Details:
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
 - Hosted CI passed for the preceding feature build: run `46527195985`, 9/9 jobs
-  at `4b9aaacf19`; rerun pending for `251b3d9a40`.
+  at `4b9aaacf19`; feature rerun failed at runner startup (no steps).
 - Hosted release run `46520462724`: six target builds and verify passed; assembly/signing job failed only because `OCX_RELEASE_SIGNING_KEY` is absent.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
   review, Android/human/signing/vendor/license gates.

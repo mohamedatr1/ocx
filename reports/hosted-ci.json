@@ -49,5 +49,11 @@
     }
   ],
   "artifactBuildCommit": "251b3d9a40",
-  "note": "Hosted CI run 46527195985 passed at 4b9aaacf19 before the OpenCode profile-import feature. Local 270-test acceptance and six-target builds passed at 251b3d9a40; hosted CI must be rerun for that commit."
+  "note": "Hosted CI run 46527195985 passed at 4b9aaacf19 before the OpenCode profile-import feature. Local 270-test acceptance and six-target builds passed at 251b3d9a40; hosted CI must be rerun for that commit.",
+  "featureRerun": {
+    "runId": 46538982818,
+    "headSha": "fafc3674863a0e6c7be344ddf1128f856940e276",
+    "conclusion": "failure",
+    "detail": "all jobs failed before runner assignment: runner_id=0, steps=[]; no job logs"
+  }
 }
