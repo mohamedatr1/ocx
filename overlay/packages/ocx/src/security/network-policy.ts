@@ -1,5 +1,6 @@
 import dns from "node:dns/promises"
 import net from "node:net"
+import { pinnedRequest } from "./network-pinned.js"
 
 export class NetworkPolicyError extends Error {
   constructor(message: string) {
@@ -49,10 +50,12 @@ function isPrivateIPv6(address: string): boolean {
   return false
 }
 
-export async function assertSafeTarget(
+export type SafeTarget = { readonly url: URL; readonly addresses: readonly ResolvedAddress[] }
+
+export async function safeTarget(
   raw: string | URL,
   options: { readonly resolve?: ResolveHost; readonly allowPrivate?: boolean; readonly allowedHosts?: readonly string[] } = {},
-): Promise<URL> {
+): Promise<SafeTarget> {
   let url: URL
   try { url = raw instanceof URL ? new URL(raw.toString()) : new URL(raw) } catch { throw new NetworkPolicyError("invalid URL") }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new NetworkPolicyError("only HTTP(S) URLs are allowed")
@@ -66,7 +69,11 @@ export async function assertSafeTarget(
   if (!options.allowPrivate) {
     for (const entry of addresses) if (isPrivateAddress(entry.address)) throw new NetworkPolicyError(`private or reserved address blocked: ${entry.address}`)
   }
-  return url
+  return { url, addresses }
+}
+
+export async function assertSafeTarget(raw: string | URL, options: Parameters<typeof safeTarget>[1] = {}) {
+  return (await safeTarget(raw, options)).url
 }
 
 async function resolveHost(host: string) {
@@ -76,7 +83,7 @@ async function resolveHost(host: string) {
 
 export type SafeFetchResult = { readonly response: Response; readonly url: URL; readonly redirects: number }
 
-/** Fetch with manual redirect validation. DNS is re-resolved for every hop; see docs for the residual pinning gap. */
+/** Fetch with manual redirect validation and a validated-address socket pin. */
 export async function safeFetch(
   raw: string | URL,
   init: RequestInit = {},
@@ -88,23 +95,25 @@ export async function safeFetch(
     readonly allowedHosts?: readonly string[]
   } = {},
 ): Promise<SafeFetchResult> {
-  const fetchImpl = options.fetchImpl ?? ((input, request) => fetch(input, request))
+  const fetchImpl = options.fetchImpl
   const maxRedirects = options.maxRedirects ?? 5
   let current = raw instanceof URL ? new URL(raw.toString()) : new URL(raw)
   for (let redirects = 0; redirects <= maxRedirects; redirects++) {
-    const target = await assertSafeTarget(current, options)
-    const response = await fetchImpl(target, { ...init, redirect: "manual" })
+    const target = await safeTarget(current, options)
+    const response = fetchImpl
+      ? await fetchImpl(target.url, { ...init, redirect: "manual" })
+      : await pinnedRequest(target.url, target.addresses, { ...init, redirect: "manual" })
     if (response.status >= 300 && response.status < 400) {
       const location = response.headers.get("location")
       if (!location) throw new NetworkPolicyError("redirect without a location")
-      current = new URL(location, target)
+      current = new URL(location, target.url)
       continue
     }
     if (response.url) {
       const final = new URL(response.url)
       await assertSafeTarget(final, options)
     }
-    return { response, url: target, redirects }
+    return { response, url: target.url, redirects }
   }
   throw new NetworkPolicyError(`too many redirects (max ${maxRedirects})`)
 }

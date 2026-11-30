@@ -126,6 +126,19 @@ describe("network policy", () => {
     expect(calls).toHaveLength(1)
   })
 
+  test("pins the validated address to the socket while preserving Host", async () => {
+    const server = Bun.serve({ hostname: "127.0.0.1", port: 0, fetch(request) { return new Response(request.headers.get("host") ?? "") } })
+    try {
+      const result = await safeFetch(`http://pinned.example:${server.port}/`, {}, {
+        allowPrivate: true,
+        resolve: async () => [{ address: "127.0.0.1", family: 4 }],
+      })
+      expect(await result.response.text()).toContain("pinned.example")
+    } finally {
+      server.stop(true)
+    }
+  })
+
   test("revalidates DNS on every redirect hop", async () => {
     let resolved = 0
     const fetchImpl = async (input: URL) => {
