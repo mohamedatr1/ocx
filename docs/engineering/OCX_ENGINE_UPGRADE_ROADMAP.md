@@ -1,0 +1,366 @@
+# OCX Engine Upgrade Roadmap
+
+Date: 2026-11-30  
+Current candidate: `1.0.0-rc.1`  
+Verified code baseline: `414e9610c8`  
+Latest docs baseline: `e884e6f64a`  
+Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
+Current host SHA-256: `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
+
+This plan covers the full engine upgrade request plus the remaining local and external gaps. It is ordered by dependency, not by perceived feature value. A phase is not complete because a document or mock exists; its exit evidence must exist.
+
+## Status vocabulary
+
+- **COMPLETE** — implemented and independently verified.
+- **PARTIAL** — implemented but missing a required failure mode, test, or artifact.
+- **ENGINEERING GAP** — implementable locally, not yet done.
+- **EXTERNALLY BLOCKED** — requires CI credentials, hardware, human recordings, or independent reviewers.
+- **DEFERRED** — not required for 1.0.0, explicitly out of scope.
+- **FAILED** — attempted and rejected/non-working.
+
+## Current verified baseline
+
+- **211 OCX tests pass**; Android suite skipped (no Gradle).
+- Six host targets rebuilt, signed and identity-verified.
+- Full index rebuild: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols.
+- Crash-safe temporary DB activation with previous-generation recovery.
+- Real Windows process kill during rebuild left the active index healthy.
+- SIGKILL at six activation phases tested.
+- Watch invalidation fixed for same-tick/same-size edits.
+- Dependency license/reachability policy implemented conservatively.
+- HTTP/SSE adapter conformance-tested; no external production vendor.
+- No OS sandbox; capability checks only.
+- Android APK/AAB are reused, not rebuilt from this source.
+- Hosted CI, human voice, physical Android and independent review unavailable.
+
+## Priority phases
+
+| Phase | Name | Priority | Current state | Depends on |
+| --- | --- | --- | --- | --- |
+| 0 | Baseline, architecture map, reproducible audit | P0 | Partial | — |
+| 1 | Engineering task graph and completion evidence | P0 | Engineering gap | 0 |
+| 2 | Execution lifecycle hardening | P0 | Partial | 1 |
+| 3 | Trust boundaries and authorization | P0 | Partial | 0 |
+| 4 | Project intelligence: discovery/index/memory/context | P1 | Partial | 0 |
+| 5 | Verification and independent review engine | P0 | Partial | 1,2 |
+| 6 | General engineering + UI engineering standards | P1 | Gap | 4,5 |
+| 7 | Model/provider/agent interoperability | P1 | Partial | 2,5 |
+| 8 | Performance: transaction/refs/memory/startup | P0 | Partial | 0,2 |
+| 9 | Crash consistency and fault-injection proof | P0 | Partial | 1,2 |
+| 10 | Dependency/supply-chain/bundled artifact proof | P0 | Partial | 0 |
+| 11 | Release provenance, CI-ready build, Android rebuild | P0 | Partial | 10 |
+| 12 | Voice/completion/TUI product engineering | P2 | Partial | 0 |
+| 13 | External validation | P0 | Blocked | 11 |
+| 14 | Final adversarial review and release decision | P0 | Gap | all |
+
+## Phase 0 — Baseline and architecture map
+
+**Goal:** one reproducible source of truth.
+
+Tasks:
+
+- Produce `OCX_ENGINE_ARCHITECTURE.md` with entry points, state ownership, trust boundaries, lifecycle and persistence.
+- Produce `OCX_ENGINE_AUDIT.md` using finding IDs, severity, file/function, repro, impact, fix, test.
+- Produce `OCX_BASELINE_BENCHMARKS.md` with exact host, cache, source and commands.
+- Inventory all upstream patches and OCX/upstream boundaries.
+- Verify current claims rather than copying reports.
+- Record current failures and flaky tests.
+
+Exit evidence:
+
+- exact commit and clean tree
+- reproducible test/benchmark commands
+- architecture diagram and subsystem table
+- prioritized finding backlog with owners
+
+## Phase 1 — Engineering task graph and completion evidence
+
+**Goal:** make planning and “done” real.
+
+Tasks:
+
+- Add a dependency-aware task graph with states: planned, in-progress, blocked, failed, verified, complete.
+- Each node: objective, scope, files, dependencies, acceptance criteria, tests, risk.
+- Incremental replanning; completed nodes never silently repeat.
+- Failed nodes retain error context and retry count.
+- Completion requires evidence objects: command, exit code, tree identity, timestamp, scope.
+- Model assertions are never completion evidence.
+- Add stale-evidence invalidation on source/config/dependency change.
+- CLI/TUI display graph state and blockers.
+
+Exit evidence:
+
+- tests for dependency ordering, cycles, failure retention, stale evidence, duplicate prevention
+- an interrupted task resumes without redoing completed nodes
+- a failed task cannot transition to complete
+
+## Phase 2 — Execution lifecycle hardening
+
+Tasks:
+
+- bounded retries with backoff+jitter for transient errors only
+- permanent-error classification
+- duplicate tool-call suppression
+- cancellation propagation to child process trees
+- process cleanup, output caps, timeouts
+- idempotency keys for external effects
+- session recovery after host shutdown
+- concurrent task file ownership enforcement across every entry point
+- explicit approval boundary for destructive actions
+
+Exit evidence:
+
+- fault tests for crash/restart/cancel/timeout
+- no duplicate destructive action under retry/resume
+- process-tree cleanup on Windows and POSIX
+
+## Phase 3 — Trust boundaries and authorization
+
+Tasks:
+
+- centralized authorized executor for read/write/delete/exec/network/host/secret/remote
+- model instructions cannot grant permission
+- final-boundary checks independent of UI/CLI validation
+- prompt-injection fixtures for repo/tool/remote content
+- canonical path + reparse/junction/UNC/hardlink/TOCTOU tests
+- SSRF, DNS rebinding, redirect destination validation
+- secret redaction before logs/context/egress
+- remote replay/revocation/session isolation/capability escalation tests
+- supply-chain signature/provenance tests
+- threat model with residual risks
+
+Exit evidence:
+
+- negative tests for every privileged route/tool
+- audit records without secrets
+- explicit statement of what is and is not an OS sandbox
+
+## Phase 4 — Project intelligence
+
+Tasks:
+
+- extensible language/framework/build detectors
+- project map: entry points, boundaries, tests, configs, API/schema/deploy
+- incremental index correctness for add/delete/rename/import/symbol/ref changes
+- 1k/10k/50k-file fixtures with p50/p95 latency and peak RSS
+- large-file and binary handling
+- stale-symbol/reference prevention
+- project memory provenance, expiry, obsolete-fact handling
+- context budgeting that preserves requirements, security constraints, unresolved defects, tests and decisions
+- measured retrieval sufficiency and token efficiency
+
+Exit evidence:
+
+- index quality fixtures at each scale
+- no silent truncation/partial results
+- memory cannot override current repository evidence
+- context evaluation with model-outcome tests where available
+
+## Phase 5 — Verification and independent review
+
+Tasks:
+
+- project-aware check selection
+- changed/impact-aware test selection with integration safeguards
+- explicit VERIFIED/FAILED/NOT VERIFIED/BLOCKED/SKIPPED/STALE states
+- recorded command, exit code, commit, diff, environment, timestamp, evidence ref
+- partial failure cannot become success
+- independent diff review for correctness, security, error paths, concurrency, UX, accessibility
+- regression test required for every fixed defect
+
+Exit evidence:
+
+- stale-evidence fixture fails
+- failed/skipped/blocked remain distinct in CLI/JSON/TUI
+- review findings fixed or explicitly deferred
+
+## Phase 6 — General engineering and UI standards
+
+Tasks:
+
+- project-stack preservation and architecture reasoning
+- implementation quality gate: boundaries, edge cases, validation, logging, tests, docs
+- no placeholder APIs/fake data/fake success
+- UI process: audience, workflow, hierarchy, tokens, responsive behavior, accessibility
+- real browser verification at 1440×900, 1280×800, 768×1024, 390×844
+- interaction tests for forms/search/filters/dialogs/loading/empty/error states
+- critical interaction regression tests
+
+Exit evidence:
+
+- benchmark project passes functional and visual review
+- no dead controls or fake backend states
+- screenshots and interaction evidence retained
+
+## Phase 7 — Model and agent interoperability
+
+Tasks:
+
+- capability-aware model compatibility tests: empty/204/malformed/partial/rate-limit/context-overflow
+- no silent model downgrade
+- normalized provider errors and timeout behavior
+- stable adapter contract: identity, lifecycle, context, tools, approvals, cancellation, results, cleanup
+- HTTP/SSE lifecycle: reconnect, replay, duplicate/out-of-order events, backpressure, partial messages
+- one real external production agent integration if a supported endpoint/credential exists
+- otherwise complete harness and mark blocked
+
+Exit evidence:
+
+- conformance tests for protocol lifecycle
+- one real external end-to-end task or explicit external blocker
+- no claim of agent independence from mocks
+
+## Phase 8 — Performance
+
+Targets:
+
+- establish pre-declared budgets for 1k/10k/50k files
+- profile transaction/refs, FTS, parse, search, startup, memory
+- optimize based on measured evidence only
+- preserve symbol/ref counts and query correctness
+
+Exit evidence:
+
+- repeated cold/warm runs, median/p95
+- peak and retained RSS
+- incremental update and query latency
+- before/after on same fixture/cache/load
+
+No speed claim from incomparable runs.
+
+## Phase 9 — Crash consistency
+
+Tasks:
+
+- formal activation protocol review on Windows/Linux/macOS
+- disk-full injection on a disposable volume
+- kill at each rename/fsync/cleanup step
+- concurrent activation attempts
+- corrupt/missing temp, permission failure, lock contention
+- recoverability invariants and orphan cleanup
+
+Exit evidence:
+
+- last-good index remains usable or previous is restored
+- no incomplete temp activates
+- recovery is deterministic and observable
+- OS-level test evidence, not only file-state mocks
+
+## Phase 10 — Dependency and supply-chain proof
+
+Tasks:
+
+- artifact-specific build metafiles/SBOMs
+- map declared → resolved → imported → bundled → runtime
+- confidence/evidence per relationship
+- license policy with exceptions and unknown handling
+- lockfile integrity and vulnerability triage
+- no “installed = reachable” or “vulnerable = exploitable” claims
+
+Exit evidence:
+
+- per-target bundled graph and SBOM
+- license report with explicit unknown/review/deny
+- reproducible generation command
+
+## Phase 11 — Release provenance and Android
+
+Tasks:
+
+- clean source commit for every artifact
+- six-target build from that source
+- machine-readable manifest
+- Android APK/AAB either rebuilt from the same source or explicitly reused with evidence
+- signing identity and key ownership
+- rollback/downgrade/interrupted-update behavior
+- hosted CI procedure; retain hosted logs when credentials exist
+
+Exit evidence:
+
+- artifact → source → build command → hash → signature
+- no reused artifact presented as rebuilt
+- Android provenance explicit
+
+## Phase 12 — Voice, completion and TUI
+
+Tasks:
+
+- natural English/French/Algerian Arabic/code-switch corpus
+- WER/CER, identifier accuracy, deletion/hallucination/false-rejection rates
+- synthetic samples clearly separated
+- local completion latency and irrelevant-suggestion measurement
+- TUI resize/Unicode/Arabic/keyboard/error/cancellation tests
+- accessible mode and keyboard-only paths
+
+Exit evidence:
+
+- human corpus and independent scoring, or explicit blocked status
+- terminal matrix evidence
+- no production multilingual claim from synthetic data
+
+## Phase 13 — External validation
+
+Required inputs:
+
+- hosted CI credentials/runner
+- physical Android device + cellular SIM
+- human voice recordings/consent/reviewers
+- independent security/accessibility reviewer
+- public key owner and revocation/rotation process
+- real external agent endpoint/credentials
+
+Until provided, mark **EXTERNALLY BLOCKED** and do not promote release.
+
+## Phase 14 — Final review and release decision
+
+Tasks:
+
+- adversarial diff review
+- full acceptance on exact clean source
+- release identity verification
+- confirm every claim maps to evidence
+- reconcile tracker and final report
+- document residual risks and blockers
+
+Status choices:
+
+- NOT READY
+- INTERNAL VALIDATION READY
+- RELEASE CANDIDATE
+- PRODUCTION RELEASE READY
+
+## Execution order
+
+```mermaid
+flowchart LR
+  P0[Baseline] --> P1[Task graph]
+  P0 --> P3[Security]
+  P1 --> P2[Execution]
+  P2 --> P5[Verification]
+  P0 --> P4[Project intelligence]
+  P4 --> P6[Engineering/UI]
+  P5 --> P6
+  P2 --> P7[Agents]
+  P5 --> P7
+  P0 --> P8[Performance]
+  P2 --> P9[Crash]
+  P0 --> P10[Supply chain]
+  P9 --> P11[Release]
+  P10 --> P11
+  P7 --> P11
+  P11 --> P13[External validation]
+  P12[Voice/TUI] --> P13
+  P13 --> P14[Final review]
+```
+
+## Recommended immediate sequence
+
+1. Phase 0 architecture/audit docs and baseline commands.
+2. Phase 1 task graph + evidence-based completion.
+3. Phase 9 disk-full/kill-at-step harness (uses the new activation design).
+4. Phase 3 centralized authorization + prompt-injection tests.
+5. Phase 8 transaction/refs profiling and bounded optimization.
+6. Phase 10 bundled dependency graph.
+7. Phases 11/13 external gates and release.
+
+Do not start Phase 6 UI or Phase 7 external agent integration before Phases 1–5 have evidence; otherwise the engine will produce attractive claims without reliable execution.
