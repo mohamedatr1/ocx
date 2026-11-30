@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import type { Database } from "bun:sqlite"
+import { detectProject, type Detection, type ProjectMap } from "./detectors.js"
 
 export type ProjectDna = {
   readonly root: string
@@ -10,6 +11,12 @@ export type ProjectDna = {
   readonly topSymbols: readonly { name: string; kind: string; path: string; exported: boolean }[]
   readonly testFiles: readonly string[]
   readonly configFiles: readonly string[]
+  readonly frameworks: readonly Detection[]
+  readonly buildTools: readonly Detection[]
+  readonly boundaries: readonly string[]
+  readonly apiSurfaces: readonly string[]
+  readonly schemaFiles: readonly string[]
+  readonly deployFiles: readonly string[]
   readonly limitations: readonly string[]
 }
 
@@ -36,6 +43,8 @@ export function projectDna(db: Database, projectId: string, root: string): Proje
     ...knownConfigs.filter((file) => fs.existsSync(path.join(root, file))),
     ...(db.query("SELECT path FROM files WHERE project_id = ? AND (path IN ('package.json','pyproject.toml','Cargo.toml','go.mod','pom.xml','build.gradle','build.gradle.kts','tsconfig.json') OR path LIKE '%.config.%') ORDER BY path LIMIT 20").all(projectId) as { path: string }[]).map((row) => row.path),
   ])]
+  const files = (db.query("SELECT path FROM files WHERE project_id = ? ORDER BY path").all(projectId) as { path: string }[]).map((row) => row.path)
+  const map: ProjectMap = detectProject({ root, files })
   return {
     root,
     languages,
@@ -44,10 +53,12 @@ export function projectDna(db: Database, projectId: string, root: string): Proje
     topSymbols: topSymbols.map((row) => ({ ...row, exported: Boolean(row.exported) })),
     testFiles,
     configFiles,
+    ...map,
     limitations: [
       "Entry points are filename heuristics, not runtime discovery.",
       "Top symbols are exported declarations from the index, not a dependency graph.",
       "Test files are path conventions; coverage is not available.",
+      "Framework/build/schema/deploy detection is manifest and path heuristics, not execution.",
     ],
   }
 }

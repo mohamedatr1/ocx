@@ -1,10 +1,15 @@
 import { sha256 } from "../util/fs.js"
 
+export type ContextKind = "requirement" | "security" | "test" | "defect" | "decision" | "index" | "memory"
 export type ContextItem = {
   readonly id: string
   readonly source: string
   readonly text: string
   readonly score?: number
+  /** Requirements, security constraints, unresolved defects, tests and decisions. */
+  readonly kind?: ContextKind
+  /** Mandatory items must not be silently dropped; if they do not fit, complete=false. */
+  readonly mandatory?: boolean
 }
 
 export type PackOptions = {
@@ -16,6 +21,8 @@ export type PackedContext = {
   readonly items: readonly ContextItem[]
   readonly tokens: number
   readonly omitted: number
+  readonly mandatoryOmitted: number
+  readonly complete: boolean
   readonly duplicates: number
   readonly cacheKey: string
   readonly limitations: readonly string[]
@@ -30,9 +37,11 @@ export function packContext(items: readonly ContextItem[], options: PackOptions)
   const seen = new Set<string>()
   let duplicates = 0
   let omitted = 0
+  let mandatoryOmitted = 0
   let tokens = 0
   const packed: ContextItem[] = []
-  for (const item of [...items].toSorted((a, b) => (b.score ?? 0) - (a.score ?? 0))) {
+  const ordered = [...items].toSorted((a, b) => Number(Boolean(b.mandatory)) - Number(Boolean(a.mandatory)) || (b.score ?? 0) - (a.score ?? 0))
+  for (const item of ordered) {
     const key = sha256(item.text.trim())
     if (seen.has(key)) {
       duplicates++
@@ -42,6 +51,7 @@ export function packContext(items: readonly ContextItem[], options: PackOptions)
     const cost = estimateTokens(item.text)
     if (packed.length >= maxItems || tokens + cost > options.budgetTokens) {
       omitted++
+      if (item.mandatory) mandatoryOmitted++
       continue
     }
     packed.push(item)
@@ -52,12 +62,15 @@ export function packContext(items: readonly ContextItem[], options: PackOptions)
     items: packed,
     tokens,
     omitted,
+    mandatoryOmitted,
+    complete: mandatoryOmitted === 0,
     duplicates,
     cacheKey,
     limitations: [
       "Token counts are chars/4 estimates; providers tokenize differently.",
       "Ranking uses caller-supplied scores; this module does not decide relevance.",
       "Truncation keeps whole items and may leave unused budget.",
+      "Mandatory items are never silently dropped; mandatoryOmitted/complete must be handled by the caller.",
     ],
   }
 }
@@ -80,12 +93,13 @@ export async function retrieveContext(input: RetrievalInput): Promise<ContextIte
   if (input.index) {
     const { searchFiles, searchSymbols } = await import("../index/query.js")
     for (const hit of searchFiles(input.index.db, input.index.projectId, input.query, limit)) {
-      items.push({ id: `file:${hit.path}`, source: "index:file", text: `${hit.path}\n${hit.snippet}`, score: 1 / (1 + Math.abs(hit.rank)) })
+      items.push({ id: `file:${hit.path}`, source: "index:file", kind: "index", text: `${hit.path}\n${hit.snippet}`, score: 1 / (1 + Math.abs(hit.rank)) })
     }
     for (const hit of searchSymbols(input.index.db, input.index.projectId, input.query, limit)) {
       items.push({
         id: `symbol:${hit.path}:${hit.name}`,
         source: "index:symbol",
+        kind: "index",
         text: `${hit.name} (${hit.kind}) at ${hit.path}:${hit.line}`,
         score: 1 / (1 + Math.abs(hit.rank)),
       })
@@ -94,7 +108,7 @@ export async function retrieveContext(input: RetrievalInput): Promise<ContextIte
   if (input.memory) {
     const { searchMemories } = await import("../memory/store.js")
     for (const hit of searchMemories(input.memory.db, input.memory.projectId, input.query, { limit })) {
-      items.push({ id: `memory:${hit.id}`, source: "memory", text: `${hit.title}\n${hit.content}`, score: 1 / (1 + Math.abs(hit.rank)) })
+      items.push({ id: `memory:${hit.id}`, source: "memory", kind: "memory", text: `${hit.title} [source=${hit.source}; verification=${hit.verification}]\n${hit.content}`, score: 1 / (1 + Math.abs(hit.rank)) })
     }
   }
   return items

@@ -225,12 +225,13 @@ export function searchMemories(db: Database, projectId: string, query: string, o
   const category = options.category ? " AND m.category = ?" : ""
   const params: (string | number)[] = [match, projectId]
   if (options.category) params.push(options.category)
-  params.push(options.limit ?? 20)
+  params.push(Date.now(), options.limit ?? 20)
   const rows = db
     .query(
       `SELECT ${COLUMNS.split(", ").map((column) => `m.${column}`).join(", ")}, bm25(memories_fts) AS rank
        FROM memories_fts JOIN memories m ON m.id = memories_fts.memory_id
        WHERE memories_fts MATCH ? AND memories_fts.project_id = ?${category}
+         AND (m.expires_at IS NULL OR m.expires_at > ?)
        ORDER BY rank LIMIT ?`,
     )
     .all(...params) as Record<string, unknown>[]

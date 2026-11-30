@@ -21,6 +21,26 @@ describe("context packing", () => {
     expect(packContext(items, { budgetTokens: 101 }).cacheKey).not.toBe(packContext(items, { budgetTokens: 100 }).cacheKey)
   })
 
+  test("preserves mandatory requirements and reports an incomplete pack", () => {
+    const packed = packContext([
+      { id: "index", source: "index", text: "x".repeat(400), score: 100 },
+      { id: "security", source: "task", kind: "security", mandatory: true, text: "never print secrets", score: 0 },
+      { id: "tests", source: "task", kind: "test", mandatory: true, text: "run bun test", score: 0 },
+    ], { budgetTokens: 20 })
+    expect(packed.items.map((item) => item.id)).toEqual(["security", "tests"])
+    expect(packed.complete).toBe(true)
+    expect(packed.omitted).toBe(1)
+  })
+
+  test("refuses to report completeness when a mandatory item does not fit", () => {
+    const packed = packContext([
+      { id: "security", source: "task", kind: "security", mandatory: true, text: "y".repeat(400) },
+    ], { budgetTokens: 5 })
+    expect(packed.complete).toBe(false)
+    expect(packed.mandatoryOmitted).toBe(1)
+    expect(packed.items).toHaveLength(0)
+  })
+
   test("token estimates are explicit", () => {
     expect(estimateTokens("12345")).toBe(2)
   })

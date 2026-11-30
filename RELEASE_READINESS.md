@@ -65,7 +65,7 @@ Do not treat the remote add-on as production-certified merely because the host
 - TUI `/ocx activity` timeline, text-only accessible voice status and
   `/ocx doctor` recovery hints.
 - Host build `3aa14dd62a` (SHA-256 `8e2fb3f4509ad9cb07c4f849343cf27fffffed14b61ff4cf93fb9645824d1096`);
-  full acceptance on clean code `3aa14dd6` passed with 246 OCX tests; Android skipped.
+  full acceptance on clean code `3aa14dd6` passed with 249 OCX tests; Android skipped.
 - Full index rebuild improved **81.2 s → 63.6 s** by using a MEMORY journal for
   the derived-index transaction and restoring WAL afterward.
 - Generic HTTP/SSE protocol adapter is conformance-tested; no external vendor is

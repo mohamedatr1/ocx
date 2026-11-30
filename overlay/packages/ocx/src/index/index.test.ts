@@ -223,6 +223,27 @@ describe("project index", () => {
     }
   })
 
+  test("renames a file without leaving stale symbol paths", async () => {
+    const repo = fs.mkdtempSync(path.join(os.homedir(), ".ocx-index-rename-"))
+    const repoPaths = { root: repo, indexDb: path.join(repo, "index.db"), backups: path.join(repo, "backups"), data: repo, tmp: path.join(repo, "tmp") }
+    const db = openIndex(repoPaths as never)
+    try {
+      fs.mkdirSync(path.join(repo, "src"), { recursive: true })
+      fs.writeFileSync(path.join(repo, "src", "old.ts"), "export function renamedApi() { return 1 }\n")
+      await buildIndex({ root: repo, db: db.db, config, full: true })
+      fs.renameSync(path.join(repo, "src", "old.ts"), path.join(repo, "src", "new.ts"))
+      const second = await buildIndex({ root: repo, db: db.db, config, full: false })
+      expect(second.renamed).toBe(1)
+      const rows = db.db.query("SELECT s.name, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.project_id = ? AND s.name = 'renamedApi'").all(second.projectId) as { name: string; path: string }[]
+      expect(rows).toEqual([{ name: "renamedApi", path: "src/new.ts" }])
+      const oldFts = db.db.query("SELECT COUNT(*) AS count FROM symbol_fts WHERE project_id = ? AND path = 'src/old.ts'").get(second.projectId) as { count: number }
+      expect(oldFts.count).toBe(0)
+    } finally {
+      db.db.close()
+      fs.rmSync(repo, { recursive: true, force: true })
+    }
+  })
+
   test("updates incrementally and removes deleted files", async () => {
     write("src/new.ts", "export function created() { return 1 }\n")
     const first = await buildIndex({ root, db: opened.db, config, full: false })
