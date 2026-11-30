@@ -33,10 +33,10 @@ PASS, FAIL, SKIPPED, BLOCKED, NOT VERIFIED, STALE. Android is reported as
 
 ## Verified evidence
 
-- Clean-code acceptance at `c146c5bb`: PASS, 255 OCX tests, Android SKIPPED.
+- Clean-code acceptance at `d2f10390`: PASS, 255 OCX tests, Android SKIPPED.
 - Post-RC targeted suites: 255 OCX tests after dependency/watch additions;
-  full acceptance is bound to clean commit `c146c5bb`.
-- Release identity: six artifacts verified against `c146c5bb74`.
+  full acceptance is bound to clean commit `d2f10390`.
+- Release identity: six artifacts verified against `d2f10390db`.
 
 ## Remaining gap
 

@@ -15,6 +15,9 @@ implementations and fake success:
 
 `ocx verify --gate` adds the gate to the report and makes blocking findings fail
 the run. `ocx verify --gate --format json` exposes findings and `BLOCKED` output.
+Runtime smoke: a modified file containing `throw new Error("not implemented")`
+produced `gate.ok=false`, `report.ok=false`, exit code **1**; the ordinary
+verification evidence remained `VERIFIED`.
 
 No placeholder API is treated as implemented; the gate is deterministic review
 assistance, not proof of correctness.
