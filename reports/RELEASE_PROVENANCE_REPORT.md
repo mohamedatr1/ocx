@@ -35,9 +35,10 @@ required for this run.
 
 ## Android
 
-APK/AAB/debug hashes remain from the prior RC pipeline. They were **reused**, not
-rebuilt from this source. This is explicit in `reports/release-provenance.json`
-and is not a rebuild claim.
+Android release APK/AAB were rebuilt from `remote/android` in the current
+source tree using the project-local keystore. APK v2 signature verified with
+certificate SHA-256 `4f92e20a…`; debug APK remains reused. Physical-device and
+cellular validation remain blocked. See `reports/release-provenance.json`.
 
 ## Trust limits
 

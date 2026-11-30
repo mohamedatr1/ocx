@@ -65,7 +65,7 @@ Details: `docs/OCX_ISOLATION.md`.
 | 8 | PARTIAL | Measured 1k/10k/50k budgets, p50/p95, startup/incremental/query/RSS |
 | 9 | PARTIAL | Activation lock, concurrent rejection, stale lock, ENOSPC fault, SIGKILL phases |
 | 10 | PARTIAL | Artifact metafiles, bundled graph, SBOM links, explicit license unknowns |
-| 11 | PARTIAL | Six-target provenance, manifest/checksums; current build unsigned; Android explicitly reused |
+| 11 | PARTIAL | Six-target provenance, manifest/checksums; current build unsigned; Android APK/AAB rebuilt and v2-verified |
 | 12 | PARTIAL | Synthetic voice/TUI evidence; human multilingual corpus blocked |
 | 13 | BLOCKED | Machine gate refuses release without external inputs |
 | 14 | INTERNAL VALIDATION READY | Reconciliation, exact acceptance, final release decision |
@@ -101,7 +101,7 @@ repository, and are not a universal speed claim. Details:
 
 - Added `network-pinned.ts`: default `safeFetch` connects to the validated
   address via custom HTTP(S) lookup while preserving Host/SNI.
-- Added controlled-server pinning test; suite is now 267 tests / 1,767
+- Added controlled-server pinning test; suite is now 267 tests / 1,771
   assertions.
 - Rebuilt six artifacts from `7a12c49072`; current local build is unsigned.
 - Created closure register, production acceptance, security acceptance,
@@ -140,7 +140,7 @@ repository, and are not a universal speed claim. Details:
 - Not hosted-CI verified.
 - Not physically Android/cellular validated.
 - Not human-voice validated.
-- Android not rebuilt from this source.
+- Android release APK/AAB were rebuilt; physical-device/cellular validation was not performed.
 - No OS sandbox.
 - No “installed = reachable” or “vulnerable = exploitable” claim.
 

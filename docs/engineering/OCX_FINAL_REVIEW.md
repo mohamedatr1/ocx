@@ -1,9 +1,9 @@
 # OCX Final Review — Phase 14
 
 Date: 2026-11-30  
-Source/build artifact: `ee957e7dd0`  
-Exact acceptance HEAD: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
-Host binary SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`  
+Source/build artifact: `7a12c49072`  
+Exact acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Host binary SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`  
 Release candidate: `1.0.0-rc.1`
 
 ## Verdict
@@ -18,10 +18,10 @@ convert local checks into independent or hosted evidence.
 
 | Check | Result |
 | --- | --- |
-| `bun test` (OCX) | 264 pass / 0 fail, 1,767 assertions |
-| `bun run acceptance` | PASS at clean `ee957e7d`; Android SKIPPED |
+| `bun test` (OCX) | 267 pass / 0 fail, 1,771 assertions |
+| `bun run acceptance` | PASS at clean `d0cdb6c5`; Android SKIPPED |
 | `bun run check` | PASS; 24 patches owned; identity passes |
-| `bun run verify:release` | six artifacts verified against `ee957e7dd0` |
+| `bun run verify:release` | six artifacts verified against `7a12c49072` |
 | Artifact manifest | `artifacts/release-manifest.json` |
 | Bundled graph | six artifacts, 316–317 packages each |
 | SBOM | six artifact dependency links |
@@ -59,7 +59,7 @@ convert local checks into independent or hosted evidence.
 ## Claims mapping
 
 - “264 tests / acceptance” → this source, local host; not hosted CI.
-- “six artifacts” → local rebuild, verified against `ee957e7dd0`; not independently signed.
+- “six artifacts” → local rebuild, verified against `7a12c49072`; not independently signed.
 - “SBOM/bundled graph” → build metafiles, not runtime invocation proof.
 - “Android” → reused prior pipeline artifacts, explicitly not rebuilt.
 - “production ready” → **not claimed**.

@@ -1,3 +1,5 @@
+> **Rebuild update (2026-11-30):** release APK/AAB were rebuilt from the current `remote/android` source with Gradle 8.9/JDK 17; APK v2 signature verified (cert SHA-256 `4f92e20a…`). Physical-device/cellular validation remains blocked.
+
 # Android validation report
 
 Date: 2026-11-28

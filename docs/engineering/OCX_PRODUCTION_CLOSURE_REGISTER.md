@@ -17,7 +17,7 @@ Status: **NOT PRODUCTION READY**. This register does not downgrade partials.
 | PC-07 | 9 | Real disk-full/fsync | High | PARTIAL | ENOSPC injection + 10 SIGKILL phases; no real disk-full volume or every rename/fsync. | Crash claim limited to tested states. |
 | PC-08 | 8/6 | Performance/UI evidence | Medium | PARTIAL | Synthetic budgets and TUI widths; real-repo p50/p95 and human visual/accessibility review absent. | No universal performance/UI claim. |
 | PC-09 | 10 | License unknowns | Medium/High | OPEN | Four bundled unknown/review licenses (`@anthropic-ai/claude-agent-sdk`, `@opentui/core-*`, `caniuse-lite`, `spdx-exceptions`). | Legal review required before production. |
-| PC-10 | 11 | Android provenance | High | BLOCKED | APK/AAB reused from prior pipeline, not rebuilt from this source; no physical device/cellular. | Android excluded from supported production scope. |
+| PC-10 | 11 | Android provenance | High | PARTIAL | Release APK/AAB rebuilt from current source; v2 signature verified. Debug APK reused; no physical device/cellular. | Android release artifact provenance closed locally; device validation remains blocked. |
 | PC-11 | 11 | Signing trust | High | BLOCKED | Current local build unsigned; no public key owner/rotation/revocation. | No independent trust claim. |
 | PC-12 | 13 | Hosted CI | High | BLOCKED | No credentials/logs for exact source. | Production promotion blocked. |
 | PC-13 | 13 | Human voice corpus | High | BLOCKED | No natural English/French/Algerian-Arabic/code-switch scored corpus. | No multilingual voice production claim. |

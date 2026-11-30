@@ -35,8 +35,7 @@ Evidence: `reports/FINAL_REPORT.md`,
 5. public signing-key owner plus rotation/revocation process;
 6. real external production agent endpoint/credentials.
 
-Android APK/AAB artifacts remain **reused** from the prior pipeline, not rebuilt
-from this source.
+Android APK/AAB were rebuilt from the current source tree and the APK v2 signature was verified. Physical-device/cellular validation remains blocked.
 
 ## Claim boundary
 

@@ -57,15 +57,19 @@
     }
   ],
   "android": {
-    "status": "reused",
-    "source": "prior 1.0.0-rc.1 Android pipeline; not rebuilt in this worktree",
-    "apkSha256": "b92e92bd106a8b9a701b66fe7a6e993d9f3be2a1010fe469d37519b0798d8fb7",
-    "aabSha256": "a4fe50b9afcc049a2269bb5bd13da066249d4d3ba3846ad46beab8922dc8d8f5",
-    "debugApkSha256": "b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b"
+    "status": "rebuilt",
+    "source": "remote/android at 7a12c49072 source tree",
+    "buildCommand": "JAVA_HOME=F:/ocx-toolchain/jdk-17.0.21.1+2 GRADLE_USER_HOME=F:/ocx-toolchain/gradle-home F:/ocx-toolchain/gradle-8.9/bin/gradle -p remote/android :app:clean :app:assembleRelease :app:bundleRelease",
+    "apkSha256": "3e59769a77a2aaa642eb41bcc52b2490fb33f13b2265c7a7afe8a8611de197d0",
+    "aabSha256": "5f188d879299e67c0ad79652087c26935438ffc9400ac3660d04749c41e7186e",
+    "debugApkSha256": "b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b",
+    "debugStatus": "reused prior pipeline",
+    "signature": "v2 verified; CN=OCX Remote, O=OCX; cert SHA-256 4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46",
+    "physicalDevice": "blocked"
   },
   "signing": {
     "host": "current local build unsigned; stale signature removed",
-    "android": "reused prior keystore",
+    "android": "project-local Android keystore; v2 signature verified on rebuilt APK",
     "independentPublisher": false
   },
   "evidence": {

@@ -16,7 +16,8 @@ Verdict: **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY**
 | Prompt-injection final boundary | PARTIAL | authorizer/fixtures; no complete taint graph |
 | Independent security review | **BLOCKED** | no independent reviewer |
 | Hosted CI | **BLOCKED** | no credentials/logs |
-| Physical Android/cellular | **BLOCKED** | no device/SIM/adb |
+| Android artifacts | PASS (local) | release APK/AAB rebuilt; v2 signature verified |
+| Physical Android/cellular | **BLOCKED** | no device/SIM execution |
 | Human voice corpus | **BLOCKED** | no corpus/reviewers |
 | License review | **BLOCKED** | four bundled unknowns |
 | Public signing trust | **BLOCKED** | local unsigned build; no key owner/revocation |
