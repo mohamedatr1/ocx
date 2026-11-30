@@ -1,0 +1,82 @@
+# OCX Baseline Benchmarks — Phase 0
+
+Date: 2026-11-30  
+Code: `414e9610c8`  
+Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
+Host: Windows 11 x64, 8 GB RAM, loaded workstation  
+Runtime: Bun 1.4.5  
+Artifact: host build `414e9610c8`, SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
+
+## Test baseline
+
+| Check | Result |
+| --- | --- |
+| `bun run check` | PASS; 22 patches |
+| `bun run acceptance` | PASS; 211 OCX tests; Android SKIPPED |
+| Index tests | 24 pass |
+| Activation + SIGKILL tests | 7 pass |
+| Remote auth/contract | 15 pass |
+| Security/fuzz | 24 pass |
+| Release identity | 6 artifacts verified |
+
+## Real-repository index — current activation path
+
+Command (isolated home):
+
+```text
+OCX_HOME=<fresh> bun .cache/post-rc/profile-activation.ts
+```
+
+Fixture: `upstream/`, 8,810 indexed files, 180,247 symbols.
+
+| Phase | Time |
+| --- | ---: |
+| Enumerate | 14.6 s |
+| Read | 61.7 s |
+| Parse | 18.9 s |
+| Transaction (including refs) | 36.7 s |
+| Refs | 18.7 s |
+| Symbols | 3.9 s |
+| Calls | 5.9 s |
+| File FTS | 1.3 s |
+| Optimize | 0.2 s |
+| **Total** | **113.1 s** |
+
+Peak `resourceUsage.maxRSS`: **996,000 KiB**.
+
+This run used a cold temp DB and a loaded filesystem; the earlier warm MEMORY
+run was 63.6 s. They are **not** a controlled before/after pair and are not
+presented as one.
+
+## Historical comparison
+
+| Run | Total | Transaction/refs | Peak RSS |
+| --- | ---: | ---: | ---: |
+| Earlier WAL/source | 81.2 s | 52.6 s | — |
+| Earlier MEMORY temp | 63.6 s | 35.3 s | — |
+| Earlier lifetime-fix | 112.3 s | 69.5 s | 1,029,072 KiB |
+| Phase 0 activation | 113.1 s | 36.7 s | 996,000 KiB |
+
+Cache/load differences are not controlled. Median/p95 require repeated runs.
+
+## Crash/fault baseline
+
+- OS SIGKILL at six activation phases: **pass** with active/previous recovery.
+- Windows process kill during a rebuild: active index remained 8,809 files /
+  180,238 symbols and `quick_check = ok`; temp/journal recovery succeeded.
+- Disk-full: **not tested**.
+- Kill at every rename/fsync step: **partial** (fault hooks, not OS stepwise kill).
+- Concurrent activation/readers: not tested.
+
+## Coverage gaps
+
+- No controlled 10k/50k-file fixture.
+- No p50/p95 from repeated runs.
+- Android suite skipped (no Gradle).
+- No hosted CI.
+- No human voice/physical Android validation.
+
+## Reproduction policy
+
+Every future optimization must use the same fixture commit, host load, cache
+state, journal mode and source revision, and must preserve file/symbol/ref counts.

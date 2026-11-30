@@ -1,0 +1,52 @@
+# OCX Engine Audit — Phase 0
+
+Date: 2026-11-30  
+Source code: `414e9610c8`  
+Baseline docs: `f79bf57fca`  
+Method: source inspection, existing tests, activation/SIGKILL runs, acceptance.
+No external penetration testing or independent review was performed.
+
+## Findings
+
+| ID | Severity | Area | Finding | Evidence | Fix / test | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| OCE-001 | High | Prompt injection | Repository/tool/remote text is labeled untrusted but there is no formal taint/authorization boundary; malicious text could influence an agent's proposed actions. | context/policy design; no taint tests | add adversarial repository/tool fixtures; enforce approval at final tool boundary | OPEN |
+| OCE-002 | High | Isolation | Capability matrix is not an OS sandbox; shell/agent execution has host access. | `security/sandbox.ts` reports no verified backend | choose/test Windows/Linux/macOS isolation; refuse sandbox claims without probe | OPEN |
+| OCE-003 | High | Crash safety | Full rebuild resilience is tested for file-state faults and SIGKILL phases, but not real disk-full or kill at every rename/fsync point. | `activation.test.ts`, `activation-fault.test.ts` | constrained-volume disk-full and stepwise kill harness | PARTIAL |
+| OCE-004 | High | Supply chain | Dependency reachability is manifest/source-derived, not a graph from bundled artifacts. | `dependency-policy.ts`, `reports/dependency-policy.json` | per-target bundler metafile/SBOM; map to package versions | OPEN |
+| OCE-005 | High | Agent interoperability | Only native loop + experimental Codex + generic HTTP/SSE conformance are exercised; no real external production vendor. | `ports/http-agent.ts`, `workflow/runner.ts` | integrate one real documented vendor endpoint or keep external blocker | BLOCKED |
+| OCE-006 | High | Release evidence | Hosted CI for the final worktree is absent. | acceptance artifact; no hosted run | run CI and retain logs for exact commit | EXTERNAL |
+| OCE-007 | High | Voice/Android | No human-verified multilingual corpus and no physical Android/cellular/Keystore validation. | docs/voice; Android tests/emulator only | human corpus + physical-device matrix | EXTERNAL |
+| OCE-008 | Medium | Performance | Transaction/refs remain the largest cost (~35–37 s of ~63–113 s rebuild); peak RSS ~1.0 GiB. | `reports/PERFORMANCE_PROFILING.md`; Phase 0 run | profile/ref batching/temp strategy; preserve counts | OPEN |
+| OCE-009 | Medium | Index scale | No 10k/50k-file controlled fixture; current real fixture ~8.8k files. | baseline report | add large fixtures, measure p50/p95/RSS | OPEN |
+| OCE-010 | Medium | Language intelligence | AST call extraction is JS/TS-only; other languages use heuristic symbols/imports. | `index/symbols.ts`; docs | label confidence; add language adapters incrementally | PARTIAL |
+| OCE-011 | Medium | Planning | No dependency-aware task graph; workflow checkpoints are not a full planner. | `workflow/state.ts` | implement Phase 1 graph and evidence completion | OPEN |
+| OCE-012 | Medium | Network policy | SSRF/DNS-rebinding/redirect destination validation is not a complete centralized egress layer. | `security/deps.ts`, update/voice fetches | centralized resolved-destination policy and tests | OPEN |
+| OCE-013 | Medium | Filesystem platform | Windows junction/reparse/hardlink/TOCTOU coverage is incomplete; symlink tests can skip without privilege. | remote auth tests; Windows host | Windows junction/reparse fixtures run with privilege | PARTIAL |
+| OCE-014 | Low | Android provenance | APK/AAB hashes are reused from the prior pipeline, not rebuilt from this source. | `reports/release-provenance.json` | rebuild Android or keep explicit reused status | EXTERNAL/ENGINEERING |
+| OCE-015 | Low | Watch validation | Watch signature is stat/hash based; OS watcher event loss/coalescing is not validated. | `index/watch.ts` | watcher stress/coalescing tests | PARTIAL |
+| OCE-016 | Low | Verification | No explicit stale-evidence test mutating source after a pass; acceptance is point-in-time. | `reports/VERIFICATION_EVIDENCE_REPORT.md` | stale-source fixture + explicit STALE state | OPEN |
+| OCE-017 | Low | Dependency policy | License expression parser handles simple SPDX; complex SPDX/exception expressions need tests. | `dependency-policy.test.ts` | add SPDX edge fixtures | PARTIAL |
+
+## Severity rationale
+
+- High: release-blocking trust/security/evidence gap, or a failure mode that could
+  produce a false success/unsafe action.
+- Medium: material correctness/performance/scale gap with a workaround.
+- Low: coverage/provenance/documentation gap without a demonstrated exploit.
+
+## Reproduction and validation
+
+- Acceptance: `bun run acceptance` (211 tests; Android skipped).
+- Static: `bun run check`.
+- Release: `bun run verify:release`.
+- Crash: `activation-fault.test.ts` spawns a SIGKILL child at six phases.
+- Performance: `.cache/post-rc/profile-activation.ts` (Phase 0 baseline).
+- Dependency: `bun run dependency:policy`.
+- Security: `remote-auth.test.ts`, `remote-contract.test.ts`, fuzz/redaction tests.
+
+## Not claimed
+
+No finding is marked fixed without a regression test. No complete sandbox,
+independent security certification, production external-agent support, or
+human/physical validation is claimed.
