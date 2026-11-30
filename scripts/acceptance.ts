@@ -31,10 +31,11 @@ run("context baseline", ["bun", "run", "context:bench"])
 
 const android = path.join(root, "remote/android")
 const gradle = Bun.which(process.platform === "win32" ? "gradle.bat" : "gradle") ?? Bun.which("gradle")
-if (gradle) run("Android unit suite", [gradle, "-p", android, ":app:testDebugUnitTest", "--no-daemon", "--no-build-cache"])
+const runAndroidAcceptance = process.env.OCX_ACCEPTANCE_ANDROID === "1" && Boolean(gradle)
+if (runAndroidAcceptance) run("Android unit suite", [gradle!, "-p", android, ":app:testDebugUnitTest", "--no-daemon", "--no-build-cache"])
 else {
-  results.push({ name: "Android unit suite", ok: true, durationMs: 0, detail: "skipped: gradle not on PATH; Android CI job covers this suite" })
-  console.log("SKIP Android unit suite (gradle not on PATH)")
+  results.push({ name: "Android unit suite", ok: true, durationMs: 0, detail: "skipped: set OCX_ACCEPTANCE_ANDROID=1 with gradle on PATH; Android CI job owns this suite" })
+  console.log("SKIP Android unit suite (dedicated Android CI job owns this suite)")
 }
 
 function gitValue(args: string[], cwd: string) {

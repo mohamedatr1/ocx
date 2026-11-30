@@ -51,7 +51,7 @@ describe("path authorization", () => {
     try {
       fs.writeFileSync(path.join(root, "ok.txt"), "ok")
       fs.writeFileSync(path.join(outside, "secret.txt"), "no")
-      expect(resolveWithinRoot(root, "ok.txt")).toBe(fs.realpathSync(path.join(root, "ok.txt")))
+      expect(resolveWithinRoot(root, "ok.txt")).toBe(fs.realpathSync.native(path.join(root, "ok.txt")))
       expect(() => resolveWithinRoot(root, "../" + path.basename(outside) + "/secret.txt")).toThrow(PathPolicyError)
       expect(() => resolveWithinRoot(root, path.join(outside, "secret.txt"))).toThrow(PathPolicyError)
     } finally {
@@ -84,7 +84,7 @@ describe("path authorization", () => {
       const original = path.join(root, "original.txt")
       fs.writeFileSync(original, "same inode")
       try { fs.linkSync(original, path.join(root, "link.txt")) } catch { return }
-      expect(resolveWithinRoot(root, "link.txt")).toBe(fs.realpathSync(path.join(root, "link.txt")))
+      expect(resolveWithinRoot(root, "link.txt")).toBe(fs.realpathSync.native(path.join(root, "link.txt")))
     } finally {
       fs.rmSync(root, { recursive: true, force: true })
     }
