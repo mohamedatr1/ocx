@@ -35,3 +35,22 @@ describe("model routing policy", () => {
     expect(decision.capabilities.find((item) => item.model === "q/large")?.reasoning).toBe(true)
   })
 })
+
+
+test("required capabilities prevent a silent downgrade", () => {
+  const decision = routeModel([
+    { id: "small", providerID: "p", limit: { context: 8_000 }, cost: [{ input: 1, output: 2 }], capabilities: { tools: false, reasoning: false }, enabled: true },
+    { id: "large", providerID: "p", limit: { context: 200_000 }, cost: [{ input: 2, output: 4 }], capabilities: { tools: true, reasoning: true }, enabled: true },
+  ], "architecture", { required: { tools: true, reasoning: true, minContext: 100_000 } })
+  expect(decision.primary?.model).toBe("p/large")
+  expect(decision.fallback).toBeNull()
+  expect(decision.explanation.join(" ")).toContain("required capabilities")
+})
+
+test("returns no primary instead of swapping to an incompatible model", () => {
+  const decision = routeModel([
+    { id: "small", providerID: "p", limit: { context: 8_000 }, cost: [{ input: 1, output: 2 }], capabilities: { tools: false, reasoning: false }, enabled: true },
+  ], "architecture", { required: { tools: true } })
+  expect(decision.primary).toBeNull()
+  expect(decision.fallback).toBeNull()
+})

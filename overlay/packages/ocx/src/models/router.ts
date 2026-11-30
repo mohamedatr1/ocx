@@ -17,6 +17,13 @@ export type RouteOptions = {
   readonly override?: string
   readonly limit?: number
   readonly minSuccessRate?: number
+  readonly required?: {
+    readonly tools?: boolean
+    readonly reasoning?: boolean
+    readonly minContext?: number
+    readonly input?: string
+    readonly output?: string
+  }
 }
 
 export type RouteDecision = {
@@ -52,7 +59,17 @@ export function routeModel(models: readonly ModelInfo[], task: TaskCategory, opt
     if (allowed.size > 0 && !allowed.has(model.providerID)) return false
     return !blocked.has(model.providerID)
   })
-  const recommendations = recommendModels(filtered, task, {
+  const compatible = filtered.filter((model) => {
+    const required = options.required
+    if (!required) return true
+    if (required.tools && !model.capabilities?.tools) return false
+    if (required.reasoning && !model.capabilities?.reasoning) return false
+    if (required.minContext !== undefined && (model.limit?.context ?? 0) < required.minContext) return false
+    if (required.input && !model.capabilities?.input?.includes(required.input)) return false
+    if (required.output && !model.capabilities?.output?.includes(required.output)) return false
+    return true
+  })
+  const recommendations = recommendModels(compatible, task, {
     profiles: options.profiles,
     benchmarks: options.benchmarks ? [...options.benchmarks] : undefined,
     limit: options.limit ?? 5,
@@ -72,11 +89,13 @@ export function routeModel(models: readonly ModelInfo[], task: TaskCategory, opt
   if (override) explanation.push(overrideIndex >= 0 ? `explicit override ${override}` : `override ${override} is unavailable; using ranked policy`)
   if (allowed.size > 0) explanation.push(`provider allowlist: ${[...allowed].join(", ")}`)
   if (blocked.size > 0) explanation.push(`provider denylist: ${[...blocked].join(", ")}`)
-  if (!primary) explanation.push("no model matched the provider policy")
+  if (options.required) explanation.push(`required capabilities filtered ${filtered.length - compatible.length} incompatible model(s)`)
+  if (!primary) explanation.push("no model matched the provider policy and required capabilities")
   else explanation.push(`selected ${primary.model} for ${task} from ${qualified.length} eligible model(s)`)
   const limitations = [
     "scores use catalog metadata and recorded OCX benchmarks, not a fresh task evaluation",
     "no automatic switch is performed unless the caller acts on this decision",
+    "required capabilities are enforced before ranking; incompatible models are not used as a silent fallback",
     ...(options.minSuccessRate === undefined ? [] : [`quality gate requires measured success ≥ ${options.minSuccessRate}`]),
   ]
   return {
