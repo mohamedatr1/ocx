@@ -36,3 +36,13 @@ No new native dependency, HTTP client, telemetry SDK or speech-recognition npm p
 
 - Any upstream dependency with an undeclared or incompatible license must be resolved before release.
 - The SBOM must be published with checksums and reviewed by the release owner.
+
+## Artifact bundled graph (Phase 10)
+
+The current six-target build has per-artifact `build-metafile.json` evidence and
+`artifacts/bundled-graph.json` with 316–317 bundled packages per artifact (64
+with source-import evidence). Four bundled packages have unknown/missing license
+expressions: `@anthropic-ai/claude-agent-sdk` (`SEE LICENSE`),
+`@opentui/core-*` binaries (`MIT AND LGPL-2.1-or-later`), `caniuse-lite`
+(`CC-BY-4.0`) and `spdx-exceptions` (`CC-BY-3.0`). These are explicit review
+items, not approvals. See `docs/engineering/OCX_SUPPLY_CHAIN.md`.

@@ -111,6 +111,12 @@ function packageDirectories(nodeModules: string): Array<{ name: string; dir: str
 function installedPackages(root: string) {
   const result = new Map<string, { dir: string; manifest: Manifest }>()
   const candidates = [path.join(root, "node_modules"), path.join(root, "upstream/node_modules"), path.join(root, "overlay/node_modules")]
+  const bunStore = path.join(root, "upstream/node_modules/.bun")
+  if (fs.existsSync(bunStore)) {
+    for (const entry of fs.readdirSync(bunStore, { withFileTypes: true })) {
+      if (entry.isDirectory()) candidates.push(path.join(bunStore, entry.name, "node_modules"))
+    }
+  }
   for (const candidate of candidates) {
     for (const pkg of packageDirectories(candidate)) {
       if (result.has(pkg.name)) continue
@@ -123,7 +129,7 @@ function installedPackages(root: string) {
 
 function sourceImports(root: string): Map<string, string[]> {
   const result = new Map<string, string[]>()
-  const roots = [path.join(root, "overlay/packages"), path.join(root, "scripts")]
+  const roots = [path.join(root, "overlay/packages"), path.join(root, "scripts"), path.join(root, "upstream/packages"), path.join(root, "upstream/script")]
   const pattern = /(?:from\s*["']|require\(\s*["']|import\(\s*["'])(@?[^"'\s]+)/g
   const visit = (directory: string) => {
     if (!fs.existsSync(directory)) return

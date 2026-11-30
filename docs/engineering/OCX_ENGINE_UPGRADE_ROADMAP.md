@@ -47,11 +47,11 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 | 7 | Model/provider/agent interoperability | P1 | PARTIAL (protocol lifecycle/model requirements; no real vendor) | 2,5 |
 | 8 | Performance: transaction/refs/memory/startup | P0 | PARTIAL (budgets pass on synthetic fixtures; no optimization change) | 0,2 |
 | 9 | Crash consistency and fault-injection proof | P0 | PARTIAL (lock/concurrency/SIGKILL; no real disk-full) | 1,2 |
-| 10 | Dependency/supply-chain/bundled artifact proof | P0 | Partial | 0 |
-| 11 | Release provenance, CI-ready build, Android rebuild | P0 | Partial | 10 |
-| 12 | Voice/completion/TUI product engineering | P2 | Partial | 0 |
-| 13 | External validation | P0 | Blocked | 11 |
-| 14 | Final adversarial review and release decision | P0 | Gap | all |
+| 10 | Dependency/supply-chain/bundled artifact proof | P0 | PARTIAL (per-artifact graph/SBOM; unknown licenses) | 0 |
+| 11 | Release provenance, CI-ready build, Android rebuild | P0 | PARTIAL (local six-target provenance; external CI/Android) | 10 |
+| 12 | Voice/completion/TUI product engineering | P2 | PARTIAL (synthetic/TUI evidence; human corpus blocked) | 0 |
+| 13 | External validation | P0 | BLOCKED (hosted CI, physical Android, human corpus/review, vendor) | 11 |
+| 14 | Final adversarial review and release decision | P0 | INTERNAL VALIDATION READY (not production) | all |
 
 ## Phase 0 — Baseline and architecture map
 
