@@ -64,14 +64,14 @@
     "debugApkSha256": "b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b"
   },
   "signing": {
-    "host": "project-local Ed25519",
-    "android": "project-local Android keystore",
+    "host": "current local build unsigned; stale signature removed",
+    "android": "reused prior keystore",
     "independentPublisher": false
   },
   "evidence": {
     "acceptance": "reports/ACCEPTANCE_RESULTS.md",
     "manifest": "artifacts/release-manifest.json",
-    "checksums": "artifacts/SHA256SUMS; artifacts/SHA256SUMS.sig",
+    "checksums": "artifacts/SHA256SUMS; current SHA256SUMS.sig absent/unsigned",
     "sbom": "artifacts/sbom.cdx.json",
     "bundledGraph": "artifacts/bundled-graph.json",
     "supplyChain": "docs/engineering/OCX_SUPPLY_CHAIN.md",

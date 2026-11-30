@@ -1,6 +1,6 @@
 # Reports
 
-`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1` at build `414e9610c8`: deliverables through P8, targeted verification, signed artifacts, remaining external gates and the honest release verdict.
+`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1`: artifact build `a08e1b0a38`, exact acceptance `27bff798`, all Phase 0–14 evidence, runtime isolation, six-target provenance and the final INTERNAL VALIDATION READY verdict.
 
 `production-completion-report.md` is the historical 0.1.0 milestone and readiness report.
 

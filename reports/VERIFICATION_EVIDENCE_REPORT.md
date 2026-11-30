@@ -1,45 +1,57 @@
 # Verification evidence report
 
-Date: 2026-11-28
+Date: 2026-11-30  
+Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`  
+Artifact build: `a08e1b0a38`
 
-## Implemented evidence identity
+## Evidence identity
 
 `scripts/acceptance.ts` v2 records:
 
 - HEAD, branch and dirty flag;
 - upstream commit and OCX version;
 - per-check command and start timestamp;
-- duration, pass/fail, and failure detail.
+- duration, pass/fail and failure detail.
 
-A result is bound to the recorded HEAD/branch/upstream; it does not silently
-certify a different tree. `dirty` is explicit.
+A result is bound to the recorded HEAD/branch/upstream and does not certify a
+different tree. `dirty` is explicit.
+
+## Verification states
+
+`quality/verification.ts` records command, args, exit code, duration, timeout,
+output digest, commit, current tree ID, recorded tree ID, timestamp, platform/
+architecture/runtime, required flag and reason.
+
+States: **VERIFIED, FAILED, NOT_VERIFIED, BLOCKED, SKIPPED, STALE**.
+
+- required checks must all be VERIFIED;
+- timeouts are BLOCKED;
+- missing/not-applicable checks are SKIPPED;
+- a pass without a recorded tree is NOT_VERIFIED;
+- a pass whose tree changed is STALE;
+- partial success never becomes success.
 
 ## Workflow evidence
 
-- `workflow done --phase done` executes evidence commands, records exit code,
-  output digest and a code-tree identity.
-- Completion is refused if the latest successful evidence/review does not match
-  the current tree.
-- Failed evidence blocks completion; failure supersession only applies to a later
-  success of the same command.
-- Workflow runner cancellation sets a cancelled checkpoint; external failure is
-  reported as failed after bounded attempts.
-
-## State vocabulary
-
-PASS, FAIL, SKIPPED, BLOCKED, NOT VERIFIED, STALE. Android is reported as
-**SKIPPED**, never folded into PASS. Hosted CI and external reviews are
-**BLOCKED**.
+- `workflow done --phase done` executes evidence commands and records exit code,
+  output digest and code-tree identity.
+- Completion is refused unless latest successful evidence/review matches the
+  current tree.
+- Runner cancellation/failure are distinct; bounded retries do not erase the
+  failure.
+- `workflow task verify` routes execution through the authorized executor and
+  applies an idempotency journal.
 
 ## Verified evidence
 
-- Clean-code acceptance at `27bff798`: PASS, 263 OCX tests, Android SKIPPED.
-- Post-RC targeted suites: 263 OCX tests after dependency/watch additions;
-  full acceptance is bound to clean commit `27bff798`.
-- Release identity: six artifacts verified against `a08e1b0a38`.
+- Clean acceptance at `27bff798`: PASS, 263 OCX tests, Android SKIPPED.
+- `bun run check`: PASS, 27 patches, identity checks.
+- `verify:release`: six artifacts verified against build `a08e1b0a38`.
+- External validation: BLOCKED (`reports/external-validation.json`).
+- Stale-evidence and partial-success test fixtures exist.
 
 ## Remaining gap
 
-A stale-result fixture should explicitly mutate source after a pass and assert
-that the evidence is rejected. Workflow tree identity covers completion, but
-acceptance itself is a point-in-time artifact.
+Acceptance itself is point-in-time; workflow evidence is tree-bound, but no
+persistent external acceptance service revalidates after every later commit.
+Hosted CI and independent review remain external blockers.

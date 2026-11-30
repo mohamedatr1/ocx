@@ -1,3 +1,5 @@
+> **Status update (2026-11-30):** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+
 # OCX mission execution plan
 
 Date: 2026-11-28  
@@ -8,7 +10,7 @@ repository or an external gate is explicitly marked blocked.
 
 ## Current reality
 
-**64/69 tracker tasks complete; 5 open: 0 engineering and 5 externally blocked.** Context retrieval, provider-priced accounting, packed-context baseline, explicit model policy, AST-backed JS/TS call/test links, changed-path incremental indexing, durable CLI/TUI workflows, memory proposal approval, capability enforcement and license auditing are implemented and tested. The five remaining gates are hosted CI evidence, a human-verified voice corpus, accessibility/Android UX review, physical-device/cellular validation, and independent security/speech review plus a public trust channel. Known engineering limits remain: chars/4 token estimates, retrieval-sufficiency rather than model-answer quality, JS/TS-only AST calls, and no separate worker-thread pool. The product is not production-certified.
+**Historical tracker state (superseded): 64/69 tasks, 5 externally blocked.** Context retrieval, provider-priced accounting, packed-context baseline, explicit model policy, AST-backed JS/TS call/test links, changed-path incremental indexing, durable CLI/TUI workflows, memory proposal approval, capability enforcement and license auditing are implemented and tested. The five remaining gates are hosted CI evidence, a human-verified voice corpus, accessibility/Android UX review, physical-device/cellular validation, and independent security/speech review plus a public trust channel. Known engineering limits remain: chars/4 token estimates, retrieval-sufficiency rather than model-answer quality, JS/TS-only AST calls, and no separate worker-thread pool. The product is not production-certified.
 
 **P7/P8 update (2026-11-28):** P7 is explicitly blocked on a human-verified multilingual corpus, independent accessibility/UX review, physical Android/cellular validation and public trust review. P8 is a local TUI UX hardening slice: `/ocx activity`, empty-state recovery, `/ocx doctor` hints and accessible text status. See [`engineering/audit/P7_PROGRESS.md`](../engineering/audit/P7_PROGRESS.md) and [`P8_PROGRESS.md`](../engineering/audit/P8_PROGRESS.md).
 

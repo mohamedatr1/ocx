@@ -1,3 +1,5 @@
+> **Historical report.** Current status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
+
 # Post-RC engineering stabilization report
 
 Date: 2026-11-28  

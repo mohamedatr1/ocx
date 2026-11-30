@@ -1,8 +1,10 @@
+> **Historical pre-overlay phase snapshot.** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+
 # OCX Phase 4 — Token Intelligence Seed
 
 - Date: 2026-11-27
 - Status: **DONE (core scope)** — production hierarchical selection and token/cache primitives landed; provider-exact tokenizer and model-quality dashboard deferred
-- Host build: `414e9610c8` (SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`); phase measurements may predate the post-RC index fix
+- Historical phase build: `414e9610c8`; measurements may predate later fixes
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
 ## Landed

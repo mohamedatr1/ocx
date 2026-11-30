@@ -1,7 +1,8 @@
 # OCX Engine Audit — Phase 0
 
 Date: 2026-11-30  
-Source code: `414e9610c8`  
+Artifact build: `a08e1b0a38`  
+Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`  
 Baseline docs: `f79bf57fca`  
 Method: source inspection, existing tests, activation/SIGKILL runs, acceptance.
 No external penetration testing or independent review was performed.
@@ -38,10 +39,10 @@ No external penetration testing or independent review was performed.
 
 ## Reproduction and validation
 
-- Acceptance: `bun run acceptance` (211 tests; Android skipped).
+- Final acceptance: `bun run acceptance` (263 tests; Android skipped).
 - Static: `bun run check`.
 - Release: `bun run verify:release`.
-- Crash: `activation-fault.test.ts` spawns a SIGKILL child at six phases.
+- Crash: `activation-fault.test.ts` spawns a SIGKILL child at 10 activation phases; activation lock/concurrency tests also cover interrupted rebuilds.
 - Performance: `.cache/post-rc/profile-activation.ts` (Phase 0 baseline).
 - Dependency: `bun run dependency:policy`.
 - Security: `remote-auth.test.ts`, `remote-contract.test.ts`, fuzz/redaction tests.

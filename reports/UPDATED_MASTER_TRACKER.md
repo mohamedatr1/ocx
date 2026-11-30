@@ -1,62 +1,41 @@
-# Updated master tracker — post-RC
+# Updated master tracker — Phases 0–14
 
-Date: 2026-11-28  
-Source baseline: `27bff7986727bcae21f1a60025d1954b53300f27`  
-Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
+Date: 2026-11-30  
+Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`  
+Acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
+Artifact build: `a08e1b0a38`  
+Final status: **INTERNAL VALIDATION READY — not production ready**
 
-## Status vocabulary
-
-**DONE**, **DONE (core scope)**, **IN PROGRESS**, **BLOCKED**, **NOT STARTED**,
-**VERIFIED**, **NOT INDEPENDENTLY VERIFIED**, **SKIPPED**.
-
-## Engineering phases
+## Phase status
 
 | Phase | Status | Evidence / remaining |
 | --- | --- | --- |
-| P0/P1 boundary/safety | DONE | boundary/import tests; no native-isolation claim |
-| P2 ports/adapters | DONE (boundary) | versioned ports, core store/remote API adapters |
-| P3 performance | IN PROGRESS | real 8,803-file build 112–265 s; transaction dominant; memory fix and watch timestamp precision landed |
-| P4 token intelligence | DONE (core) | token profiles/ledger/cache/hierarchy/compression; provider tokenizer deferred |
-| P5 memory | DONE (core) | compare/expiry/export v2; semantic retrieval and global scope deferred |
-| P6 execution | PARTIALLY IMPLEMENTED | workflow runner, ownership, cancellation; second vendor and worktree isolation open |
-| P7 security | PARTIALLY IMPLEMENTED | capability matrix, egress, profiles, dependency policy; sandbox/independent review open |
-| P8 TUI | DONE (local UX) | `/ocx activity`, accessible text mode, recovery hint |
-| P9 voice/remote validation | BLOCKED | human corpus, physical Android/cellular, macOS/ARM voice assets |
-| P10 certification | BLOCKED | hosted CI, independent reviews, public trust channel |
+| 0 Baseline/audit | DONE | architecture, audit, benchmarks, patch inventory |
+| 1 Task graph | PARTIAL | graph/evidence/completion gate; no auto-planner |
+| 2 Execution lifecycle | PARTIAL | retry/process/recovery/approval; agent-internal effects open |
+| 3 Trust boundaries | PARTIAL | final-boundary auth/path/network; no OS sandbox/taint |
+| 4 Project intelligence | PARTIAL | map/scale/context/expiry; no p50/p95 or model eval |
+| 5 Verification | PARTIAL | six states/stale evidence; no independent human review |
+| 6 UI/quality | PARTIAL | gate/TUI widths; browser matrix N/A |
+| 7 Interoperability | PARTIAL | SSE lifecycle/capability requirements; no real vendor |
+| 8 Performance | PARTIAL | budgets pass on synthetic fixtures; no optimization |
+| 9 Crash consistency | PARTIAL | lock/SIGKILL/ENOSPC injection; no real disk-full |
+| 10 Supply chain | PARTIAL | per-artifact graph/SBOM; unknown licenses |
+| 11 Release provenance | PARTIAL | local six-target; Android reused; no hosted CI |
+| 12 Voice/TUI | PARTIAL | synthetic/TUI evidence; human corpus blocked |
+| 13 External validation | BLOCKED | machine gate; no credentials/hardware/humans/vendor |
+| 14 Final review | INTERNAL VALIDATION READY | exact acceptance and reconciliation |
 
-## Post-RC changes reviewed
+Canonical evidence: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`  
+Final report: `reports/FINAL_REPORT.md`  
+Final decision: `docs/engineering/OCX_FINAL_REVIEW.md`
 
-- Index builder memory lifetime reduced (parse-on-read, bounded FTS preview,
-  duplicate extraction map removed).
-- Full acceptance rerun on current worktree: **PASS** (Android SKIPPED).
-- Acceptance evidence now records HEAD/branch/dirty/upstream/version and per-test
-  command/timestamp.
-- No production feature was added to inflate tracker counts.
-- Full rebuilds now build in a temporary DB and activate only after integrity
-  validation; active index is preserved on failure/interruption.
+## Check snapshot
 
-## Verification snapshot
-
-- `bun run check`: pass; 22 patches
-- OCX unit suite: **263 pass**
-- CLI TUI + remote contract: **11 pass**
-- Security/fuzz: **24 pass**
-- Full acceptance: pass on clean `a08e1b0a`; `identity.dirty: false`
-- Release artifact: **rebuilt** from `a08e1b0a38`; six targets verified
-- Crash-safe full rebuild: temporary DB + previous-generation recovery; 3 tests
-- Hosted CI: **BLOCKED**
-- Physical Android: **BLOCKED**
-- Human voice corpus: **BLOCKED**
-- Independent security/speech review: **BLOCKED**
-
-## Remaining external gates
-
-1. Hosted CI for the exact final clean commit.
-2. Human-verified multilingual/code-switch corpus.
-3. Accessibility and physical Android/cellular validation.
-4. Independent security/speech review and public trust channel.
-5. Dependency reachability/license policy and two stable independent agent adapters
-   are engineering gaps, not external gates.
-
-The 64/69 historical count is retained for continuity; it is not a production
-readiness percentage.
+- OCX unit suite: **263 pass / 0 fail**, 1,766 assertions.
+- Full acceptance: PASS at clean `27bff798`; Android SKIPPED.
+- `bun run check`: PASS; 27 patches; identity passes.
+- Six artifacts verified; host build `a08e1b0a38`, SHA-256 `c646426f…`.
+- External validation gate: **BLOCKED**.
+- No production, hosted CI, independent review, physical Android or human voice
+  claim.

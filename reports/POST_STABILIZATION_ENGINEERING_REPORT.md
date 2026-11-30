@@ -1,3 +1,5 @@
+> **Historical engineering snapshot (2026-11-28).** Current final status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 tests, INTERNAL VALIDATION READY. See `reports/FINAL_REPORT.md`.
+
 # Post-stabilization engineering report
 
 Date: 2026-11-28
@@ -22,7 +24,7 @@ Date: 2026-11-28
 ## Validation
 
 - Full acceptance: **263 pass**, Android **SKIPPED**.
-- `bun run check`: 22 patches.
+- `bun run check`: 27 patches (current final).
 - Six artifacts verified.
 - Artifact: `a08e1b0a38`, host SHA `c646426f…`.
 
@@ -30,7 +32,7 @@ Date: 2026-11-28
 
 External: hosted CI, human voice, physical Android/cellular, independent review,
 public trust. Engineering: further transaction/FTS and refs optimization,
-bundled dependency graph, production external adapter, OS sandbox, interrupted
+bundled dependency graph now partially landed; production external adapter, OS sandbox, interrupted
 full-rebuild fault injection at OS level.
 
 ## Phase 1: task graph

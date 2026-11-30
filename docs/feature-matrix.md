@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
+
 # OCX feature matrix
 
 Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. This matrix decides what OCX builds and what it must not rebuild. Source references come from the pinned checkout.

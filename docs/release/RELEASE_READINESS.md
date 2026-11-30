@@ -1,49 +1,33 @@
-# OCX Release Readiness — Evolution Phase 0
+# OCX Release Readiness
 
-- Date: 2026-11-27 (Phase 0 snapshot)
-- Current source tracker: 64/69 (5 externally blocked)
-- Current release source: `414e9610c8` (see root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md))
-- Historical host build: `86825981af`
-- Canonical release document: [`../../RELEASE_READINESS.md`](../../RELEASE_READINESS.md)
-- External blockers: [`../audit/BLOCKED_GATES.md`](../audit/BLOCKED_GATES.md)
-- Audit: [`../OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
+- Date: 2026-11-30
+- Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`
+- Artifact build: `a08e1b0a38`
+- Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`
+- Tests: 263 pass / 0 fail, 1,766 assertions
+- Final status: **INTERNAL VALIDATION READY — not production ready**
 
-## Release verdict
+Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
+[`OCX_FINAL_REVIEW.md`](../engineering/OCX_FINAL_REVIEW.md), and
+[`reports/FINAL_REPORT.md`](../../reports/FINAL_REPORT.md).
 
-**Release candidate, not 1.0.0 production-ready.** Phase 0 reopened several
-engineering defects that the previous “all engineering complete” count did not
-capture, notably the remote command execution path and production context
-symbol query. Do not publish a production release until Phase 1 blockers and the
-external gates are resolved.
+## Verified
 
-## Current evidence
+- Six artifacts rebuilt and identity-verified against `a08e1b0a38`.
+- Host SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`.
+- Per-artifact bundled graph and SBOM dependency links exist.
+- OCX engine/session/service namespace is separate from OpenCode
+  (`service-ocx.json`, distinct port); see `docs/OCX_ISOLATION.md`.
+- Full acceptance PASS on clean `27bff798`; Android SKIPPED.
 
-- Current `bun run check`: pass; 22-patch ownership and identity (Phase 0 snapshot said 19).
-- `bun run acceptance`: pass in the current tree; Android skipped when Gradle is
-  absent.
-- TUI tests: 444 pass.
-- License audit: 18 allowed, no review/missing.
-- Host build: `86825981af`.
-- Real cold index: 8,778 files, 339 s, 1.2 GiB peak on a loaded host.
+## External blockers
 
-## Release blockers
+- hosted CI run/logs for the exact source;
+- physical Android/cellular validation;
+- human multilingual/code-switch corpus with independent scoring;
+- independent security/accessibility/license review;
+- public signing-key owner and revocation/rotation process;
+- real external production agent endpoint.
 
-1. Remote command scope can reach host shell execution (security).
-2. Production context silently drops symbol evidence; cache invalidation/root
-   normalization unverified.
-3. Watch mode misses tracked deletions; benchmark pollutes user index data.
-4. Native-mode isolation/branding docs and behavior are inconsistent.
-5. Performance baseline is far from target; resource bounds are missing.
-6. Hosted CI evidence, physical Android/cellular, human voice corpus, and
-   independent security/speech review remain externally blocked.
-
-## Conditions for a production claim
-
-- Phase 1 security/correctness tests green.
-- Performance and resource targets measured on an isolated host.
-- Reproducible build, checksums, SBOM, dependency audit and migration notes.
-- Hosted CI for the exact release commit.
-- External evidence and independent review recorded.
-
-The root release document remains authoritative for artifact hashes and the
-published `1.0.0-rc.1` context.
+Android artifacts remain reused from the prior pipeline. No production claim is
+made.

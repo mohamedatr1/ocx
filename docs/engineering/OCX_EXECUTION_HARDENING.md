@@ -47,7 +47,7 @@ tool effects and full crash injection remain open.
 
 ## Verification
 
-- **236 OCX tests pass / 0 fail**, 1,671 assertions.
+- **263 OCX tests pass / 0 fail**, 1,766 assertions.
 - Runner tests: permanent error no retry, in-flight cancel/interrupt, attempt
   timeout, duplicate tool suppression, stable idempotency key, host recovery.
 - Retry tests: classification, bounded jitter, transient retry, cancellation.

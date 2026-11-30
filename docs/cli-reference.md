@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
+
 # CLI reference
 
 Running `ocx` with no arguments launches the original OpenCode terminal experience. Native OpenCode commands keep their behavior except for the documented `update` name collision.

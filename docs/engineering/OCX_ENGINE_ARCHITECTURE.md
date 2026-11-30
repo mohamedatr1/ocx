@@ -1,7 +1,8 @@
 # OCX Engine Architecture — Phase 0 Baseline
 
 Date: 2026-11-30  
-Source code: `414e9610c8`  
+Artifact build: `a08e1b0a38`  
+Exact acceptance: `27bff7986727bcae21f1a60025d1954b53300f27`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
 Status: verified baseline map; not a claim that every subsystem is mature.
 
@@ -149,9 +150,9 @@ not an OCX service dependency.
 
 ## 8. Tests and evidence
 
-- 211 OCX tests; 24 index tests; 6 activation tests + 1 SIGKILL harness.
+- 263 OCX tests; 24+ index tests; 10-phase SIGKILL harness; runtime isolation tests.
 - Acceptance: 9 checks, Android skipped.
-- `bun run check`: 22 patches, separation/imports/identity.
+- `bun run check`: 27 patches, separation/imports/identity.
 - Release: six artifacts verified against source `e884e6f`.
 
 ## 9. Architectural gaps

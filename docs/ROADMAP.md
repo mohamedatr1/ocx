@@ -1,9 +1,10 @@
 # OCX engineering roadmap
 
-Status: **forward-looking roadmap; core P0–P8 work implemented, external gates remain**  
-Current release source: `414e9610c8`; OpenCode `2.4.1` pinned at
-`6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Forensic evidence: [`docs/audit/PHASE0_FORENSIC_REPORT.md`](audit/PHASE0_FORENSIC_REPORT.md)
+Status: **historical M0–M13 roadmap; current Phase 0–14 evidence is authoritative**  
+Artifact build: `a08e1b0a38`; exact acceptance: `27bff798`; 263 OCX tests.  
+Final decision: **INTERNAL VALIDATION READY — not production ready**.  
+Current evidence: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.  
+Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`).
 
 ## Operating rules for implementation
 
@@ -59,7 +60,7 @@ and “green” claims are unreliable.
 - [ ] M0.1 Add a single machine-readable version manifest covering OCX, upstream,
       Android `versionCode`/`versionName`, protocol version, and release source.
 - [x] M0.2 Reconcile `upstream.lock`, package versions, README, final report and
-      release readiness; current build is `414e9610c8`, historical labels marked.
+      release readiness; historical M0 note references `414e9610c8`. Current artifact is `a08e1b0a38`.
 - [ ] M0.3 Add a benchmark harness (`scripts/bench`) for version/doctor/index
       status/startup P50/P95, host RSS where available, and fixture index builds.
 - [ ] M0.4 Add Android CI: compile debug/release, protocol tests, screenshot

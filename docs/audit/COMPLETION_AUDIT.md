@@ -1,3 +1,5 @@
+> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
+
 # Completion audit (2026-11-27)
 
 This audit corrects the prior optimistic task accounting. The repository has

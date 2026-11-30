@@ -1,3 +1,5 @@
+> **Historical audit (Phase 0).** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+
 # OCX Evolution Audit — Phase 0
 
 - Date: 2026-11-27

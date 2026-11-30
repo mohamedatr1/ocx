@@ -1,7 +1,9 @@
+> **Status update (2026-11-30):** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+
 # Release scope and evidence limits
 
 This document prevents checkmarks from becoming unsupported release claims.
-Current tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`. P4–P8 progress is recorded in `engineering/audit/` and `reports/FINAL_REPORT.md`; P7 remains externally blocked.
+Historical tracker: **64/69 complete, 5 open**; see `docs/PLAN_MISSION.md`. P4–P8 progress is recorded in `engineering/audit/` and `reports/FINAL_REPORT.md`; P7 remains externally blocked.
 Phase 0 evolution audit reopens P0/P1 engineering defects; see
 `docs/OCX_EVOLUTION_AUDIT.md`. The count is not a production-readiness claim.
 

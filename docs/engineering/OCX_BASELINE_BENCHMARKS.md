@@ -1,18 +1,20 @@
 # OCX Baseline Benchmarks — Phase 0
 
 Date: 2026-11-30  
-Code: `414e9610c8`  
+Historical Phase 0 code: `414e9610c8`  
+Current final artifact: `a08e1b0a38`; exact acceptance `27bff7986727bcae21f1a60025d1954b53300f27`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
 Host: Windows 11 x64, 8 GB RAM, loaded workstation  
 Runtime: Bun 1.4.5  
-Artifact: host build `414e9610c8`, SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
+Historical artifact: host build `414e9610c8`, SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
 
 ## Test baseline
 
 | Check | Result |
 | --- | --- |
-| `bun run check` | PASS; 22 patches |
-| `bun run acceptance` | PASS; 211 OCX tests; Android SKIPPED |
+| `bun run check` (final) | PASS; 27 patches |
+| `bun run acceptance` (Phase 0 snapshot) | PASS; 211 OCX tests; Android SKIPPED |
+| Final acceptance | PASS; 263 OCX tests; Android SKIPPED |
 | Index tests | 24 pass |
 | Activation + SIGKILL tests | 7 pass |
 | Remote auth/contract | 15 pass |
@@ -61,7 +63,7 @@ Cache/load differences are not controlled. Median/p95 require repeated runs.
 
 ## Crash/fault baseline
 
-- OS SIGKILL at six activation phases: **pass** with active/previous recovery.
+- OS SIGKILL at 10 activation phases: **pass** with active/previous recovery and activation locking.
 - Windows process kill during a rebuild: active index remained 8,809 files /
   180,238 symbols and `quick_check = ok`; temp/journal recovery succeeded.
 - Disk-full: **not tested**.

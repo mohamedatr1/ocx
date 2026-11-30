@@ -1,3 +1,5 @@
+> **Historical pre-overlay phase snapshot.** Current authoritative status: artifact `a08e1b0a38`, exact acceptance `27bff798`, 263 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+
 # OCX Phase 1 — Boundary and Safety Remediation
 
 - Date: 2026-11-27
@@ -6,7 +8,7 @@
 - Host build: `dbf694de24`
 - Audit: [`OCX_EVOLUTION_AUDIT.md`](OCX_EVOLUTION_AUDIT.md)
 
-- Current release source: `414e9610c8`; measurements/build ids below are historical Phase snapshots.
+- Historical phase source: `414e9610c8`; measurements/build ids below are historical Phase snapshots.
 ## Landed changes
 
 ### 1. Remote command execution disabled (P0)

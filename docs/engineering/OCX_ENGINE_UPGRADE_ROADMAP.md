@@ -2,10 +2,12 @@
 
 Date: 2026-11-30  
 Current candidate: `1.0.0-rc.1`  
-Verified code baseline: `414e9610c8`  
-Latest docs baseline: `e884e6f64a`  
+Artifact build: `a08e1b0a38`  
+Exact acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
-Current host SHA-256: `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`
+Host SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`  
+Final status: **INTERNAL VALIDATION READY — not production ready**  
+Canonical phase index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`
 
 This plan covers the full engine upgrade request plus the remaining local and external gaps. It is ordered by dependency, not by perceived feature value. A phase is not complete because a document or mock exists; its exit evidence must exist.
 
@@ -20,18 +22,20 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 
 ## Current verified baseline
 
-- **249 OCX tests pass**; Android suite skipped (no Gradle).
+- **263 OCX tests pass / 0 fail**, 1,766 assertions; Android suite skipped (no Gradle).
 - Six host targets rebuilt, signed and identity-verified.
-- Full index rebuild: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols.
+- Historical Phase 0 real fixture: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols; current synthetic 50k budget evidence is in `OCX_PERFORMANCE_EVIDENCE.md`.
 - Crash-safe temporary DB activation with previous-generation recovery.
 - Real Windows process kill during rebuild left the active index healthy.
-- SIGKILL at six activation phases tested.
+- SIGKILL at 10 activation phases tested; activation lock/concurrency covered.
 - Watch invalidation fixed for same-tick/same-size edits.
 - Dependency license/reachability policy implemented conservatively.
 - HTTP/SSE adapter conformance-tested; no external production vendor.
 - No OS sandbox; capability checks only.
 - Android APK/AAB are reused, not rebuilt from this source.
 - Hosted CI, human voice, physical Android and independent review unavailable.
+
+Phase 15 is not defined. Phase 14 is the terminal decision phase.
 
 ## Priority phases
 

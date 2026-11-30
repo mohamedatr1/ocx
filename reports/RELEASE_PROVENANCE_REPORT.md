@@ -1,7 +1,7 @@
 # Release provenance report
 
 Date: 2026-11-30  
-Source/build: `a08e1b0a38` (`a08e1b0a38017513fdb9f1d8f823e5fdbde07ebd`)  
+Source/build: `a08e1b0a38` (`a08e1b0a38e95bf7343729aa4b0db78c01672863`)  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
 ## Six-target rebuild
@@ -22,7 +22,7 @@ required for this run.
 
 `bun run verify:release` verified the six artifacts against source
 `a08e1b0a38`. `artifacts/release-manifest.json` is machine-readable; local
-`SHA256SUMS`/signature and project-local Ed25519 key are recorded.
+`SHA256SUMS` is recorded. The current local build is **unsigned**; a stale signature was removed. The project-local Ed25519 public key does not make this an independently signed release.
 
 ## Supply chain
 
