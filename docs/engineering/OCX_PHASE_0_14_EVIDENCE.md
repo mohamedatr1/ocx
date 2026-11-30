@@ -1,4 +1,4 @@
-> **Current Phase 15 status (2026-11-30):** artifact build `3a8f62c081`, exact acceptance `c58279075c`, host SHA-256 `c94de7d4…`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS. The values below are the historical Phase 0–14 baseline.
+> **Current status (2026-12-01):** artifact build `251b3d9a40`, exact acceptance `251b3d9a40`, host SHA-256 `1dbce860…`; hosted CI `46527195985` passed before the profile-import feature and must be rerun for the new commit; hosted six-target build `46520462724` predates the feature. The values below are the historical Phase 0–14 baseline.
 
 # OCX Phase 0–14 Implementation Evidence
 

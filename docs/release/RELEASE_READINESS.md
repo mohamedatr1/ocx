@@ -2,10 +2,10 @@
 
 - Date: 2026-11-30
 - Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`
-- Artifact build: `3a8f62c081`
-- Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`
-- Tests: 267 pass / 0 fail, 1,771 assertions
-- Host SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`
+- Artifact build: `251b3d9a40`
+- Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`
+- Tests: 270 pass / 0 fail, 1,792 assertions
+- Host SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
 - Final status: **INTERNAL VALIDATION READY — not production ready**
 
 Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
@@ -14,7 +14,7 @@ Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
 
 ## Verified
 
-- Six local artifacts rebuilt and identity-verified against `3a8f62c081`; signed
+- Six local artifacts rebuilt and identity-verified against `251b3d9a40`; signed
   with the project-local Ed25519 key.
 - Hosted CI run `46527195985`: 9/9 jobs at `4b9aaacf19`, including native
   Linux/macOS/Windows x64/ARM64 tests and the Android companion.
@@ -22,7 +22,7 @@ Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
 - Per-artifact bundled graph and SBOM dependency links exist.
 - OCX engine/session/service namespace is separate from OpenCode
   (`service-ocx.json`, distinct port); see `docs/OCX_ISOLATION.md`.
-- Full acceptance PASS on clean `c58279075c`; Android skipped locally but the
+- Full acceptance PASS on clean `251b3d9a40`; Android skipped locally but the
   Android companion passes in hosted CI.
 
 ## External blockers

@@ -1,7 +1,7 @@
 # OCX Production Closure Register
 
 Date: 2026-11-30  
-Source baseline: artifact `3a8f62c081`; exact acceptance `c58279075c`; current
+Source baseline: artifact `251b3d9a40`; exact acceptance `251b3d9a40`; current
 worktree is docs-only after the hosted CI run at `4b9aaacf19`.
 
 Status: **NOT PRODUCTION READY**. This register does not downgrade partials.

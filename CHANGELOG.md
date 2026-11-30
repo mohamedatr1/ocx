@@ -42,10 +42,10 @@
 
 ### Verified
 
-- 267 OCX tests / 1,771 assertions; acceptance PASS at clean
-  `c58279075c1374b95ca621346fae5e74229ec2f3`.
-- Local artifacts rebuilt at `3a8f62c081`; host SHA-256
-  `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`.
+- 270 OCX tests / 1,792 assertions; acceptance PASS at clean
+  `251b3d9a402b28a8de57f149b0977e085b65dfad`.
+- Local artifacts rebuilt at `251b3d9a40`; host SHA-256
+  `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`.
 - Android release APK/AAB rebuilt and APK v2-verified; Android unit tests pass
   in hosted CI.
 

@@ -1,6 +1,6 @@
 # Reports
 
-`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1`: artifact build `3a8f62c081`, exact acceptance `c58279075c`, all Phase 0–14 evidence, runtime isolation, six-target provenance and the final INTERNAL VALIDATION READY verdict.
+`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1`: artifact build `251b3d9a40`, exact acceptance `251b3d9a40`, all Phase 0–14 evidence, runtime isolation, six-target provenance and the final INTERNAL VALIDATION READY verdict.
 
 `production-completion-report.md` is the historical 0.1.0 milestone and readiness report.
 

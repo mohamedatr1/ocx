@@ -7,8 +7,8 @@ Verdict: **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY**
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Full local acceptance | PASS | 267 tests, clean source `c58279075c` |
-| Six-target build/provenance | PASS | local artifact `3a8f62c081`; hosted release built all six targets and verified source (`46520462724`) |
+| Full local acceptance | PASS | 270 tests, clean source `251b3d9a40` |
+| Six-target build/provenance | PASS | local artifact `251b3d9a40`; hosted release built all six targets and verified source (`46520462724`) |
 | Host runtime isolation | PASS (local) | separate engine roots, `service-ocx.json`, distinct port smoke |
 | OS sandbox against untrusted code | **FAIL/BLOCKED** | no verified backend on this Windows host; no fallback claim |
 | Race-free Windows filesystem boundary | **PARTIAL** | canonical checks/tests; handle-based TOCTOU/hardlink origin open |

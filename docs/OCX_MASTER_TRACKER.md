@@ -1,9 +1,9 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-30
-- Artifact build: `3a8f62c081`
-- Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`
-- Host SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`
+- Artifact build: `251b3d9a40`
+- Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`
+- Host SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
 - Final status: **INTERNAL VALIDATION READY — not production ready**
 
 This tracker supersedes the historical 64/69 count. The authoritative phase
@@ -39,8 +39,8 @@ registration and ports. OCX service file is `service-ocx.json`; OpenCode keeps
 
 ## Verification snapshot
 
-- 267 OCX tests pass / 0 fail, 1,771 assertions.
-- Acceptance PASS at clean `c58279075c`; Android skipped locally; Android companion PASS in hosted CI.
+- 270 OCX tests pass / 0 fail, 1,792 assertions.
+- Acceptance PASS at clean `251b3d9a40`; Android skipped locally; Android companion PASS in hosted CI.
 - `bun run check` PASS; 27 patches.
 - Six artifacts verified; host SHA `c94de7d4…`.
 - Hosted CI run `46527195985` PASS (9/9); hosted release six-target build/verify PASS (`46520462724`).

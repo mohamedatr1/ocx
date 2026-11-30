@@ -1,8 +1,8 @@
 # Verification evidence report
 
 Date: 2026-11-30  
-Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
-Artifact build: `3a8f62c081`
+Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
+Artifact build: `251b3d9a40`
 
 ## Evidence identity
 
@@ -44,9 +44,9 @@ States: **VERIFIED, FAILED, NOT_VERIFIED, BLOCKED, SKIPPED, STALE**.
 
 ## Verified evidence
 
-- Clean acceptance at `c58279075c`: PASS, 267 OCX tests; Android skipped locally, Android companion PASS in hosted CI.
+- Clean acceptance at `251b3d9a40`: PASS, 270 OCX tests; Android skipped locally, Android companion PASS in hosted CI.
 - `bun run check`: PASS, 27 patches, identity checks.
-- `verify:release`: six artifacts verified against build `3a8f62c081`; local checksum signature verified with the project-local key.
+- `verify:release`: six artifacts verified against build `251b3d9a40`; local checksum signature verified with the project-local key.
 - Hosted CI: run `46527195985`, 9/9 jobs; hosted six-target build `46520462724` PASS.
 - External validation: BLOCKED (`reports/external-validation.json`).
 - Stale-evidence and partial-success test fixtures exist.

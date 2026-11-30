@@ -1,4 +1,4 @@
-> **Status update (2026-11-30):** Current authoritative status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+> **Status update (2026-11-30):** Current authoritative status: artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
 
 # Release scope and evidence limits
 

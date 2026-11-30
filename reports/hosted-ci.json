@@ -48,6 +48,6 @@
       "conclusion": "success"
     }
   ],
-  "artifactBuildCommit": "3a8f62c081",
-  "note": "All nine CI jobs passed at final source 4b9aaacf19. Local artifacts were rebuilt at code 3a8f62c081 and packaged; hosted release run 46520462724 built all six targets and passed verify."
+  "artifactBuildCommit": "251b3d9a40",
+  "note": "Hosted CI run 46527195985 passed at 4b9aaacf19 before the OpenCode profile-import feature. Local 270-test acceptance and six-target builds passed at 251b3d9a40; hosted CI must be rerun for that commit."
 }

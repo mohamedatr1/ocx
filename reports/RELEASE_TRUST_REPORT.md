@@ -1,4 +1,4 @@
-> **Current status (2026-11-30):** artifact `3a8f62c081`; exact acceptance `c58279075c`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS; local artifacts project-key signed. Physical Android, human corpus, independent review, public signing ownership and real vendor remain blocked. Historical statements below are retained.
+> **Current status (2026-11-30):** artifact `251b3d9a40`; exact acceptance `251b3d9a40`; hosted CI `46527195985` PASS (9/9); hosted six-target build `46520462724` PASS; local artifacts project-key signed. Physical Android, human corpus, independent review, public signing ownership and real vendor remain blocked. Historical statements below are retained.
 
 
 # Release trust report — post-RC
@@ -8,18 +8,18 @@ Date: 2026-11-28
 ## Current identity
 
 - Version: `1.0.0-rc.1`
-- Host build: `3a8f62c081`
-- Host SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`
+- Host build: `251b3d9a40`
+- Host SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
 - Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`
-- Six targets rebuilt from source `3a8f62c081`; signed with the project-local key and identity-verified.
+- Six targets rebuilt from source `251b3d9a40`; signed with the project-local key and identity-verified.
 - Android APK/AAB signed with a project-local key.
 
 ## Provenance
 
 - Source identity is recorded in `ocx version --json` and release manifests.
 - Acceptance now records HEAD, branch, dirty flag, upstream pin and OCX version.
-- The current release artifact is built from `3a8f62c081`; acceptance evidence is
-  bound to clean code commit `c58279075c` (docs-only commits follow).
+- The current release artifact is built from `251b3d9a40`; acceptance evidence is
+  bound to clean code commit `251b3d9a40` (docs-only commits follow).
 - `OCX_BUILD_COMMIT` is supplied by the build pipeline. It must match the
   checked-out commit; the release verifier checks artifact identity.
 

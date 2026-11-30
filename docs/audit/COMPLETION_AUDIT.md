@@ -1,4 +1,4 @@
-> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
+> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
 
 # Completion audit (2026-11-27)
 

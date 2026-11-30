@@ -2,10 +2,10 @@
 
 Date: 2026-11-30  
 Current candidate: `1.0.0-rc.1`  
-Artifact build: `3a8f62c081`  
-Exact acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Artifact build: `251b3d9a40`  
+Exact acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
-Host SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`  
+Host SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`  
 Final status: **INTERNAL VALIDATION READY — not production ready**  
 Canonical phase index: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`
 
@@ -22,7 +22,7 @@ This plan covers the full engine upgrade request plus the remaining local and ex
 
 ## Current verified baseline
 
-- **267 OCX tests pass / 0 fail**, 1,771 assertions; Android suite skipped (no Gradle).
+- **270 OCX tests pass / 0 fail**, 1,792 assertions; Android suite skipped (no Gradle).
 - Six host targets rebuilt, signed and identity-verified.
 - Historical Phase 0 real fixture: **63.6 s**, transaction/refs **35.3 s** on 8,809 files / 180,238 symbols; current synthetic 50k budget evidence is in `OCX_PERFORMANCE_EVIDENCE.md`.
 - Crash-safe temporary DB activation with previous-generation recovery.

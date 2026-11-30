@@ -1,4 +1,4 @@
-> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
+> **Current status (2026-11-30):** INTERNAL VALIDATION READY; artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests. External gates remain blocked. See `docs/engineering/OCX_FINAL_REVIEW.md`.
 
 # Blocked external gates
 
@@ -23,5 +23,5 @@ sufficiency (9/10 required files retained), not model-answer quality; exact
 provider tokenizers remain unmeasured.
 
 
-> **Status note (2026-11-30):** Historical gate record retained; current host build is `3a8f62c081`. Physical Android, human corpus, independent review, signing ownership and real vendor remain open; hosted CI is green.
+> **Status note (2026-11-30):** Historical gate record retained; current host build is `251b3d9a40`. Physical Android, human corpus, independent review, signing ownership and real vendor remain open; hosted CI is green.
 

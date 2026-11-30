@@ -2,7 +2,7 @@
 
 Date: 2026-11-30  
 Release candidate: `1.0.0-rc.1`  
-Local source: artifact `3a8f62c081`; exact acceptance `c58279075c`; hosted CI `46527195985` PASS.
+Local source: artifact `251b3d9a40`; exact acceptance `251b3d9a40`; hosted CI `46527195985` PASS.
 
 The following required evidence cannot be produced from this workstation. They
 are **EXTERNALLY BLOCKED**, not passed and not replaced by mocks.

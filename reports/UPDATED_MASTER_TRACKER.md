@@ -2,8 +2,8 @@
 
 Date: 2026-11-30  
 Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`  
-Acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
-Artifact build: `3a8f62c081`  
+Acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
+Artifact build: `251b3d9a40`  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 ## Phase status
@@ -33,10 +33,10 @@ Final decision: `docs/engineering/OCX_FINAL_REVIEW.md`
 
 ## Check snapshot
 
-- OCX unit suite: **267 pass / 0 fail**, 1,771 assertions.
-- Full acceptance: PASS at clean `c58279075c`; Android skipped locally; Android companion PASS in hosted CI.
+- OCX unit suite: **270 pass / 0 fail**, 1,792 assertions.
+- Full acceptance: PASS at clean `251b3d9a40`; Android skipped locally; Android companion PASS in hosted CI.
 - `bun run check`: PASS; 27 patches; identity passes.
-- Six artifacts verified; host build `3a8f62c081`, SHA-256 `c94de7d4…`.
+- Six artifacts verified; host build `251b3d9a40`, SHA-256 `c94de7d4…`.
 - Hosted CI: `46527195985` PASS (9/9); hosted six-target build/verify `46520462724` PASS.
 - External validation gate: **BLOCKED** on physical Android, humans, independent review, signing ownership and vendor.
 - No production, independent review, physical Android or human voice claim.

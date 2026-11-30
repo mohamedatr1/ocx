@@ -1,8 +1,8 @@
 # OCX Engine Audit — Phase 0
 
 Date: 2026-11-30  
-Artifact build: `3a8f62c081`  
-Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Artifact build: `251b3d9a40`  
+Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
 Hosted CI: `46527195985` (9/9)  
 Baseline docs: `f79bf57fca`  
 Method: source inspection, existing tests, activation/SIGKILL runs, acceptance.
@@ -40,7 +40,7 @@ No external penetration testing or independent review was performed.
 
 ## Reproduction and validation
 
-- Final acceptance: `bun run acceptance` (267 tests; Android skipped locally; Android companion PASS in hosted CI).
+- Final acceptance: `bun run acceptance` (270 tests; Android skipped locally; Android companion PASS in hosted CI).
 - Static: `bun run check`.
 - Release: `bun run verify:release`; hosted six-target build `46520462724`.
 - Crash: `activation-fault.test.ts` spawns a SIGKILL child at 10 activation phases; activation lock/concurrency tests also cover interrupted rebuilds.

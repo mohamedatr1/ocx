@@ -30,14 +30,14 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 
 | Platform | Build | Tests | Notes |
 | --- | --- | --- | --- |
-| Windows x64 | built + executed | locally and in CI: 267 OCX tests, CLI contract tests, full typecheck, lint, voice/model/update checks, TUI spoken dictation, project-key-signed artifacts; 200 CLI completion/command tests and 3 prompt-completion TUI tests pass on the host build | Symlink privilege was unavailable locally; app typecheck passes when the declaration link is materialized. Hosted CI passes. |
-| Linux x64 | built + executed in CI | 267 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Not executed on the local Windows host. |
-| macOS Intel | built + executed in CI | 267 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Native Intel runner. |
+| Windows x64 | built + executed | locally and in CI: 270 OCX tests, CLI contract tests, full typecheck, lint, voice/model/update checks, TUI spoken dictation, project-key-signed artifacts; 200 CLI completion/command tests and 3 prompt-completion TUI tests pass on the host build | Symlink privilege was unavailable locally; app typecheck passes when the declaration link is materialized. Hosted CI passes. |
+| Linux x64 | built + executed in CI | 270 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Not executed on the local Windows host. |
+| macOS Intel | built + executed in CI | 270 OCX tests, CLI contract tests, full typecheck, lint, host build and smoke test | Native Intel runner. |
 | Windows ARM64 | built + executed in CI | full host test/build/smoke | Native `windows-11-arm` runner. |
 | macOS ARM64 | built + executed in CI | full host test/build/smoke | Native `macos-15` Apple Silicon runner. |
 | Linux ARM64 | built + executed in CI | full host test/build/smoke | Native `ubuntu-24.04-arm` runner. |
 
-Current local build `3a8f62c081` passes `bun run check`, release identity verification and acceptance; exact acceptance HEAD `c58279075c`. Hosted CI run `46527195985` passed 9/9 jobs at `4b9aaacf19`, and hosted release run `46520462724` built all six native targets and passed verify. Local release artifacts are signed with the project-local key; they are not published as an independent trust channel.
+Current local build `251b3d9a40` passes `bun run check`, release identity verification and acceptance; exact acceptance HEAD `251b3d9a40`. Hosted CI run `46527195985` passed 9/9 jobs at `4b9aaacf19`, and hosted release run `46520462724` built all six native targets and passed verify. Local release artifacts are signed with the project-local key; they are not published as an independent trust channel.
 
 The upstream CLI test suite on the Windows build host has known environment-sensitive failures (askpass/service/PTY timeouts, one path-rendering assertion). They are recorded in `docs/baseline/baseline-tests.md` and are not OCX regressions. CI runs the full OCX suite, the CLI/TUI contract tests, the full monorepo typecheck and lint; the complete upstream CLI/TUI suites remain environment-sensitive.
 

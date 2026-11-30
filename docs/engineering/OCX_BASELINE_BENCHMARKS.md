@@ -2,7 +2,7 @@
 
 Date: 2026-11-30  
 Historical Phase 0 code: `414e9610c8`  
-Current final artifact: `3a8f62c081`; exact acceptance `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Current final artifact: `251b3d9a40`; exact acceptance `251b3d9a402b28a8de57f149b0977e085b65dfad`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
 Host: Windows 11 x64, 8 GB RAM, loaded workstation  
 Runtime: Bun 1.4.5  
@@ -14,7 +14,7 @@ Historical artifact: host build `414e9610c8`, SHA-256 `5b899fac773df3a354ba89add
 | --- | --- |
 | `bun run check` (final) | PASS; 27 patches |
 | `bun run acceptance` (Phase 0 snapshot) | PASS; 211 OCX tests; Android SKIPPED |
-| Final acceptance | PASS; 267 OCX tests; Android skipped locally, Android companion PASS in hosted CI |
+| Final acceptance | PASS; 270 OCX tests; Android skipped locally, Android companion PASS in hosted CI |
 | Index tests | 24 pass |
 | Activation + SIGKILL tests | 7 pass |
 | Remote auth/contract | 15 pass |

@@ -3,9 +3,9 @@
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Artifact build: `3a8f62c081`  
-Exact acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
-Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`
+Artifact build: `251b3d9a40`  
+Exact acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
+Host binary SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
 
 ## Verdict
 
@@ -13,9 +13,10 @@ Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329f
 
 The local source is clean-tested, the six local artifacts are identity-verified
 and signed with the project-local key, and OCX now has its own runtime
-namespace. Hosted CI is green (run `46527195985`, 9/9 jobs at `4b9aaacf19`), and
-the hosted release workflow built all six targets and passed verify
-(`46520462724`). Its assembly/signing job remains blocked by the absent
+namespace. Hosted CI is green for the preceding feature build (run `46527195985`, 9/9 jobs
+at `4b9aaacf19`), and the hosted release workflow built all six targets and
+passed verify (`46520462724`). Both predate the OpenCode profile-import feature;
+a new hosted run is required for `251b3d9a40`. Its assembly/signing job remains blocked by the absent
 repository signing secret. Independent review, physical Android/cellular, human
 multilingual voice, public key ownership/revocation and a real production agent
 remain externally blocked.
@@ -28,14 +29,14 @@ production acceptance leave high-severity blockers open.
 
 | Check | Result |
 | --- | --- |
-| OCX tests | **267 pass / 0 fail**, 1,771 assertions |
-| Exact acceptance | PASS at clean `c58279075c`; Android skipped locally, hosted Android companion PASS |
+| OCX tests | **270 pass / 0 fail**, 1,792 assertions |
+| Exact acceptance | PASS at clean `251b3d9a40`; Android skipped locally, hosted Android companion PASS |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
-| Release identity | six artifacts verified; build `3a8f62c081` |
-| Hosted CI | GitHub Actions run `46527195985`: 9/9 jobs, `4b9aaacf19` |
+| Release identity | six artifacts verified; build `251b3d9a40` |
+| Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` (pre-profile-import); new run pending for `251b3d9a40` |
 | Hosted release build jobs | run `46520462724`: all six targets + verify PASS; assembly/signing job failed only on missing signing secret |
 | Local signing | project-local Ed25519 `SHA256SUMS.sig` verified; not independent |
-| Host SHA-256 | `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03` |
+| Host SHA-256 | `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68` |
 | SBOM / bundled graph | six artifacts; 316–317 packages each; SBOM links present |
 | External validation | **BLOCKED** |
 
@@ -108,13 +109,14 @@ repository, and are not a universal speed claim. Details:
 
 - Added `network-pinned.ts`: default `safeFetch` connects to the validated
   address via custom HTTP(S) lookup while preserving Host/SNI.
-- Added controlled-server pinning test; suite is now 267 tests / 1,771
-  assertions.
-- Rebuilt six artifacts from `3a8f62c081`; local build is signed with the project-local key (`SHA256SUMS.sig` verified).
+- Added OpenCode profile-import and credential-merge tests; suite is now 270
+  tests / 1,792 assertions.
+- Rebuilt six artifacts from `251b3d9a40`; local build is signed with the project-local key (`SHA256SUMS.sig` verified).
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.
-- Hosted CI passed: GitHub Actions run `46527195985`, 9/9 jobs at `4b9aaacf19`.
+- Hosted CI passed for the preceding feature build: run `46527195985`, 9/9 jobs
+  at `4b9aaacf19`; rerun pending for `251b3d9a40`.
 - Hosted release run `46520462724`: six target builds and verify passed; assembly/signing job failed only because `OCX_RELEASE_SIGNING_KEY` is absent.
 - Production verdict remains blocked by OS sandbox/TOCTOU/taint, independent
   review, Android/human/signing/vendor/license gates.

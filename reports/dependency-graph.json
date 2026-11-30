@@ -1,7 +1,7 @@
 {
   "format": "ocx-bundled-graph",
   "version": 1,
-  "generatedAt": "2026-11-30T22:22:50.739Z",
+  "generatedAt": "2026-11-30T23:40:44.320Z",
   "evidence": "Build metafiles emitted by Bun.build; packages are bundled inputs, not proof of invocation at runtime.",
   "artifacts": [
     {
@@ -9,7 +9,7 @@
       "directory": "artifacts/ocx-darwin-arm64",
       "binary": "artifacts/ocx-darwin-arm64/bin/ocx",
       "metafile": "artifacts/ocx-darwin-arm64/build-metafile.json",
-      "metafileSha256": "a68b7f2d4fa4b7720560cddec521ea02a66527476511e3b1ceec727cc3e3db89",
+      "metafileSha256": "d0eb57ad97d67f1f42be9b09151f1060efd8fbfd8d4e485d98579d1323a10edf",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -6014,7 +6014,7 @@
       "directory": "artifacts/ocx-darwin-x64",
       "binary": "artifacts/ocx-darwin-x64/bin/ocx",
       "metafile": "artifacts/ocx-darwin-x64/build-metafile.json",
-      "metafileSha256": "5b6f10c2fcb58b9ada0c968d1fe88fc42f7421b03e7b6b5af5aa55e8625d89c2",
+      "metafileSha256": "5be04883579f35ab9a38f6e85887ade7ea15feea2a8d9e30412cf138cab8ac16",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -12000,7 +12000,7 @@
       "directory": "artifacts/ocx-linux-arm64",
       "binary": "artifacts/ocx-linux-arm64/bin/ocx",
       "metafile": "artifacts/ocx-linux-arm64/build-metafile.json",
-      "metafileSha256": "51ba642e95456a2ee23cffc4d080137b81929d6c05ca9c141a2c4c40d11b19dd",
+      "metafileSha256": "4d9b47ae8d81543e28521ab394ea8caf1fe67b86a4a18b4d9a9fc815ae0de83c",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -18005,7 +18005,7 @@
       "directory": "artifacts/ocx-linux-x64",
       "binary": "artifacts/ocx-linux-x64/bin/ocx",
       "metafile": "artifacts/ocx-linux-x64/build-metafile.json",
-      "metafileSha256": "3856ffd7a25e446d658396ab91bf24844adbb2268a1fa096f9017340d067f121",
+      "metafileSha256": "3fc65b2d65eb6344cefc85c2d9e07afc7c83784bc93f0902379943439cbfc3b1",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -24010,7 +24010,7 @@
       "directory": "artifacts/ocx-windows-arm64",
       "binary": "artifacts/ocx-windows-arm64/bin/ocx.exe",
       "metafile": "artifacts/ocx-windows-arm64/build-metafile.json",
-      "metafileSha256": "d9ba770697571914559f8fe45fc9863b957eda86697534b7c775a4229a643dc4",
+      "metafileSha256": "3641c50a27056e975092a5453db0df9699da694db4667025474adbd508bf198d",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",
@@ -30015,7 +30015,7 @@
       "directory": "artifacts/ocx-windows-x64",
       "binary": "artifacts/ocx-windows-x64/bin/ocx.exe",
       "metafile": "artifacts/ocx-windows-x64/build-metafile.json",
-      "metafileSha256": "9233b56a4ca0142b0220600930d0e6a07b3bb1eae9bd56dd33d4ef7e3694c988",
+      "metafileSha256": "822482a5547fe36c73d43ccc73a2712f1be0b142d4a07178659f97f2362f01bb",
       "packages": [
         {
           "name": "@agentclientprotocol/sdk",

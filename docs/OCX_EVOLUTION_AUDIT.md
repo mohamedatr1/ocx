@@ -1,4 +1,4 @@
-> **Historical audit (Phase 0).** Current authoritative status: artifact `3a8f62c081`, exact acceptance `c58279075c`, 267 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
+> **Historical audit (Phase 0).** Current authoritative status: artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, INTERNAL VALIDATION READY. See `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.
 
 # OCX Evolution Audit — Phase 0
 
@@ -62,7 +62,7 @@ included:
 | Command / inspection | Result |
 | --- | --- |
 | `bun run check` | pass; separation, repository, 19-patch ownership and identity |
-| `bun run acceptance` | pass in current tree; 267 OCX tests, egress/fuzz, remote auth/contract, CLI/TUI, completion, index and context baselines; Android skipped locally, Android companion PASS in hosted CI |
+| `bun run acceptance` | pass in current tree; 270 OCX tests, egress/fuzz, remote auth/contract, CLI/TUI, completion, index and context baselines; Android skipped locally, Android companion PASS in hosted CI |
 | TUI typecheck + `test/cli/tui` | 444 TUI tests pass after the OCX logo patch |
 | `bun run license:audit --strict` | 18 allowed, 0 review, 0 missing |
 | `bun run bench --runs=3 --files=1000 --unsupported=200` | startup P50 280/457/463 ms; index build 5,465 ms; update 2,743 ms; peak RSS 210,220 KiB |

@@ -6,8 +6,8 @@ Verdict: **INTERNAL VALIDATION ONLY — not production ready**
 
 ## Current evidence
 
-- Exact acceptance: `c58279075c`, 267 pass / 0 fail, 1,771 assertions.
-- Artifact build: `3a8f62c081`, six targets identity-verified.
+- Exact acceptance: `251b3d9a40`, 270 pass / 0 fail, 1,792 assertions.
+- Artifact build: `251b3d9a40`, six targets identity-verified.
 - Artifact worktree is docs-only after the accepted code commit; `verify:release` passes against the current source.
 - Runtime isolation from OpenCode is implemented and smoke-tested.
 - Local artifact is signed with the project-local Ed25519 key; no public key owner/revocation process.

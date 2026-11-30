@@ -1,7 +1,7 @@
 # OCX / OpenCode Runtime Isolation
 
 Date: 2026-11-30  
-Verified build: `3a8f62c081` (local smoke; hosted CI run `46527195985`; release hashes in provenance)
+Verified build: `251b3d9a40` (local smoke; hosted CI run `46527195985`; release hashes in provenance)
 
 OCX bundles the pinned OpenCode engine, but from this build it owns a separate
 runtime namespace. OpenCode and OCX can run at the same time without sharing:

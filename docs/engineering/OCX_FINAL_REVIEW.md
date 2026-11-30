@@ -1,9 +1,9 @@
 # OCX Final Review — Phase 14
 
 Date: 2026-11-30  
-Source/build artifact: `3a8f62c081`  
-Exact acceptance HEAD: `c58279075c1374b95ca621346fae5e74229ec2f3`  
-Host binary SHA-256: `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`  
+Source/build artifact: `251b3d9a40`  
+Exact acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
+Host binary SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`  
 Release candidate: `1.0.0-rc.1`
 
 ## Verdict
@@ -18,10 +18,10 @@ convert local checks into independent or hosted evidence.
 
 | Check | Result |
 | --- | --- |
-| `bun test` (OCX) | 267 pass / 0 fail, 1,771 assertions |
-| `bun run acceptance` | PASS at clean `c58279075c`; Android skipped locally; Android companion PASS in hosted CI |
+| `bun test` (OCX) | 270 pass / 0 fail, 1,792 assertions |
+| `bun run acceptance` | PASS at clean `251b3d9a40`; Android skipped locally; Android companion PASS in hosted CI |
 | `bun run check` | PASS; 27 patches owned; identity passes |
-| `bun run verify:release` | six artifacts verified against `3a8f62c081` |
+| `bun run verify:release` | six artifacts verified against `251b3d9a40` |
 | Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` |
 | Hosted release | run `46520462724`: six target builds + verify PASS |
 | Artifact manifest | `artifacts/release-manifest.json` |
@@ -61,8 +61,8 @@ convert local checks into independent or hosted evidence.
 
 ## Claims mapping
 
-- “267 tests / acceptance” → this source, local host; hosted CI separately green at `4b9aaacf19`.
-- “six artifacts” → local rebuild signed with the project-local key, verified against `3a8f62c081`; hosted six-target build also PASS. Not independently signed.
+- “270 tests / acceptance” → this source, local host; hosted CI separately green at `4b9aaacf19`.
+- “six artifacts” → local rebuild signed with the project-local key, verified against `251b3d9a40`; hosted six-target build also PASS. Not independently signed.
 - “SBOM/bundled graph” → build metafiles, not runtime invocation proof.
 - “Android” → release APK/AAB rebuilt and v2-verified; unit tests pass in hosted CI; physical device/cellular not run.
 - “production ready” → **not claimed**.

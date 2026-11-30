@@ -1,27 +1,27 @@
 # Release provenance report
 
 Date: 2026-11-30  
-Build: `3a8f62c081`  
-Exact acceptance: `c58279075c1374b95ca621346fae5e74229ec2f3`  
+Build: `251b3d9a40`  
+Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
 ## Six-target rebuild
 
 All six artifacts were rebuilt sequentially from the same source commit with
-`OCX_BUILD_COMMIT=3a8f62c081 bun run build --target=<target>` and
+`OCX_BUILD_COMMIT=251b3d9a40 bun run build --target=<target>` and
 `bun run package`. The per-target build path succeeded.
 
 | Platform | SHA-256 |
 | --- | --- |
-| win32-x64 | `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03` |
-| win32-arm64 | `110258c7a7877146cd9b56f8df47101bb5743cbb007d0f6531e60f0346588896` |
-| darwin-arm64 | `971952f7eb83e5b212c826cf1deaafb677ec76e72e59b0551a462976f93e1b64` |
-| darwin-x64 | `f051e7182ceea626f524b63c2cb8803447998cd7ec3bdbf7253c4dc0d2bdc45c` |
-| linux-arm64 | `05eb9077283d8a3ee5abecefcd98c5bd8ffcfe8a849b502cca9e550bb6fb5a02` |
-| linux-x64 | `9b1b66ce3e3ba90e52d584af339a6fe3286bd35b024f61cea1ee4c9ebea15ff0` |
+| win32-x64 | `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68` |
+| win32-arm64 | `ebc04ce6edba7c4f6688424549d0f930adc7a129831c3e9556e555315c1d8e89` |
+| darwin-arm64 | `06065c409bdca624d0dde6b27afbd659d5ad22049919f1d935177cf83f4435ff` |
+| darwin-x64 | `e1440fce4550c7196ec88c9f065d54feede27ef1b7360dfc8e960b0439e91209` |
+| linux-arm64 | `268a73c2a258f00899515b6c5975cc044c8cd3a9f8a1f422c33027cee673f98b` |
+| linux-x64 | `ce54b784ade41f3c7d6fd37e9c54f04c874a402dca4b5ced2b4e3e7566106902` |
 
 `bun run verify:release` verified the six artifacts against source
-`3a8f62c081`. `artifacts/release-manifest.json` is machine-readable; local
+`251b3d9a40`. `artifacts/release-manifest.json` is machine-readable; local
 `SHA256SUMS` and `SHA256SUMS.sig` are recorded. The current local build is signed
 with the project-local Ed25519 key; this is **not** an independently signed
 release.
@@ -46,7 +46,7 @@ cellular validation remain blocked. See `reports/release-provenance.json`.
 
 Signing is project-local, not an independent publisher identity. Hosted CI run
 `46527195985` is green for source commit `4b9aaac`; the six local artifacts are
-from `3a8f62c081` and are not claimed byte-identical to hosted builds. No public
+from `251b3d9a40` and are not claimed byte-identical to hosted builds. No public
 key owner/revocation process, physical Android test, human voice corpus,
 independent security/accessibility review, or real external production vendor
 exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.

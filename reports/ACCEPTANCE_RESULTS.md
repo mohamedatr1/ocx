@@ -1,8 +1,8 @@
 # Acceptance results — final RC source
 
 Date: 2026-11-30  
-Source: `c58279075c1374b95ca621346fae5e74229ec2f3` (clean worktree at full acceptance)  
-Artifact build: `3a8f62c081`  
+Source: `251b3d9a402b28a8de57f149b0977e085b65dfad` (clean worktree at full acceptance)  
+Artifact build: `251b3d9a40`  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
@@ -25,19 +25,19 @@ acceptance passed
 ```
 
 - Artifact: `artifacts/acceptance.json` (`format: ocx-acceptance`, version 2)
-- Recorded identity: HEAD `c58279075c`, branch `main`, `dirty: false`, upstream
+- Recorded identity: HEAD `251b3d9a40`, branch `main`, `dirty: false`, upstream
   pin above, OCX `1.0.0-rc.1`.
 - Android is **SKIPPED locally**, not passed locally; the hosted Android companion job passes.
-- Six-target release rebuilt from `3a8f62c081`; host SHA-256
-  `c94de7d41f98e69f576c7395d7b4e5fedd30bc051cad836e75a588329fa3ba03`.
+- Six-target release rebuilt from `251b3d9a40`; host SHA-256
+  `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`.
 - Six artifacts verified by `bun run verify:release`; host `ocx version --json`
-  reports build `3a8f62c081`.
+  reports build `251b3d9a40`.
 
 ## Unit and targeted evidence
 
 | Suite | Result |
 | --- | --- |
-| OCX unit suite | 267 pass / 0 fail, 1,771 assertions |
+| OCX unit suite | 270 pass / 0 fail, 1,792 assertions |
 | CLI TUI + remote contract | Current suite passes; Android skipped locally, Android companion PASS in hosted CI |
 | Security/fuzz | Pass |
 | Verification-state engine | VERIFIED/FAILED/NOT_VERIFIED/BLOCKED/SKIPPED/STALE covered |
