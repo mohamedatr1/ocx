@@ -1,7 +1,8 @@
 # OCX Final Review — Phase 14
 
 Date: 2026-11-30  
-Source/build: `a08e1b0a38`  
+Source/build artifact: `a08e1b0a38`  
+Exact acceptance HEAD: `27bff7986727bcae21f1a60025d1954b53300f27`  
 Host binary SHA-256: `c646426f57d360997ff52d8801e8d2fe13af559d01bd600ce444f7817759527f`  
 Release candidate: `1.0.0-rc.1`
 
@@ -18,7 +19,7 @@ convert local checks into independent or hosted evidence.
 | Check | Result |
 | --- | --- |
 | `bun test` (OCX) | 263 pass / 0 fail, 1,766 assertions |
-| `bun run acceptance` | PASS at clean `a08e1b0a38`; Android SKIPPED |
+| `bun run acceptance` | PASS at clean `27bff798`; Android SKIPPED |
 | `bun run check` | PASS; 24 patches owned; identity passes |
 | `bun run verify:release` | six artifacts verified against `a08e1b0a38` |
 | Artifact manifest | `artifacts/release-manifest.json` |

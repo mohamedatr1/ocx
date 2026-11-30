@@ -1,7 +1,7 @@
 # Updated master tracker — post-RC
 
 Date: 2026-11-28  
-Source baseline: `a08e1b0a38017513fdb9f1d8f823e5fdbde07ebd`  
+Source baseline: `27bff7986727bcae21f1a60025d1954b53300f27`  
 Release candidate: `1.0.0-rc.1` / upstream `2.4.1`
 
 ## Status vocabulary

@@ -1,7 +1,7 @@
 # Acceptance results — post-RC worktree
 
-Date: 2026-11-28  
-Source: `a08e1b0a38017513fdb9f1d8f823e5fdbde07ebd` (clean worktree)  
+Date: 2026-11-30  
+Source: `27bff7986727bcae21f1a60025d1954b53300f27` (clean worktree)  
 Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`)  
 Host: Windows x64, Bun 1.4.5
 
