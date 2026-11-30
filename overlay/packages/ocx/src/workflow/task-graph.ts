@@ -106,8 +106,11 @@ export function readyTasks(graph: TaskGraph): readonly TaskNode[] {
 export function startTask(graph: TaskGraph, id: string): TaskGraph {
   const task = graph.tasks.find((item) => item.id === id)
   if (!task) throw new Error(`unknown task: ${id}`)
-  if (task.status !== "planned" && task.status !== "blocked") throw new Error(`task ${id} cannot start from ${task.status}`)
-  if (!readyTasks(graph).some((item) => item.id === id)) throw new Error(`task ${id} has unfinished dependencies`)
+  if (task.status !== "planned" && task.status !== "blocked" && task.status !== "failed") throw new Error(`task ${id} cannot start from ${task.status}`)
+  if (!task.dependencies.every((dependency) => {
+    const item = graph.tasks.find((candidate) => candidate.id === dependency)
+    return item?.status === "verified" || item?.status === "complete"
+  })) throw new Error(`task ${id} has unfinished dependencies`)
   return { ...graph, tasks: graph.tasks.map((item) => item.id === id ? cloneNode(item, { status: "in_progress", attempts: item.attempts + 1, progress: "" }) : item) }
 }
 

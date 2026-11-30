@@ -20,7 +20,7 @@ import {
   type WorkflowPhase,
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
-import { createTaskGraph, type TaskInput } from "@opencode/ocx/workflow/task-graph"
+import { blockTask, completeTask, createTaskGraph, failTask, startTask, taskGraphReadiness, type TaskEvidence, type TaskInput } from "@opencode/ocx/workflow/task-graph"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
 import { runWorkflow } from "@opencode/ocx/workflow/runner"
@@ -145,6 +145,38 @@ export const start = ocxHandler(Ocx.workflow.commands.start, async (input) => {
   line(`Phase    ${state.phase}`)
   line(`Task     ${state.task}`)
   line(`File     ${fileFor(state.id)}`)
+})
+
+export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
+  let state = load(input.id)
+  if (!state.graph) throw new OcxError("workflow-task", "workflow has no attached task graph; start it with --plan", 4)
+  const root = process.cwd()
+  const tree = await treeIdentity(root)
+  const timeoutMs = (await loadConfig(resolvePaths())).config.quality.timeoutMs
+  const task = state.graph.tasks.find((item) => item.id === input.task)
+  if (!task) throw new OcxError("workflow-task", `unknown task: ${input.task}`, 2)
+  const progress = optional(input.progress)
+  let graph = state.graph
+  if (input.action === "start") graph = startTask(graph, input.task)
+  else if (input.action === "verify") {
+    if ((input.command ?? []).length === 0) throw new OcxError("workflow-task", "verify requires at least one --command", 2)
+    const evidence: Omit<TaskEvidence, "at">[] = []
+    for (const summary of input.command ?? []) {
+      const result = await executeEvidence(summary, root, timeoutMs, tree)
+      state = recordEvidence(state, result)
+      evidence.push({ command: summary, exitCode: result.exitCode ?? 1, treeId: tree })
+    }
+    graph = completeTask(graph, input.task, { status: "verified", progress, evidence })
+  } else if (input.action === "complete") graph = completeTask(graph, input.task, { status: "complete", progress })
+  else if (input.action === "fail") graph = failTask(graph, input.task, progress ?? "task failed")
+  else if (input.action === "block") graph = blockTask(graph, input.task, progress ?? "task blocked")
+  else throw new OcxError("workflow-task", "action must be start, verify, complete, fail or block", 2)
+  state = { ...state, graph, updatedAt: new Date().toISOString() }
+  saveWorkflow(fileFor(state.id), state)
+  const readiness = taskGraphReadiness(graph)
+  if (input.json) return printJson({ workflow: state.id, task: graph.tasks.find((item) => item.id === input.task), readiness })
+  line(`Task ${input.task}: ${graph.tasks.find((item) => item.id === input.task)?.status}`)
+  line("Graph ready: " + (readiness.ready ? "yes" : "no (" + readiness.reasons.join("; ") + ")"))
 })
 
 export const list = ocxHandler(Ocx.workflow.commands.list, async (input) => {

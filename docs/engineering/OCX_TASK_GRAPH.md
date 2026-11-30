@@ -36,10 +36,13 @@ Each task has:
 - `ocx workflow start "task" --plan graph.json` accepts an array or
   `{ "tasks": [...] }`. Invalid graphs are rejected.
 - `ocx workflow status` renders task IDs, states, titles and last errors.
+- `ocx workflow task <workflow> <task> start|verify|complete|fail|block`
+  transitions tasks. `verify` executes each `--command` and records real exit
+  status, tree identity and duration as evidence.
 
 ## Tests
 
-- task graph: **6 pass** (dependency order, cycles, evidence, failure context,
+- task graph: **7 pass** (dependency order, cycles, evidence, failure context,
   no silent rewrite, readiness, replanning).
 - workflow state: graph completion gate covered.
 - Existing workflow/runner tests pass.

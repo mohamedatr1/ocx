@@ -40,6 +40,17 @@ describe("engineering task graph", () => {
     expect(graph.tasks[0]?.status).toBe("blocked")
   })
 
+  test("failed tasks can be retried and retain their last error", () => {
+    let graph = createTaskGraph([task("a")])
+    graph = startTask(graph, "a")
+    graph = failTask(graph, "a", "boom")
+    expect(graph.tasks[0]?.status).toBe("failed")
+    expect(graph.tasks[0]?.lastError).toBe("boom")
+    graph = startTask(graph, "a")
+    expect(graph.tasks[0]?.status).toBe("in_progress")
+    expect(graph.tasks[0]?.attempts).toBe(2)
+  })
+
   test("does not silently rewrite completed work", () => {
     let graph = createTaskGraph([task("a")])
     graph = startTask(graph, "a")

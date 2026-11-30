@@ -303,6 +303,17 @@ const Workflow = Spec.make("workflow", {
         json,
       },
     }),
+    Spec.make("task", {
+      description: "Start, verify, complete, fail or block a task in an attached graph",
+      params: {
+        id: Argument.String("id"),
+        task: Argument.String("task"),
+        action: Argument.String("action").pipe(Argument.withDescription("start | verify | complete | fail | block")),
+        command: Flag.String("command").pipe(Flag.withDescription("Verification command (repeatable; executed for verify)"), Flag.atMost(20)),
+        progress: Flag.String("progress").pipe(Flag.optional),
+        json,
+      },
+    }),
     Spec.make("list", { description: "List workflows", params: { json } }),
     Spec.make("status", { description: "Show a workflow", params: { id: Argument.String("id"), json } }),
     Spec.make("checkpoint", {

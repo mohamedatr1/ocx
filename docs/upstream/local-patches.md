@@ -223,3 +223,13 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only build fallback.
 - **Owner:** OCX release owner
 - **Removal condition:** the pinned Bun build no longer crashes on the standard options.
+
+## 0023 - Workflow task registration
+
+- **File:** `packages/cli/src/index.ts`
+- **Change:** register `ocx workflow task` with the workflow handler map.
+- **Reason:** expose task graph start/verify/complete/fail/block transitions so attached plans can progress and completion gates are reachable.
+- **Verification:** CLI typecheck, task graph unit tests, and `workflow start --plan` / `workflow task` smoke.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX workflow owner
+- **Removal condition:** host handlers can be registered without patching the CLI index.
