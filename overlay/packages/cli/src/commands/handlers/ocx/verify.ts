@@ -203,5 +203,5 @@ export const verify = ocxHandler(Ocx.verify, async (input) => {
     }
     for (const note of notes) line(color.dim(note))
   }
-  if (!ok) process.exitCode = verification.exitCode
+  if (!ok) process.exitCode = verification.ok ? 1 : verification.exitCode
 })
