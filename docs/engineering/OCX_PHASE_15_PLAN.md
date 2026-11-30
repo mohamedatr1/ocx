@@ -1,7 +1,7 @@
 # OCX Phase 15 — Production Readiness Closure Plan
 
 Date: 2026-11-30  
-Baseline: artifact `ee957e7dd0`, exact acceptance `ee957e7d`, 264 OCX tests  
+Baseline: artifact `7a12c49072`, exact acceptance `d0cdb6c5`, 267 OCX tests  
 Final decision target: evidence-based; production is not assumed.
 
 ## Stage A — Reconcile and reproduce
@@ -9,7 +9,7 @@ Final decision target: evidence-based; production is not assumed.
 Status: **DONE**.
 
 - Inspected HEAD/worktree, upstream pin, 27 patches, artifact identity.
-- Reproduced 264 pass / 0 fail, 1,767 assertions.
+- Reproduced 267 pass / 0 fail, 1,771 assertions.
 - Recorded all Phase 0–14 partials and blockers.
 
 ## Stage B — Critical security

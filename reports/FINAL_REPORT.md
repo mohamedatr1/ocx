@@ -3,9 +3,9 @@
 Date: 2026-11-30  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
 Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Artifact build: `ee957e7dd0`  
-Exact acceptance HEAD: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
-Host binary SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`
+Artifact build: `7a12c49072`  
+Exact acceptance HEAD: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Host binary SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`
 
 ## Verdict
 
@@ -24,11 +24,11 @@ production acceptance leave high-severity blockers open.
 
 | Check | Result |
 | --- | --- |
-| OCX tests | **264 pass / 0 fail**, 1,767 assertions |
-| Exact acceptance | PASS at clean `ee957e7d`; Android SKIPPED |
+| OCX tests | **267 pass / 0 fail**, 1,771 assertions |
+| Exact acceptance | PASS at clean `d0cdb6c5`; Android SKIPPED |
 | Static/patch gate | PASS; 27 patches owned; identity checks pass |
-| Release identity | six artifacts verified; build `ee957e7dd0` |
-| Host SHA-256 | `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7` |
+| Release identity | six artifacts verified; build `7a12c49072` |
+| Host SHA-256 | `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97` |
 | SBOM / bundled graph | six artifacts; 316–317 packages each; SBOM links present |
 | External validation | **BLOCKED** |
 
@@ -101,9 +101,9 @@ repository, and are not a universal speed claim. Details:
 
 - Added `network-pinned.ts`: default `safeFetch` connects to the validated
   address via custom HTTP(S) lookup while preserving Host/SNI.
-- Added controlled-server pinning test; suite is now 264 tests / 1,767
+- Added controlled-server pinning test; suite is now 267 tests / 1,767
   assertions.
-- Rebuilt six artifacts from `ee957e7dd0`; current local build is unsigned.
+- Rebuilt six artifacts from `7a12c49072`; current local build is unsigned.
 - Created closure register, production acceptance, security acceptance,
   cross-platform matrix, final benchmarks, release readiness and owner
   validation guide.

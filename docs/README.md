@@ -1,9 +1,9 @@
 # OCX Documentation
 
 Current candidate: **OCX `1.0.0-rc.1` / OpenCode `2.4.1`**  
-Artifact build: `ee957e7dd0`  
-Exact acceptance: `ee957e7dd01767a05e972aefcfd20e6c507cc070`  
-Tests: **264 pass / 0 fail**, 1,767 assertions  
+Artifact build: `7a12c49072`  
+Exact acceptance: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`  
+Tests: **267 pass / 0 fail**, 1,771 assertions  
 Final status: **INTERNAL VALIDATION READY — not production ready**
 
 ## Start here

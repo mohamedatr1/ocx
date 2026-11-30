@@ -1,17 +1,17 @@
 # OCX Production Closure Register
 
 Date: 2026-11-30  
-Source baseline: Phase 14 artifact `ee957e7dd0`; current worktree includes the
+Source baseline: Phase 14 artifact `7a12c49072`; current worktree includes the
 DNS-pinning security change described below.
 
 Status: **NOT PRODUCTION READY**. This register does not downgrade partials.
 
 | ID | Phase | Subsystem | Severity | State | Evidence / work remaining | Release impact |
 | --- | --- | --- | --- | --- | --- | --- |
-| PC-01 | 3 | OS sandbox | High | OPEN | `security/sandbox.ts` reports no verified backend; no OS-level filesystem/network isolation on Windows; Linux/macOS backends unverified. | Blocks production support for untrusted execution. |
+| PC-01 | 3 | OS sandbox | High | RESTRICTED/FAIL-CLOSED | No verified backend on the tested Windows host; `runSandboxed`/`workflow task verify --sandbox` refuses host fallback. Linux/macOS wrappers unverified. | Blocks production support for untrusted execution; high-risk path is restricted. |
 | PC-02 | 3 | Windows path TOCTOU/hardlinks | High | PARTIAL | Canonical root/junction/UNC tests exist; `O_NOFOLLOW`/handle-race/hardlink origin not complete. | Blocks claims of race-free Windows filesystem authorization. |
 | PC-03 | 3 | Prompt injection taint | High | PARTIAL | Authorizer/fixtures exist; no end-to-end taint from every repo/tool/remote string to every tool call. | Blocks unrestricted untrusted-content autonomy. |
-| PC-04 | 3 | DNS pinning | High | **FIXED LOCALLY** | `network-policy.ts` now calls pinned HTTP(S) sockets after validation; controlled-server test; TLS/SNI preserved. Proxy-aware pinning remains open. | OSV/default egress path improved; proxy deployments need review. |
+| PC-04 | 3 | DNS/proxy policy | High | **FIXED LOCALLY (direct); PROXY FAIL-CLOSED** | Direct validated-address socket pinning; controlled test; proxy env is rejected rather than allowed unvalidated. | Direct egress covered; proxy/CONNECT support not claimed. |
 | PC-05 | 3/7 | Remote authorization | High | PARTIAL | Replay/revocation/scopes/capabilities tested; independent remote audit and physical Android absent. | Remote is preview/blocked for production. |
 | PC-06 | 5 | Independent review | High | BLOCKED | No independent human security/quality review. Local review aid only. | Production promotion blocked. |
 | PC-07 | 9 | Real disk-full/fsync | High | PARTIAL | ENOSPC injection + 10 SIGKILL phases; no real disk-full volume or every rename/fsync. | Crash claim limited to tested states. |

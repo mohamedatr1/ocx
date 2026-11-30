@@ -1,9 +1,9 @@
 # OCX Master Tracker
 
 - Updated: 2026-11-30
-- Artifact build: `ee957e7dd0`
-- Exact acceptance: `ee957e7dd01767a05e972aefcfd20e6c507cc070`
-- Host SHA-256: `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7`
+- Artifact build: `7a12c49072`
+- Exact acceptance: `d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`
+- Host SHA-256: `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97`
 - Final status: **INTERNAL VALIDATION READY — not production ready**
 
 This tracker supersedes the historical 64/69 count. The authoritative phase
@@ -38,10 +38,10 @@ registration and ports. OCX service file is `service-ocx.json`; OpenCode keeps
 
 ## Verification snapshot
 
-- 264 OCX tests pass / 0 fail, 1,767 assertions.
-- Acceptance PASS at clean `ee957e7d`; Android SKIPPED.
+- 267 OCX tests pass / 0 fail, 1,771 assertions.
+- Acceptance PASS at clean `d0cdb6c5`; Android SKIPPED.
 - `bun run check` PASS; 27 patches.
-- Six artifacts verified; host SHA `8282ade8…`.
+- Six artifacts verified; host SHA `584b353c…`.
 - External validation **BLOCKED**.
 
 ## External gates

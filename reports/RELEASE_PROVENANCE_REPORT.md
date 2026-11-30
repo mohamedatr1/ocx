@@ -1,27 +1,27 @@
 # Release provenance report
 
 Date: 2026-11-30  
-Source/build: `ee957e7dd0` (`ee957e7dd01767a05e972aefcfd20e6c507cc070`)  
+Source/build: `7a12c49072` (`d0cdb6c5b01f3bb1398f18eb70f68d5fd9f2f5c4`)  
 Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`
 
 ## Six-target rebuild
 
 All six artifacts were rebuilt from the same source commit with
-`OCX_BUILD_COMMIT=ee957e7dd0 bun run build --all && bun run package`.
+`OCX_BUILD_COMMIT=7a12c49072 bun run build --all && bun run package`.
 The standard Bun build path succeeded; the prior low-memory fallback was not
 required for this run.
 
 | Platform | SHA-256 |
 | --- | --- |
-| win32-x64 | `8282ade819f073f1e158c364f885b877625c4f075e0a4a8f2ce4e5461aa547d7` |
-| win32-arm64 | `03bb8193d9b579205e33cdea52f301390ca7a25a5f7bc941c2c6bf64cae6160c` |
-| darwin-arm64 | `ba691d1296a2aa9e31d2b575be82cb73efac8de8e388688045b4e8053b2d0f7e` |
-| darwin-x64 | `f8d83f2efd5b052d2faf8a14a8f693acd692f0021e6ef189d27b11dd676533ea` |
+| win32-x64 | `584b353cbf51e8da24d80b07ec0a5e2b6dfa48a70cbb203b34cef0bef91d4e97` |
+| win32-arm64 | `c52511ff3a06f266b9916e5e9bcecd4bcf523170b536bd0f8c5032201377005f` |
+| darwin-arm64 | `6ce43b83be455f14671896a7b2cf59cb41bf2378639e8036f541da01873ab381` |
+| darwin-x64 | `b07e8925f99f62e2dd300b1dc30b15b75748c54cf99930a240f53c67d0924153` |
 | linux-arm64 | `00c36edc514d8781869cad43e0f0c16b1d8566446b36c863f17c577ae8850e69` |
 | linux-x64 | `9f502ab9784de0745fb5d248f41a1af688f003d889f258f6daedd05fc86b9cc1` |
 
 `bun run verify:release` verified the six artifacts against source
-`ee957e7dd0`. `artifacts/release-manifest.json` is machine-readable; local
+`7a12c49072`. `artifacts/release-manifest.json` is machine-readable; local
 `SHA256SUMS` is recorded. The current local build is **unsigned**; a stale signature was removed. The project-local Ed25519 public key does not make this an independently signed release.
 
 ## Supply chain
@@ -42,6 +42,6 @@ and is not a rebuild claim.
 ## Trust limits
 
 Signing is project-local, not an independent publisher identity. No hosted CI
-run for `ee957e7dd0`, public key owner/revocation process, physical Android test,
+run for `7a12c49072`, public key owner/revocation process, physical Android test,
 human voice corpus, independent security/accessibility review, or real external
 production vendor exists. See `docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.

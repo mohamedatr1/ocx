@@ -30,7 +30,7 @@ Verdict: **NOT PRODUCTION SECURITY READY**
 3. **No complete prompt-injection taint tracking** across every retrieved text
    and every tool action.
 4. **No independent security review** and no signed public trust identity.
-5. **Pinned egress is direct-only**; proxy-aware pinned behavior is unreviewed.
+5. **Proxy-aware pinning is fail-closed**: proxy environments are rejected; direct pinned egress is tested. No proxy/CONNECT support is claimed.
 6. **Android/remote production** cannot be claimed: physical/cellular evidence,
    independent audit and rebuilt Android provenance are missing.
 
