@@ -91,9 +91,9 @@ describe("durable workflow state", () => {
       fs.writeFileSync(file, JSON.stringify(raw))
       const loaded = loadWorkflow(file)!
       expect(loaded.graph?.tasks[0]?.limitations).toEqual([])
-      loaded.graph = { ...loaded.graph!, tasks: loaded.graph!.tasks.map((task) => ({ ...task, status: "in_progress" as const })) }
-      loaded.graph = completeTask(loaded.graph!, "impl", { status: "complete", limitations: ["manual check unavailable"] })
-      const withEvidence = recordEvidence(loaded, { kind: "test", summary: "test", command: "test", exitCode: 0, treeId: "tree-a" })
+      const inProgressGraph = { ...loaded.graph!, tasks: loaded.graph!.tasks.map((task) => ({ ...task, status: "in_progress" as const })) }
+      const completed = { ...loaded, graph: completeTask(inProgressGraph, "impl", { status: "complete", limitations: ["manual check unavailable"] }) }
+      const withEvidence = recordEvidence(completed, { kind: "test", summary: "test", command: "test", exitCode: 0, treeId: "tree-a" })
       const reviewed = recordReview(withEvidence, { approved: true, treeId: "tree-a" })
       expect(completionReadiness(reviewed).reasons.join(" ")).toContain("limitation")
     } finally {
