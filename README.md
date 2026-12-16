@@ -3,7 +3,7 @@
 [![ocx-ci](https://github.com/mohamedatr1/ocx/actions/workflows/ocx-ci.yml/badge.svg)](https://github.com/mohamedatr1/ocx/actions/workflows/ocx-ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-OCX is an independent, local-first independent coding-agent environment built on a pinned upstream engine. It is not an official upstream release and does not require an OCX account, hosted service, or telemetry endpoint.
+OCX is an independent, local-first coding-agent environment built on a pinned upstream engine. It is not an official upstream release and does not require an OCX account, hosted service, or telemetry endpoint.
 
 > **Status: 1.0.0 — PRODUCTION RELEASE within the documented supported scope (2026-12-16).** Pinned engine `v2.4.3`; all 31 overlay patches apply; remote contract/auth tests 25/25 pass; Android unit tests pass and the release APK (`dev.ocx.remote`, versionName `1.0.0`, versionCode 4) is rebuilt and v2-signed. The owner validated physical Android use, cross-network cellular connectivity and real voice input (see [docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md)); an independent internal security review of OCX Remote companion/Android completed with all findings fixed ([REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md)). Release evidence: [RELEASE_READINESS.md](RELEASE_READINESS.md), [docs/remote/COMPATIBILITY_AND_UPGRADES.md](docs/remote/COMPATIBILITY_AND_UPGRADES.md), [docs/remote/SENSITIVE_SCOPES.md](docs/remote/SENSITIVE_SCOPES.md). Non-claims: no third-party external audit, no OS sandbox for untrusted child processes, no formal multilingual WER corpus, no remote terminal/writes/push; release keys are project-local with documented custody. Hosted CI runs on the public repository push/tag.
 
@@ -258,9 +258,9 @@ It runs the OCX suite, CLI/TUI contract tests, full upstream typecheck, lint, se
 | Windows ARM64 | yes | executed in CI |
 | macOS ARM64 | yes | executed in CI on Apple Silicon |
 | Linux ARM64 | yes | executed in CI |
-| Android | release APK/AAB | unit tests in CI; physical device/cellular blocked |
+| Android | release APK/AAB | **Owner-validated (2026-12-16):** physical Android device, cross-network cellular connectivity and real voice input; unit tests in CI; APK v2-signed |
 
-Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functional but not production-grade; a human-verified natural-speech corpus is still required. See [docs/voice/BENCHMARK_RESULTS.md](docs/voice/BENCHMARK_RESULTS.md).
+Owner validation is recorded in [docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md). Voice accuracy evidence is synthetic (Windows SAPI and Piper); real voice input was owner-validated on device, but formal multilingual WER/CER accuracy claims still require a consent-based human-verified corpus. See [docs/voice/BENCHMARK_RESULTS.md](docs/voice/BENCHMARK_RESULTS.md).
 
 
 ## OCX Remote (Android)

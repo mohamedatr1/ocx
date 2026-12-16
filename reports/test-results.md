@@ -1,3 +1,5 @@
+> **Historical record — OCX 0.1.0 (121 tests on build `52855ba`, 2026-11-26).** These are not current 1.0.0 test results. Current release evidence: [RELEASE_READINESS.md](../RELEASE_READINESS.md) and [docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md](../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md).
+
 # Test results
 
 Current standalone build: OCX `0.1.0`, upstream `2.4.1`, build `52855ba`, Bun `1.4.4`, Windows 11 x64.

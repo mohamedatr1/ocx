@@ -1,8 +1,8 @@
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../../docs/remote/END_TO_END_GUIDE.md).
+> **Historical Baseline — Phase 0–14 implementation evidence.** This file and the detailed phase documents it links are retained development evidence from the 1.0.0-rc.1 era; they are not the current 1.0.0 architecture or patch map. Current release evidence: [RELEASE_READINESS.md](../../RELEASE_READINESS.md) and [OCX_FINAL_PRODUCTION_REPORT.md](OCX_FINAL_PRODUCTION_REPORT.md).
 
 > **Current status (2026-12-01):** artifact build `251b3d9a40`, exact acceptance `251b3d9a40`, host SHA-256 `1dbce860…`; hosted CI `46527195985` passed before the profile-import feature; its rerun failed at runner startup; hosted six-target build `46520462724` predates the feature. The values below are the historical Phase 0–14 baseline.
 
-# OCX Phase 0–14 Implementation Evidence
+# OCX Phase 0–14 Implementation Evidence — Historical Baseline
 
 Date: 2026-11-30  
 Release candidate: `1.0.0-rc.1` (OpenCode `2.4.1` pinned)  

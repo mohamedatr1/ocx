@@ -43,11 +43,13 @@ history unless marked current.
 
 ## Engineering phases
 
+> **Historical Baseline records.** Phase 0–14 documents are retained implementation/audit snapshots; patch counts and phase labels in them are not the current OCX 1.0.0 status. Current release evidence is in [`../RELEASE_READINESS.md`](../RELEASE_READINESS.md), [`engineering/OCX_FINAL_PRODUCTION_REPORT.md`](engineering/OCX_FINAL_PRODUCTION_REPORT.md), and [`engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md`](engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md). The authoritative patch map is [`upstream/local-patches.md`](upstream/local-patches.md).
+
 | Phase | Document |
 | --- | --- |
-| 0 | `engineering/OCX_ENGINE_ARCHITECTURE.md`, `OCX_ENGINE_AUDIT.md`, `OCX_BASELINE_BENCHMARKS.md` |
+| 0 (Historical Baseline) | `engineering/OCX_ENGINE_ARCHITECTURE.md`, `OCX_ENGINE_AUDIT.md`, `OCX_BASELINE_BENCHMARKS.md` |
 | 1 | `engineering/OCX_TASK_GRAPH.md` |
-| 2 | `engineering/OCX_EXECUTION_HARDENING.md` |
+| 2 (Historical Baseline) | `engineering/OCX_EXECUTION_HARDENING.md` |
 | 3 | `security/AUTHORIZATION.md` |
 | 4 | `engineering/OCX_PROJECT_INTELLIGENCE.md` |
 | 5 | `engineering/OCX_VERIFICATION_ENGINE.md` |

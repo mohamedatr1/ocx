@@ -1,4 +1,6 @@
-# OCX Execution Lifecycle Hardening — Phase 2
+# OCX Execution Lifecycle Hardening — Phase 2 Historical Baseline
+
+> **Historical Baseline (2026-11-30, Phase 2).** Partial-status findings and the 23-patch count below are historical phase snapshots; they are not OCX 1.0.0 status. Current evidence: [RELEASE_READINESS.md](../../RELEASE_READINESS.md), [OCX_SECURITY_ACCEPTANCE.md](OCX_SECURITY_ACCEPTANCE.md), [docs/upstream/local-patches.md](../upstream/local-patches.md).
 
 Date: 2026-11-30  
 Status: **PARTIAL**; local execution path implemented and tested, agent-internal

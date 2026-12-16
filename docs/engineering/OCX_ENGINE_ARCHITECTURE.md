@@ -1,4 +1,6 @@
-# OCX Engine Architecture — Phase 0 Baseline
+# OCX Engine Architecture — Phase 0 Historical Baseline
+
+> **Historical Baseline (artifact `251b3d9a40`, 2026-11-30).** This snapshot records the Phase 0 engine map and its then-current 22/27-patch integration sets; it is not the OCX 1.0.0 architecture or patch map. Current release: [RELEASE_READINESS.md](../../RELEASE_READINESS.md); current patch map: [docs/upstream/local-patches.md](../upstream/local-patches.md).
 
 Date: 2026-11-30  
 Artifact build: `251b3d9a40`  

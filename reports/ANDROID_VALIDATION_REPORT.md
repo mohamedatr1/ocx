@@ -1,4 +1,4 @@
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+> **Historical record — not current 1.0.0 evidence.** Retained development-cycle evidence from the 0.1.0 / 1.0.0-rc.1 era; current release evidence: [RELEASE_READINESS.md](../RELEASE_READINESS.md) and [docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md](../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md).
 
 > **Rebuild update (2026-11-30):** release APK/AAB were rebuilt from the current `remote/android` source with Gradle 8.9/JDK 17; APK v2 signature verified (cert SHA-256 `4f92e20a…`). Physical-device/cellular validation remains blocked.
 

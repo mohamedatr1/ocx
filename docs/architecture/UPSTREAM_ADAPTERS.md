@@ -1,4 +1,6 @@
-# Upstream adapters and ownership
+# Upstream adapters and ownership — Historical Baseline
+
+> **Historical Baseline — early overlay boundary map, not the current 1.0.0 patch map.** The patch ids below are the original boundary snapshot; several patches (for example 0028–0031) were added later. Authoritative current patch ownership: [docs/upstream/local-patches.md](../upstream/local-patches.md) (31 patches). Current release: [RELEASE_READINESS.md](../../RELEASE_READINESS.md).
 
 OCX touches OpenCode only through the following boundaries. Each adapter has a
 contract test or a runtime smoke check; every upstream file change must also be

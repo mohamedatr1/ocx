@@ -1,4 +1,4 @@
-> Development-fork evidence. For the current standalone overlay build, see `reports/standalone-validation.md`.
+> **Current license evidence (updated 2026-12-16, OCX 1.0.0).** The 1.0.0 license classification below supersedes earlier dependency-override notes retained as historical context. This is an engineering classification, not a legal opinion.
 
 # Dependency and license report
 

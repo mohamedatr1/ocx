@@ -1,6 +1,6 @@
 # OCX Engine Upgrade Roadmap
 
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../../docs/remote/END_TO_END_GUIDE.md).
+> **Historical Baseline — upgrade roadmap.** Phase 0/2 sections, patch counts and baseline measurements in this roadmap are retained as historical planning/evidence; they are not the current 1.0.0 architecture or patch map. Current release evidence: [RELEASE_READINESS.md](../../RELEASE_READINESS.md); current patch ownership: [docs/upstream/local-patches.md](../upstream/local-patches.md).
 
 
 Date: 2026-11-30  

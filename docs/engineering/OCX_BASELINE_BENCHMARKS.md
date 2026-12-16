@@ -1,4 +1,6 @@
-# OCX Baseline Benchmarks — Phase 0
+# OCX Baseline Benchmarks — Phase 0 Historical Baseline
+
+> **Historical Baseline (2026-11-30, Phase 0).** Benchmark figures and patch counts below are historical snapshots; they are not OCX 1.0.0 measurements. Current performance and release evidence: [OCX_PERFORMANCE_EVIDENCE.md](OCX_PERFORMANCE_EVIDENCE.md), [OCX_FINAL_BENCHMARKS.md](OCX_FINAL_BENCHMARKS.md), [RELEASE_READINESS.md](../../RELEASE_READINESS.md).
 
 Date: 2026-11-30  
 Historical Phase 0 code: `414e9610c8`  

@@ -1,6 +1,8 @@
-# OCX Migration Plan
+# OCX Migration Plan — Historical Baseline
 
-- Status: Phase 0 plan; implementation not started
+> **Historical Baseline — Phase 0 planning record, not current OCX 1.0.0 status.** Phase labels, patch references and implementation notes below describe the early migration plan. Current release evidence: [RELEASE_READINESS.md](../../RELEASE_READINESS.md); authoritative patch map: [docs/upstream/local-patches.md](../upstream/local-patches.md).
+
+- Status: Historical Baseline — Phase 0 plan at time of writing; superseded as a status report by the 1.0.0 release record.
 - Source: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
 - Target: [`OCX_INDEPENDENT_ARCHITECTURE.md`](OCX_INDEPENDENT_ARCHITECTURE.md)
 
@@ -13,7 +15,7 @@
 - Measure performance on a defined host with defined fixtures; record raw JSON.
 - Upstream changes remain in `patches/` and are owned/removable.
 
-## Phase 0 — Audit and truth (current)
+## Phase 0 — Audit and truth (historical baseline)
 
 **Deliverables:** evolution audit, architecture assessment, migration plan,
 performance baseline/results, token/memory/security/UX/release assessments,

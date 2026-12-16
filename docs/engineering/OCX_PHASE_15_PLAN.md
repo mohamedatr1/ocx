@@ -1,6 +1,6 @@
 # OCX Phase 15 — Production Readiness Closure Plan
 
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../../docs/remote/END_TO_END_GUIDE.md).
+> **Historical plan — Phase 15 closure plan.** This plan's patch counts, test counts and target dates are historical; it is not the current 1.0.0 status. Current release evidence and closure status: [RELEASE_READINESS.md](../../RELEASE_READINESS.md), [OCX_PRODUCTION_CLOSURE_REGISTER.md](OCX_PRODUCTION_CLOSURE_REGISTER.md), [OCX_FINAL_PRODUCTION_REPORT.md](OCX_FINAL_PRODUCTION_REPORT.md).
 
 
 Date: 2026-11-30  

@@ -1,4 +1,4 @@
-> **Historical 0.1.0 evidence.** This file records the base engineering release. The current release is `1.0.0-rc.1`; see [FINAL_REPORT.md](FINAL_REPORT.md) and [RELEASE_READINESS.md](../RELEASE_READINESS.md).
+> **Historical record — OCX 0.1.0 evidence (not current 1.0.0 results).** This file records the base 0.1.0 engineering release; current release evidence: [RELEASE_READINESS.md](../RELEASE_READINESS.md) and [docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md](../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md).
 
 # Final engineering summary — OCX 0.1.0
 

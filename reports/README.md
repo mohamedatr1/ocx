@@ -1,22 +1,31 @@
 # Reports
 
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+> **Historical directory — not the current 1.0.0 release record.** Files in this directory are retained engineering, audit and validation evidence. Current release evidence lives at the repository root and under `docs/engineering/` (see below).
 
+## Current 1.0.0 release evidence
 
-`FINAL_REPORT.md` is the definitive current report for `1.0.0-rc.1`: artifact build `251b3d9a40`, exact acceptance `251b3d9a40`, all Phase 0–14 evidence, runtime isolation, six-target provenance and the final INTERNAL VALIDATION READY verdict.
+- [`../RELEASE_READINESS.md`](../RELEASE_READINESS.md) — current release readiness, scope and evidence.
+- [`../REMOTE_RELEASE_READINESS.md`](../REMOTE_RELEASE_READINESS.md) — OCX Remote 1.0.0 readiness.
+- [`../docs/engineering/OCX_FINAL_PRODUCTION_REPORT.md`](../docs/engineering/OCX_FINAL_PRODUCTION_REPORT.md) — final production report.
+- [`../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md`](../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md) — production acceptance table.
+- [`../docs/engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md`](../docs/engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md) — closure register and explicit scope boundaries.
+- [`../docs/engineering/OCX_SECURITY_ACCEPTANCE.md`](../docs/engineering/OCX_SECURITY_ACCEPTANCE.md) — security acceptance.
+- [`../docs/remote/PHYSICAL_VALIDATION.md`](../docs/remote/PHYSICAL_VALIDATION.md) — owner physical Android, cellular and real-voice validation.
+- [`../REMOTE_SECURITY_AUDIT.md`](../REMOTE_SECURITY_AUDIT.md) — independent internal security review and remediation.
+- [`external-validation.json`](external-validation.json) — regenerated 2026-12-16 (`ready-owner-actions`).
+- [`vulnerability-findings.md`](vulnerability-findings.md) — updated 2026-12-16: 0 critical (53 high, 46 medium, 5 low).
+- [`dependency-license-report.md`](dependency-license-report.md) — updated 2026-12-16: 1.0.0 license classification (engineering review, not legal advice).
 
-`production-completion-report.md` is the historical 0.1.0 milestone and readiness report.
+## Historical records (not current 1.0.0)
 
-`RELEASE_READINESS.md` at the repository root is the current `1.0.0` gate record.
+Every other Markdown report in this directory starts with a `Historical record` banner and is retained engineering/audit evidence from an earlier milestone.
 
-`session-final-report.md` is the end-to-end 0.1.0 engineering record. It covers the standalone repository, the TUI voice work, the live meter and stop button, the hardening checks and the remaining release blockers.
+### OCX 0.1.0 baseline
 
-`standalone-validation.md` records the historical 0.1.0 pinned-upstream, build, package and host checks. The current signed `1.0.0-rc.1` release is recorded in `FINAL_REPORT.md` and on GitHub.
+`test-results.md` (121 tests, build `52855ba`), `performance-results.md`, `platform-validation.md`, `release-validation.md`, `standalone-validation.md`, `production-completion-report.md`, `session-final-report.md`, `final-summary.md`, `feature-completion-matrix.md`, `real-repo-benchmark.md`, `context-quality-baseline.md`, `capability-matrix.md`, `clean-worktree-acceptance.md`, `router-policy.md`, `workflow-cli-smoke.md`, `architecture-summary.md`, `upstream-diff-review.md`.
 
-The other reports are retained as development-fork evidence and audit history from before the overlay split. Some still refer to the development checkout and its commit ids. They are not a claim about a fresh standalone build. Where a current fact is needed, use `session-final-report.md` and `standalone-validation.md`.
+### 1.0.0-rc.1 / pre-1.0 hardening (2026-11-27 through 2026-12-04)
 
-No report is a guarantee of absence of defects. Known limitations and unverified platforms are listed in the current reports, `docs/compatibility.md` and the individual audit files.
+`FINAL_REPORT.md`, `ACCEPTANCE_RESULTS.md`, `ANDROID_VALIDATION_REPORT.md`, `VOICE_VALIDATION_REPORT.md`, `POST_RC_BASELINE.md`, `POST_RC_STABILIZATION_REPORT.md`, `POST_STABILIZATION_ENGINEERING_REPORT.md`, `UPDATED_MASTER_TRACKER.md`, `RELEASE_PROVENANCE_REPORT.md`, `RELEASE_TRUST_REPORT.md`, `security-assessment.md`, `compatibility-results.md`, `external-validation.json` predecessor files, and the accessibility, agent interoperability, controlled-performance, dependency, index, memory, profiling, reliability, security-hardening, SQLite and workflow reports in this directory. Machine evidence JSON files (`release-provenance.json`, `hosted-ci.json`, `hosted-release.json`, etc.) are historical snapshots from the same cycle unless explicitly updated for 1.0.0.
 
-Post-RC evidence: `POST_RC_STABILIZATION_REPORT.md`, `PERFORMANCE_PROFILING.md`, `MEMORY_ANALYSIS.md`, `INDEX_RELIABILITY_REPORT.md`, `SECURITY_THREAT_MODEL.md`, `SECURITY_HARDENING_REPORT.md`, `VERIFICATION_EVIDENCE_REPORT.md`, `DEPENDENCY_SUPPLY_CHAIN_REPORT.md`, `WORKFLOW_RELIABILITY_REPORT.md`, `UPSTREAM_MAINTAINABILITY_REPORT.md`, `ACCESSIBILITY_UX_REPORT.md`, `VOICE_VALIDATION_REPORT.md`, `ANDROID_VALIDATION_REPORT.md`, `EXTERNAL_VALIDATION_PROTOCOLS.md`.
-
-Release provenance: `release-provenance.json` and `RELEASE_PROVENANCE_REPORT.md`.
+No report supersedes the root `RELEASE_READINESS.md` or the current evidence documents listed above. No report is a guarantee against defects; known limitations and non-claims are recorded in the current closure register.

@@ -1,6 +1,8 @@
-# OCX Independent Architecture
+# OCX Independent Architecture — Historical Baseline
 
-- Status: Phase 2 seed; port contracts and import gate implemented; adapters not yet migrated
+> **Historical Baseline — not current OCX 1.0.0 architecture or status.** This Phase 0/2 migration seed records the early patch map (16 patches), boundaries and adapter gaps at the time of writing. The authoritative current release record is [RELEASE_READINESS.md](../../RELEASE_READINESS.md); current patch ownership is [docs/upstream/local-patches.md](../upstream/local-patches.md) (31 patches for 1.0.0).
+
+- Status: Historical Baseline — Phase 2 seed at time of writing; adapters not yet migrated. Not current 1.0.0 status.
 - Contracts: `overlay/packages/ocx/src/ports/contracts.ts`
 - Baseline: commit `08820fc3bb`, OCX `1.0.0-rc.1`, OpenCode `2.4.3`
 - Related audit: [`docs/OCX_EVOLUTION_AUDIT.md`](../OCX_EVOLUTION_AUDIT.md)
@@ -12,7 +14,7 @@ OpenCode should become one host engine behind a compatibility adapter, not the
 architectural center of OCX. OCX must keep its current working features during
 the transition and must not rewrite the upstream agent/session/provider engines.
 
-## 2. Current boundary (Phase 0)
+## 2. Boundary at time of writing (Phase 0 baseline)
 
 ```mermaid
 flowchart LR

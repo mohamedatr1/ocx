@@ -1,6 +1,6 @@
-# OCX Engine Audit — Phase 0
+# OCX Engine Audit — Phase 0 Historical Baseline
 
-> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../../docs/remote/END_TO_END_GUIDE.md).
+> **Historical Baseline (artifact `251b3d9a40`, 2026-11-30, Phase 0).** The audit findings below are the Phase 0 snapshot; they are not current OCX 1.0.0 status. Current release evidence: [RELEASE_READINESS.md](../../RELEASE_READINESS.md), [OCX_FINAL_PRODUCTION_REPORT.md](OCX_FINAL_PRODUCTION_REPORT.md), [OCX_PRODUCTION_CLOSURE_REGISTER.md](OCX_PRODUCTION_CLOSURE_REGISTER.md).
 
 
 Date: 2026-11-30  
