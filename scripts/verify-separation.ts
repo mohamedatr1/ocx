@@ -17,7 +17,14 @@ if (!fs.existsSync(upstream)) {
 
 const allowed = new Set([
   "package.json",
+  "packages/app/package.json",
   "packages/cli/package.json",
+  "packages/data/app/package.json",
+  "packages/desktop/package.json",
+  "packages/stories/package.json",
+  "patches/vite@8.2.4.patch",
+  "patches/vite@8.2.6.patch",
+  "services/site/package.json",
   "packages/cli/script/build.ts",
   "packages/cli/src/commands/commands.ts",
   "packages/cli/src/index.ts",

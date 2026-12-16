@@ -20,7 +20,7 @@ Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
 ## Verified for 1.0.0
 
 - Version identity check passes (OCX 1.0.0, engine 2.4.3, Android 4/1.0.0,
-  protocol 1); 30 patches apply (including patch 0030 externalizing the
+  protocol 1); 31 patches apply (including patch 0030 externalizing the
   proprietary Claude Agent SDK).
 - OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files`; remote auth/contract 25 pass / 0 fail; Android
   unit tests 10 classes / 36 tests pass; screenshots render.

@@ -3,14 +3,14 @@
 Date: 2026-12-16  
 Repository HEAD: `8574b9588001b71fabdb7e8e6053e1296ae8ee6c` + current dirty worktree  
 Upstream: OpenCode `v2.4.3`, `4e517ca4987fd57daffef1b47dd16c31c165b114`  
-Patches: 30 (including patch 0030 excluding proprietary Claude Agent SDK)  
+Patches: 31 (0030 excludes proprietary Claude Agent SDK; 0031 upgrades vulnerable Vite/cross-spawn pins)  
 Current tests: **278 pass / 0 fail, 1,839 assertions**
 
 ## 1. Executive verdict
 
 **PRODUCTION RELEASE — OCX 1.0.0 / OCX Remote 1.0.0 / engine 2.4.3, within the documented supported scope.**
 
-The local engineering baseline is coherent and reproducible within this workstation. Repository gates (`bun run check`: separation, repo hygiene across 603 tracked files, imports, 30 patches, identity) pass; OCX core suite is **278 pass / 0 fail, 1,839 assertions across 69 files**; the rebuilt Windows host binary (`ocx-windows-x64/1.0.0`) is **1.0.0**, SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`, and the release APK (`dev.ocx.remote` 1.0.0, versionCode 4) is v2-verified with SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`.
+The local engineering baseline is coherent and reproducible within this workstation. Repository gates (`bun run check`: separation, repo hygiene across 603 tracked files, imports, 31 patches, identity) pass; OCX core suite is **278 pass / 0 fail, 1,839 assertions across 69 files**; the rebuilt Windows host binary (`ocx-windows-x64/1.0.0`) is **1.0.0**, SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`, and the release APK (`dev.ocx.remote` 1.0.0, versionCode 4) is v2-verified with SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`.
 
 Owner field validation on a physical Android device (including cellular cross-network and real voice input) and independent internal security review are recorded; license classification and patch 0030 exclude proprietary Claude Agent SDK from OCX bundles. Remaining items are documented scope boundaries (OS sandbox, Windows TOCTOU residual, third-party audit/legal opinion, formal multilingual WER/CER corpus, live vendor certification, post-1.0 real-repo benchmarks) or owner publication actions (public repository push/tag and GitHub signing secrets for hosted CI). See `RELEASE_READINESS.md`, `REMOTE_REMAINING_WORK.md`, and `docs/engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md`.
 

@@ -62,7 +62,6 @@ describe("pre-provider egress redaction", () => {
 
   test("keeps the JSON body valid when tool output truncates a private key before its END line", async () => {
     const pemBegin = ["-----BEGIN", "PRIVATE", "KEY-----"].join(" ")
-    const pemEnd = ["-----END", "PRIVATE", "KEY-----"].join(" ")
     const pemMarker = ["BEGIN", "PRIVATE", "KEY"].join(" ")
     const truncated = pemBegin + "\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC"
     const payload = JSON.stringify({ messages: [{ content: `before ${truncated} after` }] })

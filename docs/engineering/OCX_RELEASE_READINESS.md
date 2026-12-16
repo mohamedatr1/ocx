@@ -24,7 +24,7 @@ Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
 - Windows x64 host binary `artifacts/ocx-windows-x64/bin/ocx.exe` OCX `1.0.0`;
   SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; companion deployed and `ocx remote doctor` verified.
 - OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files`.
-- Repository isolation/patches/identity checks; 30 patches apply (patch 0030
+- Repository isolation/patches/identity checks; 31 patches apply (patch 0030
   externalizes the proprietary Claude Agent SDK).
 - Owner field validation: physical Android device + cross-network cellular +
   real voice (`docs/remote/PHYSICAL_VALIDATION.md`).

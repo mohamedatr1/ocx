@@ -61,7 +61,7 @@ All release blockers from the 1.0.0-rc.1 cycle are closed:
   (engine service, companion, pairing endpoint, tunnel/Tailscale/bind mode,
   device store `ok`).
 - OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files` (run on the applied upstream tree).
-- Repository gates: ``bun run check` PASS (separation, repo across 603 tracked files, imports, 30 patches, identity)`.
+- Repository gates: `bun run check` PASS (separation, repo hygiene, imports, 31 patches, identity; 641 tracked files at release commit).
 - OCX Remote end-to-end guide and updated reference set:
   `docs/remote/END_TO_END_GUIDE.md`, `README.md`, `SECURITY_MODEL.md`,
   `SENSITIVE_SCOPES.md`, `NOTIFICATIONS.md`, `COMPATIBILITY_AND_UPGRADES.md`,

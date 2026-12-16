@@ -37,7 +37,7 @@ Tailscale or an explicitly consented OpenTunnel route.
   deployed and `ocx remote doctor` reports engine/companion/pairing/route/device
   store ok (sensitive scope/host-mode posture shown as warnings).
 - **Repository gates:** version identity passes; license audit classification
-  updated; 30 patches apply (patch 0030 excludes the proprietary Claude Agent
+  updated; 31 patches apply (patch 0030 excludes the proprietary Claude Agent
   SDK from OCX bundles).
 - **Documentation:** `RELEASE_READINESS.md`, `REMOTE_RELEASE_READINESS.md`,
   `docs/remote/END_TO_END_GUIDE.md` and the full remote reference set

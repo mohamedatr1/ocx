@@ -305,3 +305,14 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Owner:** OCX release/build owner
 - **Removal condition:** upstream excludes the optional SDK from default bundles or the project documents a redistribution license.
 - **Upstream status:** OCX-only license compliance.
+
+
+## 0031 - Upgrade vulnerable Vite and cross-spawn dev/runtime dependency pins
+
+- **File:** `package.json`, `packages/app/package.json`, `packages/desktop/package.json`, `packages/stories/package.json`, `packages/data/app/package.json`, `services/site/package.json`, `patches/vite@8.2.6.patch`
+- **Change:** raise the workspace `vite` catalog from 7.3.7 to 7.3.8, direct Vite pins from 8.2.4 to 8.2.6 (upstream patch updated to `vite@8.2.6.patch`), and `cross-spawn` from 7.0.6 to 7.1.0. `overlay/bun.lock` resolves Vite 6.4.6/7.3.8/8.2.6 and cross-spawn 7.1.0.
+- **Reason:** OSV reports critical advisories GHSA-p4f5-76q4-ffq7 (Vite network-exposed dev server RCE) on 6.4.5/7.3.7/8.2.4 and GHSA-ghv9-86vm-4v8m (cross-spawn Windows batch command injection) on 7.0.6. Patch 0031 closes the CI critical dependency gate with available fixed releases.
+- **Verification:** `bun install --frozen-lockfile`, `bun run dev:ocx security deps --online --json` reports 0 critical findings; full CI runs typecheck, tests, smoke/acceptance and Android/security jobs.
+- **Owner:** OCX security/build owner
+- **Removal condition:** upstream updates its Vite/cross-spawn pins or drops the affected dev/site tooling.
+- **Upstream status:** OCX-specific security maintenance while OCX pins engine v2.4.3.

@@ -8,7 +8,7 @@ engine 2.4.3)**
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Local repository/identity gates | PASS | `verify:identity`; overlay/separation/patch checks; 30 patches apply (includes SDK license exclusion) |
+| Local repository/identity gates | PASS | `verify:identity`; overlay/separation/patch checks; 31 patches apply (includes SDK license exclusion) |
 | OCX core suite | PASS | `278 pass / 0 fail, 1,839 assertions across 69 files` |
 | Remote contract/auth/hardening tests | PASS | 25 pass / 0 fail (129 assertions), including restart replay guard, pairing disable, poll-token consumption, host-path denylist |
 | Android unit tests + build | PASS | 10 classes / 36 tests pass; `assembleRelease` BUILD SUCCESSFUL |
