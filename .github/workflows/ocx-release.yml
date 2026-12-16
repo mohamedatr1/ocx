@@ -95,6 +95,8 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Ensure downloaded binaries are executable
+        run: chmod +x artifacts/ocx-*/bin/ocx 2>/dev/null || true
       - name: Select update base URL
         env:
           OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
@@ -154,6 +156,8 @@ jobs:
         with:
           name: ocx-release-assets
           path: artifacts
+      - name: Ensure Unix binaries are executable
+        run: chmod +x artifacts/ocx-*/bin/ocx 2>/dev/null || true
       - name: Create platform archives
         run: |
           for dir in artifacts/ocx-*/; do

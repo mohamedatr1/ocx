@@ -18,7 +18,7 @@ import { emptySnapshot, PersonalModel, WordPredictor } from "./predictor"
 import { shellGrammar } from "./shell"
 import { nextPromptSuggestion, type PromptMessage } from "./suggest"
 import { developerFrequencies } from "./developer"
-import { phraseSnapshot, withPhrasePrior } from "./phrases"
+import { withPhrasePrior } from "./phrases"
 import { frequencies } from "./words"
 
 function promptTraits(value: object): { owner?: string; role?: string } {
@@ -50,7 +50,7 @@ export const completionPlugin = Plugin.define({
       snapshot: new PersonalModel(state.snapshot, shellGrammar).snapshot(),
     }))
     const predictor = new WordPredictor([...frequencies, ...developerFrequencies], proseGrammar, options.minSuggestedWordLength)
-    predictor.setPersonal(phraseSnapshot)
+    predictor.setPersonal(withPhrasePrior(unwrap(learning.snapshot)))
     // JIT and allocate the hot maps once at startup rather than on the first keystroke.
     for (const sample of ["impl", "I want ", "run the "]) {
       const query = completionQuery(sample, sample.length)
@@ -66,6 +66,7 @@ export const completionPlugin = Plugin.define({
     let disposed = false
     let warned = false
     let resetVersion = 0
+    let learningEffectReady = false
 
     const routeKey = () => {
       const route = context.ui.router.current()
@@ -224,7 +225,11 @@ export const completionPlugin = Plugin.define({
         const snapshot = learning.snapshot
         snapshot.seen.length
         snapshot.seen.at(-1)
-        if (predictorTimer) clearTimeout(predictorTimer)
+        if (!learningEffectReady) {
+          learningEffectReady = true
+          return
+        }
+        clearTimeout(predictorTimer)
         predictorTimer = setTimeout(() => {
           predictorTimer = undefined
           if (disposed) return
@@ -370,7 +375,7 @@ export const completionPlugin = Plugin.define({
 
     return () => {
       disposed = true
-      if (predictorTimer) clearTimeout(predictorTimer)
+      clearTimeout(predictorTimer)
       context.renderer.removeFrameCallback(beforeRender)
       disposeEffects()
       offStarted()
