@@ -64,11 +64,11 @@ Verdict: **PRODUCTION SECURITY ACCEPTANCE — within documented supported scope*
 7. **Host filesystem mode / sensitive scopes** remain broad owner-authorized
    trust grants even with denylist/warnings (`docs/remote/SENSITIVE_SCOPES.md`).
 8. **Release signing** is project-local with documented custody/rotation;
-   third-party/public-CA identity is not claimed.
+   third-party/public-CA identity is not claimed. GitHub signing secrets are
+   configured and the signed six-target [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) is published.
 9. **Android unlocked-phone risk**: no biometric gate or screenshot blocking;
    server-side revoke/expiry limit exposure.
-10. **Hosted CI for the exact public commit** runs when the owner publishes and
-    pushes/tags; local gates pass and workflows are ready.
+10. **Hosted CI for the exact public commit** passed ([main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153), [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780)); local gates pass and workflows are published.
 
 ## Acceptance decision
 

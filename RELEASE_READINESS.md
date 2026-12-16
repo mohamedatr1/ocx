@@ -77,8 +77,7 @@ Evidence: `REMOTE_SECURITY_AUDIT.md`, `REMOTE_RELEASE_READINESS.md`,
 
 ## Supported scope (production)
 
-- Windows x64 host build is verified locally; Linux/macOS and ARM targets are
-  built by the six-target GitHub Actions workflow when the owner publishes CI.
+- Windows x64 host build is verified locally; all six host targets are built, signed, and published by the GitHub Actions release workflow in [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0).
 - Local-first trusted development workflows with explicit human approvals.
 - OCX Remote: projects, sessions (including visible subagent/child sessions),
   live chat/tool cards, latest-200 + Load earlier paging, approvals/forms,
@@ -104,29 +103,20 @@ These are documented product boundaries and residual risks, not hidden gaps:
   host, automatic prompt resend, or biometric/screenshot protection.
 - Release signing uses the project-local key with documented custody/rotation
   in `docs/release-signing.md` and `docs/remote/RELEASE.md`; it is not a public
-  CA/identity-attested signature. Configure the GitHub release signing secrets
-  before publishing signed host artifacts.
-- Hosted CI for the exact public commit runs when the owner pushes the
-  repository; local gates and workflows are ready.
+  CA/identity-attested signature. GitHub signing secrets are configured and the
+  signed six-target artifacts are published in [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)).
+- Hosted CI passed for the exact public commit: [main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153) and [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780).
 
-## Public GitHub readiness checklist (owner)
+## Public GitHub readiness checklist (completed)
 
-1. Push this tree to `github.com/mohamedatr1/ocx` (repository can be made
-   public; no keystore, runtime token, state file or private key is tracked —
-   `remote/android/keystore/`, `keystore.properties`, `artifacts/`, `upstream/`
-   and runtime logs are gitignored).
-2. Optional GitHub release CI signing: add repository secrets
-   `OCX_RELEASE_SIGNING_KEY` (Ed25519 PEM) and `OCX_RELEASE_PUBLIC_KEY` (public
-   PEM); `ocx-ci.yml` runs the six-OS test/build matrix and `ocx-release.yml`
-   builds/signs all six host targets plus Android on tag/manual dispatch.
-3. Publish Android artifact `artifacts/ocx-remote-1.0.0.apk` with its SHA-256
-   and signer fingerprint, and the host release artifacts with `SHA256SUMS`,
-   `SHA256SUMS.sig`, manifest and SBOM.
-4. Tag/release `ocx-v1.0.0` and update the README download links (already
-   pointed at the OCX GitHub release channel).
-5. For Play distribution, owner decides Play App Signing and uploads the signed
-   AAB; sideloaded project-key APKs and Play-signed builds should not be mixed
-   without reinstall/re-pair.
+- Repository is public at `github.com/mohamedatr1/ocx`; no keystore, runtime
+  token, state file, or private key is tracked.
+- GitHub release signing secrets `OCX_RELEASE_SIGNING_KEY` (Ed25519 PEM) and
+  `OCX_RELEASE_PUBLIC_KEY` (public PEM) are configured.
+- Hosted CI passed for the exact public commit: [OCX CI main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153) and [OCX CI tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780).
+- The six-target signed release passed and published [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) via [OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632), including per-target archives, `SHA256SUMS`, `SHA256SUMS.sig`, `update-manifest.json`, `update-assets/`, `release-manifest.json`, `release-signing-key.pub`, and SBOM.
+- Android release APK `artifacts/ocx-remote-1.0.0.apk` is v2-signed with the project-local EC P-256 key; SHA-256 and signer fingerprint are in `docs/remote/RELEASE.md`.
+- Play distribution remains a separate owner decision (Play App Signing/AAB); sideloaded project-key APKs and Play-signed builds should not be mixed without reinstall/re-pair.
 
 ## Rollback / recovery
 

@@ -35,7 +35,7 @@ Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
   compatibility/upgrade/de-registration and poor-network recovery documentation
   complete (`docs/remote/`).
 
-## Boundaries / owner publish actions
+## Boundaries / publication status
 
 Production scope is trusted local host workflows with explicit approvals and
 OCX Remote for a trusted owner phone over private/Tailscale or consented tunnel
@@ -43,6 +43,6 @@ routes. Not claimed: OS sandbox for arbitrary untrusted code, third-party
 external audit, formal multilingual WER/CER corpus, live vendor certification,
 public CA signing identity, remote terminal/file writes/Git mutations/FCM push,
 cloud continuation for a powered-off host, auto prompt resend. Project-local
-signing custody/rotation is documented; the owner makes the repository public,
-configures GitHub signing secrets and pushes/tags `ocx-v1.0.0` so hosted CI and
-six-target release run.
+signing custody/rotation is documented; GitHub signing secrets are configured,
+hosted CI passed ([main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153), [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780)), and the six-target signed
+[GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) is published ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)).

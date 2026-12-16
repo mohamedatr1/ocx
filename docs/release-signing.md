@@ -100,7 +100,7 @@ rotate it:
   verified (`SHA256SUMS.sig` / `verify:release` when packaged); Android APK
   signed with the project EC P-256 key (v2 verified).
 - Local HTTPS signed-manifest check: verified.
-- Public update channel: configured; the owner publishes signed 1.0.0 assets and
-  GitHub release signing secrets as part of making the repository public.
+- Public update channel: configured; GitHub release signing secrets are
+  configured and signed 1.0.0 assets are published in [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0).
 - External audit of the signing process: not performed; owner custody and
   rotation/revocation procedure documented above.

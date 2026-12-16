@@ -61,8 +61,8 @@ SHA-256: `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`
 | Poor-network recovery procedures | pass | `docs/remote/CONNECTIVITY_TESTING.md` |
 | Independent internal security review | pass (internal) | `REMOTE_SECURITY_AUDIT.md` — not a third-party external audit |
 | Host `ocx remote doctor` after deploy | pass | engine service, companion, pairing endpoint, devices `ok`; sensitive-scope/host-mode warnings shown as informational |
-| Hosted CI on exact public commit | pending push by owner | workflows/tests configured; run after the owner publishes the repository |
-| External publication | owner action | repository is ready; owner will make it public and configure release signing secrets |
+| Hosted CI on exact public commit | pass | [main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153) and [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780) completed successfully |
+| External publication | published | Repository public; [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) published via [OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632) with signed six-target archives, manifests, checksums/signature, public key and SBOM |
 
 ## 4. Security/release conditions
 

@@ -28,7 +28,7 @@ poor-network recovery procedures are complete.
 | Owner field validation | physical Android device, cross-network cellular, real voice — passed 2026-12-16 |
 | Independent security review | companion 13 + Android 12 findings fixed (`REMOTE_SECURITY_AUDIT.md`); internal independent review, not third-party audit |
 | OCX core tests | `278 pass / 0 fail, 1,839 assertions across 69 files` |
-| Repository checks | identity passes; separation/patch count 30; remote docs/evidence updated; hosted CI runs on owner push/tag |
+| Repository checks | identity passes; separation/patch count 31; remote docs/evidence updated; hosted CI passed ([main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153), [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780)); signed [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) published ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)) |
 | License classification | four expressions classified/noticed; proprietary Anthropic SDK externalized from bundles (patch 0030) |
 
 ## Evidence map
@@ -49,6 +49,6 @@ poor-network recovery procedures are complete.
 No third-party external audit, OS-level sandbox of arbitrary untrusted code,
 formal multilingual WER/CER score, live vendor certification, remote terminal/
 file writes/Git mutations, FCM push, auto prompt resend or public-CA signing
-identity is claimed. Hosted CI for the exact public commit runs when the owner
-makes the repository public and pushes/tags; project-local signing custody and
-rotation are documented (`docs/release-signing.md`, `RELEASE_TRUST_MODEL.md`).
+identity is claimed. Hosted CI passed for the exact public commit and the signed [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) is
+published; project-local signing custody and rotation are documented
+(`docs/release-signing.md`, `RELEASE_TRUST_MODEL.md`).

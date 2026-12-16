@@ -54,9 +54,9 @@ Tailscale or an explicitly consented OpenTunnel route.
   defined delivery guarantees, Android voice dictation, private
   LAN/Tailscale/WireGuard and consented OpenTunnel routes.
 - Pinned upstream minor gate `2.4` (tested `2.4.3`).
-- Windows x64 host verified locally; all six host targets build in the GitHub
-  Actions release workflow; hosted CI/release runs occur when the owner makes
-  the repository public and pushes/tags.
+- Windows x64 host verified locally; all six host targets are built, signed,
+  and published by the GitHub Actions release workflow; hosted CI passed
+  ([main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153), [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780)) and the signed [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) is published ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)).
 
 ## Documented boundaries / non-claims
 
@@ -66,7 +66,7 @@ corpus score; no live vendor certification; no remote terminal, file content
 write/delete, Git mutation, worktree creation, attachments/mentions, FCM/push,
 cloud continuation for a powered-off host, automatic prompt resend, biometric
 lock or screenshot protection; release signing uses project-local keys with
-documented custody/rotation/revocation and owner-configured GitHub secrets, not
+documented custody/rotation/revocation and configured GitHub secrets, not
 a public CA identity.
 
 ## Next work (optional post-1.0)

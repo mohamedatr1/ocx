@@ -42,5 +42,6 @@ consented OpenTunnel routes. Not claimed: OS sandbox for arbitrary untrusted
 child processes, third-party external audit, formal multilingual WER/CER,
 live vendor certification, public CA identity, remote terminal/file writes/Git
 mutations/FCM push, cloud continuation for a powered-off host, auto prompt
-resend. Project-local signing custody/rotation documented; owner publishes
-GitHub signing secrets/assets. Hosted CI/release runs on owner push/tag.
+resend. Project-local signing custody/rotation documented; GitHub signing secrets
+are configured. Hosted CI passed ([main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153), [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780)) and the signed
+[GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) is published ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)).

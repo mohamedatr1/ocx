@@ -5,6 +5,7 @@
 ## Current 1.0.0 release evidence
 
 - [`../RELEASE_READINESS.md`](../RELEASE_READINESS.md) — current release readiness, scope and evidence.
+- [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) — published signed six-target archives, manifests, checksums/signature, public key and SBOM.
 - [`../REMOTE_RELEASE_READINESS.md`](../REMOTE_RELEASE_READINESS.md) — OCX Remote 1.0.0 readiness.
 - [`../docs/engineering/OCX_FINAL_PRODUCTION_REPORT.md`](../docs/engineering/OCX_FINAL_PRODUCTION_REPORT.md) — final production report.
 - [`../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md`](../docs/engineering/OCX_PRODUCTION_ACCEPTANCE.md) — production acceptance table.

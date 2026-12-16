@@ -28,7 +28,7 @@ engine 2.4.3)**
 | Compatibility/upgrade/de-registration | PASS (documented) | `docs/remote/COMPATIBILITY_AND_UPGRADES.md` |
 | Poor-network recovery | PASS (documented) | `docs/remote/CONNECTIVITY_TESTING.md` |
 | License classification | PASS (policy classification) | `docs/security/license-policy.md`, `THIRD_PARTY_NOTICES.md`; proprietary SDK excluded from bundles; no legal opinion claim |
-| Hosted CI on exact public commit | READY / owner publish action | `.github/workflows/ocx-ci.yml` + `ocx-release.yml` ready; runs on push/tag after owner publishes |
+| Hosted CI on exact public commit | PASS | [main run 49918813153](https://github.com/mohamedatr1/ocx/actions/runs/49918813153) and [tag run 49918820780](https://github.com/mohamedatr1/ocx/actions/runs/49918820780) success; signed [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) published via [OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632) |
 
 ## Supported scope statement
 
