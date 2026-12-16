@@ -56,9 +56,6 @@ import dev.ocx.remote.ui.components.ErrorStrip
 import dev.ocx.remote.ui.components.OcxCard
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalSearchField
-import dev.ocx.remote.ui.theme.OcxAccent
-import dev.ocx.remote.ui.theme.OcxMuted
-import dev.ocx.remote.ui.theme.OcxFaint
 
 @Composable
 fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, onHostFiles: () -> Unit = {}) {
@@ -94,7 +91,7 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, 
     Column(Modifier.fillMaxSize()) {
         OcxTopBar(project?.displayName ?: "Files", subtitle = path.ifBlank { project?.directory }, onBack = onBack, actions = {
             IconButton(onClick = onHostFiles) {
-                Icon(Icons.Rounded.Computer, contentDescription = "Browse all computer files", tint = OcxMuted, modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.Computer, contentDescription = "Browse all computer files", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
         })
         TerminalSearchField(
@@ -108,7 +105,7 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, 
             ErrorStrip(error!!)
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 10.dp)) {
-            Text("/", color = OcxMuted, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            Text("/", color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
             val segments = path.split("/").filter { it.isNotBlank() }
             var accumulated = ""
             segments.forEach { segment ->
@@ -116,7 +113,7 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, 
                 val target = accumulated
                 Text(
                     "$segment/",
-                    color = OcxAccent,
+                    color = MaterialTheme.colorScheme.primary,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 12.sp,
                     modifier = Modifier.clickable { path = target }.padding(horizontal = 2.dp),
@@ -125,7 +122,7 @@ fun FilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Unit, 
         }
         if (loading) {
             Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
             }
         } else {
             val filtered = entries.filter { query.isBlank() || it.displayName.contains(query, true) }
@@ -156,12 +153,12 @@ internal fun FileRow(entry: FileEntryDto, onClick: () -> Unit) {
         Icon(
             if (entry.isDirectory) Icons.Rounded.Folder else Icons.Rounded.Description,
             null,
-            tint = if (entry.isDirectory) OcxAccent else OcxMuted,
+            tint = if (entry.isDirectory) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(18.dp),
         )
         Spacer(Modifier.width(10.dp))
         Text(entry.displayName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        if (entry.isDirectory) Icon(Icons.Rounded.ArrowBack, null, tint = OcxFaint, modifier = Modifier.size(14.dp).rotate(-90f))
+        if (entry.isDirectory) Icon(Icons.Rounded.ArrowBack, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp).rotate(-90f))
     }
 }
 
@@ -180,7 +177,7 @@ internal fun FileViewer(projectId: String, path: String, viewModel: OcxViewModel
         OcxTopBar(path.substringAfterLast('/'), subtitle = path, onBack = onBack)
         when {
             loading -> Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
             }
             error != null -> ErrorStrip(error!!)
             content != null && content!!.encoding == "base64" -> {
@@ -193,7 +190,7 @@ internal fun FileViewer(projectId: String, path: String, viewModel: OcxViewModel
                         Row(Modifier.fillMaxWidth()) {
                             Text(
                                 "${index + 1}",
-                                color = OcxMuted,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 11.sp,
                                 modifier = Modifier.width(46.dp).padding(end = 8.dp),

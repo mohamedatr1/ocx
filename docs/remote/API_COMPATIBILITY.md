@@ -76,8 +76,50 @@ revoke, revoke-all and shutdown. They are not part of the public `/v1` surface.
   `reject`.
 - Model reference: `{providerID, id, optional variant}`; unknown models are
   rejected by upstream.
-- Rate limits: 5 pairing requests per IP/minute, 240 signed requests per
-  IP/minute, 20 pair-offer creations/minute. Limits are in-memory.
+- Rate limits (60-second sliding window, in-memory, reset on restart):
+  - `POST /v1/pair` body gate: 1200 per client address/minute (64 KiB body cap);
+  - pairing code attempts: 5 per normalized code hash/minute;
+  - `GET /v1/pair/:id`: 120 per pairing ID/minute (supports ~1 Hz phone polls);
+  - signed/routed requests: 1200 per device ID/minute, checked from the
+    validated header/device envelope before the body is buffered;
+  - malformed/unauthorized envelopes (missing headers, bad timestamp/nonce/
+    signature shape, unknown/revoked/expired device, or signature failure after
+    body read): 1200 per client address/minute before returning 401/validation;
+  - admin pair-offer creation: 20/minute.
+  In tunnel mode OpenTunnel does not forward client identities, so the public
+  address is the companion loopback address; pairing and signed-request budgets
+  are therefore keyed by code hash, pairing ID and device ID rather than shared
+  per-address buckets.
+- A signed request whose timestamp predates the companion's current start
+  instant is rejected with 401 after a restart even if its nonce is not in the
+  new in-memory cache. Phones retry with a fresh timestamp; a device clock behind
+  by N seconds may see transient rejection for up to N seconds after restart
+  within the ±120s skew allowance. This blocks pre-restart replay within the
+  skew window.
+- Pending pairing requests and offers are memory-only. If the companion
+  restarts while a phone is waiting, `GET /v1/pair/:id` returns HTTP 404 with
+  `error.code = "pairing_expired"` and a message stating the request expired or
+  the companion restarted. Device records persist and do not need re-pairing.
+  Terminal pairing status is delivered once: after an `approved`, `rejected` or
+  `expired` result is returned, the poll token/pending row is consumed
+  (subsequent polls return `pairing_expired`). An approved response includes the
+  device record once and never exposes later revocation state through the poll.
+- `pairing=off` blocks `POST /v1/pair` (HTTP 403 `pairing_disabled`) and admin
+  approval, invalidates outstanding offers and pending requests on admin config
+  reload, and hides pending requests from admin status/list endpoints.
+- Admin config reload updates in-memory policy and closes all active SSE
+  streams so devices reconnect and re-evaluate scopes/allowlists; per-stream
+  timers also close streams at device expiry. `ocx remote config --set ...`
+  reports failure if a live companion cannot reload or does not answer admin.
+- Project file preview enforces the 2 MiB cap before reading (stat + bounded
+  upstream raw read) and applies the sensitive-name filter to both the requested
+  relative path and the canonical `realpath` target, so symlink aliases cannot
+  expose `.env`/credential files. Host filesystem mode additionally denies
+  companion/engine credential state directories and `service*.json`,
+  `runtime.json`, `server-key.pem`, and `devices.json` basenames.
+- Host-directory session creation (`POST …/sessions` with a `directory` field)
+  requires both host access policy `filesystem=host` and the device `files`
+  scope in addition to `sessions`.
 
 ## Event stream
 
@@ -98,9 +140,9 @@ volatile: reconnect and reload REST state. No event ID replay/cursor is claimed.
 
 ## Compatibility gate
 
-The companion reads the existing OpenCode service registration, checks
+The companion reads the existing engine service registration, checks
 `/api/info`, and requires upstream minor `2.4`. The tested exact version is
-`2.4.1`. The remote API depends on documented endpoints from that revision;
+`2.4.3`. The remote API depends on documented endpoints from that revision;
 it does not rely on undocumented upstream fields for authentication or session
 mutation. Event payloads are forwarded opaquely and only inspected for
 `type`, `location.directory`, `sessionID` and `permission` fields; Android

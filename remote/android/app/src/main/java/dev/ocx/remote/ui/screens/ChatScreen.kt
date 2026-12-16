@@ -37,6 +37,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
@@ -77,6 +78,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -88,6 +90,9 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,17 +135,16 @@ import dev.ocx.remote.ui.components.MarkdownText
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.components.TerminalSearchField
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxFaint
 import dev.ocx.remote.ui.theme.OcxMono
-import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxSuccess
 import dev.ocx.remote.ui.theme.OcxWarning
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable
 fun ChatScreen(
@@ -154,6 +158,7 @@ fun ChatScreen(
     onProjects: () -> Unit,
     onNewSession: () -> Unit,
     onPair: () -> Unit,
+    onOpenChildSession: (String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val voiceLanguage by viewModel.voiceLanguage.collectAsStateWithLifecycle()
@@ -171,6 +176,7 @@ fun ChatScreen(
         onProjects = onProjects,
         onNewSession = onNewSession,
         onPair = onPair,
+        onOpenChildSession = onOpenChildSession,
         onRefresh = { viewModel.refreshChat() },
         onReconnect = { viewModel.connect() },
         onDraft = { viewModel.saveDraft(it) },
@@ -180,6 +186,7 @@ fun ChatScreen(
         onAgent = { viewModel.switchAgent(it) },
         onModel = { viewModel.switchModel(it) },
         onRunCommand = { name, text, result -> viewModel.runCommand(name, text, result) },
+        onLoadEarlier = { done -> viewModel.loadEarlier(done) },
         onReplyForm = { form, answer -> viewModel.replyForm(form, answer) },
         onCancelForm = { form -> viewModel.cancelForm(form) },
         voiceLanguage = voiceLanguage,
@@ -201,6 +208,7 @@ fun ChatContent(
     onProjects: () -> Unit = {},
     onNewSession: () -> Unit = {},
     onPair: () -> Unit = {},
+    onOpenChildSession: (String) -> Unit = {},
     onRefresh: () -> Unit,
     onReconnect: () -> Unit,
     onDraft: (String) -> Unit,
@@ -210,6 +218,7 @@ fun ChatContent(
     onAgent: (String) -> Unit,
     onModel: (ModelRefDto) -> Unit,
     onRunCommand: (String, String, (Boolean) -> Unit) -> Unit = { _, _, _ -> },
+    onLoadEarlier: ((Int) -> Unit) -> Unit = {},
     onReplyForm: (QuestionForm, JsonObject) -> Unit = { _, _ -> },
     onCancelForm: (QuestionForm) -> Unit = {},
     voiceLanguage: String = "",
@@ -221,6 +230,7 @@ fun ChatContent(
     var unknownCommand by remember { mutableStateOf<String?>(null) }
     var notice by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
+    val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
     val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -305,8 +315,46 @@ fun ChatContent(
     } ?: 0
     LaunchedEffect(chat?.messages?.size, lastText) {
         if (nearBottom && (chat?.messages?.isNotEmpty() == true)) {
-            listState.scrollToItem((chat?.messages?.size ?: 1) - 1)
+            val total = listState.layoutInfo.totalItemsCount
+            if (total > 0) listState.scrollToItem(total - 1, Int.MAX_VALUE)
         }
+    }
+    // Open a session at its latest message, not the top of the transcript.
+    var positionedFor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(chat?.sessionId, chat?.messages?.isNotEmpty()) {
+        val sessionId = chat?.sessionId ?: return@LaunchedEffect
+        if (positionedFor == sessionId || chat?.messages.isNullOrEmpty()) return@LaunchedEffect
+        repeat(12) {
+            val total = listState.layoutInfo.totalItemsCount
+            if (total > 0) {
+                listState.scrollToItem(total - 1, Int.MAX_VALUE)
+                positionedFor = sessionId
+                return@LaunchedEffect
+            }
+            delay(60)
+        }
+        positionedFor = sessionId
+    }
+
+    val currentChat by rememberUpdatedState(chat)
+    LaunchedEffect(listState, chat?.sessionId) {
+        snapshotFlow { listState.firstVisibleItemIndex }
+            .collect { index ->
+                val snapshot = currentChat ?: return@collect
+                if (
+                    index == 0 &&
+                    positionedFor == snapshot.sessionId &&
+                    snapshot.earlierCursor != null &&
+                    !snapshot.loadingEarlier &&
+                    snapshot.messages.isNotEmpty()
+                ) {
+                    onLoadEarlier { added ->
+                        if (added > 0) {
+                            coroutineScope.launch { listState.scrollToItem(added) }
+                        }
+                    }
+                }
+            }
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -328,19 +376,19 @@ fun ChatContent(
                 Text(
                     "$projectName  /  ${sessionId.take(14)}$usageLabel",
                     style = MaterialTheme.typography.labelSmall,
-                    color = OcxMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
             IconButton(onClick = onRefresh) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = OcxMuted, modifier = Modifier.size(19.dp))
+                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
             }
             IconButton(onClick = onFiles) {
-                Icon(Icons.Rounded.FolderOpen, contentDescription = "Files", tint = OcxMuted, modifier = Modifier.size(19.dp))
+                Icon(Icons.Rounded.FolderOpen, contentDescription = "Files", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
             }
             IconButton(onClick = onDiff) {
-                Icon(Icons.Rounded.Difference, contentDescription = "Diff", tint = OcxMuted, modifier = Modifier.size(19.dp))
+                Icon(Icons.Rounded.Difference, contentDescription = "Diff", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(19.dp))
             }
         }
         HairlineRule()
@@ -369,26 +417,39 @@ fun ChatContent(
         }
         if (chat == null || chat.loading) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = OcxAccent, strokeWidth = 1.5.dp, modifier = Modifier.size(22.dp))
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary, strokeWidth = 1.5.dp, modifier = Modifier.size(22.dp))
             }
             return@Column
         }
         if (chat.error != null) {
             ErrorStrip(chat.error, onRetry = onRefresh)
         }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            if (chat.loadingEarlier) {
+                item {
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 10.dp),
+                        horizontalArrangement = Arrangement.Center,
+                    ) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 1.5.dp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Loading earlier messages", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
             if (chat.messages.isEmpty() && chat.approvals.isEmpty() && chat.forms.isEmpty()) {
                 item { EmptyChat(onDraft) }
             }
             items(chat.messages, key = { it.id }) { entry ->
                 when (entry) {
                     is ChatEntry.User -> UserMessage(entry)
-                    is ChatEntry.Assistant -> AssistantMessage(entry)
+                    is ChatEntry.Assistant -> AssistantMessage(entry, onOpenChildSession)
                     is ChatEntry.System -> SystemMessage(entry.text)
                     is ChatEntry.Shell -> ToolCard(ToolPart(entry.id, "shell", entry.status, entry.command, entry.output, null))
                 }
@@ -416,11 +477,27 @@ fun ChatContent(
                 }
             }
         }
+        if (!nearBottom && chat.messages.isNotEmpty()) {
+            SmallFloatingActionButton(
+                onClick = {
+                    coroutineScope.launch {
+                        val total = listState.layoutInfo.totalItemsCount
+                        if (total > 0) listState.animateScrollToItem(total - 1, Int.MAX_VALUE)
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 14.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
+                Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = "Scroll to latest")
+            }
+        }
+        }
         val commandQuery = chat.draft.takeIf { it.startsWith("/") && !it.contains(" ") }?.drop(1)?.lowercase()
         if (commandQuery != null) {
             val matches = (localCommands.filter { it.name.startsWith(commandQuery) } + chat.commands
                 .filter { it.name.lowercase().startsWith(commandQuery) }
-                .map { LocalCommand(it.name, it.description ?: "OpenCode command", commandIcon(it.name)) })
+                .map { LocalCommand(it.name, it.description ?: "Engine command", commandIcon(it.name)) })
                 .distinctBy { it.name.lowercase() }
             if (matches.isNotEmpty()) {
                 CommandSuggestions(matches) { command ->
@@ -468,7 +545,7 @@ fun ChatContent(
                 Text(
                     localCommands.joinToString("\n") { "/${it.name.padEnd(12)} ${it.description}" } +
                         if (chat?.commands.isNullOrEmpty() == false) {
-                            "\n\n${chat.commands.size} HOST COMMANDS\nType / and search the command palette. Every registered OpenCode command can run here."
+                            "\n\n${chat.commands.size} HOST COMMANDS\nType / and search the command palette. Every registered engine command can run here."
                         } else "",
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -577,7 +654,7 @@ private fun EmptyChat(onDraft: (String) -> Unit) {
         Text(
             "Send a prompt to the host or start with a template.",
             style = MaterialTheme.typography.bodyMedium,
-            color = OcxMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(22.dp))
         promptTemplates.chunked(2).forEachIndexed { rowIndex, row ->
@@ -596,12 +673,12 @@ private fun EmptyChat(onDraft: (String) -> Unit) {
                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(template.icon, null, tint = OcxMuted, modifier = Modifier.size(16.dp))
+                            Icon(template.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                         }
                         Spacer(Modifier.height(11.dp))
                         Text(template.title, style = MaterialTheme.typography.titleMedium)
                         Spacer(Modifier.height(3.dp))
-                        Text(template.detail, style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 2)
+                        Text(template.detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                     }
                 }
                 if (row.size == 1) Spacer(Modifier.weight(1f))
@@ -636,20 +713,20 @@ private fun ConnectionBanner(status: ConnectionStatus, onRetry: () -> Unit) {
 private fun UserMessage(entry: ChatEntry.User) {
     Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 8.dp), horizontalArrangement = Arrangement.End) {
         Column(
-            Modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.widthIn(max = 330.dp).clip(RoundedCornerShape(20.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 13.dp, vertical = 11.dp),
         ) {
             Text(entry.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onBackground)
             Spacer(Modifier.height(6.dp))
             val (label, color) = when (entry.delivery) {
-                DeliveryState.Sending -> "Sending" to OcxMuted
+                DeliveryState.Sending -> "Sending" to MaterialTheme.colorScheme.onSurfaceVariant
                 DeliveryState.Accepted -> "Accepted" to OcxSuccess
                 DeliveryState.Running -> "Running" to OcxWarning
                 DeliveryState.Completed -> "Completed" to OcxSuccess
                 DeliveryState.Failed -> "Not accepted" to OcxError
                 DeliveryState.Unknown -> "Unconfirmed · check session" to OcxError
-                DeliveryState.Draft -> "Draft" to OcxMuted
+                DeliveryState.Draft -> "Draft" to MaterialTheme.colorScheme.onSurfaceVariant
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(label, style = MaterialTheme.typography.labelSmall, color = color)
@@ -657,7 +734,7 @@ private fun UserMessage(entry: ChatEntry.User) {
                 Text(
                     if (entry.createdAt > 0) Instant.ofEpochMilli(entry.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else "",
                     style = MaterialTheme.typography.labelSmall,
-                    color = OcxFaint,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -665,12 +742,12 @@ private fun UserMessage(entry: ChatEntry.User) {
 }
 
 @Composable
-private fun AssistantMessage(entry: ChatEntry.Assistant) {
+private fun AssistantMessage(entry: ChatEntry.Assistant, onOpenChildSession: (String) -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 10.dp)) {
         Box(
-            Modifier.size(28.dp).clip(RoundedCornerShape(7.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(7.dp))
-                .background(MaterialTheme.colorScheme.surface),
+            Modifier.size(30.dp).clip(RoundedCornerShape(10.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Rounded.Terminal, null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(14.dp))
@@ -680,7 +757,7 @@ private fun AssistantMessage(entry: ChatEntry.Assistant) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(entry.agent ?: "assistant", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onBackground)
                 entry.model?.let {
-                    Text("  $it", style = MaterialTheme.typography.labelSmall, color = OcxFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("  $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 if (entry.streaming) {
                     Spacer(Modifier.width(8.dp))
@@ -692,7 +769,7 @@ private fun AssistantMessage(entry: ChatEntry.Assistant) {
                 Text(
                     if (entry.createdAt > 0) Instant.ofEpochMilli(entry.createdAt).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")) else "",
                     style = MaterialTheme.typography.labelSmall,
-                    color = OcxFaint,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(8.dp))
@@ -705,20 +782,20 @@ private fun AssistantMessage(entry: ChatEntry.Assistant) {
                     Icon(
                         if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                         null,
-                        tint = OcxFaint,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("Reasoning", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                    Text("Reasoning", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (expanded) {
-                    Text(entry.reasoning, style = MaterialTheme.typography.bodyMedium, color = OcxMuted, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(entry.reasoning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp))
                 }
             }
             if (entry.text.isNotBlank()) MarkdownText(entry.text)
             entry.tools.forEach { tool ->
                 Spacer(Modifier.height(8.dp))
-                ToolCard(tool)
+                ToolCard(tool, onOpenChildSession)
             }
             entry.error?.let {
                 Spacer(Modifier.height(6.dp))
@@ -736,13 +813,13 @@ private fun SystemMessage(text: String) {
             Modifier.clip(RoundedCornerShape(999.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
-            color = OcxMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-private fun ToolCard(tool: ToolPart) {
+private fun ToolCard(tool: ToolPart, onOpenChildSession: (String) -> Unit = {}) {
     var expanded by remember(tool.id, tool.status) { mutableStateOf(false) }
     val success = tool.status == "completed" || tool.status == "success"
     val running = tool.status == "running" || tool.status == "streaming"
@@ -760,7 +837,16 @@ private fun ToolCard(tool: ToolPart) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(6.dp).background(color, CircleShape))
             Spacer(Modifier.width(8.dp))
-            Text(tool.name, style = MaterialTheme.typography.titleMedium)
+            Text(
+                when (tool.name) {
+                    "task" -> {
+                        val description = Regex("\"description\"\\s*:\\s*\"([^\"]+)\"").find(tool.input)?.groupValues?.get(1)
+                        if (description.isNullOrBlank()) "Subagent" else "Subagent · $description"
+                    }
+                    else -> tool.name
+                },
+                style = MaterialTheme.typography.titleMedium,
+            )
             Spacer(Modifier.width(7.dp))
             Text(tool.status, style = MaterialTheme.typography.labelSmall, color = color)
             Spacer(Modifier.weight(1f))
@@ -768,13 +854,21 @@ private fun ToolCard(tool: ToolPart) {
                 Text(
                     tool.input.replace(Regex("\\s+"), " ").take(34),
                     style = MaterialTheme.typography.labelSmall,
-                    color = OcxFaint,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 130.dp),
                 )
             }
-            Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = OcxFaint, modifier = Modifier.size(16.dp))
+            Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+        }
+        tool.childSessionId?.let { childId ->
+            androidx.compose.material3.TextButton(
+                onClick = { onOpenChildSession(childId) },
+                modifier = Modifier.padding(start = 8.dp),
+            ) {
+                Text("Open subagent session", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
         }
         if (expanded) {
             HairlineRule()
@@ -826,7 +920,7 @@ private fun ApprovalCard(approval: Approval, onDecision: (String) -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             DecisionButton("Reject", OcxError) { onDecision("reject") }
             DecisionButton("Allow once", OcxSuccess) { confirmOnce = true }
-            DecisionButton("Always", OcxMuted) { confirmAlways = true }
+            DecisionButton("Always", MaterialTheme.colorScheme.onSurfaceVariant) { confirmAlways = true }
         }
     }
     if (confirmOnce) {
@@ -887,18 +981,18 @@ private fun Composer(
                 Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickAgent).padding(horizontal = 5.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Person, null, tint = OcxMuted, modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(5.dp))
-                Text(chat.selectedAgent ?: "default", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                Text(chat.selectedAgent ?: "default", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("·", style = MaterialTheme.typography.labelSmall, color = OcxFaint, modifier = Modifier.padding(horizontal = 2.dp))
+            Text("·", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 2.dp))
             Row(
                 Modifier.clip(RoundedCornerShape(7.dp)).clickable(onClick = onPickModel).padding(horizontal = 5.dp, vertical = 3.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Rounded.Tune, null, tint = OcxMuted, modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.Tune, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(5.dp))
-                Text(chat.selectedModel?.label ?: "model", style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(chat.selectedModel?.label ?: "model", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(Modifier.weight(1f))
             if (busy) {
@@ -909,14 +1003,14 @@ private fun Composer(
         }
         Spacer(Modifier.height(7.dp))
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
-                .background(colors.surface)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(24.dp))
+                .background(colors.surfaceContainerLow)
                 .padding(start = 13.dp, end = 8.dp, top = 8.dp, bottom = 7.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
             Box(Modifier.weight(1f).padding(bottom = 3.dp)) {
-                if (chat.draft.isEmpty()) Text("Message the host…", color = OcxFaint, style = MaterialTheme.typography.bodyLarge)
+                if (chat.draft.isEmpty()) Text("Message the host…", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyLarge)
                 BasicTextField(
                     value = chat.draft,
                     onValueChange = onDraft,
@@ -933,9 +1027,9 @@ private fun Composer(
                         .padding(horizontal = 5.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(Icons.Rounded.Translate, contentDescription = "Voice language", tint = OcxMuted, modifier = Modifier.size(15.dp))
+                    Icon(Icons.Rounded.Translate, contentDescription = "Voice language", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(languageLabel(voiceLanguage), style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                    Text(languageLabel(voiceLanguage), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 DropdownMenu(
                     expanded = languageMenu,
@@ -948,7 +1042,7 @@ private fun Composer(
                             text = {
                                 Text(
                                     language.label,
-                                    color = if (language.code == voiceLanguage) MaterialTheme.colorScheme.onBackground else OcxMuted,
+                                    color = if (language.code == voiceLanguage) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             },
                             onClick = {
@@ -961,7 +1055,7 @@ private fun Composer(
             }
             Spacer(Modifier.width(2.dp))
             IconButton(onClick = onVoice, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Rounded.Mic, contentDescription = "Voice prompt", tint = OcxMuted, modifier = Modifier.size(18.dp))
+                Icon(Icons.Rounded.Mic, contentDescription = "Voice prompt", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(2.dp))
             Box(
@@ -981,7 +1075,7 @@ private fun Composer(
                 Icon(
                     if (busy) Icons.Rounded.Stop else Icons.Rounded.ArrowUpward,
                     contentDescription = if (busy) "Stop" else "Send",
-                    tint = if (busy || chat.draft.isNotBlank()) colors.background else OcxFaint,
+                    tint = if (busy || chat.draft.isNotBlank()) colors.background else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(17.dp),
                 )
             }
@@ -1014,7 +1108,7 @@ internal fun ModelAgentSheet(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.weight(1f))
-            Text("$count available", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("$count available", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.height(12.dp))
         TerminalSearchField(
@@ -1028,7 +1122,7 @@ internal fun ModelAgentSheet(
         ) {
             if (mode == SelectionSheet.Agent) {
                 if (agents.isEmpty()) {
-                    item { Text("No matching agents", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+                    item { Text("No matching agents", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 10.dp)) }
                 } else {
                     items(agents, key = { "agent:${it.id}" }) { agent ->
                         OptionRow(agent.name, agent.description ?: agent.id, selected = chat.selectedAgent == agent.id) { onAgent(agent.id) }
@@ -1036,7 +1130,7 @@ internal fun ModelAgentSheet(
                 }
             } else {
                 if (models.isEmpty()) {
-                    item { Text("No matching models", style = MaterialTheme.typography.bodyMedium, color = OcxFaint, modifier = Modifier.padding(vertical = 10.dp)) }
+                    item { Text("No matching models", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 10.dp)) }
                 } else {
                     items(models, key = { "model:${it.providerId}:${it.id}" }) { model ->
                         OptionRow(model.name, model.providerId, selected = chat.selectedModel?.id == model.id && chat.selectedModel?.providerID == model.providerId) { onModel(model) }
@@ -1055,12 +1149,12 @@ private fun OptionRow(title: String, subtitle: String, selected: Boolean, onClic
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = OcxFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selected) {
-            Text("ACTIVE", style = MaterialTheme.typography.labelSmall, color = OcxAccent)
+            Text("ACTIVE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(5.dp))
-            Icon(Icons.Rounded.Check, null, tint = OcxAccent, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
         }
     }
     HairlineRule()
@@ -1111,7 +1205,7 @@ private fun CommandSuggestions(commands: List<LocalCommand>, onPick: (LocalComma
         Text(
             "Commands",
             style = MaterialTheme.typography.labelSmall,
-            color = OcxMuted,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
         )
         commands.forEach { command ->
@@ -1123,7 +1217,7 @@ private fun CommandSuggestions(commands: List<LocalCommand>, onPick: (LocalComma
                     Modifier.size(30.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(command.icon, null, tint = OcxMuted, modifier = Modifier.size(15.dp))
+                    Icon(command.icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(
@@ -1137,7 +1231,7 @@ private fun CommandSuggestions(commands: List<LocalCommand>, onPick: (LocalComma
                 Text(
                     command.description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = OcxMuted,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1177,12 +1271,12 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                 Modifier.size(28.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Rounded.QuestionAnswer, null, tint = OcxMuted, modifier = Modifier.size(15.dp))
+                Icon(Icons.Rounded.QuestionAnswer, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
             }
             Spacer(Modifier.width(9.dp))
-            Text("Question from host", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("Question from host", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.weight(1f))
-            Text(form.id.take(12), style = MaterialTheme.typography.labelSmall, color = OcxFaint, fontFamily = OcxMono)
+            Text(form.id.take(12), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, fontFamily = OcxMono)
         }
         Spacer(Modifier.height(10.dp))
         Text(form.title, style = MaterialTheme.typography.titleLarge)
@@ -1195,7 +1289,7 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
             Text(
                 field.title + if (field.required) " *" else "",
                 style = MaterialTheme.typography.labelSmall,
-                color = OcxMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 5.dp, top = 4.dp),
             )
             when (field.type) {
@@ -1240,7 +1334,7 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                             Spacer(Modifier.width(9.dp))
                             Column {
                                 Text(option.label, style = MaterialTheme.typography.bodyLarge)
-                                option.description?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = OcxMuted) }
+                                option.description?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                             }
                         }
                     }
@@ -1280,7 +1374,7 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
             if (missing) {
                 Text("Required", style = MaterialTheme.typography.labelSmall, color = OcxWarning, modifier = Modifier.padding(end = 8.dp))
             }
-            TextButton(onClick = onCancel) { Text("Cancel", color = OcxMuted) }
+            TextButton(onClick = onCancel) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             Spacer(Modifier.width(4.dp))
             Box(
                 Modifier.clip(RoundedCornerShape(7.dp))
@@ -1291,7 +1385,7 @@ private fun QuestionCard(form: QuestionForm, onSubmit: (JsonObject) -> Unit, onC
                 Text(
                     "Submit",
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (missing) OcxFaint else MaterialTheme.colorScheme.background,
+                    color = if (missing) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.background,
                 )
             }
         }

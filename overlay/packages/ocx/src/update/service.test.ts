@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test"
-import { compareVersions, fetchManifest, validateManifest } from "./service.js"
+import { compareVersions, fetchManifest, updateEndpoint, validateManifest } from "./service.js"
+import { defaultConfig } from "../config.js"
 
 const artifact = {
   platform: "win32-x64",
@@ -34,6 +35,15 @@ describe("update integrity", () => {
 
   test("rejects a plain-HTTP endpoint before any request", async () => {
     await expect(fetchManifest("http://example.com/latest.json")).rejects.toThrow(/HTTPS/)
+  })
+
+  test("uses the OCX GitHub channel by default and honors a configured endpoint", () => {
+    expect(updateEndpoint(defaultConfig())).toBe(
+      "https://github.com/mohamedatr1/ocx/releases/latest/download/update-manifest.json",
+    )
+    const config = defaultConfig()
+    config.update = { ...config.update, endpoint: "https://downloads.example.test/ocx/update-manifest.json" }
+    expect(updateEndpoint(config)).toBe("https://downloads.example.test/ocx/update-manifest.json")
   })
 
   test("compares semantic versions", () => {

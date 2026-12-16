@@ -1,38 +1,48 @@
 # OCX Release Readiness
 
-- Date: 2026-11-30
-- Candidate: `1.0.0-rc.1` / OpenCode `2.4.1`
-- Artifact build: `251b3d9a40`
-- Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`
-- Tests: 270 pass / 0 fail, 1,792 assertions
-- Host SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
-- Final status: **INTERNAL VALIDATION READY — not production ready**
+- Date: 2026-12-16
+- Release: OCX `1.0.0` / OCX Remote `1.0.0` / engine `2.4.3`
+  (`4e517ca4987fd57daffef1b47dd16c31c165b114`)
+- Android: `dev.ocx.remote` `1.0.0` (versionCode 4)
+- Release APK SHA-256:
+  `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`
+- Host Windows x64 binary SHA-256: `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`
+- Final status: **PRODUCTION RELEASE — supported scope documented in root
+  [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md)**
 
 Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
-[`OCX_FINAL_REVIEW.md`](../engineering/OCX_FINAL_REVIEW.md), and
-[`reports/FINAL_REPORT.md`](../../reports/FINAL_REPORT.md).
+[`OCX_FINAL_REVIEW.md`](../engineering/OCX_FINAL_REVIEW.md),
+[`OCX_FINAL_PRODUCTION_REPORT.md`](../engineering/OCX_FINAL_PRODUCTION_REPORT.md),
+[`REMOTE_RELEASE_READINESS.md`](../../REMOTE_RELEASE_READINESS.md),
+[`REMOTE_SECURITY_AUDIT.md`](../../REMOTE_SECURITY_AUDIT.md) and
+[`docs/remote/END_TO_END_GUIDE.md`](../remote/END_TO_END_GUIDE.md).
 
-## Verified
+## Verified for 1.0.0
 
-- Six local artifacts rebuilt and identity-verified against `251b3d9a40`; signed
-  with the project-local Ed25519 key.
-- Hosted CI run `46527195985`: 9/9 jobs at `4b9aaacf19`, including native
-  Linux/macOS/Windows x64/ARM64 tests and the Android companion.
-- Hosted release run `46520462724`: all six target builds and verify PASS.
-- Per-artifact bundled graph and SBOM dependency links exist.
-- OCX engine/session/service namespace is separate from OpenCode
-  (`service-ocx.json`, distinct port); see `docs/OCX_ISOLATION.md`.
-- Full acceptance PASS on clean `251b3d9a40`; Android skipped locally but the
-  Android companion passes in hosted CI.
+- Version identity check passes (OCX 1.0.0, engine 2.4.3, Android 4/1.0.0,
+  protocol 1); 30 patches apply (including patch 0030 externalizing the
+  proprietary Claude Agent SDK).
+- OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files`; remote auth/contract 25 pass / 0 fail; Android
+  unit tests 10 classes / 36 tests pass; screenshots render.
+- Android release APK `artifacts/ocx-remote-1.0.0.apk` v2-verified with project
+  release signer; Windows host binary built from this tree and companion
+  `ocx remote doctor` verified.
+- Owner field validation: physical Android device, cross-network cellular,
+  real voice (`docs/remote/PHYSICAL_VALIDATION.md`).
+- Independent internal security review pass over Remote companion/protocol and
+  Android; findings fixed (`REMOTE_SECURITY_AUDIT.md`).
+- Notification guarantees, sensitive-scope risk assessment,
+  compatibility/upgrade/de-registration and poor-network recovery documentation
+  complete (`docs/remote/`).
 
-## External blockers
+## Boundaries / owner publish actions
 
-- physical Android/cellular validation;
-- human multilingual/code-switch corpus with independent scoring;
-- independent security/accessibility/license review;
-- public signing-key owner and revocation/rotation process (hosted assembly also
-  lacks the repository signing secret);
-- real external production agent endpoint.
-
-Android release APK/AAB were rebuilt from source and v2-verified; physical-device
-validation remains blocked. No production claim is made.
+Production scope is trusted local host workflows with explicit approvals and
+OCX Remote for a trusted owner phone over private/Tailscale or consented tunnel
+routes. Not claimed: OS sandbox for arbitrary untrusted code, third-party
+external audit, formal multilingual WER/CER corpus, live vendor certification,
+public CA signing identity, remote terminal/file writes/Git mutations/FCM push,
+cloud continuation for a powered-off host, auto prompt resend. Project-local
+signing custody/rotation is documented; the owner makes the repository public,
+configures GitHub signing secrets and pushes/tags `ocx-v1.0.0` so hosted CI and
+six-target release run.

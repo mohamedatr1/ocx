@@ -3,7 +3,7 @@
 Date: 2026-11-30  
 Artifact build: `251b3d9a40`  
 Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
+Upstream: `4e517ca4987fd57daffef1b47dd16c31c165b114` (`2.4.3`)  
 Status: verified baseline map; not a claim that every subsystem is mature.
 
 ## 1. Repository and process model

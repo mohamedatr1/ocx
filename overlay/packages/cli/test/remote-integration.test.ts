@@ -132,8 +132,8 @@ describe("OCX Remote live integration", () => {
       expect(forms.status).toBe(403)
     }
     const commands = await signed("GET", `/v1/projects/${projectId}/commands`)
-    expect(commands.status).toBe(200)
-    expect(Array.isArray(((await commands.json()) as { commands?: unknown[] }).commands)).toBe(true)
+    // Default device scopes exclude the explicit non-default `commands` grant.
+    expect(commands.status).toBe(403)
     const agents = await signed("GET", `/v1/projects/${projectId}/agents`)
     expect(agents.status).toBe(200)
     const agentList = ((await agents.json()) as { agents?: unknown[] }).agents ?? []

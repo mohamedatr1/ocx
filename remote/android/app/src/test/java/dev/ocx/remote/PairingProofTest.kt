@@ -75,4 +75,50 @@ class PairingProofTest {
             ),
         )
     }
+
+    @Test
+    fun acceptsSelfConsistentProofForManualEntryWithoutPinnedFingerprint() {
+        val server = keyPair()
+        val device = keyPair()
+        val deviceKey = spki(device)
+        val code = "ABCDEFGHJKLM"
+        val deviceId = "dev_test"
+        val timestamp = 1_700_000_000_000L
+        val serverKey = spki(server)
+        val fingerprint = PairingProof.fingerprint(serverKey)
+        assertTrue(
+            PairingProof.verify(
+                code = code,
+                deviceId = deviceId,
+                devicePublicKey = deviceKey,
+                serverPublicKey = serverKey,
+                expectedFingerprint = "",
+                responseFingerprint = fingerprint,
+                serverProof = proof(server, code, deviceId, deviceKey, timestamp),
+                timestamp = timestamp,
+            ),
+        )
+    }
+
+    @Test
+    fun rejectsInconsistentResponseFingerprintWhenUnpinned() {
+        val server = keyPair()
+        val device = keyPair()
+        val deviceKey = spki(device)
+        val code = "ABCDEFGHJKLM"
+        val deviceId = "dev_test"
+        val timestamp = 1_700_000_000_000L
+        assertFalse(
+            PairingProof.verify(
+                code = code,
+                deviceId = deviceId,
+                devicePublicKey = deviceKey,
+                serverPublicKey = spki(server),
+                expectedFingerprint = "",
+                responseFingerprint = "different",
+                serverProof = proof(server, code, deviceId, deviceKey, timestamp),
+                timestamp = timestamp,
+            ),
+        )
+    }
 }

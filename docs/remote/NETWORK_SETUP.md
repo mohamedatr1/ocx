@@ -1,7 +1,7 @@
 # Network setup
 
 OCX Remote supports two explicitly separate routes. Neither opens a router
-port and neither exposes the raw OpenCode server.
+port and neither exposes the raw engine server.
 
 ## Mode A — private network (Tailscale/WireGuard)
 
@@ -18,17 +18,32 @@ ocx remote start --host 100.x.y.z
 ocx remote pair --host 100.x.y.z
 ```
 
-If `--host` is omitted, `host=auto` uses a detected Tailscale CGNAT address;
-otherwise it fails closed to loopback and prints a warning. Do not use
-`0.0.0.0` unless you accept exposing the companion on every interface; the
-command warns when you do.
+If `--host` is omitted, `host=auto` prefers a detected Tailscale CGNAT address,
+then a private LAN address, then loopback. `ocx remote doctor` shows every
+candidate so you can choose one with `--host`. Do not use `0.0.0.0` unless you
+accept exposing the companion on every interface; the command warns when you
+do.
 
-Android accepts plain HTTP only for loopback, `10.0.2.2` (emulator), or a
-`100.64.0.0/10` address. Tailscale/WireGuard encrypts that route. This release
-does not add a second application-layer TLS stack for private mode.
+Android accepts plain HTTP for loopback, `10.0.2.2` (emulator), a Tailscale
+`100.64.0.0/10` address, a private LAN range (`10/8`, `172.16/12`,
+`192.168/16`), link-local, or a `.local`/`.lan` hostname. LAN HTTP is
+unencrypted at the network layer: use it only on a network you trust, or prefer
+Tailscale or the tunnel. Pairing still verifies the host's ECDSA identity, so a
+different machine cannot impersonate the host after you pin it.
 
 Diagnose from the phone by opening the address in a browser or checking
 `ocx remote doctor`; a loopback URL is never reachable from a phone.
+
+### Recovery and poor-network testing
+
+For step-by-step connectivity test scenarios (handoff, airplane mode, tunnel
+outage, companion restart, clock skew, rate limits) and recovery behavior, see
+[CONNECTIVITY_TESTING.md](CONNECTIVITY_TESTING.md). In brief: the app retries
+with exponential backoff for the event stream, reloads authoritative REST state
+after reconnect, and never auto-resends an ambiguous prompt. `ocx remote stop`
+closes listeners and disables the tunnel; starting again returns to private
+mode, so re-enable the tunnel with `ocx remote config --set tunnel=on --yes`
+(or `ocx remote pair --remote`) if you need cross-network access.
 
 ## Mode B — secure tunnel (OpenTunnel)
 
@@ -40,13 +55,13 @@ ocx remote pair --remote
 
 The companion binds loopback and asks the maintained OpenTunnel client to
 attach one route to `127.0.0.1:<companion-port>`. The public URL is
-`https://<random-route>.<tunnel-hostname>`. The OpenCode port is not a tunnel
+`https://<random-route>.<tunnel-hostname>`. The engine port is not a tunnel
 target.
 
 Provider and trust assumptions:
 
 - Provider: `opentunnel.xyz`; client `@opentunnel/client@0.6.1` (MIT), also used
-  by pinned OpenCode.
+  by the pinned engine.
 - The relay is a blind TLS bridge. TLS terminates in the OCX companion, which
   holds the certificate private key. The relay does not receive HTTP plaintext.
 - The relay can observe connection metadata, route label, certificate names,

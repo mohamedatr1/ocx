@@ -1,0 +1,12 @@
+diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+--- a/packages/cli/script/build.ts
++++ b/packages/cli/script/build.ts
+@@ -203,7 +203,7 @@
+       simulationGraphPlugin,
+       modelsSnapshot,
+     ],
+-    external: ["node-gyp"],
++    external: ["node-gyp", "#claude-agent-sdk", "@anthropic-ai/claude-agent-sdk"],
+     format: "esm",
+     minify: process.env.OCX_BUILD_NO_MINIFY !== "1",
+     bytecode: process.env.OCX_BUILD_NO_BYTECODE !== "1",

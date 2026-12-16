@@ -1,36 +1,37 @@
 {
   "$comment": "Pinned upstream baseline for OCX. Machine-readable; do not edit by hand except through the documented upstream update process.",
   "product": "OCX",
-  "ocxVersion": "1.0.0-rc.1",
+  "ocxVersion": "1.0.0",
   "upstream": {
     "repository": "https://github.com/anomalyco/opencode",
-    "baselineRelease": "v2.4.1",
-    "version": "2.4.1",
-    "commit": "6f0514052a3c859894ad01bb14cc14dda1e44b96",
-    "commitDate": "2026-11-23T14:55:43Z",
-    "commitSubject": "release: v2.4.1",
-    "acquiredAt": "2026-11-24",
-    "acquisitionCommand": "git clone --depth 1 --branch v2.4.1 https://github.com/anomalyco/opencode.git",
+    "baselineRelease": "v2.4.3",
+    "version": "2.4.3",
+    "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
+    "commitDate": "2026-11-29T18:46:36Z",
+    "commitSubject": "release: v2.4.3",
+    "acquiredAt": "2026-12-02",
+    "acquisitionCommand": "curl -L --retry 3 -o opencode-v2.4.3.tar.gz https://codeload.github.com/anomalyco/opencode/tar.gz/refs/tags/v2.4.3",
     "license": "MIT",
     "copyright": "Copyright (c) 2025 opencode",
     "tagType": "lightweight",
     "tagSigned": false,
-    "tagVerification": "not available: v2.4.1 is a lightweight tag that points directly at a commit; `git tag -v v2.4.1` reports 'cannot verify a non-tag object of type commit'",
+    "tagVerification": "not available: v2.4.3 is a lightweight tag that points directly at a commit; `git tag -v v2.4.3` reports 'cannot verify a non-tag object of type commit'",
     "sourceArchive": {
-      "url": "https://api.github.com/repos/anomalyco/opencode/tarball/v2.4.1",
-      "sha256": "b23a2c9ff84d103c87997f32dc761c4068d16565baf3dd80b2a2269ccf037515",
-      "sizeBytes": 79679113,
+      "url": "https://api.github.com/repos/anomalyco/opencode/tarball/v2.4.3",
+      "sha256": "d91c6b946249011ba86a93442daf0b4ffff7da2bb88d0260df265acc172e8c14",
+      "sizeBytes": 94276061,
       "note": "GitHub-generated source tarball, hashed during acquisition."
     },
-    "releaseChecksums": "https://github.com/anomalyco/opencode/releases/download/v2.4.1/SHA256SUMS",
+    "releaseChecksums": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/SHA256SUMS",
     "bunVersion": "1.4.4"
   },
   "verification": {
     "headMatchesTag": true,
-    "gitDescribe": "v2.4.1",
+    "gitDescribe": "v2.4.3",
     "workingTreeCleanAtAcquisition": true,
     "notes": [
-      "The repository was cloned shallowly at the tag, then verified with git rev-parse HEAD and git describe --tags --exact-match.",
+      "The source tarball was verified against the GitHub commit for the lightweight tag before the overlay patch series was applied.",
+      "All 29 OCX patches apply cleanly to the v2.4.3 source tree.",
       "Release binary checksums published by upstream are not used as the OCX build input; OCX builds from source."
     ]
   }

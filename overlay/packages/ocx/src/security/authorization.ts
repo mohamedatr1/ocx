@@ -2,7 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { minimatch } from "minimatch"
 import { OcxError } from "../util/errors.js"
-import { run, type RunOptions, type RunResult } from "../util/process.js"
+import { run, safeEnvironment, type RunOptions, type RunResult } from "../util/process.js"
 import { finalPathCheck, rejectWindowsDeviceOrUnc, resolveWithinRoot } from "./path-policy.js"
 import { redact } from "./redact.js"
 import { safeFetch, type ResolveHost } from "./network-policy.js"
@@ -130,8 +130,11 @@ export class AuthorizedExecutor {
   async exec(command: string, args: readonly string[] = [], options: RunOptions = {}): Promise<RunResult> {
     this.options.authorizer.assert({ capability: "exec", resource: `${command} ${args.join(" ")}`.trim(), source: "host" })
     const cwd = options.cwd ? this.path("read", options.cwd) : this.options.root
-    if (this.options.sandbox) return runSandboxed(command, args, { ...options, root: cwd })
-    return run(command, args, { ...options, cwd })
+    // Child commands receive an allowlisted environment, never provider keys or
+    // other ambient secrets from the OCX process.
+    const env = safeEnvironment(options.env ?? process.env)
+    if (this.options.sandbox) return runSandboxed(command, args, { ...options, root: cwd, env })
+    return run(command, args, { ...options, cwd, env })
   }
 
   async network(raw: string | URL, init: RequestInit = {}) {

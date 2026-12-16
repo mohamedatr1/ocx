@@ -34,18 +34,42 @@ export function sandboxCommand(backend: SandboxBackend, command: string, args: r
       "--die-with-parent",
       "--new-session",
       "--unshare-all",
+      "--cap-drop", "ALL",
       ...(options.allowNetwork ? ["--share-net"] : []),
-      "--ro-bind", "/", "/",
-      ...(options.readOnly ? [] : ["--bind", root, root]),
-      "--dev", "/dev",
+      // Do not expose the whole host filesystem: only runtime/system paths are
+      // read-only, the approved workspace is mounted at its real path, and
+      // temporary storage is private to the sandbox.
+      "--ro-bind", "/usr", "/usr",
+      "--ro-bind", "/bin", "/bin",
+      "--ro-bind", "/sbin", "/sbin",
+      "--ro-bind", "/lib", "/lib",
+      "--ro-bind", "/lib64", "/lib64",
+      "--ro-bind", "/etc", "/etc",
       "--proc", "/proc",
+      "--dev", "/dev",
+      "--tmpfs", "/tmp",
+      "--tmpfs", "/run",
+      ...(options.readOnly ? [] : ["--bind", root, root]),
       "--chdir", root,
       "--",
       command,
       ...args,
     ]
   }
-  const profile = `(version 1)(allow default)(deny network*)(deny file-write* (subpath "/"))(allow file-write* (subpath ${JSON.stringify(root)}))`
+  const writes = options.readOnly ? "" : `(allow file-write* (subpath ${JSON.stringify(root)}))`
+  const network = options.allowNetwork ? "(allow network*)" : "(deny network*)"
+  const profile = [
+    "(version 1)",
+    "(deny default)",
+    "(allow process*)",
+    "(allow sysctl-read)",
+    "(allow mach-lookup)",
+    network,
+    "(allow file-read-metadata)",
+    `(allow file-read* (subpath ${JSON.stringify(root)}) (subpath "/usr") (subpath "/System") (subpath "/Library") (subpath "/bin") (subpath "/sbin") (subpath "/private/tmp") (subpath "/tmp"))`,
+    writes,
+    `(allow file-write* (subpath "/private/tmp") (subpath "/tmp"))`,
+  ].join("")
   return [backend.path, "-p", profile, command, ...args]
 }
 

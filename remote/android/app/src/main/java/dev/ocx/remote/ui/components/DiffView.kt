@@ -30,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ocx.remote.data.DiffFileDto
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxSuccess
 
 @Composable
@@ -57,7 +56,7 @@ fun DiffFileCard(file: DiffFileDto, initiallyExpanded: Boolean = false) {
             Icon(
                 if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 null,
-                tint = OcxMuted,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.width(18.dp),
             )
         }
@@ -68,7 +67,7 @@ fun DiffFileCard(file: DiffFileDto, initiallyExpanded: Boolean = false) {
                     val color = when {
                         line.startsWith("+") && !line.startsWith("+++") -> OcxSuccess
                         line.startsWith("-") && !line.startsWith("---") -> OcxError
-                        line.startsWith("@@") -> OcxMuted
+                        line.startsWith("@@") -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> MaterialTheme.colorScheme.onSurface
                     }
                     Text(
@@ -85,7 +84,7 @@ fun DiffFileCard(file: DiffFileDto, initiallyExpanded: Boolean = false) {
                 if (file.patch.lines().size > lines.size) {
                     Text(
                         "Diff truncated at ${lines.size} lines",
-                        color = OcxMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.sp,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                     )
@@ -100,7 +99,7 @@ private fun StatusBadge(status: String) {
     val color = when (status) {
         "added" -> OcxSuccess
         "deleted" -> OcxError
-        else -> OcxMuted
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     Text(
         status.uppercase(),

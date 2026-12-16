@@ -1,4 +1,4 @@
-export const TASK_STATES = ["planned", "in_progress", "blocked", "failed", "verified", "complete"] as const
+export const TASK_STATES = ["planned", "in_progress", "blocked", "failed", "verified", "complete", "cancelled"] as const
 export type TaskState = (typeof TASK_STATES)[number]
 
 export type TaskEvidence = {
@@ -23,11 +23,12 @@ export type TaskNode = {
   readonly progress: string
   readonly lastError?: string
   readonly evidence: readonly TaskEvidence[]
+  readonly limitations: readonly string[]
   readonly updatedAt: string
 }
 
 export type TaskGraph = { readonly version: 1; readonly tasks: readonly TaskNode[] }
-export type TaskInput = Omit<TaskNode, "status" | "attempts" | "progress" | "evidence" | "updatedAt" | "lastError">
+export type TaskInput = Omit<TaskNode, "status" | "attempts" | "progress" | "evidence" | "limitations" | "updatedAt" | "lastError">
 
 function now() { return new Date().toISOString() }
 
@@ -57,7 +58,7 @@ function hasCycle(tasks: readonly TaskNode[], extra?: TaskNode): boolean {
 export function createTaskGraph(tasks: readonly TaskInput[] = []): TaskGraph {
   const graph: TaskGraph = {
     version: 1,
-    tasks: tasks.map((task) => ({ ...task, status: "planned", attempts: 0, progress: "", evidence: [], updatedAt: now() })),
+    tasks: tasks.map((task) => ({ ...task, status: "planned", attempts: 0, progress: "", evidence: [], limitations: [], updatedAt: now() })),
   }
   validate(graph)
   return graph
@@ -78,7 +79,7 @@ function validate(graph: TaskGraph) {
 
 export function addTask(graph: TaskGraph, input: TaskInput): TaskGraph {
   if (graph.tasks.some((task) => task.id === input.id)) throw new Error(`duplicate task id: ${input.id}`)
-  const task: TaskNode = { ...input, status: "planned", attempts: 0, progress: "", evidence: [], updatedAt: now() }
+  const task: TaskNode = { ...input, status: "planned", attempts: 0, progress: "", evidence: [], limitations: [], updatedAt: now() }
   const next = { ...graph, tasks: [...graph.tasks, task] }
   validate(next)
   return next
@@ -117,19 +118,56 @@ export function startTask(graph: TaskGraph, id: string): TaskGraph {
 export function completeTask(
   graph: TaskGraph,
   id: string,
-  input: { status: "verified" | "complete"; progress?: string; evidence?: readonly Omit<TaskEvidence, "at">[] },
+  input: {
+    status: "verified" | "complete"
+    progress?: string
+    evidence?: readonly Omit<TaskEvidence, "at">[]
+    limitations?: readonly string[]
+  },
 ): TaskGraph {
   const task = graph.tasks.find((item) => item.id === id)
   if (!task) throw new Error(`unknown task: ${id}`)
   if (task.status !== "in_progress") throw new Error(`task ${id} cannot complete from ${task.status}`)
   const evidence = (input.evidence ?? []).map((item) => ({ ...item, at: now() }))
+  const limitations = (input.limitations ?? []).map((item) => item.trim()).filter(Boolean)
   if (input.status === "verified" && evidence.length === 0) throw new Error(`task ${id} requires evidence before verification`)
+  if (input.status === "verified" && limitations.length > 0) throw new Error(`task ${id} cannot be verified with unresolved limitations`)
+  if (input.status === "complete" && limitations.length === 0) {
+    throw new Error(`task ${id} requires at least one explicit limitation when completing without verification`)
+  }
   if (evidence.some((item) => item.exitCode !== 0)) throw new Error(`task ${id} has failing evidence`)
   return {
     ...graph,
     tasks: graph.tasks.map((item) => item.id === id
-      ? cloneNode(item, { status: input.status, progress: input.progress ?? item.progress, evidence: [...item.evidence, ...evidence] })
+      ? cloneNode(item, { status: input.status, progress: input.progress ?? item.progress, evidence: [...item.evidence, ...evidence], limitations })
       : item),
+  }
+}
+
+/** Cancel a task and, by default, every transitive dependent that is not already terminal. */
+export function cancelTask(graph: TaskGraph, id: string, reason: string, options: { cascade?: boolean } = {}): TaskGraph {
+  const target = graph.tasks.find((task) => task.id === id)
+  if (!target) throw new Error(`unknown task: ${id}`)
+  if (target.status === "verified" || target.status === "complete") throw new Error(`refusing to cancel terminal task: ${id}`)
+  const cancelled = new Set([id])
+  if (options.cascade !== false) {
+    let changed = true
+    while (changed) {
+      changed = false
+      for (const task of graph.tasks) {
+        if (cancelled.has(task.id) || !task.dependencies.some((dependency) => cancelled.has(dependency))) continue
+        cancelled.add(task.id)
+        changed = true
+      }
+    }
+  }
+  return {
+    ...graph,
+    tasks: graph.tasks.map((task) => {
+      if (!cancelled.has(task.id)) return task
+      if (task.status === "verified" || task.status === "complete") return task
+      return cloneNode(task, { status: "cancelled", progress: reason })
+    }),
   }
 }
 
@@ -157,11 +195,13 @@ export function taskGraphReadiness(graph: TaskGraph) {
   const failed = graph.tasks.filter((task) => task.status === "failed")
   const blocked = graph.tasks.filter((task) => task.status === "blocked")
   const incomplete = graph.tasks.filter((task) => task.status !== "verified" && task.status !== "complete")
+  const limitations = graph.tasks.flatMap((task) => (task.limitations ?? []).map((limitation) => `${task.id}: ${limitation}`))
   const reasons: string[] = []
   if (failed.length > 0) reasons.push(`${failed.length} failed task(s)`)
   if (blocked.length > 0) reasons.push(`${blocked.length} blocked task(s)`)
   if (incomplete.length > 0) reasons.push(`${incomplete.length} incomplete task(s)`)
-  return { ready: reasons.length === 0, reasons, failed, blocked, incomplete }
+  if (limitations.length > 0) reasons.push(`${limitations.length} documented limitation(s)`)
+  return { ready: reasons.length === 0, reasons, failed, blocked, incomplete, limitations }
 }
 
 export function taskGraphSummary(graph: TaskGraph) {

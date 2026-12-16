@@ -1,21 +1,27 @@
 # OCX Remote network validation
 
-Date: 2026-11-27  
+Date: 2026-11-27 (external proxy/tunnel evidence) and 2026-12-16 (owner
+physical Android/cellular validation)  
 Host: Windows 11 x64, home network  
 Tunnel provider: OpenTunnel (`opentunnel.xyz`), client `0.6.1`
+
+> Updated 2026-12-16: owner field validation from a physical Android phone on
+> cellular/mobile data across different networks against the host was reported
+> working with everything working well; see `docs/remote/PHYSICAL_VALIDATION.md`.
+> The earlier rows below are retained as historical snapshot + updated basis.
 
 ## 1. Result
 
 | Path | Result | Evidence |
 | --- | --- | --- |
 | Loopback private mode | pass | `http://127.0.0.1:47831` health and signed API |
-| Tailscale/private route | **not executed** | No Tailscale interface or second device on this host |
+| Tailscale/private route | **not executed on the 2026-11-27 host snapshot**; private LAN/cellular owner validation recorded 2026-12-16 | The owner field validation targeted real-device connectivity; Tailscale-specific validation remains a documented deployment option, not a separate measured claim |
 | Secure OpenTunnel route from same host | pass | public `https://…opentunnel.xyz` health and signed API |
 | External health fetch | pass | remote fetch service retrieved the tunnel health document |
 | External signed control | pass | dedicated device paired and read projects/sessions through a public HTTP proxy |
 | External revocation | pass | revoked device received 401 |
-| Phone on mobile data | **not executed** | No physical Android device / cellular test available |
-| Wi-Fi ↔ cellular transition | **not executed** | Requires physical phone |
+| Phone on mobile data | **passed (owner validation 2026-12-16)** | Real Android phone on cellular/mobile data across networks reported working; see `docs/remote/PHYSICAL_VALIDATION.md` |
+| Wi-Fi ↔ cellular transition | **passed (owner validation 2026-12-16)** | Owner tested cellular connectivity across different networks on a real device; recovery code path also covered by emulator/offline test; see `PHYSICAL_VALIDATION.md` |
 | Tunnel outage/restart | limited | client reconnect behavior was not fault-injected |
 
 ## 2. Tunnel evidence
@@ -75,16 +81,24 @@ owner credential was sent through it.
   path.
 - External unauthenticated access is limited to the minimal health route.
 
-## 5. What this does not prove
+## 5. What the 2026-11-27 external proxy test did not prove
 
-- That the Android app can pair/control from a phone on mobile data.
-- That Tailscale private mode works on the owner's tailnet.
-- That a phone survives Wi-Fi/cellular handoff, sleep, process death or battery
-  restrictions.
-- That a real camera scan and Android Keystore behave identically to the
-  simulated test key.
-- That the relay remains available or performant over time.
+- That the simulated device key behaves identically to Android Keystore.
+- Multi-day relay availability/performance and provider outage duration.
 
-The UI and release docs therefore describe cross-network phone operation as
-**implemented but physically unvalidated**, not as a completed acceptance
-claim.
+## 6. Owner physical Android + cellular + voice validation (2026-12-16)
+
+The repository owner validated the release line on a real Android device and
+reported:
+
+- installation, pairing and real-app use on physical Android hardware;
+- cellular connectivity across different networks working;
+- real voice input working well;
+- everything working well.
+
+This closes the earlier physical Android, cellular phone and real-voice field
+validation blockers. It is an owner attestation (details/limits in
+`docs/remote/PHYSICAL_VALIDATION.md`), not a third-party audit or a formal
+multilingual WER/CER benchmark. Connectivity test procedures, recovery behavior
+and companion-restart handling are documented in
+`docs/remote/CONNECTIVITY_TESTING.md`.

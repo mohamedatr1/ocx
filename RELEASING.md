@@ -23,6 +23,18 @@ This produces `artifacts/ocx-<platform>-<arch>/` for win32-x64, win32-arm64, dar
 
 Only the host artifact can be executed locally. Target-OS smoke tests belong in CI or on native runners.
 
+Build the Android companion from the same source tree:
+
+```sh
+cd remote/android
+gradle :app:assembleRelease :app:bundleRelease
+apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+Copy the release APK to `artifacts/ocx-remote-<version>.apk` and write a
+`.sha256` file. The release APK uses `dev.ocx.remote`; debug builds use the
+separate `dev.ocx.remote.debug` ID.
+
 ## 3. Package
 
 ```sh
@@ -30,6 +42,9 @@ bun run package
 ```
 
 This creates `SHA256SUMS`, `release-manifest.json` and `sbom.cdx.json` in `artifacts/`.
+For 1.0.0, the Windows host artifact was built locally and the Android APK is
+`artifacts/ocx-remote-1.0.0.apk`; the six-target `/release` workflow builds and
+signs all host targets when the owner configures the repository secrets.
 
 For a signed checksum file and update manifest:
 
@@ -64,10 +79,14 @@ Run the TUI smoke test on the host, then test `/voice` and `/ocx`.
 
 ## 5. Publish
 
-1. Tag the commit: `git tag ocx-v0.1.0`.
+1. Tag the commit: `git tag ocx-v1.0.0` (the 1.0.0 release line).
 2. Push the commit and tag to your own repository.
 3. Publish `artifacts/` contents and the checksums/SBOM as release assets.
-4. Point the update manifest at the release host.
+4. Set `OCX_RELEASE_BASE_URL` to the immutable release asset base, upload
+   `update-manifest.json` and `update-assets/*`, plus the Android APK/AAB and
+   checksums. Point the GitHub release `latest` alias at it. OCX clients check
+   `https://github.com/mohamedatr1/ocx/releases/latest/download/update-manifest.json`
+   by default; a self-hosted channel sets `update.endpoint`.
 5. Record the artifact hashes and known limitations in the release notes.
 
 The repository intentionally has no configured remote; add your own origin first.

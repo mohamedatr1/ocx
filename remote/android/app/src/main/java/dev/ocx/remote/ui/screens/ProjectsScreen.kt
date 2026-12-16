@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ocx.remote.OcxViewModel
 import dev.ocx.remote.data.ProjectDto
+import dev.ocx.remote.data.SessionDto
 import dev.ocx.remote.ui.components.EmptyState
 import dev.ocx.remote.ui.components.ErrorStrip
 import dev.ocx.remote.ui.components.OcxCard
@@ -47,14 +48,13 @@ import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.components.TerminalSearchField
 import dev.ocx.remote.ui.components.StatusPill
 import dev.ocx.remote.ui.components.Tone
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
 
 @Composable
 fun ProjectsScreen(viewModel: OcxViewModel, onOpenProject: (String) -> Unit, onAddComputer: () -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var query by remember { mutableStateOf("") }
+    LaunchedEffect(Unit) { viewModel.loadProjects() }
     val filtered = state.projects.filter {
         query.isBlank() || it.displayName.contains(query, true) || it.directory.contains(query, true)
     }
@@ -110,6 +110,7 @@ fun ProjectDetailScreen(
     var worktrees by remember { mutableStateOf<List<String>>(emptyList()) }
     var creating by remember { mutableStateOf(false) }
     var createError by remember { mutableStateOf<String?>(null) }
+    var renameTarget by remember { mutableStateOf<SessionDto?>(null) }
     LaunchedEffect(search) {
         kotlinx.coroutines.delay(250)
         viewModel.loadSessions(projectId, search.ifBlank { null })
@@ -148,7 +149,7 @@ fun ProjectDetailScreen(
             }
             if (worktrees.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
-                Text("Worktrees", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                Text("Worktrees", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 worktrees.take(3).forEach { tree ->
                     Text(
@@ -187,10 +188,24 @@ fun ProjectDetailScreen(
                 }
             }
             items(sessions, key = { it.id }) { session ->
-                SessionRow(project ?: ProjectDto(projectId, directory = projectId), session, onClick = { onOpenSession(projectId, session.id) })
+                SessionRow(
+                    project ?: ProjectDto(projectId, directory = projectId),
+                    session,
+                    onClick = { onOpenSession(projectId, session.id) },
+                    onLongClick = { renameTarget = session },
+                )
                 Spacer(Modifier.height(7.dp))
             }
         }
+    }
+    renameTarget?.let { session ->
+        RenameSessionDialog(
+            currentTitle = session.displayTitle,
+            onDismiss = { renameTarget = null },
+            onSave = { title, done ->
+                viewModel.renameSession(projectId, session.id, title, onDone = done)
+            },
+        )
     }
     if (showNew) {
         AlertDialog(
@@ -235,7 +250,7 @@ fun ProjectDetailScreen(
                             },
                         )
                     },
-                ) { Text(if (creating) "Creating..." else "Create", color = OcxAccent) }
+                ) { Text(if (creating) "Creating..." else "Create", color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = { TextButton(enabled = !creating, onClick = { showNew = false; createError = null }) { Text("Cancel") } },
             containerColor = MaterialTheme.colorScheme.surface,

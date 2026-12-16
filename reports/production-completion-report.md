@@ -1,3 +1,5 @@
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
 > **Historical 0.1.0 evidence.** This file records the base engineering release. The current release is `1.0.0-rc.1`; see [FINAL_REPORT.md](FINAL_REPORT.md) and [RELEASE_READINESS.md](../RELEASE_READINESS.md).
 
 # Production completion report

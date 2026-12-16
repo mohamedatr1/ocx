@@ -1,3 +1,5 @@
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
 > **Current status (2026-11-30):** artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
 
 # Security
@@ -36,13 +38,13 @@ ocx security profile install
 ocx security profile uninstall
 ```
 
-The profile is expressed in OpenCode's existing `permissions` (allow/deny/ask) and `policies` (allow/deny) arrays:
+The profile is expressed in the engine's existing `permissions` (allow/deny/ask) and `policies` (allow/deny) arrays:
 
 - ask before external-directory access, sensitive-file reads/edits, force-pushes, publishes and web fetches;
 - hard-deny a small set of catastrophic shell patterns and force-pushes;
 - preserve every unrelated rule and unknown key.
 
-Installation edits the global OpenCode config additively, backs it up, and is idempotent. Uninstallation removes exact OCX-owned rules only. A project-level allow cannot override a user-global or managed deny under upstream merge semantics; OCX does not weaken that.
+Installation edits the global engine config additively, backs it up, and is idempotent. Uninstallation removes exact OCX-owned rules only. A project-level allow cannot override a user-global or managed deny under upstream merge semantics; OCX does not weaken that.
 
 This is **not a sandbox**.
 
@@ -73,7 +75,7 @@ ocx security report --file reports/security.md
 
 ## Updates
 
-No public update channel is configured. `update.endpoint` (or `OCX_UPDATE_ENDPOINT`) must be an HTTPS manifest URL. Manifests require strict semantic versions, matching `update.channel`, per-platform SHA-256 and size limits; artifact hosts must match the manifest host; redirects are rejected. Ed25519 verification is required when `OCX_UPDATE_PUBLIC_KEY` is configured, and an unsigned manifest is reported as HTTPS+SHA-256-only. Downloads stream with a size cap, are magic-checked, and are staged and activated with a rollback copy; Windows activation is scheduled through a detached WMI process after the running process exits. Check/stage/activation/rollback were verified against a local HTTPS channel with an unsigned manifest.
+OCX updates use its own GitHub release manifest by default; `update.endpoint` (or `OCX_UPDATE_ENDPOINT`) can select another HTTPS manifest. The embedded engine auto-updater is disabled in OCX mode. Manifests require strict semantic versions, matching `update.channel`, per-platform SHA-256 and size limits; artifact hosts must match the manifest host; redirects are rejected. The official channel embeds the project Ed25519 key; a custom channel sets `OCX_UPDATE_PUBLIC_KEY`. An unsigned manifest is rejected while signature verification is required. Downloads stream with a size cap, are magic-checked, and are staged and activated with a rollback copy; Windows activation is scheduled through a detached WMI process after the running process exits. Check/stage/activation/rollback were verified against a local HTTPS channel with an unsigned manifest.
 
 ## Threat model and policies
 

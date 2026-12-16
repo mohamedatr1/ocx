@@ -50,10 +50,7 @@ import dev.ocx.remote.ui.components.ErrorStrip
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.components.TerminalSearchField
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxFaint
-import dev.ocx.remote.ui.theme.OcxMuted
 import kotlinx.coroutines.launch
 
 @Composable
@@ -122,10 +119,10 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
                     },
                     enabled = path.isNotBlank(),
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = "New session in this folder", tint = OcxAccent, modifier = Modifier.size(21.dp))
+                    Icon(Icons.Rounded.Add, contentDescription = "New session in this folder", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(21.dp))
                 }
                 IconButton(onClick = { newFolder = true }, enabled = path.isNotBlank()) {
-                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New folder", tint = OcxMuted, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Rounded.CreateNewFolder, contentDescription = "New folder", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             },
         )
@@ -138,7 +135,7 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
                     Text(
                         root.label.ifBlank { root.path },
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (sameHostPath(root.path, path)) MaterialTheme.colorScheme.onBackground else OcxMuted,
+                        color = if (sameHostPath(root.path, path)) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.clickable { path = root.path }.padding(horizontal = 5.dp, vertical = 4.dp),
                     )
                 }
@@ -156,11 +153,11 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
         ) {
             if (path.isNotBlank() && roots.none { sameHostPath(it.path, path) }) {
                 IconButton(onClick = { path = parentHostPath(path) }, modifier = Modifier.size(30.dp)) {
-                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Parent folder", tint = OcxMuted, modifier = Modifier.size(17.dp))
+                    Icon(Icons.Rounded.ArrowUpward, contentDescription = "Parent folder", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(17.dp))
                 }
                 Spacer(Modifier.width(4.dp))
             }
-            Text(path, style = MaterialTheme.typography.labelSmall, color = OcxFaint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(path, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (error != null) {
             Spacer(Modifier.height(6.dp))
@@ -168,7 +165,7 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
         }
         if (loading) {
             Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
             }
         } else {
             val filtered = entries.filter { query.isBlank() || it.displayName.contains(query, true) }
@@ -197,7 +194,7 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
             title = { Text("New folder") },
             text = {
                 Column {
-                    Text("Create a folder inside the current computer directory.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Text("Create a folder inside the current computer directory.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     TerminalField(
                         label = "Folder name",
@@ -223,9 +220,9 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
                             getValue = false
                         }
                     },
-                ) { Text("Create", color = OcxAccent) }
+                ) { Text("Create", color = MaterialTheme.colorScheme.primary) }
             },
-            dismissButton = { TextButton(onClick = { newFolder = false }) { Text("Cancel", color = OcxMuted) } },
+            dismissButton = { TextButton(onClick = { newFolder = false }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
         )
@@ -237,9 +234,9 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
             title = { Text("New session here") },
             text = {
                 Column {
-                    Text(path, style = MaterialTheme.typography.labelSmall, color = OcxMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(path, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(10.dp))
-                    Text("The session runs in this host folder. You can switch agent and model from chat.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Text("The session runs in this host folder. You can switch agent and model from chat.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(12.dp))
                     TerminalField(
                         label = "Title (optional)",
@@ -275,13 +272,13 @@ fun HostFilesScreen(viewModel: OcxViewModel, projectId: String, onBack: () -> Un
                             },
                         )
                     },
-                ) { Text(if (creatingSession) "Creating..." else "Create", color = OcxAccent) }
+                ) { Text(if (creatingSession) "Creating..." else "Create", color = MaterialTheme.colorScheme.primary) }
             },
             dismissButton = {
                 TextButton(
                     enabled = !creatingSession,
                     onClick = { newSession = false; createError = null },
-                ) { Text("Cancel", color = OcxMuted) }
+                ) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) }
             },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),

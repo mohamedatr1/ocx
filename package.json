@@ -20,6 +20,7 @@
     "check": "bun run verify:separation && bun run verify:repo && bun run verify:imports && bun run verify:patches && bun run verify:identity",
     "verify:imports": "bun run scripts/verify-imports.ts",
     "verify:release": "bun run scripts/verify-release-identity.ts",
-    "dependency:policy": "bun run scripts/dependency-policy.ts"
+    "dependency:policy": "bun run scripts/dependency-policy.ts",
+    "dump": "bun run scripts/dump-project.ts"
   }
 }

@@ -34,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +45,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ocx.remote.OcxViewModel
+import dev.ocx.remote.data.PairingApi
 import dev.ocx.remote.data.PairingPayload
 import dev.ocx.remote.data.PairingStage
+import dev.ocx.remote.data.RemoteApi
 import dev.ocx.remote.ui.components.OcxCard
 import dev.ocx.remote.ui.components.OcxPrimaryButton
 import dev.ocx.remote.ui.components.OcxSecondaryButton
@@ -53,10 +56,9 @@ import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalField
 import dev.ocx.remote.ui.components.StatusPill
 import dev.ocx.remote.ui.components.Tone
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxSuccess
+import kotlinx.coroutines.launch
 
 @Composable
 fun PairingFlowScreen(viewModel: OcxViewModel, onBack: () -> Unit) {
@@ -88,7 +90,7 @@ fun PairingFlowScreen(viewModel: OcxViewModel, onBack: () -> Unit) {
                     .onFailure {
                         scannerError = when {
                             raw.trim().startsWith("http://") || raw.trim().startsWith("https://") ->
-                                "This is an OpenCode pairing link, not an OCX Remote code. Run `ocx remote pair` on the computer and scan that QR."
+                                "This is a legacy engine pairing link, not an OCX Remote code. Run `ocx remote pair` on the computer and scan that QR."
                             else -> it.message ?: "This QR code is not an OCX Remote pairing code."
                         }
                     }
@@ -160,9 +162,9 @@ private fun PairingChooser(onScan: () -> Unit, onManual: () -> Unit, error: Stri
         OcxCard(Modifier.fillMaxWidth(), onClick = onScan) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(44.dp).background(OcxAccent.copy(alpha = 0.10f), RoundedCornerShape(3.dp)),
+                    Modifier.size(44.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), RoundedCornerShape(3.dp)),
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.QrCodeScanner, null, tint = OcxAccent) }
+                ) { Icon(Icons.Rounded.QrCodeScanner, null, tint = MaterialTheme.colorScheme.primary) }
                 Spacer(Modifier.size(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Scan QR code", style = MaterialTheme.typography.titleMedium)
@@ -186,7 +188,7 @@ private fun PairingChooser(onScan: () -> Unit, onManual: () -> Unit, error: Stri
             }
         }
         Spacer(Modifier.height(26.dp))
-        Text("The QR contains a single-use pairing code and the host's public fingerprint. It never contains a password or provider key.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+        Text("The QR contains a single-use pairing code and the host's public fingerprint. It never contains a password or provider key.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(30.dp))
     }
 }
@@ -197,12 +199,16 @@ private fun ManualPairing(onBack: () -> Unit, onSubmit: (PairingPayload) -> Unit
     var code by remember { mutableStateOf("") }
     var fingerprint by remember { mutableStateOf("") }
     var localError by remember { mutableStateOf<String?>(null) }
+    var testing by remember { mutableStateOf(false) }
+    var testOk by remember { mutableStateOf(false) }
+    var testMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize().padding(horizontal = 22.dp).verticalScroll(rememberScrollState())) {
         Spacer(Modifier.height(18.dp))
         Text("Enter connection details", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Use the address printed by `ocx remote pair`. HTTPS is required for tunnel addresses; plain HTTP is accepted only over loopback or a Tailscale address.",
+            "Paste the `ocx://pair?...` link printed by `ocx remote pair`, or enter the address and code. HTTPS works for tunnel addresses; plain HTTP is accepted for loopback, Tailscale, and private LAN addresses (10.x, 172.16-31.x, 192.168.x).",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -216,15 +222,68 @@ private fun ManualPairing(onBack: () -> Unit, onSubmit: (PairingPayload) -> Unit
             Spacer(Modifier.height(12.dp))
             CardError(localError!!)
         }
-        Spacer(Modifier.height(22.dp))
+        if (testMessage != null) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                testMessage!!,
+                color = if (testOk) OcxSuccess else OcxError,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(3.dp)).padding(10.dp),
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        OcxSecondaryButton(
+            if (testing) "Testing…" else "Test connection",
+            Modifier.fillMaxWidth(),
+            enabled = !testing,
+            onClick = {
+                val pasted = address.trim()
+                val target = if (pasted.startsWith("ocx://")) {
+                    runCatching { PairingPayload.parse(pasted).serverUrl }.getOrNull()
+                } else {
+                    pasted
+                }
+                if (target.isNullOrBlank()) {
+                    localError = "Enter the host address or paste the pairing link first"
+                    return@OcxSecondaryButton
+                }
+                scope.launch {
+                    testing = true
+                    localError = null
+                    testMessage = null
+                    runCatching {
+                        val base = RemoteApi.validateBaseUrl(target.trimEnd('/')).toString().trimEnd('/')
+                        PairingApi().health(base)
+                    }.onSuccess { probe ->
+                        testOk = true
+                        testMessage = "Reachable: ${probe.health.name} · OCX ${probe.health.version} · ${probe.latencyMs} ms" +
+                            (if (probe.health.pairing) "" else " · pairing disabled on host")
+                    }.onFailure {
+                        testOk = false
+                        testMessage = it.message ?: "Connection failed"
+                    }
+                    testing = false
+                }
+            },
+        )
+        Spacer(Modifier.height(10.dp))
         OcxPrimaryButton("Continue", Modifier.fillMaxWidth(), onClick = {
+            val pasted = address.trim()
+            if (pasted.startsWith("ocx://")) {
+                runCatching { PairingPayload.parse(pasted) }
+                    .onSuccess { onSubmit(it); return@OcxPrimaryButton }
+                    .onFailure {
+                        localError = it.message ?: "Invalid pairing link"
+                        return@OcxPrimaryButton
+                    }
+            }
             val clean = code.replace("-", "").replace(" ", "")
             if (address.isBlank() || clean.length != 12) {
                 localError = "Enter the host address and the 12-character pairing code"
                 return@OcxPrimaryButton
             }
             try {
-                val base = address.trim().trimEnd('/')
+                val base = RemoteApi.validateBaseUrl(address.trim().trimEnd('/')).toString().trimEnd('/')
                 onSubmit(PairingPayload(base, clean, fingerprint.trim(), ""))
             } catch (error: Exception) {
                 localError = error.message
@@ -264,8 +323,8 @@ private fun PairingProgress(stage: PairingStage) {
         verticalArrangement = Arrangement.Center,
     ) {
         Box(contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(Modifier.size(58.dp), color = OcxAccent, strokeWidth = 2.dp)
-            Icon(Icons.Rounded.Computer, null, tint = OcxAccent, modifier = Modifier.size(22.dp))
+            CircularProgressIndicator(Modifier.size(58.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
+            Icon(Icons.Rounded.Computer, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(28.dp))
         Text(

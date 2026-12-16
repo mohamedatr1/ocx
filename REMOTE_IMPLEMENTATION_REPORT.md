@@ -1,5 +1,14 @@
 # OCX Remote implementation report
 
+> Current status (2026-12-16): **OCX 1.0.0 production release within the
+> documented supported scope**. This implementation report is retained as the
+> 2026-11-27 baseline/R&D record; current artifact hashes, validation evidence
+> (owner physical Android/cellular/voice, independent internal security review
+> pass) and residual boundaries are in `RELEASE_READINESS.md`,
+> `REMOTE_RELEASE_READINESS.md`, `REMOTE_SECURITY_AUDIT.md` and
+> `docs/remote/` (end-to-end guide, security model, sensitive scopes,
+> notifications, compatibility/upgrades, connectivity).
+
 Date: 2026-11-27  
 Host baseline: OCX `1.0.0-rc.1`, OpenCode `2.4.1` (`6f0514052a3c859894ad01bb14cc14dda1e44b96`)  
 Android: `dev.ocx.remote` / `1.0.0-rc.1`, native Kotlin + Jetpack Compose  
@@ -21,9 +30,11 @@ A working remote-control ecosystem is implemented end to end:
   single copper signal colour. No green or purple accents, no neon, no
   decorative gradients, no generic chat bubbles.
 
-This is a release candidate, not a 1.0 production certification. The latest Android build includes QR scanner error feedback and explicit system-back handling on pairing, scanner, chat and file-preview surfaces. The remaining
-gates are listed in `REMOTE_RELEASE_READINESS.md` and
-`REMOTE_REMAINING_WORK.md`.
+The 2026-11-27 snapshot was a release candidate; the 2026-12-16 1.0.0 release
+completes owner physical Android/cellular/voice validation, the independent
+internal security review pass and the remote hardening/notification/scope/
+compatibility/connectivity work. Remaining product boundaries are listed in
+`REMOTE_REMAINING_WORK.md`, `docs/remote/` and `docs/remote/COMPATIBILITY_AND_UPGRADES.md`.
 
 ## 2. Real upstream reuse
 

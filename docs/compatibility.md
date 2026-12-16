@@ -2,7 +2,7 @@
 
 ## Upstream baseline
 
-- OpenCode `v2.4.1`, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`, MIT.
+- engine `v2.4.3`, commit `4e517ca4987fd57daffef1b47dd16c31c165b114`, MIT.
 - Bun `1.4.4` is required for source builds.
 - The shipping TypeScript CLI is `packages/cli`. The Rust `packages/cli-rs` implementation is not used and upstream documents that it does not ship at this baseline.
 
@@ -22,9 +22,9 @@ Unknown native flags/commands still go through the upstream parser. OCX does not
 ## Data compatibility
 
 - OCX uses `ocx/` config/data/state/cache roots and its own SQLite files.
-- Existing OpenCode config, credentials, sessions, plugins, MCP settings, permissions and project instructions are left intact.
-- The optional security profile edits the global OpenCode config only on explicit command, with a backup and exact-rule removal.
-- OCX does not generally migrate or delete OpenCode data. Completion learning-store migration reads/removes its legacy completion state; that exception is documented in the evolution audit.
+- Existing engine config, credentials, sessions, plugins, MCP settings, permissions and project instructions are left intact.
+- The optional security profile edits the global engine config only on explicit command, with a backup and exact-rule removal.
+- OCX does not generally migrate or delete upstream data. Completion learning-store migration reads/removes its legacy completion state; that exception is documented in the evolution audit.
 
 ## Platform matrix
 
@@ -49,8 +49,8 @@ The upstream CLI test suite on the Windows build host has known environment-sens
 ## Versioning
 
 - OCX version: `1.0.0-rc.1`.
-- Upstream version: `2.4.1`.
-- `ocx --version` prints `1.0.0-rc.1 (OpenCode 2.4.1)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
+- Upstream version: `2.4.3`.
+- `ocx --version` prints `1.0.0-rc.1 (engine 2.4.3)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
 - OCX follows semantic versioning for its own surface. Upstream syncs are recorded in `upstream.lock` and `docs/upstream/local-patches.md`.
 
 ## Compatibility testing

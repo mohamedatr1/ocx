@@ -7,6 +7,7 @@ import { isSensitivePath } from "@opencode/ocx/index/ignore"
 import type { OcxPaths } from "@opencode/ocx/paths"
 import { OCX_VERSION } from "@opencode/ocx/version"
 import {
+  checkSignedEnvelope,
   createPairingCode,
   devicePublicKey,
   NonceCache,
@@ -24,6 +25,7 @@ import {
   deviceActive,
   readConfig,
   readDevices,
+  remotePaths,
   safeEqualText,
   serverIdentity,
   writeDevices,
@@ -49,6 +51,7 @@ const MAX_STREAMS_PER_DEVICE = 4
 const MAX_PENDING_PAIRINGS = 16
 const MAX_SSE_BUFFER = 1024 * 1024
 const MAX_FILE = 2 * 1024 * 1024
+const MAX_PAIR_BODY = 64 * 1024
 const RATE_WINDOW = 60_000
 
 // Remote command templates can execute host shell interpolation upstream.
@@ -125,15 +128,16 @@ class HttpError extends Error {
   }
 }
 
-class RateLimiter {
+export class RateLimiter {
   private hits = new Map<string, number[]>()
+  private static readonly MAX_KEYS = 10_000
+
   constructor(
     private readonly limit: number,
     private readonly windowMs = RATE_WINDOW,
   ) {}
 
-  check(key: string) {
-    const now = Date.now()
+  check(key: string, now = Date.now()) {
     const values = (this.hits.get(key) ?? []).filter((time) => now - time < this.windowMs)
     if (values.length >= this.limit) {
       this.hits.set(key, values)
@@ -141,8 +145,21 @@ class RateLimiter {
     }
     values.push(now)
     this.hits.set(key, values)
-    if (this.hits.size > 10_000) this.hits.clear()
+    if (this.hits.size > RateLimiter.MAX_KEYS) this.prune(now)
     return true
+  }
+
+  private prune(now: number) {
+    // Drop idle keys first so a distributed burst cannot wipe active counters.
+    for (const [key, values] of this.hits) {
+      const last = values[values.length - 1]
+      if (last === undefined || now - last >= this.windowMs) this.hits.delete(key)
+    }
+    while (this.hits.size > RateLimiter.MAX_KEYS) {
+      const oldest = this.hits.keys().next().value
+      if (oldest === undefined) break
+      this.hits.delete(oldest)
+    }
   }
 }
 
@@ -189,8 +206,17 @@ export function createCompanion(options: CompanionOptions): Companion {
     adminToken,
     stopped: false,
   }
-  const pairLimiter = new RateLimiter(5)
-  const requestLimiter = new RateLimiter(240)
+  // Limiters are deliberately in-memory: a restart clears counters while
+  // device records, signatures, expiry, nonce/timestamp checks still apply.
+  // Signed traffic is limited per device, pairing attempts per code hash and
+  // pairing-status polls per pairing ID, so tunnel clients sharing one loopback
+  // egress address do not share a budget. Only malformed/unauthorized envelope
+  // attempts use an address ceiling, and that ceiling is evaluated before the
+  // request body is read.
+  const pairLimiter = new RateLimiter(1200)
+  const pairCodeLimiter = new RateLimiter(5)
+  const pairPollLimiter = new RateLimiter(120)
+  const requestLimiter = new RateLimiter(1200)
   const floodLimiter = new RateLimiter(1200)
   const pairSubmitLimiter = new RateLimiter(20)
 
@@ -199,7 +225,7 @@ export function createCompanion(options: CompanionOptions): Companion {
     port,
     async fetch(request, server) {
       try {
-        return await handlePublic(request, server, state, serverKeys.privateKey, pairLimiter, requestLimiter, floodLimiter)
+        return await handlePublic(request, server, state, serverKeys.privateKey, pairLimiter, pairCodeLimiter, pairPollLimiter, requestLimiter, floodLimiter)
       } catch (error) {
         return errorResponse(error)
       }
@@ -237,8 +263,7 @@ export function createCompanion(options: CompanionOptions): Companion {
     if (state.stopped) return
     state.stopped = true
     for (const pending of state.pending.values()) pending.status = "expired"
-    for (const streams of state.streams.values()) for (const close of streams) close()
-    state.streams.clear()
+    closeAllStreams(state)
     publicServer.stop(true)
     adminServer.stop(true)
     options.onShutdown?.()
@@ -253,6 +278,8 @@ async function handlePublic(
   state: CompanionState,
   signingKey: crypto.KeyObject,
   pairLimiter: RateLimiter,
+  pairCodeLimiter: RateLimiter,
+  pairPollLimiter: RateLimiter,
   requestLimiter: RateLimiter,
   floodLimiter: RateLimiter,
 ) {
@@ -275,21 +302,51 @@ async function handlePublic(
   }
 
   if (method === "POST" && url.pathname === "/v1/pair") {
+    if (!state.config.pairingEnabled) throw new HttpError(403, "Pairing is disabled on this host.", "pairing_disabled")
     if (!pairLimiter.check(address)) throw new HttpError(429, "Too many pairing attempts. Try again later.")
-    const body = await readJson(request)
-    return pairRequest(state, body, address, signingKey)
+    const body = await readJson(request, MAX_PAIR_BODY)
+    return pairRequest(state, body, address, signingKey, pairCodeLimiter)
   }
 
   if (method === "GET" && url.pathname.startsWith("/v1/pair/") && !url.pathname.includes("/admin/")) {
     const id = url.pathname.slice("/v1/pair/".length)
+    if (!pairPollLimiter.check(id)) throw new HttpError(429, "Too many pairing status requests. Try again later.")
     const token = url.searchParams.get("token") ?? ""
     return pairStatus(state, id, token)
   }
 
-  if (!floodLimiter.check(address)) throw new HttpError(429, "Request rate limit exceeded.")
-  const body = await readBody(request)
-  const authenticatedDevice = authenticate(state, request, url, body)
-  if (!requestLimiter.check(authenticatedDevice.id)) throw new HttpError(429, "Device request rate limit exceeded.")
+  // Pre-auth gate: reject missing/malformed envelopes, unknown devices and
+  // attacker-controlled bodies before buffering the body or running signature
+  // verification. Signed traffic is budgeted per device (so devices sharing one
+  // tunnel egress address cannot consume each other's allowance); malformed or
+  // unauthorized envelopes are counted per address instead.
+  const signedHeaders = parseSignedHeaders(request.headers)
+  if ("error" in signedHeaders) {
+    if (!floodLimiter.check(address)) throw new HttpError(429, "Request rate limit exceeded.")
+    throw new HttpError(401, signedHeaders.error, "unauthorized")
+  }
+  const envelope = checkSignedEnvelope(signedHeaders, Date.now(), Date.parse(state.startedAt) || 0)
+  if (!envelope.ok) {
+    if (!floodLimiter.check(address)) throw new HttpError(429, "Request rate limit exceeded.")
+    throw new HttpError(401, "Invalid device signature", "unauthorized")
+  }
+  const preDevice = state.devices.find((item) => item.id === signedHeaders.deviceID && deviceActive(item))
+  if (!preDevice) {
+    if (!floodLimiter.check(address)) throw new HttpError(429, "Request rate limit exceeded.")
+    throw new HttpError(401, "Unknown, revoked or expired device", "unauthorized")
+  }
+  if (!requestLimiter.check(preDevice.id)) throw new HttpError(429, "Device request rate limit exceeded.")
+  let body: Uint8Array
+  let authenticatedDevice: DeviceRecord
+  try {
+    body = await readBody(request)
+    authenticatedDevice = authenticate(state, request, url, body)
+  } catch (error) {
+    if (!(error instanceof HttpError && error.status === 413) && !floodLimiter.check(address)) {
+      throw new HttpError(429, "Request rate limit exceeded.")
+    }
+    throw error
+  }
   const effectiveScopes = authenticatedDevice.scopes.filter((item) => state.config.policy.scopes.includes(item))
   // Enforce current host policy even on records paired before the policy was
   // narrowed. The persisted device record is intentionally left untouched.
@@ -393,6 +450,9 @@ async function projectRoute(
     if (typeof payload.directory === "string" && payload.directory.trim()) {
       if (state.config.policy.filesystem !== "host") {
         throw new HttpError(403, "Creating sessions in arbitrary folders requires host filesystem access", "filesystem_disabled")
+      }
+      if (!device.scopes.includes("files")) {
+        throw new HttpError(403, "Device lacks files permission for custom session directories")
       }
       directory = resolveHostPath(payload.directory.trim())
       if (!fs.statSync(directory).isDirectory()) throw new HttpError(400, "Requested session directory is not a directory")
@@ -501,11 +561,14 @@ async function projectRoute(
           name: entry.name,
           type: entry.isDirectory() ? "directory" : "file",
         }))
+        .filter((entry) => !isSensitiveHostPath(state.paths, entry.path))
       return json({ path: target, entries })
     }
     if (method === "GET" && tail === "/host/file") {
       const target = resolveHostPath(url.searchParams.get("path") ?? "")
-      if (isSensitivePath(target)) throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
+      if (isSensitiveHostPath(state.paths, target)) {
+        throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
+      }
       let stat: fs.Stats
       try {
         stat = fs.statSync(target)
@@ -535,6 +598,9 @@ async function projectRoute(
         throw new HttpError(400, "A parent path and folder name are required")
       }
       const parent = resolveHostPath(payload.parent)
+      if (isSensitiveHostPath(state.paths, parent)) {
+        throw new HttpError(403, "Cannot create folders inside protected host state directories", "sensitive_file")
+      }
       const name = payload.name.trim()
       if (!name || name === "." || name === ".." || name.length > 255 || /[\\/\0]/.test(name)) {
         throw new HttpError(400, "Invalid folder name")
@@ -556,7 +622,7 @@ async function projectRoute(
       } catch {
         throw new HttpError(403, "Created folder could not be verified")
       }
-      if (!hostFilesystemRoots().some((root) => isInside(root, created))) {
+      if (!hostFilesystemRoots().some((root) => isInside(root, created)) || isSensitiveHostPath(state.paths, created)) {
         try { fs.rmdirSync(created) } catch {}
         throw new HttpError(403, "Folder is outside allowed roots")
       }
@@ -580,11 +646,30 @@ async function projectRoute(
     if (isSensitivePath(relative)) throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
     const roots = await projectRoots(state, project)
     const absolute = assertExistingPath(roots, relative)
-    if (!fs.statSync(absolute).isFile()) throw new HttpError(400, "Requested path is not a file")
+    // Evaluate the sensitive-name filter on the canonical target too so a
+    // symlink such as docs/readme -> .env cannot bypass it.
+    if (isSensitivePath(absolute)) throw new HttpError(403, "Sensitive files are not exposed through remote preview", "sensitive_file")
+    let stat: fs.Stats
+    try {
+      stat = fs.statSync(absolute)
+    } catch {
+      throw new HttpError(404, "Path not found")
+    }
+    if (!stat.isFile()) throw new HttpError(400, "Requested path is not a file")
+    if (stat.size > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
     const encoded = relative.split("/").map(encodeURIComponent).join("/")
-    const result = await state.api.raw(`/api/fs/read/${encoded}`, {
-      query: { "location[directory]": project.canonical },
-    })
+    let result: { buffer: Uint8Array; contentType: string; status: number }
+    try {
+      result = await state.api.raw(`/api/fs/read/${encoded}`, {
+        query: { "location[directory]": project.canonical },
+        maxBytes: MAX_FILE,
+      })
+    } catch (error) {
+      if (error instanceof UpstreamError && error.status === 413) {
+        throw new HttpError(413, "File is larger than the remote preview limit")
+      }
+      throw error
+    }
     if (result.buffer.byteLength > MAX_FILE) throw new HttpError(413, "File is larger than the remote preview limit")
     logRemote(state.paths, { event: "remote.file.read", deviceID: device.id, projectID: project.id, path: relative, size: result.buffer.byteLength })
     const binary = result.buffer.includes(0)
@@ -641,6 +726,20 @@ async function sessionRoute(
   tail: string,
 ) {
   const location = session.location.directory
+  if (method === "PATCH" && tail === "") {
+    if (!device.scopes.includes("sessions")) throw new HttpError(403, "Device cannot rename sessions")
+    const payload = parseJsonBody(body)
+    const title = typeof payload.title === "string" ? payload.title.trim().slice(0, 200) : ""
+    if (!title) throw new HttpError(400, "Session title is required")
+    await state.api.json(`/api/session/${session.id}`, {
+      method: "PATCH",
+      query: { "location[directory]": location },
+      body: { title },
+    })
+    const updated = await getSession(state, project, session.id)
+    logRemote(state.paths, { event: "remote.session.renamed", deviceID: device.id, sessionID: session.id })
+    return json({ session: publicSession(updated) })
+  }
   if (method === "GET" && tail === "") {
     return json({ session: publicSession(session) })
   }
@@ -650,7 +749,8 @@ async function sessionRoute(
     const query: Record<string, string | undefined> = {
       "location[directory]": location,
       limit: String(limit),
-      order,
+      // The engine rejects cursor+order together; a cursor token carries its own order.
+      ...(url.searchParams.get("cursor") ? {} : { order }),
     }
     if (url.searchParams.get("cursor")) query.cursor = url.searchParams.get("cursor")!
     const result = await state.api.json<unknown>(`/api/session/${session.id}/message`, { query })
@@ -851,6 +951,7 @@ function authenticate(state: CompanionState, request: Request, url: URL, body: U
     nonce: parsed.nonce,
     signature: parsed.signature,
     publicKey: device.publicKey,
+    notBefore: Date.parse(state.startedAt) || 0,
   })
   if (!signature.ok) throw new HttpError(401, "Invalid device signature", "unauthorized")
   if (!state.nonces.accept(device.id, parsed.nonce)) throw new HttpError(401, "Replayed request nonce", "unauthorized")
@@ -877,10 +978,16 @@ export function routeScope(method: string, pathname: string): Scope {
   return "sessions"
 }
 
-async function pairRequest(state: CompanionState, body: Json, address: string, signingKey: crypto.KeyObject) {
+async function pairRequest(state: CompanionState, body: Json, address: string, signingKey: crypto.KeyObject, codeLimiter: RateLimiter) {
+  if (!state.config.pairingEnabled) throw new HttpError(403, "Pairing is disabled on this host.", "pairing_disabled")
   const code = typeof body.code === "string" ? normalizePairingCode(body.code) : ""
   if (code.length !== 12) throw new HttpError(400, "Pairing code is required")
   const normalizedHash = hashSecret(code)
+  // Rate limit per submitted code identity instead of by client address: in
+  // tunnel mode every client arrives from loopback, so an address bucket would
+  // let invalid traffic lock out legitimate pairing attempts. Invalid random
+  // codes each occupy their own bucket and are bounded by the pre-body ceiling.
+  if (!codeLimiter.check(normalizedHash)) throw new HttpError(429, "Too many pairing attempts for this code. Try again later.")
   const nowForOffer = Date.now()
   const offer = [...state.offers.values()].find(
     (item) => !item.used && item.expiresAt > nowForOffer && safeEqualText(item.codeHash, normalizedHash),
@@ -896,7 +1003,6 @@ async function pairRequest(state: CompanionState, body: Json, address: string, s
     logRemote(state.paths, { event: "remote.pair.rejected", reason: "pending-cap", address })
     throw new HttpError(429, "Too many pending pairing requests. Try again later.", "rate_limited")
   }
-  offer.used = true
   const device = body.device && typeof body.device === "object" ? (body.device as Json) : {}
   const cleanLabel = (value: string, limit: number) => value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, limit)
   const name = typeof device.name === "string" ? cleanLabel(device.name, 80) : ""
@@ -928,6 +1034,9 @@ async function pairRequest(state: CompanionState, body: Json, address: string, s
     status: "pending",
     deviceID: id,
   }
+  // The offer is consumed only once the request is fully validated; this
+  // function has no await between the offer check and this point.
+  offer.used = true
   state.pending.set(pending.id, pending)
   logRemote(state.paths, { event: "remote.pair.requested", deviceID: id, name, platform, address })
   return json({
@@ -943,15 +1052,21 @@ async function pairRequest(state: CompanionState, body: Json, address: string, s
 
 function pairStatus(state: CompanionState, id: string, token: string) {
   const pending = state.pending.get(id)
-  if (!pending) throw new HttpError(404, "Pairing request not found", "not_found")
+  if (!pending) throw new HttpError(404, "Pairing request expired or the companion restarted. Generate a new code on the computer and try again.", "pairing_expired")
   if (!token || !safeEqualText(hashSecret(token), pending.pollTokenHash)) {
     throw new HttpError(401, "Invalid pairing poll token", "unauthorized")
   }
   if (pending.expiresAt <= Date.now() && pending.status === "pending") pending.status = "expired"
   if (pending.status === "approved") {
     const device = state.devices.find((item) => item.id === pending.deviceID)
+    // A terminal result is delivered once; the poll token/request row is then
+    // consumed so a leaked token cannot re-read device state or later changes.
+    state.pending.delete(id)
     if (!device) throw new HttpError(401, "Paired device was revoked", "unauthorized")
     return json({ status: "approved", device: publicDevice(device), server: state.identity })
+  }
+  if (pending.status === "rejected" || pending.status === "expired") {
+    state.pending.delete(id)
   }
   return json({ status: pending.status, expiresAt: new Date(pending.expiresAt).toISOString() })
 }
@@ -972,6 +1087,10 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
       mode: state.config.mode,
       tunnel: state.config.tunnel,
     }
+    // Active streams captured the old policy/allowlist at connect time; force
+    // them to reconnect so narrowed scopes are enforced immediately.
+    closeAllStreams(state)
+    if (!state.config.pairingEnabled) invalidatePairings(state)
     logRemote(state.paths, { event: "remote.config.reloaded", pairing: state.config.pairingEnabled })
     return json({ config: state.config })
   }
@@ -984,7 +1103,9 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
       publicUrl: state.publicUrl,
       tunnelUrl: state.tunnelUrl,
       devices: state.devices.map(publicDevice),
-      pending: [...state.pending.values()].filter((item) => item.status === "pending").map(publicPending),
+      pending: state.config.pairingEnabled
+        ? [...state.pending.values()].filter((item) => item.status === "pending").map(publicPending)
+        : [],
     })
   }
   if (method === "POST" && url.pathname === "/v1/admin/pair") {
@@ -1005,7 +1126,11 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
     return json({ id: offer.id, code, displayCode: displayPairingCode(code), expiresAt: new Date(offer.expiresAt).toISOString(), publicUrl: state.publicUrl })
   }
   if (method === "GET" && url.pathname === "/v1/admin/pending") {
-    return json({ pending: [...state.pending.values()].filter((item) => item.status === "pending").map(publicPending) })
+    return json({
+      pending: state.config.pairingEnabled
+        ? [...state.pending.values()].filter((item) => item.status === "pending").map(publicPending)
+        : [],
+    })
   }
   const pendingMatch = /^\/v1\/admin\/pair\/([^/]+)(?:\/(approve|reject))?$/.exec(url.pathname)
   if (pendingMatch) {
@@ -1014,6 +1139,7 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
     const action = pendingMatch[2]
     if (method === "GET" && !action) return json({ pending: publicPending(pending) })
     if (method === "POST" && action === "approve") {
+      if (!state.config.pairingEnabled) throw new HttpError(403, "New device pairing is disabled", "pairing_disabled")
       if (pending.expiresAt <= Date.now() || pending.status !== "pending") throw new HttpError(410, "Pairing request expired")
       if (state.devices.some((d) => d.id === pending.deviceID && !d.revokedAt)) throw new HttpError(409, "Device already paired")
       const now = new Date()
@@ -1066,7 +1192,7 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
       if (device.revokedAt) continue
       device.revokedAt = now
       count++
-      for (const close of state.streams.get(device.id) ?? []) close()
+      for (const close of [...(state.streams.get(device.id) ?? [])]) close()
       state.streams.delete(device.id)
     }
     writeDevices(state.paths, state.devices)
@@ -1079,7 +1205,7 @@ async function handleAdmin(request: Request, state: CompanionState, signingKey: 
     if (!device) throw new HttpError(404, "Device not found")
     device.revokedAt = new Date().toISOString()
     writeDevices(state.paths, state.devices)
-    for (const close of state.streams.get(device.id) ?? []) close()
+    for (const close of [...(state.streams.get(device.id) ?? [])]) close()
     state.streams.delete(device.id)
     logRemote(state.paths, { event: "remote.device.revoked", deviceID: device.id, name: device.name })
     return json({ revoked: true, device: publicDevice(device) })
@@ -1134,10 +1260,9 @@ async function upstreamSessions(state: CompanionState, project: PublicProject, u
     if (value) query[key] = value
   }
   const result = await state.api.json<{ data: PublicSession[] }>("/api/session", { query })
-  // Subagent sessions are implementation detail of their parent turn. The app
-  // renders their tool activity in the parent transcript, so do not surface
-  // them as independent sessions in the session index.
-  return result.data.filter((session) => session.projectID === project.id && !session.parentID)
+  // Subagent (child) sessions stay visible: the phone marks them and can open
+  // their transcript, so their work is inspectable instead of hidden.
+  return result.data.filter((session) => session.projectID === project.id)
 }
 
 async function getSession(state: CompanionState, project: PublicProject, sessionID: string) {
@@ -1228,6 +1353,51 @@ function hostFilesystemRoots() {
   return ["/"]
 }
 
+function hostSensitiveRoots(paths: OcxPaths) {
+  const roots = new Set<string>()
+  const add = (value: string) => {
+    try {
+      roots.add(fs.realpathSync.native(value))
+    } catch {
+      roots.add(path.resolve(value))
+    }
+  }
+  // Companion config/devices/runtime/server-key, OCX engine state containing
+  // service registration, OCX config/credentials, and the upstream engine state.
+  add(remotePaths(paths).state)
+  add(paths.state)
+  add(paths.config)
+  add(path.join(paths.home, ".local", "state", "opencode"))
+  return roots
+}
+
+/**
+ * Host filesystem mode is intentionally broad, but the host's own credential
+ * and companion state files must never be exposed through remote previews.
+ */
+export function isSensitiveHostPath(paths: OcxPaths, target: string) {
+  if (isSensitivePath(target)) return true
+  const base = path.basename(target).toLowerCase()
+  if (/^service(?:-[a-z0-9._-]+)?\.json$/.test(base)) return true
+  if (base === "runtime.json" || base === "server-key.pem" || base === "devices.json") return true
+  return [...hostSensitiveRoots(paths)].some((root) => isInside(root, target))
+}
+
+function closeAllStreams(state: CompanionState) {
+  for (const streams of [...state.streams.values()]) {
+    for (const close of [...streams]) close()
+  }
+  state.streams.clear()
+}
+
+function invalidatePairings(state: CompanionState) {
+  for (const offer of state.offers.values()) offer.used = true
+  state.offers.clear()
+  for (const pending of state.pending.values()) {
+    if (pending.status === "pending") pending.status = "expired"
+  }
+}
+
 function resolveHostPath(input: string) {
   if (!input || input.includes("\0") || !path.isAbsolute(input)) throw new HttpError(400, "An absolute host path is required")
   let real: string
@@ -1301,162 +1471,188 @@ function assertExistingPath(roots: string[], relative: string) {
 }
 
 async function proxyEvents(state: CompanionState, request: Request, project: PublicProject, device: DeviceRecord) {
-  const sessions = new Set<string>()
-  try {
-    const initial = await state.api.json<{ data: PublicSession[] }>("/api/session", {
-      query: { "location[directory]": project.canonical, project: project.id, limit: "200" },
-    })
-    for (const session of initial.data) sessions.add(session.id)
-  } catch {}
-  const projectLocationRoots = await projectRoots(state, project)
-  const activeStreams = state.streams.get(device.id)?.size ?? 0
-  if (activeStreams >= MAX_STREAMS_PER_DEVICE) {
+  const streamSet = state.streams.get(device.id) ?? new Set<() => void>()
+  if (streamSet.size >= MAX_STREAMS_PER_DEVICE) {
     throw new HttpError(429, "Too many concurrent event streams", "rate_limited")
   }
-  let upstreamResponse: Response
-  try {
-    upstreamResponse = await state.api.stream("/api/event", {})
-  } catch (error) {
-    throw new HttpError(502, error instanceof Error ? error.message : "Upstream event stream unavailable", "upstream_unavailable")
-  }
-  const reader = upstreamResponse.body!.getReader()
-  const encoder = new TextEncoder()
-  const decoder = new TextDecoder()
-  let closed = false
-  let interval: ReturnType<typeof setInterval> | undefined
+  let cancelled = false
   let closeStream: (() => void) | undefined
+  const reservedClose = () => {
+    cancelled = true
+    closeStream?.()
+  }
+  // Reserve the per-device slot synchronously before any await so concurrent
+  // stream requests cannot all observe the same open count.
+  streamSet.add(reservedClose)
+  state.streams.set(device.id, streamSet)
+  const releaseSlot = () => {
+    streamSet.delete(reservedClose)
+    if (streamSet.size === 0) state.streams.delete(device.id)
+  }
 
-  return new Response(
-    new ReadableStream<Uint8Array>({
-      start(controller) {
-        const send = (data: string) => {
-          if (closed) return false
-          const desired = controller.desiredSize
-          if (desired !== null && desired < -64) {
-            closed = true
-            clearInterval(interval)
-            reader.cancel().catch(() => {})
-            try {
-              controller.close()
-            } catch {}
-            return false
-          }
-          try {
-            controller.enqueue(encoder.encode(data))
-            return true
-          } catch {
-            closed = true
-            return false
-          }
-        }
-        send(`retry: 3000\nevent: hello\ndata: ${JSON.stringify({ protocol: state.identity.protocolVersion, projectID: project.id, at: new Date().toISOString() })}\n\n`)
-        interval = setInterval(() => send(`: heartbeat ${Date.now()}\n\n`), 20_000)
-        closeStream = () => {
-          closed = true
-          clearInterval(interval)
-          reader.cancel().catch(() => {})
-          try {
-            controller.close()
-          } catch {}
-        }
-        const streamSet = state.streams.get(device.id) ?? new Set()
-        streamSet.add(closeStream)
-        state.streams.set(device.id, streamSet)
-        const abort = () => {
-          closed = true
-          clearInterval(interval)
-          reader.cancel().catch(() => {})
-        }
-        request.signal.addEventListener("abort", abort, { once: true })
-        void (async () => {
-          let buffer = ""
-          try {
-            while (!closed) {
-              const chunk = await reader.read()
-              if (chunk.done) break
-              buffer += decoder.decode(chunk.value, { stream: true })
-              if (buffer.length > MAX_SSE_BUFFER) {
-                closed = true
-                reader.cancel().catch(() => {})
-                break
-              }
-              let boundary = buffer.indexOf("\n\n")
-              while (boundary !== -1) {
-                const frame = buffer.slice(0, boundary)
-                buffer = buffer.slice(boundary + 2)
-                boundary = buffer.indexOf("\n\n")
-                const dataLine = frame
-                  .split("\n")
-                  .find((line) => line.startsWith("data:"))
-                if (!dataLine) continue
-                let event: Record<string, unknown>
-                try {
-                  event = JSON.parse(dataLine.slice(5).trim()) as Record<string, unknown>
-                } catch {
-                  continue
-                }
-                if (event.type === "server.connected") {
-                  send(`event: connected\ndata: ${JSON.stringify(event)}\n\n`)
-                  continue
-                }
-                if (event.type === "session.created" && event.data && typeof event.data === "object") {
-                  const data = event.data as Record<string, unknown>
-                  if (data.projectID === project.id) {
-                    sessions.add(String(data.sessionID ?? ""))
-                    send(`data: ${JSON.stringify(event)}\n\n`)
-                  }
-                  continue
-                }
-                if (event.type === "session.deleted" && event.data && typeof event.data === "object") {
-                  const sessionID = String((event.data as Record<string, unknown>).sessionID ?? "")
-                  if (sessions.has(sessionID)) {
-                    sessions.delete(sessionID)
-                    send(`data: ${JSON.stringify(event)}\n\n`)
-                  }
-                  continue
-                }
-                if (eventNeedsApprovals(event.type) && !device.scopes.includes("approvals")) continue
-                const location = event.location as { directory?: unknown } | undefined
-                const directory = location?.directory
-                const inProject = typeof directory === "string" && projectLocationRoots.some((root) => isInside(root, directory))
-                const data = event.data && typeof event.data === "object" ? (event.data as Record<string, unknown>) : undefined
-                const sessionID = typeof data?.sessionID === "string" ? data.sessionID : undefined
-                if (inProject || (sessionID && sessions.has(sessionID))) send(`data: ${JSON.stringify(event)}\n\n`)
-              }
+  let upstreamReader: ReadableStreamDefaultReader<Uint8Array> | undefined
+  try {
+    const sessions = new Set<string>()
+    try {
+      const initial = await state.api.json<{ data: PublicSession[] }>("/api/session", {
+        query: { "location[directory]": project.canonical, project: project.id, limit: "200" },
+      })
+      for (const session of initial.data) sessions.add(session.id)
+    } catch {}
+    const projectLocationRoots = await projectRoots(state, project)
+    if (cancelled) throw new HttpError(401, "Device or stream was closed", "unauthorized")
+    let upstreamResponse: Response
+    try {
+      upstreamResponse = await state.api.stream("/api/event", {})
+    } catch (error) {
+      throw new HttpError(502, error instanceof Error ? error.message : "Upstream event stream unavailable", "upstream_unavailable")
+    }
+    if (cancelled) {
+      await upstreamResponse.body?.cancel().catch(() => {})
+      throw new HttpError(401, "Device or stream was closed", "unauthorized")
+    }
+    const reader = upstreamResponse.body?.getReader()
+    if (!reader) throw new HttpError(502, "Upstream event stream unavailable", "upstream_unavailable")
+    upstreamReader = reader
+    const encoder = new TextEncoder()
+    const decoder = new TextDecoder()
+    let closed = false
+    let interval: ReturnType<typeof setInterval> | undefined
+    let expiryTimer: ReturnType<typeof setTimeout> | undefined
+    let controllerRef: ReadableStreamDefaultController<Uint8Array> | undefined
+
+    const finish = () => {
+      if (closed) return
+      closed = true
+      clearInterval(interval)
+      if (expiryTimer) clearTimeout(expiryTimer)
+      reader.cancel().catch(() => {})
+      try {
+        controllerRef?.close()
+      } catch {}
+      releaseSlot()
+    }
+    closeStream = finish
+
+    return new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controllerRef = controller
+          const send = (data: string) => {
+            if (closed) return false
+            const desired = controller.desiredSize
+            if (desired !== null && desired < -64) {
+              finish()
+              return false
             }
-          } catch {
-            // The client reconnects and reloads authoritative session state.
-          } finally {
-            closed = true
-            clearInterval(interval)
-            if (closeStream) state.streams.get(device.id)?.delete(closeStream)
             try {
-              controller.close()
-            } catch {}
+              controller.enqueue(encoder.encode(data))
+              return true
+            } catch {
+              finish()
+              return false
+            }
           }
-        })()
+          send(`retry: 3000\nevent: hello\ndata: ${JSON.stringify({ protocol: state.identity.protocolVersion, projectID: project.id, at: new Date().toISOString() })}\n\n`)
+          interval = setInterval(() => send(`: heartbeat ${Date.now()}\n\n`), 20_000)
+          // Credential expiry closes an already-open stream without waiting for
+          // the device's next request.
+          const expiresAt = Date.parse(device.expiresAt)
+          if (Number.isFinite(expiresAt)) {
+            expiryTimer = setTimeout(() => finish(), Math.max(0, expiresAt - Date.now()))
+            const timer = expiryTimer as unknown as { unref?: () => void }
+            timer.unref?.()
+          }
+          request.signal.addEventListener("abort", () => finish(), { once: true })
+          void (async () => {
+            let buffer = ""
+            try {
+              while (!closed) {
+                const chunk = await reader.read()
+                if (chunk.done) break
+                buffer += decoder.decode(chunk.value, { stream: true })
+                if (buffer.length > MAX_SSE_BUFFER) {
+                  finish()
+                  break
+                }
+                let boundary = buffer.indexOf("\n\n")
+                while (boundary !== -1) {
+                  const frame = buffer.slice(0, boundary)
+                  buffer = buffer.slice(boundary + 2)
+                  boundary = buffer.indexOf("\n\n")
+                  const dataLine = frame
+                    .split("\n")
+                    .find((line) => line.startsWith("data:"))
+                  if (!dataLine) continue
+                  let event: Record<string, unknown>
+                  try {
+                    event = JSON.parse(dataLine.slice(5).trim()) as Record<string, unknown>
+                  } catch {
+                    continue
+                  }
+                  if (event.type === "server.connected") {
+                    send(`event: connected\ndata: ${JSON.stringify(event)}\n\n`)
+                    continue
+                  }
+                  if (event.type === "session.created" && event.data && typeof event.data === "object") {
+                    const data = event.data as Record<string, unknown>
+                    if (data.projectID === project.id) {
+                      sessions.add(String(data.sessionID ?? ""))
+                      send(`data: ${JSON.stringify(event)}\n\n`)
+                    }
+                    continue
+                  }
+                  if (event.type === "session.deleted" && event.data && typeof event.data === "object") {
+                    const sessionID = String((event.data as Record<string, unknown>).sessionID ?? "")
+                    if (sessions.has(sessionID)) {
+                      sessions.delete(sessionID)
+                      send(`data: ${JSON.stringify(event)}\n\n`)
+                    }
+                    continue
+                  }
+                  if (eventNeedsApprovals(event.type)) {
+                    const current = state.devices.find((item) => item.id === device.id && deviceActive(item))
+                    const effective = current ? current.scopes.filter((scope) => state.config.policy.scopes.includes(scope)) : []
+                    if (!effective.includes("approvals")) continue
+                  }
+                  const location = event.location as { directory?: unknown } | undefined
+                  const directory = location?.directory
+                  const inProject = typeof directory === "string" && projectLocationRoots.some((root) => isInside(root, directory))
+                  const data = event.data && typeof event.data === "object" ? (event.data as Record<string, unknown>) : undefined
+                  const sessionID = typeof data?.sessionID === "string" ? data.sessionID : undefined
+                  if (inProject || (sessionID && sessions.has(sessionID))) send(`data: ${JSON.stringify(event)}\n\n`)
+                }
+              }
+            } catch {
+              // The client reconnects and reloads authoritative session state.
+            } finally {
+              finish()
+            }
+          })()
+        },
+        cancel() {
+          finish()
+        },
+      }),
+      {
+        headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          connection: "keep-alive",
+          "x-accel-buffering": "no",
+        },
       },
-      cancel() {
-        closed = true
-        clearInterval(interval)
-        if (closeStream) state.streams.get(device.id)?.delete(closeStream)
-        reader.cancel().catch(() => {})
-      },
-    }),
-    {
-      headers: {
-        "content-type": "text/event-stream; charset=utf-8",
-        "cache-control": "no-cache, no-transform",
-        connection: "keep-alive",
-        "x-accel-buffering": "no",
-      },
-    },
-  )
+    )
+  } catch (error) {
+    if (upstreamReader) upstreamReader.cancel().catch(() => {})
+    releaseSlot()
+    throw error
+  }
 }
 
-async function readBody(request: Request) {
+async function readBody(request: Request, maxBytes = MAX_BODY) {
   const declared = Number(request.headers.get("content-length") ?? 0)
-  if (declared > MAX_BODY) throw new HttpError(413, "Request body too large")
+  if (declared > maxBytes) throw new HttpError(413, "Request body too large")
   const stream = request.body
   if (!stream) return new Uint8Array()
   const reader = stream.getReader()
@@ -1467,7 +1663,7 @@ async function readBody(request: Request) {
       const { done, value } = await reader.read()
       if (done) break
       total += value.byteLength
-      if (total > MAX_BODY) {
+      if (total > maxBytes) {
         await reader.cancel().catch(() => {})
         throw new HttpError(413, "Request body too large")
       }
@@ -1485,8 +1681,8 @@ async function readBody(request: Request) {
   return buffer
 }
 
-async function readJson(request: Request) {
-  const body = await readBody(request)
+async function readJson(request: Request, maxBytes = MAX_BODY) {
+  const body = await readBody(request, maxBytes)
   try {
     const value = JSON.parse(new TextDecoder().decode(body)) as unknown
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error()
@@ -1537,11 +1733,12 @@ function setSecurityHeaders() {
 }
 
 function errorResponse(error: unknown) {
+  const headers = { "cache-control": "no-store", "x-content-type-options": "nosniff" }
   if (error instanceof HttpError) {
-    return Response.json({ error: { code: error.code, message: error.message } }, { status: error.status })
+    return Response.json({ error: { code: error.code, message: error.message } }, { status: error.status, headers })
   }
   if (error instanceof Error) {
-    return Response.json({ error: { code: "internal", message: error.message.slice(0, 500) } }, { status: 500 })
+    return Response.json({ error: { code: "internal", message: error.message.slice(0, 500) } }, { status: 500, headers })
   }
-  return Response.json({ error: { code: "internal", message: "Remote request failed" } }, { status: 500 })
+  return Response.json({ error: { code: "internal", message: "Remote request failed" } }, { status: 500, headers })
 }

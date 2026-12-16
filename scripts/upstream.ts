@@ -43,13 +43,27 @@ if (!fs.existsSync(path.join(target, ".git"))) {
 const head = Bun.spawnSync({ cmd: ["git", "rev-parse", "HEAD"], cwd: target, stdout: "pipe" })
 const commit = head.stdout.toString().trim()
 if (commit !== lock.upstream.commit) {
-  const fetch = Bun.spawnSync({
+  let fetched = Bun.spawnSync({
     cmd: ["git", "fetch", "--depth", "1", "origin", lock.upstream.commit],
     cwd: target,
     stdout: "inherit",
     stderr: "inherit",
-  })
-  if (fetch.exitCode !== 0) throw new Error(`could not fetch pinned upstream commit ${lock.upstream.commit}`)
+  }).exitCode === 0
+  if (!fetched) {
+    // Existing checkouts may point origin at a mirror or local fork that has not
+    // fetched the new baseline. Fall back to the canonical tag in the lock file.
+    fetched = Bun.spawnSync({
+      cmd: ["git", "fetch", "--depth", "1", lock.upstream.repository, `refs/tags/${lock.upstream.baselineRelease}`],
+      cwd: target,
+      stdout: "inherit",
+      stderr: "inherit",
+    }).exitCode === 0
+  }
+  if (!fetched) {
+    throw new Error(
+      `could not fetch pinned upstream ${lock.upstream.baselineRelease} (${lock.upstream.commit}) from origin or ${lock.upstream.repository}`,
+    )
+  }
   const checkout = Bun.spawnSync({
     cmd: ["git", "checkout", "--detach", lock.upstream.commit],
     cwd: target,

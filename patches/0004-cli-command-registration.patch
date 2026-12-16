@@ -29,7 +29,7 @@ index 60ea1ba..f9f1fbf 100644
 -const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME : "opencode", {
 -  description: "OpenCode command line interface",
 +const Root = Spec.make(cliName, {
-+  description: isOcx ? "OCX - OpenCode eXtended command line interface" : "OpenCode command line interface",
++  description: isOcx ? "OCX command line interface" : "OpenCode command line interface",
    params: {
      ...ServerParams,
      ...PermissionParams,

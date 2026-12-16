@@ -1,11 +1,13 @@
 package dev.ocx.remote.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
@@ -63,6 +65,11 @@ private val Dark = darkColorScheme(
     background = OcxInk,
     onBackground = OcxWarmWhite,
     surface = OcxSurface,
+    surfaceContainerLowest = OcxInk,
+    surfaceContainerLow = OcxSurface,
+    surfaceContainer = OcxElevated,
+    surfaceContainerHigh = Color(0xFF1A1A1A),
+    surfaceContainerHighest = OcxBorder,
     onSurface = OcxWarmWhite,
     surfaceVariant = OcxElevated,
     onSurfaceVariant = OcxMuted,
@@ -86,20 +93,56 @@ val OcxTypography = Typography(
     labelSmall = TextStyle(fontFamily = OcxSans, fontWeight = FontWeight.Medium, fontSize = 11.sp, lineHeight = 16.sp, letterSpacing = 0.3.sp),
 )
 
+enum class OcxThemeMode { SYSTEM, LIGHT, DARK }
+
+private val Light = lightColorScheme(
+    primary = Color(0xFF171717),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFF4F4F5),
+    onPrimaryContainer = Color(0xFF171717),
+    secondary = OcxLink,
+    onSecondary = Color(0xFFFFFFFF),
+    tertiary = Color(0xFF525252),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFF4F4F5),
+    onTertiaryContainer = Color(0xFF171717),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF171717),
+    surface = Color(0xFFFFFFFF),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFFAFAFA),
+    surfaceContainer = Color(0xFFF4F4F5),
+    surfaceContainerHigh = Color(0xFFECECEE),
+    surfaceContainerHighest = Color(0xFFE4E4E7),
+    onSurface = Color(0xFF171717),
+    surfaceVariant = Color(0xFFF4F4F5),
+    onSurfaceVariant = Color(0xFF525252),
+    outline = Color(0xFFD4D4D8),
+    outlineVariant = Color(0xFFE4E4E7),
+    error = OcxError,
+    onError = Color(0xFFFFFFFF),
+    scrim = Color(0x66000000),
+)
+
 @Composable
-fun OcxTheme(content: @Composable () -> Unit) {
-    // OCX Remote is a dark console. It does not flip to a light theme with the system.
+fun OcxTheme(mode: OcxThemeMode = OcxThemeMode.SYSTEM, content: @Composable () -> Unit) {
+    val dark = when (mode) {
+        OcxThemeMode.SYSTEM -> isSystemInDarkTheme()
+        OcxThemeMode.DARK -> true
+        OcxThemeMode.LIGHT -> false
+    }
+    val scheme = if (dark) Dark else Light
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = OcxInk.toArgb()
-            window.navigationBarColor = OcxInk.toArgb()
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = false
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = false
+            window.statusBarColor = scheme.background.toArgb()
+            window.navigationBarColor = scheme.background.toArgb()
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !dark
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !dark
         }
     }
-    MaterialTheme(colorScheme = Dark, typography = OcxTypography) {
+    MaterialTheme(colorScheme = scheme, typography = OcxTypography) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,

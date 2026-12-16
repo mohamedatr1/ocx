@@ -101,7 +101,7 @@ class RemoteApi(
                     if (!search.isNullOrBlank()) put("search", search)
                 },
             ),
-        ).sessions.filter { it.parentID == null }
+        ).sessions
 
     suspend fun commands(projectId: String): List<CommandDto> =
         OcxJson.decodeFromString<CommandListDto>(requestJson("GET", "/v1/projects/$projectId/commands")).commands
@@ -161,14 +161,36 @@ class RemoteApi(
         return OcxJson.decodeFromString<SingleSessionDto>(requestJson("POST", "/v1/projects/$projectId/sessions", body)).session
     }
 
+    suspend fun renameSession(projectId: String, sessionId: String, title: String): SessionDto {
+        val body = buildJsonObject { put("title", JsonPrimitive(title)) }
+        return OcxJson.decodeFromString<SingleSessionDto>(
+            requestJson("PATCH", "/v1/projects/$projectId/sessions/$sessionId", body),
+        ).session
+    }
+
     suspend fun messages(projectId: String, sessionId: String, limit: Int = 100, order: String = "asc"): List<JsonElement> =
+        messagesPage(projectId, sessionId, limit, order).data
+
+    suspend fun messagesPage(
+        projectId: String,
+        sessionId: String,
+        limit: Int = 200,
+        order: String = "desc",
+        cursor: String? = null,
+    ): MessageListDto =
         OcxJson.decodeFromString<MessageListDto>(
             requestJson(
                 "GET",
                 "/v1/projects/$projectId/sessions/$sessionId/messages",
-                query = mapOf("limit" to limit.toString(), "order" to order),
+                query = mapOf(
+                    "limit" to limit.toString(),
+                    // The engine rejects cursor+order together; the cursor
+                    // token carries the order it was minted with.
+                    "order" to if (cursor == null) order else null,
+                    "cursor" to cursor,
+                ),
             ),
-        ).data
+        )
 
     suspend fun prompt(projectId: String, sessionId: String, text: String, clientMessageId: String, delivery: String = "steer"): JsonObject {
         val body = buildJsonObject {
@@ -285,7 +307,12 @@ class RemoteApi(
     fun events(projectId: String, listener: EventSourceListener): EventSource {
         val url = (connection.baseUrl + "/v1/projects/$projectId/events").toHttpUrl()
         val request = Request.Builder().url(url).header("accept", "text/event-stream").get().build()
-        val sseClient = signed.newBuilder().readTimeout(0, TimeUnit.MILLISECONDS).build()
+        // The event stream is long-lived: no call timeout at all, or the
+        // shared 45s callTimeout would tear it down every 45 seconds.
+        val sseClient = signed.newBuilder()
+            .readTimeout(0, TimeUnit.MILLISECONDS)
+            .callTimeout(0, TimeUnit.MILLISECONDS)
+            .build()
         return EventSources.createFactory(sseClient).newEventSource(request, listener)
     }
 
@@ -314,18 +341,55 @@ class RemoteApi(
             if (url.encodedPath != "/") throw RemoteApiException("Use the server base URL without a path")
             if (url.scheme == "https") return url
             if (url.scheme != "http") throw RemoteApiException("Only HTTPS or private-network HTTP is accepted")
-            val host = url.host
-            val private = host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "10.0.2.2" ||
-                isCgnat(host)
+            val host = url.host.removePrefix("[").removeSuffix("]")
+            val private = isLoopback(host) || host == "10.0.2.2" || isCgnat(host) ||
+                isPrivateIpv4(host) || isPrivateIpv6(host) || isLocalHostname(host)
             if (!private) {
-                throw RemoteApiException("Plain HTTP is limited to loopback or a Tailscale 100.64.0.0/10 address")
+                throw RemoteApiException(
+                    "Plain HTTP is limited to loopback, a private LAN address (10/8, 172.16/12, 192.168/16), a Tailscale 100.64.0.0/10 address, or a .local name. Use HTTPS for anything else.",
+                )
             }
             return url
         }
 
+        fun isLoopback(host: String): Boolean =
+            host == "localhost" || host == "127.0.0.1" || host == "::1" || host == "0:0:0:0:0:0:0:1"
+
+        private fun ipv4Parts(host: String): List<Int>? {
+            val labels = host.split(".")
+            if (labels.size != 4) return null
+            // Every label must be numeric: mapNotNull would drop non-numeric
+            // labels and accept public names like 10.0.0.1.attacker.example.
+            val parts = labels.map { label -> label.toIntOrNull() ?: return null }
+            if (parts.any { it !in 0..255 }) return null
+            return parts
+        }
+
         fun isCgnat(host: String): Boolean {
-            val parts = host.split(".").mapNotNull { it.toIntOrNull() }
-            return parts.size == 4 && parts[0] == 100 && parts[1] in 64..127
+            val parts = ipv4Parts(host) ?: return false
+            return parts[0] == 100 && parts[1] in 64..127
+        }
+
+        fun isPrivateIpv4(host: String): Boolean {
+            val parts = ipv4Parts(host) ?: return false
+            return parts[0] == 10 ||
+                (parts[0] == 172 && parts[1] in 16..31) ||
+                (parts[0] == 192 && parts[1] == 168) ||
+                (parts[0] == 169 && parts[1] == 254)
+        }
+
+        fun isPrivateIpv6(host: String): Boolean {
+            val value = host.lowercase()
+            if (!value.contains(":")) return false
+            // Unique-local fc00::/7 and link-local fe80::/10, including scoped
+            // addresses such as fe80::1%wlan0.
+            return value.startsWith("fc") || value.startsWith("fd") || value.startsWith("fe80:")
+        }
+
+        fun isLocalHostname(host: String): Boolean {
+            val value = host.lowercase()
+            return value == "localhost" || value.endsWith(".local") || value.endsWith(".lan") ||
+                value.endsWith(".home.arpa")
         }
 
 
@@ -336,7 +400,22 @@ class RemoteApi(
     }
 }
 
+data class HealthProbe(val health: HealthDto, val latencyMs: Long)
+
 class PairingApi(private val client: OkHttpClient = RemoteApi.baseClient()) {
+    suspend fun health(baseUrl: String): HealthProbe = withContext(Dispatchers.IO) {
+        val started = System.nanoTime()
+        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/v1/health").get().build()
+        client.newCall(request).execute().use { response ->
+            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                val parsed = runCatching { OcxJson.decodeFromString<ApiErrorBody>(text) }.getOrNull()
+                throw RemoteApiException(parsed?.error?.message ?: "Health check failed (HTTP ${response.code})", response.code)
+            }
+            HealthProbe(OcxJson.decodeFromString<HealthDto>(text), (System.nanoTime() - started) / 1_000_000)
+        }
+    }
+
     suspend fun pair(baseUrl: String, code: String, device: DeviceWire): PairingResponse = withContext(Dispatchers.IO) {
         val url = "${baseUrl.trimEnd('/')}/v1/pair".toHttpUrl()
         val body = OcxJson.encodeToString(PairingRequest(code = code, device = device)).toRequestBody("application/json".toMediaType())

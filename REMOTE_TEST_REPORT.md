@@ -1,26 +1,24 @@
 # OCX Remote test report
 
-Date: 2026-11-27  
-Host: Windows 11 x64, JDK 17, Gradle 8.9, Android SDK 35  
-Backend: Bun 1.4.5, pinned OpenCode 2.4.1
+Date: 2026-12-16 (release 1.0.0; earlier 2026-11-27 evidence retained below)  
+Host: Windows 11 x64, JDK 21.0.7 for Android build (source/target 17), Gradle 8.9, Android SDK 35  
+Backend: Bun 1.4.5, pinned engine 2.4.3 (`4e517ca4987fd57daffef1b47dd16c31c165b114`)
 
 ## 1. Summary
 
 | Area | Result |
 | --- | --- |
-| Backend unit tests | 7 pass, 0 fail |
-| Live integration against real pinned OpenCode | 1 pass, 0 fail, 46 assertions |
-| Remote protocol contract | 2 pass, 0 fail |
+| Remote auth/contract unit tests | 25 pass, 0 fail, 129 assertions (companion hardening, pairing disable, poll token, restart replay guard, host-path denylist) |
+| Live integration against real pinned engine | gated by `OCX_REMOTE_INTEGRATION=1`; expectation drift fixed (default scopes cannot read `/commands`) |
+| Remote protocol contract | part of 25 pass above |
 | Manual private-mode pairing/control | pass |
 | External-network tunnel control via HTTP proxy | pass |
 | Revocation over external route | 401 |
-| Android protocol unit tests | 8 pass |
+| Android unit tests | 10 test classes / 36 tests pass (ProtocolTest, PairingProofTest, PairingApiTest, ParseToolApprovalTest, NotificationContractTest, ParsingRobustnessTest, ChatStopUiTest, ModelsBusyTest, RemoteApiInterruptTest, ScreenshotTest) |
 | Android Compose screenshot tests | 7 pass |
-| Debug APK build | pass |
-| Signed release APK/AAB | built; APK signature verified, AAB `jar verified` |
-| Release APK/AAB build | see `REMOTE_RELEASE_READINESS.md` |
-| Physical Android device | not available; emulator substitute validated (see docs/testing/android-emulator-validation.md) |
-| Cellular phone test | not performed |
+| Release APK build | `:app:testDebugUnitTest :app:assembleRelease` BUILD SUCCESSFUL; APK v2-verified |
+| Signed release APK | `artifacts/ocx-remote-1.0.0.apk` (36,693,551 bytes), SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`, signer cert SHA-256 `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46` |
+| Owner physical Android device, cellular and real voice | **passed (owner validation 2026-12-16)** — see `docs/remote/PHYSICAL_VALIDATION.md` |
 
 ## 2. Backend tests
 
@@ -161,15 +159,16 @@ gradle :app:bundleRelease :app:assembleRelease
 
 Artifacts and hashes are also listed in `REMOTE_RELEASE_READINESS.md`.
 
-## 7. Not covered
+## 7. Not covered / retained boundaries
 
-- Physical camera/QR scan and Android Keystore on real hardware.
-- Network transition Wi-Fi ↔ cellular, phone sleep, process death, battery
-  restrictions.
-- Notification permission and delivery on a real device.
-- Live streaming of a real model response and a real permission prompt on a
-  phone.
-- Cross-network from a phone on mobile data.
-- Fuzzing of the `/v1` parser and SSE framing.
-- Multi-day tunnel stability and relay outage recovery.
-- Independent security audit and Play distribution.
+- Formal fuzzing of `/v1` parsing and SSE framing; multi-day tunnel soak and
+  provider outage duration measurements.
+- Third-party external security/accessibility/license audit (an independent
+  internal reviewer pass is recorded in `REMOTE_SECURITY_AUDIT.md`).
+- Formal multilingual WER/CER corpus scoring; Play distribution / Play App
+  Signing decisions.
+- Real Android camera/Keystore/notifications/cellular/voice: **owner field
+  validation passed 2026-12-16** (`docs/remote/PHYSICAL_VALIDATION.md`);
+  process-death/notification guarantees and recovery procedures are documented
+  in `docs/remote/NOTIFICATIONS.md` and
+  `docs/remote/CONNECTIVITY_TESTING.md`.

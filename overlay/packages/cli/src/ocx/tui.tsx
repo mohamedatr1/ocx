@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { loadConfig, updateConfig, type OcxConfig } from "@opencode/ocx/config"
 import { resolvePaths } from "@opencode/ocx/paths"
+import { checkUpdate } from "@opencode/ocx/update/service"
 import { readAudit } from "@opencode/ocx/security/audit-log"
 import { audioTempFile, listDevices, startRecording, type ActiveRecording } from "@opencode/ocx/voice/capture"
 import { languageCode } from "@opencode/ocx/voice/language"
@@ -1230,6 +1231,7 @@ export function commandHelp(accessible = ACCESSIBLE_TUI) {
   return [
     "/pair                          Show a phone pairing code, address and QR",
     "/pair pending|approve|reject    Review or approve a scanned device",
+    "/update                        Check the signed OCX release channel",
     "/voice                         Start/stop recording, choose microphone and language",
     "/voice stop                    Stop and transcribe (keyboard-friendly)",
     "/ocx doctor                    Diagnose the installation",
@@ -1295,6 +1297,63 @@ function forward(context: Plugin.Context, name: string, title: string, descripti
   }
 }
 
+const UPDATE_CHECK_INTERVAL_MS = 12 * 60 * 60_000
+let updateNoticeStarted = false
+
+type UpdateNoticeCache = {
+  checkedAt?: number
+  latest?: string
+  available?: boolean
+  notified?: string
+}
+
+/**
+ * Check the OCX-owned release channel in the background and notify once per
+ * version. The upstream OpenCode updater is disabled for OCX processes, so
+ * this is the only update notification the TUI shows.
+ */
+async function notifyOcxUpdate(context: Plugin.Context) {
+  if (updateNoticeStarted) return
+  updateNoticeStarted = true
+  const paths = resolvePaths()
+  const cacheFile = path.join(paths.cache, "update-check.json")
+  let cache: UpdateNoticeCache | undefined
+  try {
+    cache = JSON.parse(fs.readFileSync(cacheFile, "utf8")) as UpdateNoticeCache
+  } catch {}
+  const persist = (value: UpdateNoticeCache) => {
+    try {
+      fs.mkdirSync(path.dirname(cacheFile), { recursive: true })
+      fs.writeFileSync(cacheFile, JSON.stringify(value) + "\n", { mode: 0o600 })
+    } catch {}
+  }
+  const fresh = typeof cache?.checkedAt === "number" && Date.now() - cache.checkedAt < UPDATE_CHECK_INTERVAL_MS
+  if (fresh) {
+    if (cache?.available && cache.latest && cache.notified !== cache.latest) {
+      context.ui.toast.show({ message: `OCX ${cache.latest} is available. Run /update to review.`, variant: "info", duration: 9000 })
+      persist({ ...cache, notified: cache.latest })
+    }
+    return
+  }
+  try {
+    const loaded = await loadConfig(paths)
+    const check = await checkUpdate({ paths, config: loaded.config })
+    const next: UpdateNoticeCache = {
+      checkedAt: Date.now(),
+      latest: check.latest,
+      available: check.updateAvailable,
+      notified: cache?.notified,
+    }
+    if (check.updateAvailable) {
+      context.ui.toast.show({ message: `OCX ${check.latest} is available. Run /update to review.`, variant: "info", duration: 9000 })
+      next.notified = check.latest
+    }
+    persist(next)
+  } catch {
+    // No configured/unreachable channel is not a TUI error; /update reports details.
+  }
+}
+
 export const ocxTuiPlugins = process.env.OCX_NATIVE === "1" ? [] : [
   Plugin.define({
     id: "opencode.ocx",
@@ -1344,8 +1403,10 @@ export const ocxTuiPlugins = process.env.OCX_NATIVE === "1" ? [] : [
           forward(context, "workflow", "OCX workflow", "Start, inspect, checkpoint, resume or cancel durable workflows", "list"),
           forward(context, "config", "OCX config", "Inspect and edit OCX configuration", "show"),
           forward(context, "upstream", "OCX upstream", "Inspect the pinned upstream baseline", "status"),
+          forward(context, "update", "OCX update", "Check the signed OCX release channel", "--check"),
         ],
       }))
+      void notifyOcxUpdate(context)
       return () => voice.cleanup()
     },
   }),

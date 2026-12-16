@@ -35,8 +35,6 @@ import dev.ocx.remote.ui.components.DiffFileCard
 import dev.ocx.remote.ui.components.EmptyState
 import dev.ocx.remote.ui.components.ErrorStrip
 import dev.ocx.remote.ui.components.OcxTopBar
-import dev.ocx.remote.ui.theme.OcxAccent
-import dev.ocx.remote.ui.theme.OcxMuted
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +69,7 @@ fun DiffScreen(
         }
         when {
             loading -> Row(Modifier.fillMaxWidth().padding(30.dp), horizontalArrangement = Arrangement.Center) {
-                CircularProgressIndicator(Modifier.size(20.dp), color = OcxAccent, strokeWidth = 2.dp)
+                CircularProgressIndicator(Modifier.size(20.dp), color = MaterialTheme.colorScheme.primary, strokeWidth = 2.dp)
             }
             error != null -> ErrorStrip(error!!)
             files.isEmpty() -> EmptyState(

@@ -14,8 +14,13 @@ import dev.ocx.remote.data.QuestionForm
 import dev.ocx.remote.data.RemoteRepository
 import dev.ocx.remote.data.SavedConnection
 import dev.ocx.remote.data.SecureStore
+import dev.ocx.remote.ui.theme.OcxThemeMode
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class OcxViewModel(application: Application) : AndroidViewModel(application) {
@@ -28,6 +33,19 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
     val activeId: StateFlow<String?> = store.activeId
     val notifications: StateFlow<NotificationPreferences> = store.notifications
     val voiceLanguage: StateFlow<String> = store.voiceLanguageCode
+    val encryptionWarning: Boolean get() = store.hasEncryptionWarning()
+
+    private val themePrefs = getApplication<Application>().getSharedPreferences("ocx-theme", 0)
+    private val _themeMode = MutableStateFlow(
+        runCatching { OcxThemeMode.valueOf(themePrefs.getString("mode", null) ?: OcxThemeMode.SYSTEM.name) }
+            .getOrDefault(OcxThemeMode.SYSTEM),
+    )
+    val themeMode: StateFlow<OcxThemeMode> = _themeMode.asStateFlow()
+
+    fun setThemeMode(mode: OcxThemeMode) {
+        _themeMode.value = mode
+        themePrefs.edit().putString("mode", mode.name).apply()
+    }
 
     init {
         viewModelScope.launch { repository.connect() }
@@ -37,13 +55,17 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
             while (true) {
                 delay(if (state.value.status == dev.ocx.remote.data.ConnectionStatus.Online) 30_000 else 8_000)
                 val current = state.value
-                if (
-                    AppVisibility.foreground &&
-                    current.connection != null &&
-                    current.status != dev.ocx.remote.data.ConnectionStatus.Online &&
-                    current.status != dev.ocx.remote.data.ConnectionStatus.Connecting
-                ) {
-                    repository.connect()
+                if (AppVisibility.foreground && current.connection != null) {
+                    when (current.status) {
+                        dev.ocx.remote.data.ConnectionStatus.Online -> {
+                            // Keep project/session lists fresh while browsing;
+                            // the chat stream itself is event-driven.
+                            repository.loadProjects()
+                            repository.refreshHome(force = true)
+                        }
+                        dev.ocx.remote.data.ConnectionStatus.Connecting -> Unit
+                        else -> repository.connect()
+                    }
                 }
             }
         }
@@ -61,12 +83,27 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
         repository.removeConnection(id)
     }
 
+    fun loadProjects() {
+        viewModelScope.launch {
+            repository.loadProjects()
+            repository.refreshHome(force = true)
+        }
+    }
+
     fun refreshHome(force: Boolean = false) {
         viewModelScope.launch { repository.refreshHome(force) }
     }
 
+    fun loadEarlier(onAdded: (Int) -> Unit) {
+        viewModelScope.launch { onAdded(repository.loadEarlierMessages()) }
+    }
+
     fun loadSessions(projectId: String, search: String? = null) {
         viewModelScope.launch { repository.loadSessions(projectId, search) }
+    }
+
+    fun renameSession(projectId: String, sessionId: String, title: String, onDone: (String?) -> Unit) {
+        viewModelScope.launch { onDone(repository.renameSession(projectId, sessionId, title)) }
     }
 
     fun createSession(
@@ -142,15 +179,25 @@ class OcxViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repository.switchModel(model) }
     }
 
+    private var pairingJob: Job? = null
+
     fun pair(payload: PairingPayload, onDone: (Result<SavedConnection>) -> Unit = {}) {
-        viewModelScope.launch {
+        pairingJob?.cancel()
+        pairingJob = viewModelScope.launch {
             runCatching {
                 repository.pair(payload, Build.MODEL)
-            }.onSuccess { onDone(Result.success(it)) }.onFailure { onDone(Result.failure(it)) }
+            }.onSuccess { onDone(Result.success(it)) }.onFailure {
+                if (it is CancellationException) return@launch
+                onDone(Result.failure(it))
+            }
         }
     }
 
-    fun resetPairing() = repository.resetPairing()
+    fun resetPairing() {
+        pairingJob?.cancel()
+        pairingJob = null
+        repository.resetPairing()
+    }
 
     suspend fun files(projectId: String, path: String) = repository.files(projectId, path)
     suspend fun file(projectId: String, path: String) = repository.file(projectId, path)

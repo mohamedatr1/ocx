@@ -23,6 +23,13 @@ export type DoctorCheck = {
   readonly detail?: unknown
 }
 
+export type DoctorAction = {
+  readonly id: string
+  readonly severity: "error" | "warning" | "info"
+  readonly title: string
+  readonly command?: string
+}
+
 export type DoctorReport = {
   readonly format: "ocx-doctor"
   readonly version: 1
@@ -31,6 +38,7 @@ export type DoctorReport = {
   readonly paths: OcxPaths
   readonly opencode: OpencodePaths
   readonly checks: DoctorCheck[]
+  readonly actions: DoctorAction[]
   readonly summary: { ok: number; warning: number; error: number; info: number }
 }
 
@@ -153,8 +161,50 @@ export async function runDoctor(options: { paths: OcxPaths; full?: boolean; cwd?
     paths,
     opencode,
     checks,
+    actions: recommendActions(checks),
     summary,
   }
+}
+
+/** Small, safe remediation hints. Nothing here mutates the installation. */
+function recommendActions(checks: DoctorCheck[]): DoctorAction[] {
+  const byID = new Map(checks.map((check) => [check.id, check]))
+  const actions: DoctorAction[] = []
+  const add = (action: DoctorAction) => {
+    if (!actions.some((item) => item.id === action.id)) actions.push(action)
+  }
+
+  const config = byID.get("config")
+  if (config?.status === "info") add({ id: "config.init", severity: "info", title: "Create an editable OCX config file", command: "ocx config init" })
+
+  for (const check of checks) {
+    if (check.id.startsWith("dir.") && check.status === "error") {
+      add({ id: "dir.permissions", severity: "error", title: `Fix permissions for ${check.id.slice(4)}: ${check.message}` })
+    }
+  }
+  if (byID.get("db.index")?.status === "error" || byID.get("index.open")?.status === "error") {
+    add({ id: "index.rebuild", severity: "error", title: "Back up the index database, then rebuild it", command: "ocx index build" })
+  }
+  if (byID.get("index.project")?.status === "info") add({ id: "index.build", severity: "info", title: "Build the project index", command: "ocx index build" })
+  if (byID.get("db.memory")?.status === "error" || byID.get("memory.open")?.status === "error") {
+    add({ id: "memory.backup", severity: "error", title: "Back up the memory database before retrying", command: "ocx memory export --file <backup.json>" })
+  }
+  if (byID.get("tool.git")?.status !== "ok") {
+    add({ id: "git.install", severity: "info", title: "Install Git for repository-aware indexing and verification" })
+  }
+  const voiceModels = byID.get("voice.models")
+  if (voiceModels?.status === "info") add({ id: "voice.setup", severity: "info", title: "Set up local voice dictation (optional)", command: "ocx voice setup --model base" })
+  if (byID.get("security.server")?.status === "error") {
+    add({ id: "server.exposure", severity: "error", title: "Inspect and close the exposed engine server", command: "ocx security server" })
+  }
+  if (byID.get("security.profile")?.status === "info") {
+    add({ id: "profile.install", severity: "info", title: "Install the OCX security profile (optional)", command: "ocx security profile install" })
+  }
+  if (byID.get("security.sandbox")?.status === "warning") {
+    add({ id: "sandbox.review", severity: "warning", title: "Review sandbox availability for untrusted execution", command: "ocx security sandbox" })
+  }
+  const order = { error: 0, warning: 1, info: 2 }
+  return actions.sort((a, b) => order[a.severity] - order[b.severity])
 }
 
 function checkDatabase(name: string, file: string, add: (id: string, status: DoctorCheck["status"], message: string, detail?: unknown) => void, full?: boolean) {
@@ -191,11 +241,18 @@ export function doctorMarkdown(report: DoctorReport) {
     const icon = check.status === "ok" ? "OK" : check.status === "warning" ? "WARN" : check.status === "error" ? "ERR" : "INFO"
     lines.push(`- [${icon}] ${check.id}: ${check.message}`)
   }
+  if (report.actions.length > 0) {
+    lines.push("")
+    lines.push("Next steps:")
+    for (const action of report.actions) {
+      lines.push(`- [${action.severity}] ${action.title}${action.command ? ` -> \`${action.command}\`` : ""}`)
+    }
+  }
   lines.push("")
   lines.push("Paths:")
   for (const [name, value] of Object.entries(report.paths)) lines.push(`- ${name}: ${value}`)
   lines.push("")
-  lines.push("OpenCode paths (read-only):")
+  lines.push("Engine paths (read-only):")
   for (const [name, value] of Object.entries(report.opencode)) lines.push(`- ${name}: ${value}`)
   return lines.join("\n")
 }

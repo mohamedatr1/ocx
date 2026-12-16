@@ -2,6 +2,8 @@ package dev.ocx.remote.ui.screens
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -64,9 +66,7 @@ import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import dev.ocx.remote.ui.components.OcxPrimaryButton
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxInk
 import java.util.concurrent.Executors
 
 @Composable
@@ -97,7 +97,7 @@ fun QrScannerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Icon(Icons.Rounded.QrCodeScanner, null, tint = OcxAccent, modifier = Modifier.size(42.dp))
+                Icon(Icons.Rounded.QrCodeScanner, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(42.dp))
                 Spacer(Modifier.height(16.dp))
                 Text("Camera access is required to scan the pairing code.", color = Color.White)
                 Spacer(Modifier.height(18.dp))
@@ -136,7 +136,7 @@ fun QrScannerScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 "[ ENTER ADDRESS AND CODE MANUALLY ]",
-                color = OcxAccent,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.clickable(onClick = onManual).background(Color.Black.copy(alpha = 0.7f), RoundedCornerShape(3.dp)).padding(horizontal = 10.dp, vertical = 7.dp),
             )
@@ -155,6 +155,7 @@ private fun CameraScanner(onPayload: (String) -> Unit, onInvalid: (String) -> Un
             implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         }
     }
+    val handler = remember { Handler(Looper.getMainLooper()) }
     var torch by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<androidx.camera.core.Camera?>(null) }
     var handled by remember { mutableStateOf(false) }
@@ -189,7 +190,12 @@ private fun CameraScanner(onPayload: (String) -> Unit, onInvalid: (String) -> Un
                         val raw = barcodes.firstOrNull()?.rawValue
                         if (!handled && !raw.isNullOrBlank()) {
                             handled = true
-                            ContextCompat.getMainExecutor(context).execute { onPayload(raw) }
+                            ContextCompat.getMainExecutor(context).execute {
+                                onPayload(raw)
+                                // A rejected code must not freeze the analyzer. Allow
+                                // the next frame to detect a replacement QR code.
+                                handler.postDelayed({ handled = false }, 1500)
+                            }
                         }
                     }
                     .addOnFailureListener { error -> if (!handled) onInvalid(error.message ?: "Could not read the QR code") }
@@ -201,6 +207,7 @@ private fun CameraScanner(onPayload: (String) -> Unit, onInvalid: (String) -> Un
             }.onFailure { error -> onInvalid(error.message ?: "Camera unavailable") }
         }, ContextCompat.getMainExecutor(context))
         onDispose {
+            handler.removeCallbacksAndMessages(null)
             runCatching { providerFuture.get().unbindAll() }
             scanner.close()
             executor.shutdown()
@@ -235,20 +242,21 @@ private fun ScanFrame() {
         animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing), RepeatMode.Restart),
         label = "scan-line",
     )
+    val scanColor = MaterialTheme.colorScheme.primary
     Canvas(Modifier.fillMaxSize().padding(horizontal = 42.dp, vertical = 150.dp)) {
         val side = minOf(size.width, size.height) * 0.72f
         val left = (size.width - side) / 2f
         val top = (size.height - side) / 2f
         val corner = side * 0.15f
         val stroke = 3.dp.toPx()
-        drawLine(OcxAccent, Offset(left, top), Offset(left + corner, top), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left, top), Offset(left, top + corner), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left + side, top), Offset(left + side - corner, top), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left + side, top), Offset(left + side, top + corner), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left, top + side), Offset(left + corner, top + side), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left, top + side), Offset(left, top + side - corner), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left + side, top + side), Offset(left + side - corner, top + side), stroke, StrokeCap.Round)
-        drawLine(OcxAccent, Offset(left + side, top + side), Offset(left + side, top + side - corner), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left, top), Offset(left + corner, top), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left, top), Offset(left, top + corner), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left + side, top), Offset(left + side - corner, top), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left + side, top), Offset(left + side, top + corner), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left, top + side), Offset(left + corner, top + side), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left, top + side), Offset(left, top + side - corner), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left + side, top + side), Offset(left + side - corner, top + side), stroke, StrokeCap.Round)
+        drawLine(scanColor, Offset(left + side, top + side), Offset(left + side, top + side - corner), stroke, StrokeCap.Round)
         drawRect(
             Color.White.copy(alpha = 0.08f),
             topLeft = Offset(left, top),
@@ -257,7 +265,7 @@ private fun ScanFrame() {
         )
         val y = top + 18.dp.toPx() + (side - 36.dp.toPx()) * progress
         drawLine(
-            OcxAccent.copy(alpha = 0.9f),
+            scanColor.copy(alpha = 0.9f),
             Offset(left + 8.dp.toPx(), y),
             Offset(left + side - 8.dp.toPx(), y),
             1.5.dp.toPx(),

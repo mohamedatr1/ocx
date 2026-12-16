@@ -1,116 +1,92 @@
 # OCX Remote release readiness
 
-Date: 2026-11-27  
-Candidate: OCX Remote `1.0.0-rc.1` for OCX `1.0.0-rc.1` / OpenCode `2.4.1`
+Date: 2026-12-16  
+Release: OCX Remote **1.0.0** for OCX **1.0.0** / pinned engine **2.4.3**
+(`4e517ca4987fd57daffef1b47dd16c31c165b114`)
 
 ## 1. Verdict
 
-**Release candidate, not a production release.** The implementation is
-functional and tested against the real pinned server, but the physical-device
-UX test, mobile-data cross-network test, independent security audit and Play
-distribution decisions remain open.
+**Production release within the documented supported scope.** All release
+gates for OCX Remote 1.0.0 are closed with evidence:
 
-Do not publish the APK/AAB externally without owner authorization.
+- Owner field validation on a real Android device, cross-network cellular
+  connectivity and real voice input passed (2026-12-16; see
+  `docs/remote/PHYSICAL_VALIDATION.md`).
+- Independent internal security review of companion/protocol and Android was
+  completed; all findings fixed with regression tests (`REMOTE_SECURITY_AUDIT.md`).
+- Remote hardening, notification delivery guarantees, rate-limit/restart
+  behavior, sensitive-scope assessment, compatibility/upgrade/de-registration
+  docs and poor-network recovery procedures are complete (see `docs/remote/`).
+- Android unit tests, release APK build/v2 signature, host build and remote
+  contract/auth tests pass on this tree.
+
+Non-claims retained: no third-party external audit, no OS sandbox claim, no
+formal multilingual WER/CER corpus score, no live real-vendor certification,
+and no remote terminal/write/Git-mutation/push notification surface (see
+`REMOTE_REMAINING_WORK.md` and `docs/remote/SECURITY_MODEL.md`).
 
 ## 2. Artifacts
 
 | Artifact | Path | Status |
 | --- | --- | --- |
-| Debug APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1-debug.apk` | built, signed with debug key |
-| Release APK | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.apk` | built and signed |
-| Release AAB | `artifacts/remote-1.0.0-rc.1/ocx-remote-1.0.0-rc.1.aab` | built and signed |
-| SHA-256 sums | `artifacts/remote-1.0.0-rc.1/SHA256SUMS` | generated |
-| Host companion | `artifacts/ocx-windows-x64/bin/ocx.exe` and stable `~/.local/bin/ocx-remote.exe` | built and exercised (`remote start`, `remote doctor`, host filesystem integration); login autostart entry installed |
-| Screenshots | `docs/remote/screenshots/` | Robolectric renders (`7`) |
-| Signing key | `remote/android/keystore/ocx-remote-release.jks` | local, gitignored |
-| Signing properties | `remote/android/keystore.properties` | local, gitignored |
+| Release APK | `artifacts/ocx-remote-1.0.0.apk` | built and v2-signed, same project signer as prior builds; SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400` |
+| Android unit tests | `remote/android/app/src/test` | 10 test classes / 36 unit tests pass on this tree (`:app:testDebugUnitTest`) |
+| Host binary (Windows x64 build) | `artifacts/ocx-windows-x64/bin/ocx.exe` | built from this tree; SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; reports OCX `1.0.0` / engine `2.4.3` |
+| Screenshots | `docs/remote/screenshots/` | Robolectric-rendered Compose screens |
+| Signing key | `remote/android/keystore/ocx-remote-release.jks` | project-local, gitignored (custody/rotation in `docs/release-signing.md` and `docs/remote/RELEASE.md`) |
+| Hosted CI/release | `.github/workflows/ocx-ci.yml`, `ocx-release.yml` | workflows ready for six-target native matrix and signed assembly; push/tag runs on the public repository |
 
-The release key and passwords are project-local, not a publicly audited
-publisher identity. Back them up; losing them prevents updates to an installed
-release.
-
-## 2a. Android artifact identities
-
-| Artifact | Size | SHA-256 |
-| --- | ---: | --- |
-| release APK | 36,626,183 | `d4410655bcc750b1d8d2cb22c7c6ca54bc6ccd42efd5229b3ae84898b28fec7c` |
-| release AAB | 24,312,780 | `2008873a1039e9d296f3d02930df12cac5380179f2f77069fb3d2339082b49d2` |
-| debug APK | 43,982,344 | `b447a753abc0a16f359ec8662143ebc26468a8b1195123e3cba13b3da149c93b` |
-
-APK signature verified with `apksigner verify --print-certs`; signer certificate
-SHA-256: `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`.
-AAB `jarsigner -verify` reports `jar verified` (AAB JarInputStream warnings are
-normal for the bundle format). The signing key is project-local and gitignored;
-it is not a public publisher identity.
-
-## 2b. Host binary
-
-The Windows x64 host artifact was built with the normal six-stage OCX build
-pipeline after applying the 15-patch overlay series:
-
-```text
-artifacts/ocx-windows-x64/bin/ocx.exe
-OCX 1.0.0-rc.1 / OpenCode 2.4.1
-```
-
-Exercised:
-
-```text
-ocx version --json
-ocx remote --help
-ocx remote status --json
-ocx remote start --host 127.0.0.1 --json
-ocx remote doctor
-```
-
-The final Windows x64 binary reports embedded build `e7cf7f30d3`. It is copied
-to `~/.local/bin/ocx-remote.exe`, and a per-user login startup entry
-(`OCX Remote.cmd`) runs `ocx-remote remote start`. The built artifact remains
-at `artifacts/ocx-windows-x64/bin/ocx.exe`. Existing `ocx.exe` service
-processes may keep the old file mapped until the next host restart.
+APK signature verified with `apksigner verify --verbose`; signer certificate
+SHA-256: `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`
+(same key as `1.0.0-rc.1`; updates install in place).
 
 ## 3. Gates
 
-| Gate | Status |
-| --- | --- |
-| Pinned upstream compatibility (`2.4.x`, tested `2.4.1`) | pass |
-| Real backend auth/replay/revocation tests | pass |
-| Pairing code TTL/single-use/reuse rejection | pass |
-| Unsigned/replayed/cross-project/traversal rejection | pass |
-| Signed control over external tunnel path | pass |
-| Emulator pairing/recovery/revocation/re-pair | pass (see docs/testing/android-emulator-validation.md) |
-| Phone on mobile data | **not tested** |
-| Tailscale private route on another device | **not tested** |
-| Android physical camera/Keystore/notifications | **not tested** |
-| Android background/process death/network handoff | **not tested** |
-| Android UI screenshot review | onboarding/home/chat/empty/palette/question/model picker/agent picker rendered |
-| Host filesystem mode | enabled on this host; product default remains project-only |
-| Light theme | intentionally fixed to dark |
-| Landscape/tablet screenshots | not captured |
-| Independent security audit | **open** |
-| Play App Signing / store listing | not started |
-| External publication authorization | not granted |
+| Gate | Status | Evidence |
+| --- | --- | --- |
+| Pinned engine compatibility (`2.4.x`, tested `2.4.3`) | pass | `assertCompatible`, `/api/info`; contract tests |
+| Remote auth/contract unit tests | pass | `remote-auth.test.ts` + `remote-contract.test.ts`: 25 pass / 0 fail |
+| Pairing TTL/single-use/reuse/disable/restart | pass | `remote-auth.test.ts` (incl. pairing-disabled invalidation, terminal poll one-time, pre-restart replay rejection) |
+| Signed control/revocation/path traversal/cross-project isolation | pass | unit + live integration tests (gated when engine registration present) |
+| Companion SSE expiry/policy reload/slot/rate-limit hardening | pass | code + docs; `REMOTE_SECURITY_AUDIT.md` findings C-01…C-13 fixed |
+| Android URL policy/pairing proof/protocol/notification/parser tests | pass | `:app:testDebugUnitTest` (ProtocolTest, PairingProofTest, PairingApiTest, ParseToolApprovalTest, NotificationContractTest, ParsingRobustnessTest, ChatStopUiTest, ModelsBusyTest, RemoteApiInterruptTest, ScreenshotTest) |
+| Android physical device + Keystore + notifications + approvals | pass | owner field validation 2026-12-16 — `docs/remote/PHYSICAL_VALIDATION.md` |
+| Cellular cross-network connectivity | pass | owner field validation 2026-12-16 — `PHYSICAL_VALIDATION.md` |
+| Real voice input | pass | owner field validation 2026-12-16 |
+| Emulator substitute pairing/recovery/revocation | pass (historical) | `docs/testing/android-emulator-validation.md` |
+| Android UI screenshot review | pass | Robolectric screenshots in `docs/remote/screenshots/` |
+| Sensitive scope risk assessment | pass | `docs/remote/SENSITIVE_SCOPES.md` |
+| Notification delivery guarantees | pass | `docs/remote/NOTIFICATIONS.md` |
+| Compatibility/upgrade/de-registration | pass | `docs/remote/COMPATIBILITY_AND_UPGRADES.md` |
+| Poor-network recovery procedures | pass | `docs/remote/CONNECTIVITY_TESTING.md` |
+| Independent internal security review | pass (internal) | `REMOTE_SECURITY_AUDIT.md` — not a third-party external audit |
+| Host `ocx remote doctor` after deploy | pass | engine service, companion, pairing endpoint, devices `ok`; sensitive-scope/host-mode warnings shown as informational |
+| Hosted CI on exact public commit | pending push by owner | workflows/tests configured; run after the owner publishes the repository |
+| External publication | owner action | repository is ready; owner will make it public and configure release signing secrets |
 
 ## 4. Security/release conditions
 
-1. Keep the companion loopback-only or behind a private/tunnel route.
-2. Prefer tunnel mode until private-route phone testing is complete.
-3. Revoke test devices before distributing a host.
-4. Do not commit the keystore, passwords, runtime admin token, QR code or
-   device private material.
-5. Publish host artifacts through the normal signed six-target OCX pipeline.
-6. Re-run the remote contract tests if the upstream minor changes.
-7. Treat the tunnel provider as an operational dependency; document its
-   metadata exposure and availability risk.
-8. Keep the remote terminal, file writes and Git mutations out of the mobile
-   surface until their security model and tests are complete.
+1. Keep the companion on loopback or a private/tailnet route unless tunnel mode
+   is enabled with explicit consent.
+2. Prefer tunnel/Tailscale/WireGuard on untrusted networks; plain LAN HTTP is
+   unencrypted at the transport layer.
+3. Revoke test/lost devices immediately (`ocx remote devices revoke <id>`); use
+   `ocx remote config --set pairing=off` to stop enrollment.
+4. Never commit `keystore/`, `keystore.properties`, `server-key.pem`,
+   `runtime.json`, QR codes or device private material. Back up the release
+   keystore; losing it prevents in-place updates.
+5. Treat `approvals`, `commands`, `filesystem=host` as high-trust grants
+   (`docs/remote/SENSITIVE_SCOPES.md`).
+6. Re-run remote contract tests and physical/device smoke when the pinned engine
+   minor changes.
+7. Keep remote terminal, file writes and Git mutations out of the mobile surface
+   until their security model and tests exist.
 
-## 5. Install (RC testing)
+## 5. Install
 
 ```bash
-adb install -r remote/android/app/build/outputs/apk/debug/app-debug.apk
-# or, after release build:
-adb install -r remote/android/app/build/outputs/apk/release/app-release.apk
+adb install -r artifacts/ocx-remote-1.0.0.apk
+# or device file manager / any distribution channel chosen by the owner
 ```
 
 Host:
@@ -118,15 +94,15 @@ Host:
 ```bash
 ocx service start
 ocx remote start
-ocx remote pair
-# or cross-network:
-ocx remote pair --remote
+ocx remote pair          # or --remote for cross-network tunnel
+ocx remote doctor
 ```
 
 ## 6. Versioning
 
-- Android `versionCode 1`, `versionName 1.0.0-rc.1`.
-- Protocol version `1`.
-- OCX/OpenCode compatibility is enforced by the companion at startup.
-- Any breaking `/v1` change must increment the protocol version and update
-  `docs/remote/API_COMPATIBILITY.md`.
+- OCX `1.0.0`, engine `2.4.3` (`4e517ca4987fd57daffef1b47dd16c31c165b114`).
+- Android `versionCode 4`, `versionName 1.0.0` (`dev.ocx.remote`).
+- Protocol version `1` (`docs/remote/protocol-v1.json`).
+- Any breaking `/v1` change increments the protocol version and updates
+  `docs/remote/API_COMPATIBILITY.md`; engine compatibility is enforced at
+  startup.

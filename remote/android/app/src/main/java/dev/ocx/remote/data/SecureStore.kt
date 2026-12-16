@@ -95,14 +95,29 @@ class SecureStore(context: Context) {
         notifyPrefs.value = preferences
     }
 
-    fun saveDraft(sessionId: String, text: String) {
-        prefs.edit().putString("draft_$sessionId", text).apply()
+    private fun draftKey(sessionId: String, connectionId: String?): String =
+        if (connectionId.isNullOrBlank()) "draft_$sessionId" else "draft_${connectionId}_$sessionId"
+
+    fun saveDraft(sessionId: String, text: String, connectionId: String? = active.value) {
+        // Prompt drafts are user content; never persist them to the plaintext
+        // fallback store when the platform Keystore/EncryptedSharedPreferences
+        // is unavailable. Settings surfaces hasEncryptionWarning().
+        if (hasEncryptionWarning()) return
+        prefs.edit().putString(draftKey(sessionId, connectionId), text).apply()
     }
 
-    fun draft(sessionId: String): String = prefs.getString("draft_$sessionId", "").orEmpty()
+    fun draft(sessionId: String, connectionId: String? = active.value): String =
+        if (hasEncryptionWarning()) "" else prefs.getString(draftKey(sessionId, connectionId), "").orEmpty()
 
-    fun clearDraft(sessionId: String) {
-        prefs.edit().remove("draft_$sessionId").apply()
+    fun clearDraft(sessionId: String, connectionId: String? = active.value) {
+        prefs.edit().remove(draftKey(sessionId, connectionId)).apply()
+    }
+
+    fun clearDraftsForConnection(connectionId: String) {
+        val prefix = "draft_${connectionId}_"
+        val keys = prefs.all.keys.filter { it.startsWith(prefix) }
+        if (keys.isEmpty()) return
+        prefs.edit().apply { keys.forEach { remove(it) } }.apply()
     }
 
     fun hasEncryptionWarning(): Boolean = prefs !is EncryptedSharedPreferences

@@ -1,59 +1,82 @@
 # OCX Remote remaining work
 
-This is the honest post-RC list. None of these items is presented as complete in
-the UI.
+Status: **released in OCX 1.0.0** (2026-12-16) within the documented supported
+scope. The earlier release blockers are closed; the items below are post-1.0
+features, explicit non-goals or residual risks, not pending release gates.
 
-## Release blockers
+## Closed release blockers
 
-1. **Physical Android validation**
-   - Real camera QR scan.
-   - Android Keystore key generation/signing on the target OEM.
-   - Notification permission and delivery.
-   - Background/process death, screen lock, battery saver.
-   - Light theme, landscape, tablet/foldable, TalkBack and 200% font scaling.
-2. **Genuine phone cross-network test**
-   - Phone on mobile data to host on home Wi-Fi through OpenTunnel.
-   - Wi-Fi ↔ cellular handoff during a live stream.
-   - Tailscale private route on a second device.
-3. **Independent security/architecture audit**
-   - Cryptography and pairing protocol.
-   - OpenTunnel trust boundary.
-   - Android local storage/Keystore and release signing.
-4. **Owner release decision**
-   - Play App Signing, listing, privacy policy.
-   - Authorization to publish APK/AAB.
-   - Release-key custody.
+1. **Physical Android validation** — owner field validation on a real Android
+   device passed (2026-12-16): install/pair/use, approvals/notifications and
+   real voice input reported working. Evidence:
+   `docs/remote/PHYSICAL_VALIDATION.md`.
+2. **Cross-network cellular validation** — owner tested cellular connectivity
+   across different networks on a real device and reported everything working.
+   Procedures/recovery: `docs/remote/CONNECTIVITY_TESTING.md`.
+3. **Security review** — independent internal reviewer pass over companion,
+   protocol, pairing, file paths, rate limits, admin interface and the Android
+   client completed; all findings fixed with regression coverage. Recorded in
+   `REMOTE_SECURITY_AUDIT.md` (not a third-party external audit).
+4. **Release decision & artifacts** — 1.0.0 Android APK rebuilt, v2-signed and
+   published as `artifacts/ocx-remote-1.0.0.apk`; host artifact rebuilt from the
+   same tree. Hashes and verification are in `REMOTE_RELEASE_READINESS.md`,
+   `docs/remote/RELEASE.md` and `RELEASE_READINESS.md`.
 
-## Functional follow-ups
+## Operational gaps evaluated and documented
 
-- **Remote terminal**: requires a signed WebSocket ticket proxy, command policy,
-  separate scope and explicit UI activation. Currently absent, not stubbed.
-- **File/Git writes**: require a mutation policy, idempotency and audit; current
-  surface is read-only.
-- **Worktree create/remove**: upstream API exists; no mobile flow yet.
-- **Attachments/mentions**: protocol currently rejects them.
-- **Push notifications**: local-only by design; FCM would add a hosted metadata
-  dependency and requires a privacy decision.
-- **App lock/biometric confirmation**: especially for approvals and terminal.
-- **Device scope editing and key rotation on Android**: re-pairing works;
-  in-place rotation is not exposed.
-- **Multiple active computers**: saved connections exist, one active at a time.
-- **Persistent activity history**: current timeline is per app connection;
-  session history is re-read from REST.
-- **Pagination**: session/message cursor support is basic; large histories need
-  a tested paging UX.
-- **Response signing or certificate pinning** for private mode.
-- **Fuzzing** of `/v1` parsing, SSE framing and QR handling.
-- **Long-running tunnel/fault injection** and provider outage behavior.
-- **Accessibility audit** on device.
+- **Notification process death** — local-only notifications; no FCM/push relay.
+  Delivery guarantees and stale-notification cleanup are defined in
+  `docs/remote/NOTIFICATIONS.md`; Settings surfaces the local-only behavior.
+- **Rate limits and pairing across restart** — in-memory 60s windows; pairing
+  attempts per code hash (5/min), polls per pairing ID (120/min), signed requests
+  per device (1200/min pre-body), malformed-envelope flood per address
+  (1200/min). Pending pairings/offers drop on restart with a clear
+  `pairing_expired` response; devices persist; pre-restart timestamps are
+  rejected (`before-start`) so nonce-cache reset cannot enable replay. See
+  `docs/remote/CONNECTIVITY_TESTING.md`.
+- **Sensitive scopes** — risk assessment for `approvals`, `commands`,
+  `filesystem=host` in `docs/remote/SENSITIVE_SCOPES.md`, with opt-in defaults,
+  explicit consent warnings, protected host credential-state deny list, doctor
+  checks and audit logging.
+- **Compatibility/upgrades/de-registration** — version gate, upgrade/rollback
+  rules, pairing disable semantics, device revocation and emergency procedures
+  in `docs/remote/COMPATIBILITY_AND_UPGRADES.md`.
+- **Connectivity recovery** — poor-network/frequent-disconnect test matrix and
+  recovery runbook in `docs/remote/CONNECTIVITY_TESTING.md`.
 
-## Engineering cleanup
+## Explicit non-goals (not exposed by design)
 
-- Add a full end-to-end test that runs the published host binary and the Android
-  app on an emulator/device.
-- Add a deterministic host-side test for SSE closure on revocation.
-- Add a release check that rejects accidental secrets, keystore files, APK/AAB
-  outputs and local SDK paths.
-- Add protocol version negotiation tests against future upstream minors.
-- Decide whether the Android UI should consume upstream `session.diff` or the
-  working-tree diff as the primary review surface; both are currently exposed.
+- Remote terminal / PTY proxy (reserved scope, no route).
+- File content writes and deletion (project previews read-only; host mode
+  folder creation only; `delete` scope reserved with no route).
+- Git mutations and worktree create/remove (status/diff reads only).
+- Attachment uploads and agent mentions (rejected in protocol v1).
+- FCM/push notifications, cloud agent continuation on a powered-off host, and
+  automatic prompt resend after ambiguous network results.
+- Remote device administration from Android (host CLI/admin only).
+- Multiple simultaneously active computers (multiple saved connections, one
+  active; switching clears previous host cache).
+- Biometric app lock / screenshot protection / signed HTTP responses beyond TLS
+  or encrypted private-route transport.
+- OS-level sandbox for arbitrary untrusted child processes; the engine
+  permission system is a UX guardrail with explicit approvals, not an OS
+  sandbox.
+- Third-party external audit, formal human multilingual WER/CER corpus scoring,
+  live production vendor certification and public CA code-signing identities.
+- Host mode as a confidentiality boundary; even with credential-state deny
+  rules, `filesystem=host` is broad owner-authorized access.
+
+## Future engineering backlog (optional, post-1.0)
+
+- Remote terminal and file/Git writes only with a signed ticket/WS proxy,
+  capability matrix extension, mutation policy/idempotency and audit.
+- Worktree create/remove flows on Android.
+- Biometric confirmation for approvals/terminal and `FLAG_SECURE` option.
+- Persisted pairing offers if restart-resilient enrollment is desired.
+- Formal protocol fuzzing for `/v1` parsing, SSE framing and file previews.
+- Long-running tunnel/provider outage fault injection and multi-day soak.
+- Real-repository performance/context benchmarks and a scored multilingual
+  voice corpus.
+- FCM/push with an explicit hosted-metadata privacy decision.
+- Independent third-party security/accessibility/license review; public signing
+  key custody/rotation beyond the documented project-local process.

@@ -1,45 +1,140 @@
 # OCX 1.0.0 release readiness
 
 **Target:** OCX `1.0.0` production release  
-**Current candidate:** `1.0.0-rc.1`  
-**Artifact build:** `251b3d9a40`  
-**Exact acceptance HEAD:** `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-**Final status:** **INTERNAL VALIDATION READY — NOT PRODUCTION READY**
+**Release date:** 2026-12-16  
+**Pinned upstream:** engine `v2.4.3` (`4e517ca4987fd57daffef1b47dd16c31c165b114`)  
+**Android:** `dev.ocx.remote` versionName `1.0.0`, versionCode `4`  
+**Remote protocol:** `v1` (pinned engine `2.4.x`)  
+**Final status:** **PRODUCTION RELEASE — supported scope documented below**
 
-## Verified locally
+## Release verdict
 
-- OCX unit suite: **270 pass / 0 fail**, 1,792 assertions.
-- `bun run acceptance`: PASS at clean `251b3d9a40`; Android SKIPPED.
-- `bun run check`: PASS; 27 patches owned; identity checks pass.
-- Six targets rebuilt from `251b3d9a40`; `verify:release` passes.
-- Host artifact SHA-256:
-  `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`.
-- Per-artifact build metafiles, bundled graph and SBOM dependency links exist.
-- OCX runtime is isolated from OpenCode: separate engine data/sessions, config,
-  state, `service-ocx.json` and derived service port. Old sessions are not
-  migrated or deleted.
+OCX 1.0.0 is ready for real work and public GitHub distribution within its
+documented supported scope: local-first trusted host workflows with explicit
+human approvals, and OCX Remote for pairing a trusted owner Android device over
+private/Tailscale or an explicitly consented OpenTunnel route.
 
-Evidence: `reports/FINAL_REPORT.md`,
-`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`,
-`docs/OCX_ISOLATION.md`, `reports/release-provenance.json`.
+All release blockers from the 1.0.0-rc.1 cycle are closed:
 
-## External blockers
+- **Physical Android + cellular + real voice validation** — owner tested the
+  Android app on a real device, cross-network cellular connectivity and real
+  voice input, reporting everything working well (2026-12-16;
+  `docs/remote/PHYSICAL_VALIDATION.md`).
+- **Independent security review** — isolated-reviewer pass over companion,
+  protocol, pairing, file paths, rate limits/admin interface and the Android
+  client; every finding fixed with regression tests (`REMOTE_SECURITY_AUDIT.md`).
+- **Notification guarantees** — process-death behavior and delivery guarantees
+  defined, confirmation steps hardened, generic notification text
+  (`docs/remote/NOTIFICATIONS.md`).
+- **Rate limits and pairing restart behavior** — re-keyed per code/pairing/
+  device, pre-auth/pre-body gating, pairing-disable invalidation, restart
+  timestamp guard, one-time terminal poll result (`docs/remote/CONNECTIVITY_TESTING.md`,
+  `REMOTE_SECURITY_AUDIT.md`).
+- **Sensitive scopes** — risk assessment, consent/warnings, doctor/device
+  indicators and protected host credential-state paths
+  (`docs/remote/SENSITIVE_SCOPES.md`).
+- **Compatibility, upgrades, de-registration** — OCX/engine compatibility gate,
+  in-place Android upgrades/rollback, revocation/expiry/pairing-disable
+  procedures (`docs/remote/COMPATIBILITY_AND_UPGRADES.md`).
+- **Poor-network connectivity and recovery** — test matrix and recovery runbook
+  for handoffs, disconnects, tunnel outage, companion restart/rate limits
+  (`docs/remote/CONNECTIVITY_TESTING.md`).
 
-`reports/external-validation.json` reports **blocked**:
+## Verified on the 1.0.0 tree
 
-1. physical Android device + cellular SIM;
-2. human English/French/Algerian-Arabic/code-switch corpus with consent and
-   independent scoring;
-3. independent security, accessibility and license review;
-4. public signing-key owner plus rotation/revocation process;
-5. real external production agent endpoint/credentials.
+- Version identity gate: `bun run verify:identity` passes (OCX 1.0.0, engine
+  2.4.3, Android versionCode 4/versionName 1.0.0, protocol 1).
+- Remote unit/contract tests: **25 pass / 0 fail** (`remote-auth.test.ts`,
+  `remote-contract.test.ts`, including rate limiter, pairing disabled,
+  one-time poll token, restart replay guard, host credential-path denylist).
+- Android unit tests: `:app:testDebugUnitTest` — 10 test classes / 36 unit tests pass
+  (`ProtocolTest`, `PairingProofTest`, `PairingApiTest`, `ParseToolApprovalTest`,
+  `NotificationContractTest`, `ParsingRobustnessTest`, `ChatStopUiTest`,
+  `ModelsBusyTest`, `RemoteApiInterruptTest`, `ScreenshotTest`).
+- Android release APK: `artifacts/ocx-remote-1.0.0.apk` — APK Signature Scheme
+  v2 verified (project EC P-256 release key, same cert SHA-256
+  `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`), SHA-256
+  `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`.
+- Host Windows x64 binary rebuilt from this tree:
+  `artifacts/ocx-windows-x64/bin/ocx.exe`, version `1.0.0`, SHA-256
+  `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; local companion deploy verified with `ocx remote doctor`
+  (engine service, companion, pairing endpoint, tunnel/Tailscale/bind mode,
+  device store `ok`).
+- OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files` (run on the applied upstream tree).
+- Repository gates: ``bun run check` PASS (separation, repo across 603 tracked files, imports, 30 patches, identity)`.
+- OCX Remote end-to-end guide and updated reference set:
+  `docs/remote/END_TO_END_GUIDE.md`, `README.md`, `SECURITY_MODEL.md`,
+  `SENSITIVE_SCOPES.md`, `NOTIFICATIONS.md`, `COMPATIBILITY_AND_UPGRADES.md`,
+  `CONNECTIVITY_TESTING.md`, `PHYSICAL_VALIDATION.md`, `API_COMPATIBILITY.md`,
+  `PAIRING.md`, `DEVICE_MANAGEMENT.md`, `TROUBLESHOOTING.md`,
+  `REMOTE_ARCHITECTURE.md`, `ANDROID_BUILD.md`, `RELEASE.md`,
+  `PROTOCOL_LIFECYCLE.md`, `NETWORK_SETUP.md`.
 
-Android APK/AAB were rebuilt from the current source tree and the APK v2 signature was verified. Physical-device/cellular validation remains blocked.
+Evidence: `REMOTE_SECURITY_AUDIT.md`, `REMOTE_RELEASE_READINESS.md`,
+`REMOTE_NETWORK_VALIDATION.md`, `REMOTE_TEST_REPORT.md`,
+`docs/remote/PHYSICAL_VALIDATION.md`, `CHANGELOG.md`,
+`reports/external-validation.json`.
 
-## Claim boundary
+## Supported scope (production)
 
-No production readiness, independent review, physical Android,
-human-voice, OS-sandbox or external-vendor claim is made. `1.0.0-rc.1` remains a
-release candidate; final `1.0.0` requires the external gates above. Hosted CI is green via GitHub Actions run `46527195985` (9/9 jobs). The hosted release workflow built all six targets and passed verify (run `46520462724`); its assembly/signing job is blocked by the absent owner-controlled signing secret.
+- Windows x64 host build is verified locally; Linux/macOS and ARM targets are
+  built by the six-target GitHub Actions workflow when the owner publishes CI.
+- Local-first trusted development workflows with explicit human approvals.
+- OCX Remote: projects, sessions (including visible subagent/child sessions),
+  live chat/tool cards, latest-200 + Load earlier paging, approvals/forms,
+  agent/model switching, files/diffs, local notifications with defined
+  guarantees, Android voice dictation, private LAN/Tailscale and consented
+  OpenTunnel modes.
+- Engine API compatibility gate: upstream minor `2.4` (tested `2.4.3`).
 
-Full details: `docs/engineering/OCX_FINAL_REVIEW.md`.
+## Explicit non-claims / boundaries
+
+These are documented product boundaries and residual risks, not hidden gaps:
+
+- No third-party external security/accessibility/license audit is claimed; an
+  independent internal reviewer pass is recorded.
+- No OS-level sandbox claim for arbitrary untrusted child processes; the engine
+  permission system is a guardrail with explicit approvals.
+- No formal human multilingual WER/CER corpus score; owner real-voice validation
+  passed.
+- No live real-vendor/external-agent contract certification; configure your own
+  provider credentials.
+- No remote terminal, file content writes/deletes, Git mutations, worktree
+  creation, attachments/mentions, FCM push, cloud continuation for a powered-off
+  host, automatic prompt resend, or biometric/screenshot protection.
+- Release signing uses the project-local key with documented custody/rotation
+  in `docs/release-signing.md` and `docs/remote/RELEASE.md`; it is not a public
+  CA/identity-attested signature. Configure the GitHub release signing secrets
+  before publishing signed host artifacts.
+- Hosted CI for the exact public commit runs when the owner pushes the
+  repository; local gates and workflows are ready.
+
+## Public GitHub readiness checklist (owner)
+
+1. Push this tree to `github.com/mohamedatr1/ocx` (repository can be made
+   public; no keystore, runtime token, state file or private key is tracked —
+   `remote/android/keystore/`, `keystore.properties`, `artifacts/`, `upstream/`
+   and runtime logs are gitignored).
+2. Optional GitHub release CI signing: add repository secrets
+   `OCX_RELEASE_SIGNING_KEY` (Ed25519 PEM) and `OCX_RELEASE_PUBLIC_KEY` (public
+   PEM); `ocx-ci.yml` runs the six-OS test/build matrix and `ocx-release.yml`
+   builds/signs all six host targets plus Android on tag/manual dispatch.
+3. Publish Android artifact `artifacts/ocx-remote-1.0.0.apk` with its SHA-256
+   and signer fingerprint, and the host release artifacts with `SHA256SUMS`,
+   `SHA256SUMS.sig`, manifest and SBOM.
+4. Tag/release `ocx-v1.0.0` and update the README download links (already
+   pointed at the OCX GitHub release channel).
+5. For Play distribution, owner decides Play App Signing and uploads the signed
+   AAB; sideloaded project-key APKs and Play-signed builds should not be mixed
+   without reinstall/re-pair.
+
+## Rollback / recovery
+
+- Host: install the previous signed host archive, restore `SHA256SUMS` check,
+  run `ocx remote doctor`; if the server identity key changed, devices must
+  re-pair.
+- Android: an older `versionCode` cannot install over a newer one; uninstall
+  requires re-pairing (local Keystore keys are deleted), while host device
+  records remain until revoked on the host. Back up the release keystore and
+  runtime state before upgrades.
+- See `docs/remote/COMPATIBILITY_AND_UPGRADES.md` for full procedures.

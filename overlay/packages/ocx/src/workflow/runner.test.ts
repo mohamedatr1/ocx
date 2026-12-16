@@ -67,6 +67,60 @@ test("cancels an in-flight session and interrupts it", async () => {
   expect(finished.state.checkpoints[0]?.status).toBe("cancelled")
 })
 
+test("refuses automatic retry for non-idempotent transient failures", async () => {
+  let starts = 0
+  const nonIdempotent: AgentAdapter = {
+    version: 1,
+    id: "non-idempotent",
+    integration: "experimental",
+    capabilities: () => ({ context: false, memory: false, tools: false, approvals: false, streaming: true, verification: false }),
+    start: async () => {
+      starts++
+      return {
+        id: "s",
+        events: async function* () { yield { type: "error", message: "timed out", retryable: true } },
+        interrupt: async () => true,
+        close: async () => {},
+      }
+    },
+  }
+  const result = await runWorkflow(nonIdempotent, createWorkflow("non-idempotent"), { task: "x", directory: process.cwd() }, { idempotent: false, maxAttempts: 3, sleep: async () => {} })
+  expect(result.outcome).toBe("failed")
+  expect(result.attempts).toBe(1)
+  expect(starts).toBe(1)
+  expect(result.state.checkpoints[0]?.progress).toContain("non-idempotent")
+})
+
+test("ignores events yielded after host cancellation", async () => {
+  let release: (() => void) | undefined
+  let interrupted = false
+  const controller = new AbortController()
+  const adapterWithLateEvents: AgentAdapter = {
+    version: 1,
+    id: "late",
+    integration: "experimental",
+    capabilities: () => ({ context: false, memory: false, tools: false, approvals: false, streaming: true, verification: false }),
+    start: async () => ({
+      id: "s",
+      events: async function* () {
+        yield { type: "text", text: "before" }
+        await new Promise<void>((resolve) => { release = resolve })
+        yield { type: "text", text: "after" }
+        yield { type: "done", outcome: "succeeded" }
+      },
+      interrupt: async () => { interrupted = true; release?.(); return true },
+      close: async () => {},
+    }),
+  }
+  const run = runWorkflow(adapterWithLateEvents, createWorkflow("late"), { task: "x", directory: process.cwd() }, { signal: controller.signal })
+  setTimeout(() => controller.abort(), 1)
+  await Bun.sleep(10)
+  const result = await run
+  expect(interrupted).toBe(true)
+  expect(result.outcome).toBe("cancelled")
+  expect(result.events.some((event) => event.type === "text" && event.text === "after")).toBe(false)
+})
+
 test("does not retry permanent errors", async () => {
   let starts = 0
   const permanent: AgentAdapter = {

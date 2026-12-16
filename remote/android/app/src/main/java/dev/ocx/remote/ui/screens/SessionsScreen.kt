@@ -31,12 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ocx.remote.OcxViewModel
+import dev.ocx.remote.data.ProjectDto
+import dev.ocx.remote.data.SessionDto
+import dev.ocx.remote.data.long
 import dev.ocx.remote.ui.components.EmptyState
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.TerminalSearchField
 import dev.ocx.remote.ui.components.TerminalField
-import dev.ocx.remote.ui.theme.OcxMuted
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
 
 @Composable
@@ -48,12 +49,30 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
     var createTitle by remember { mutableStateOf("") }
     var creating by remember { mutableStateOf(false) }
     var createError by remember { mutableStateOf<String?>(null) }
+    var renameTarget by remember { mutableStateOf<Pair<ProjectDto, SessionDto>?>(null) }
     LaunchedEffect(Unit) { viewModel.refreshHome() }
-    val sessions = state.recentSessions.filter { (_, session) ->
+    // Merge the home recent list with every project's loaded sessions so the
+    // screen shows the full library, not just the newest few.
+    val allSessions = remember(state.recentSessions, state.sessions, state.projects) {
+        val byKey = linkedMapOf<String, Pair<ProjectDto, SessionDto>>()
+        state.recentSessions.forEach { (project, session) -> byKey["${project.id}:${session.id}"] = project to session }
+        state.sessions.forEach { (projectId, list) ->
+            val project = state.projects.firstOrNull { it.id == projectId } ?: return@forEach
+            list.forEach { session -> byKey["$projectId:${session.id}"] = project to session }
+        }
+        byKey.values.sortedByDescending { it.second.time.long("updated") ?: 0L }
+    }
+    val sessions = allSessions.filter { (_, session) ->
         query.isBlank() || session.displayTitle.contains(query, true)
     }
     Column(Modifier.fillMaxSize()) {
-        OcxTopBar("Sessions", subtitle = "Across your visible projects", actions = {
+        OcxTopBar("Sessions", subtitle = "${allSessions.size} sessions · ${state.projects.size} projects", actions = {
+            Text(
+                "Refresh",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onBackground,
+                modifier = Modifier.clickable { viewModel.refreshHome() }.padding(6.dp),
+            )
             Text(
                 "New",
                 style = MaterialTheme.typography.labelSmall,
@@ -73,11 +92,25 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 18.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                 items(sessions, key = { "${it.first.id}:${it.second.id}" }) { (project, session) ->
-                    SessionRow(project, session, onClick = { onOpenSession(project.id, session.id) })
+                    SessionRow(
+                        project,
+                        session,
+                        onClick = { onOpenSession(project.id, session.id) },
+                        onLongClick = { renameTarget = project to session },
+                    )
                     Spacer(Modifier.height(7.dp))
                 }
             }
         }
+    }
+    renameTarget?.let { (project, session) ->
+        RenameSessionDialog(
+            currentTitle = session.displayTitle,
+            onDismiss = { renameTarget = null },
+            onSave = { title, done ->
+                viewModel.renameSession(project.id, session.id, title, onDone = done)
+            },
+        )
     }
     if (createOpen) {
         AlertDialog(
@@ -85,13 +118,13 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
             title = { Text("New session") },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    Text("Choose a project, then give the session an optional title.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Text("Choose a project, then give the session an optional title.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     state.projects.forEach { project ->
                         Text(
                             project.displayName,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = if (createProjectId == project.id) OcxAccent else MaterialTheme.colorScheme.onBackground,
+                            color = if (createProjectId == project.id) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
                             modifier = Modifier.fillMaxWidth().clickable { createProjectId = project.id }.padding(vertical = 7.dp),
                         )
                     }
@@ -135,9 +168,9 @@ fun SessionsScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
                             },
                         )
                     },
-                ) { Text(if (creating) "Creating..." else "Create", color = OcxAccent) }
+                ) { Text(if (creating) "Creating..." else "Create", color = MaterialTheme.colorScheme.primary) }
             },
-            dismissButton = { TextButton(enabled = !creating, onClick = { createOpen = false; createTitle = ""; createError = null }) { Text("Cancel", color = OcxMuted) } },
+            dismissButton = { TextButton(enabled = !creating, onClick = { createOpen = false; createTitle = ""; createError = null }) { Text("Cancel", color = MaterialTheme.colorScheme.onSurfaceVariant) } },
             containerColor = MaterialTheme.colorScheme.surface,
             shape = RoundedCornerShape(14.dp),
         )

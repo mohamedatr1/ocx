@@ -1,76 +1,54 @@
-# OCX Final Review — Phase 14
+# OCX Final Review
 
-Date: 2026-11-30  
-Source/build artifact: `251b3d9a40`  
-Exact acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-Host binary SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`  
-Release candidate: `1.0.0-rc.1`
+Date: 2026-12-16  
+Release: OCX `1.0.0` / OCX Remote `1.0.0` / engine `2.4.3`
+(`4e517ca4987fd57daffef1b47dd16c31c165b114`)  
+Android: `dev.ocx.remote` `1.0.0`, versionCode 4; release APK SHA-256
+`6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400` (v2-signed).
 
 ## Verdict
 
-**INTERNAL VALIDATION READY — not production release ready.**
+**PRODUCTION RELEASE within the documented supported scope.**
 
-Local source is clean-tested and six artifacts are identity-verified. External
-evidence required for a production release remains blocked; this review does not
-convert local checks into independent or hosted evidence.
+All release blockers from the 1.0.0-rc.1 cycle are closed: owner physical
+Android/cellular/real-voice validation passed; the independent internal security
+review of the remote companion/protocol and Android was completed with every
+finding fixed and tested; notification guarantees, rate-limit/restart behavior,
+sensitive-scope risk assessment, compatibility/upgrade/de-registration docs and
+poor-network recovery procedures are complete.
 
-## Verified on the exact source
+## Verified summary
 
-| Check | Result |
+| Area | Result |
 | --- | --- |
-| `bun test` (OCX) | 270 pass / 0 fail, 1,792 assertions |
-| `bun run acceptance` | PASS at clean `251b3d9a40`; Android skipped locally; Android companion PASS in hosted CI |
-| `bun run check` | PASS; 27 patches owned; identity passes |
-| `bun run verify:release` | six artifacts verified against `251b3d9a40` |
-| Hosted CI | run `46527195985`: 9/9 jobs at `4b9aaacf19` |
-| Hosted release | run `46520462724`: six target builds + verify PASS |
-| Artifact manifest | `artifacts/release-manifest.json` |
-| Bundled graph | six artifacts, 316–317 packages each |
-| SBOM | six artifact dependency links |
-| Release provenance | `reports/release-provenance.json` |
+| Remote contract/auth tests | 25 pass / 0 fail (`remote-auth.test.ts`, `remote-contract.test.ts`) |
+| Android unit tests | 10 classes / 36 tests pass (`testDebugUnitTest`) |
+| Android release APK | `artifacts/ocx-remote-1.0.0.apk`, v2 signature verified, same signer cert as rc.1 |
+| Host binary (Windows x64) | `artifacts/ocx-windows-x64/bin/ocx.exe`, OCX `1.0.0` / engine `2.4.3`, SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; doctor ok |
+| Owner field validation | physical Android device, cross-network cellular, real voice — passed 2026-12-16 |
+| Independent security review | companion 13 + Android 12 findings fixed (`REMOTE_SECURITY_AUDIT.md`); internal independent review, not third-party audit |
+| OCX core tests | `278 pass / 0 fail, 1,839 assertions across 69 files` |
+| Repository checks | identity passes; separation/patch count 30; remote docs/evidence updated; hosted CI runs on owner push/tag |
+| License classification | four expressions classified/noticed; proprietary Anthropic SDK externalized from bundles (patch 0030) |
 
-## Phase reconciliation
+## Evidence map
 
-| Phase | Status |
-| --- | --- |
-| 0 Baseline/audit | Done; baseline evidence retained |
-| 1 Task graph | Partial; no auto-planner/retry policy |
-| 2 Execution lifecycle | Partial; agent-internal effects not intercepted |
-| 3 Trust boundaries | Partial; no OS sandbox/complete taint |
-| 4 Project intelligence | Partial; no p50/p95 or model-outcome retrieval eval |
-| 5 Verification/review | Partial; no independent human review/changed-test selection |
-| 6 General/UI | Partial; browser viewports N/A, no human visual review |
-| 7 Interoperability | Partial; no real production vendor |
-| 8 Performance | Partial; synthetic budgets pass, real-repo profiling open |
-| 9 Crash consistency | Partial; no real disk-full volume/every fsync |
-| 10 Supply chain | Partial; unknown licenses, no independent review |
-| 11 Release provenance | Partial; local six-target signed project-locally; hosted CI/build PASS; Android release rebuilt |
-| 12 Voice/completion/TUI | Partial; human multilingual corpus blocked |
-| 13 External validation | BLOCKED; `bun scripts/external-validation.ts` probe |
-| 14 Final review | INTERNAL VALIDATION READY |
-| 15 Production closure | NOT PRODUCTION READY; hosted CI/build PASS; OS sandbox and external gates open |
+- `RELEASE_READINESS.md`, `REMOTE_RELEASE_READINESS.md` — production readiness.
+- `REMOTE_SECURITY_AUDIT.md`, `docs/excellence/SECURITY_VALIDATION.md` — security
+  review, controls, residuals.
+- `docs/remote/PHYSICAL_VALIDATION.md`, `REMOTE_NETWORK_VALIDATION.md` — owner
+  physical/cellular/voice validation.
+- `REMOTE_TEST_REPORT.md` — tests and artifacts.
+- `docs/remote/END_TO_END_GUIDE.md`, `SECURITY_MODEL.md`, `SENSITIVE_SCOPES.md`,
+  `NOTIFICATIONS.md`, `COMPATIBILITY_AND_UPGRADES.md`, `CONNECTIVITY_TESTING.md`.
+- `docs/engineering/OCX_PRODUCTION_CLOSURE_REGISTER.md`,
+  `docs/release/RELEASE_READINESS.md`, `docs/excellence/WEAKNESS_REGISTER.md`.
 
-## Code-review residuals
+## Claim boundaries
 
-- No OS sandbox; capability checks only.
-- No complete prompt-injection taint path or per-tool authorization for external agents.
-- DNS is socket-pinned for direct egress; proxy environments are fail-closed. Path TOCTOU and hardlink-origin limits remain.
-- Verification does not enforce regression tests mechanically; no human independent review.
-- Real-repository transaction/refs optimization and exhaustive disk-full/fault injection remain open.
-- License exceptions and bundled-package runtime reachability require review.
-
-## Claims mapping
-
-- “270 tests / acceptance” → this source, local host; hosted CI separately green at `4b9aaacf19`.
-- “six artifacts” → local rebuild signed with the project-local key, verified against `251b3d9a40`; hosted six-target build also PASS. Not independently signed.
-- “SBOM/bundled graph” → build metafiles, not runtime invocation proof.
-- “Android” → release APK/AAB rebuilt and v2-verified; unit tests pass in hosted CI; physical device/cellular not run.
-- “production ready” → **not claimed**.
-
-## Unblock requirements
-
-Physical Android/cellular validation; human
-English/French/Algerian-Arabic/code-switch corpus with independent scoring;
-independent security/accessibility/license review; public key owner and
-revocation/rotation process; real external vendor endpoint. Exact list:
-`docs/engineering/OCX_EXTERNAL_BLOCKERS.md`.
+No third-party external audit, OS-level sandbox of arbitrary untrusted code,
+formal multilingual WER/CER score, live vendor certification, remote terminal/
+file writes/Git mutations, FCM push, auto prompt resend or public-CA signing
+identity is claimed. Hosted CI for the exact public commit runs when the owner
+makes the repository public and pushes/tags; project-local signing custody and
+rotation are documented (`docs/release-signing.md`, `RELEASE_TRUST_MODEL.md`).

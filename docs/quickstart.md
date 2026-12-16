@@ -1,4 +1,6 @@
-> **Current status (2026-11-30):** artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
+> **Current status (2026-12-02):** engine `v2.4.3`, 278 OCX tests, release APK built and v2-signed, **INTERNAL VALIDATION READY — not production ready**. Historical artifact evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
 
 # Quick start
 
@@ -6,7 +8,7 @@
 ocx
 ```
 
-runs the original OpenCode terminal experience. Everything below is additive.
+runs the OCX terminal experience. Everything below is additive.
 
 ## 1. Check the installation
 
@@ -80,7 +82,7 @@ ocx security profile show
 ocx security profile install
 ```
 
-This edits the user's global OpenCode config additively, after a backup, and can be removed with `ocx security profile uninstall`. It is a prompt/policy profile, not a sandbox.
+This edits the user's global engine config additively, after a backup, and can be removed with `ocx security profile uninstall`. It is a prompt/policy profile, not a sandbox.
 
 ## 8. Prompt completion (TUI)
 

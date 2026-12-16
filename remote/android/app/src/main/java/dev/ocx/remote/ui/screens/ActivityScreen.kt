@@ -43,10 +43,7 @@ import dev.ocx.remote.data.ActivityItem
 import dev.ocx.remote.ui.components.EmptyState
 import dev.ocx.remote.ui.components.HairlineRule
 import dev.ocx.remote.ui.components.OcxTopBar
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
-import dev.ocx.remote.ui.theme.OcxFaint
 import dev.ocx.remote.ui.theme.OcxSuccess
 import dev.ocx.remote.ui.theme.OcxWarning
 import java.time.Instant
@@ -85,11 +82,11 @@ fun ActivityScreen(viewModel: OcxViewModel, onOpenSession: (String, String) -> U
 @Composable
 private fun ActivityRow(item: ActivityItem, onClick: () -> Unit) {
     val (tag, color) = when (item.kind) {
-        ActivityItem.Kind.Prompt -> "PROMPT" to OcxAccent
+        ActivityItem.Kind.Prompt -> "PROMPT" to MaterialTheme.colorScheme.primary
         ActivityItem.Kind.Response -> "REPLY" to OcxSuccess
-        ActivityItem.Kind.Tool -> "TOOL" to OcxMuted
+        ActivityItem.Kind.Tool -> "TOOL" to MaterialTheme.colorScheme.onSurfaceVariant
         ActivityItem.Kind.Approval -> "PERMIT" to OcxWarning
-        ActivityItem.Kind.File -> "FILE" to OcxAccent
+        ActivityItem.Kind.File -> "FILE" to MaterialTheme.colorScheme.primary
         ActivityItem.Kind.Task -> "TASK" to OcxSuccess
         ActivityItem.Kind.Connection -> "LINK" to OcxWarning
         ActivityItem.Kind.Error -> "ERROR" to OcxError
@@ -101,7 +98,7 @@ private fun ActivityRow(item: ActivityItem, onClick: () -> Unit) {
         Text(
             Instant.ofEpochMilli(item.at).atZone(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("HH:mm")),
             style = MaterialTheme.typography.labelSmall,
-            color = OcxFaint,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontFamily = FontFamily.Monospace,
             modifier = Modifier.width(38.dp),
         )
@@ -112,7 +109,7 @@ private fun ActivityRow(item: ActivityItem, onClick: () -> Unit) {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3)
             }
         }
-        if (item.sessionId != null) Text("›", style = MaterialTheme.typography.labelSmall, color = OcxFaint)
+        if (item.sessionId != null) Text("›", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     HairlineRule()
 }

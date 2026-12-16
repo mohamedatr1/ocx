@@ -79,6 +79,28 @@ describe("durable workflow state", () => {
     expect(completionReadiness(state).ready).toBe(true)
   })
 
+  test("loads legacy graphs without limitations and blocks completion when limitations exist", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-workflow-legacy-"))
+    try {
+      const file = path.join(dir, "state.json")
+      let state = createWorkflow("legacy")
+      const graph = createTaskGraph([{ id: "impl", title: "Implement", objective: "write", scope: ["repo"], files: ["a.ts"], dependencies: [], acceptance: ["works"], tests: ["test"], risk: "low" }])
+      state = attachTaskGraph(state, graph)
+      const raw = JSON.parse(JSON.stringify(state))
+      delete raw.graph.tasks[0].limitations
+      fs.writeFileSync(file, JSON.stringify(raw))
+      const loaded = loadWorkflow(file)!
+      expect(loaded.graph?.tasks[0]?.limitations).toEqual([])
+      loaded.graph = { ...loaded.graph!, tasks: loaded.graph!.tasks.map((task) => ({ ...task, status: "in_progress" as const })) }
+      loaded.graph = completeTask(loaded.graph!, "impl", { status: "complete", limitations: ["manual check unavailable"] })
+      const withEvidence = recordEvidence(loaded, { kind: "test", summary: "test", command: "test", exitCode: 0, treeId: "tree-a" })
+      const reviewed = recordReview(withEvidence, { approved: true, treeId: "tree-a" })
+      expect(completionReadiness(reviewed).reasons.join(" ")).toContain("limitation")
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true })
+    }
+  })
+
   test("stops or backs off on failed or progress-free loops", () => {
     expect(loopDecision({ attempts: 1, maxAttempts: 3, progress: true, failures: 0, maxFailures: 2 }).action).toBe("continue")
     expect(loopDecision({ attempts: 1, maxAttempts: 3, progress: false, failures: 1, maxFailures: 2 }).action).toBe("retry")

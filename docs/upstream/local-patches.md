@@ -274,3 +274,34 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only.
 - **Owner:** OCX runtime owner
 - **Removal condition:** runtime namespace can be selected without a wrapper entrypoint.
+
+## 0028 - OCX-owned update channel
+
+- **File:** `packages/cli/src/commands/handlers/default.ts`
+- **Change:** in OCX mode, do not pass the upstream OpenCode `UpdateSource` to the TUI; `ocx native` keeps upstream behavior.
+- **Reason:** OCX releases must not surface or install OpenCode updates, and the TUI must not show an OpenCode `/update` command. OCX has its own signed update manifest and `/update` plugin command.
+- **Verification:** TUI typecheck, `/update` command inspection, background update env check.
+- **Upstream status:** OCX-only; upstream UI unchanged without OCX mode.
+- **Owner:** OCX release/TUI owner
+- **Removal condition:** upstream supports disabling its updater through public configuration.
+
+
+## 0029 - Hide OpenCode maintenance commands in OCX
+
+- **File:** `packages/cli/src/commands/commands.ts`
+- **Change:** hide `upgrade` and `uninstall` from OCX help; `ocx native` keeps both visible.
+- **Reason:** those commands maintain the embedded OpenCode installation, not OCX. OCX updates use its own release channel and the OCX installer/uninstaller.
+- **Verification:** CLI typecheck, `ocx --help`, and entrypoint refusal smoke for `ocx upgrade`/`ocx uninstall`.
+- **Upstream status:** OCX-only.
+- **Owner:** OCX release/CLI owner
+- **Removal condition:** upstream exposes a public way to hide installation-maintenance commands.
+
+## 0030 - Exclude optional proprietary Claude Agent SDK from OCX bundles
+
+- **File:** `packages/cli/script/build.ts`
+- **Change:** add `#claude-agent-sdk` and `@anthropic-ai/claude-agent-sdk` to the build `external` list so the optional Anthropic-licensed SDK is not redistributed inside OCX binaries. The provider remains opt-in and reports the upstream "Claude Agent SDK isn't installed" message unless a user separately installs it.
+- **Reason:** the SDK package declares `SEE LICENSE IN LICENSE.md` (Anthropic PBC, all rights reserved); OCX binaries must not redistribute it. License classification: `docs/security/license-policy.md`.
+- **Verification:** host build `bun run build`, `artifacts&#47;bundled-graph.json` must not list `@anthropic-ai/claude-agent-sdk` as bundled, and `ocx version --json`/smoke pass.
+- **Owner:** OCX release/build owner
+- **Removal condition:** upstream excludes the optional SDK from default bundles or the project documents a redistribution license.
+- **Upstream status:** OCX-only license compliance.

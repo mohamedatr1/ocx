@@ -55,15 +55,18 @@ import dev.ocx.remote.ui.components.OcxCard
 import dev.ocx.remote.ui.components.OcxTopBar
 import dev.ocx.remote.ui.components.StatusPill
 import dev.ocx.remote.ui.components.Tone
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
-import dev.ocx.remote.ui.theme.OcxFaint
+import dev.ocx.remote.ui.theme.OcxThemeMode
 import dev.ocx.remote.ui.theme.OcxSuccess
 import dev.ocx.remote.ui.theme.OcxWarning
 
 @Composable
-fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
+fun SettingsScreen(
+    viewModel: OcxViewModel,
+    themeMode: OcxThemeMode = OcxThemeMode.SYSTEM,
+    onThemeModeChange: (OcxThemeMode) -> Unit = {},
+    onAddComputer: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val connections by viewModel.connections.collectAsStateWithLifecycle()
     val activeId by viewModel.activeId.collectAsStateWithLifecycle()
@@ -83,7 +86,7 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         OcxTopBar("Settings")
         Column(Modifier.padding(horizontal = 18.dp)) {
-            Text("COMPUTERS", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("COMPUTERS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             connections.forEach { connection ->
                 OcxCard(
@@ -92,32 +95,32 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
                     padding = 12,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Host", style = MaterialTheme.typography.labelSmall, color = if (connection.id == activeId) OcxAccent else OcxMuted)
+                        Text("Host", style = MaterialTheme.typography.labelSmall, color = if (connection.id == activeId) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(connection.displayName, style = MaterialTheme.typography.titleMedium)
-                            Text(connection.baseUrl.substringAfter("://"), style = MaterialTheme.typography.bodyMedium, color = OcxMuted, maxLines = 1)
-                            Text("device ${connection.deviceId.take(18)}", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+                            Text(connection.baseUrl.substringAfter("://"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                            Text("device ${connection.deviceId.take(18)}", fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (connection.id == activeId) {
                             StatusPill("ACTIVE", Tone.Success)
                             Spacer(Modifier.width(5.dp))
                         }
                         androidx.compose.material3.IconButton(onClick = { confirmRemove = connection.id }) {
-                            Icon(Icons.Rounded.DeleteOutline, "Remove", tint = OcxMuted)
+                            Icon(Icons.Rounded.DeleteOutline, "Remove", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                 }
             }
             OcxCard(Modifier.fillMaxWidth(), onClick = onAddComputer, padding = 12) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Add, null, tint = OcxAccent)
+                    Icon(Icons.Rounded.Add, null, tint = MaterialTheme.colorScheme.primary)
                     Spacer(Modifier.width(10.dp))
                     Text("Add another computer", style = MaterialTheme.typography.titleMedium)
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("CURRENT DEVICE", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("CURRENT DEVICE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OcxCard(Modifier.fillMaxWidth(), padding = 14) {
                 Column {
@@ -131,24 +134,36 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
                         "Revoke this phone on the host with:\nocx remote devices revoke ${state.connection?.deviceId ?: "<id>"}",
                         fontFamily = FontFamily.Monospace,
                         style = MaterialTheme.typography.labelSmall,
-                        color = OcxMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (viewModel.encryptionWarning) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Encrypted storage is unavailable on this device. Prompt drafts are not persisted and connection metadata is stored unencrypted until the device Keystore is repaired.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = OcxError,
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("APPEARANCE", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OcxCard(Modifier.fillMaxWidth(), padding = 12) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Dark interface", style = MaterialTheme.typography.titleMedium)
-                        Text("Fixed Geist dark console for sessions and review", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                Column {
+                    ThemeModeRow("System", "Match your phone's appearance setting", themeMode == OcxThemeMode.SYSTEM) {
+                        onThemeModeChange(OcxThemeMode.SYSTEM)
                     }
-                    StatusPill("Always on", Tone.Success)
+                    ThemeModeRow("Light", "Bright interface for daytime work", themeMode == OcxThemeMode.LIGHT) {
+                        onThemeModeChange(OcxThemeMode.LIGHT)
+                    }
+                    ThemeModeRow("Dark", "Near-black console for sessions and review", themeMode == OcxThemeMode.DARK) {
+                        onThemeModeChange(OcxThemeMode.DARK)
+                    }
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("NOTIFICATIONS", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("NOTIFICATIONS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OcxCard(Modifier.fillMaxWidth(), padding = 12) {
                 Column {
@@ -164,20 +179,20 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
                     TerminalToggle("TASK FAILED", notifications.failures) { viewModel.setNotifications(notifications.copy(failures = it)) }
                     TerminalToggle("CONNECTION LOST", notifications.connection) { viewModel.setNotifications(notifications.copy(connection = it)) }
                     Text(
-                        "Notifications are generated locally while the app process is alive. No push provider receives your sessions or source code.",
+                        "Local notifications only: no push provider is used. Alerts are generated while the app process is alive and backgrounded; Android may stop the process, after which alerts stop until you reopen OCX Remote and pending approvals reappear under Needs attention.",
                         style = MaterialTheme.typography.labelSmall,
-                        color = OcxMuted,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 7.dp),
                     )
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("DIAGNOSTICS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OcxCard(Modifier.fillMaxWidth(), onClick = { diagnostics = !diagnostics }, padding = 12) {
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Refresh, null, tint = OcxMuted)
+                        Icon(Icons.Rounded.Refresh, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.width(9.dp))
                         Text("Connection and protocol", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         StatusPill(
@@ -202,15 +217,15 @@ fun SettingsScreen(viewModel: OcxViewModel, onAddComputer: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(22.dp))
-            Text("ABOUT", style = MaterialTheme.typography.labelSmall, color = OcxMuted)
+            Text("ABOUT", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
             OcxCard(Modifier.fillMaxWidth(), padding = 12) {
                 Column {
                     InfoLine("OCX Remote", BuildConfig.VERSION_NAME)
                     InfoLine("Protocol", "OCX Remote 1")
-                    InfoLine("Host requirement", "OCX 1.0.0-rc.1 / OpenCode 2.4.1")
+                    InfoLine("Host requirement", "OCX 1.0.0-rc.1 / engine 2.4.3")
                     Spacer(Modifier.height(6.dp))
-                    Text("Independent remote layer for OCX. The computer remains the execution host.", style = MaterialTheme.typography.bodyMedium, color = OcxMuted)
+                    Text("Independent remote layer for OCX. The computer remains the execution host.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             Spacer(Modifier.height(40.dp))
@@ -239,7 +254,7 @@ private fun Box(size: Int, content: @Composable () -> Unit) {
 @Composable
 private fun InfoLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = OcxMuted, modifier = Modifier.width(120.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(120.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium, fontFamily = FontFamily.Monospace, maxLines = 2)
     }
 }
@@ -250,9 +265,26 @@ private fun TerminalToggle(label: String, checked: Boolean, onChecked: (Boolean)
         Modifier.fillMaxWidth().clickable { onChecked(!checked) }.padding(vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(if (checked) "[x]" else "[ ]", style = MaterialTheme.typography.labelLarge, color = if (checked) OcxAccent else OcxMuted)
+        Text(if (checked) "[x]" else "[ ]", style = MaterialTheme.typography.labelLarge, color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(9.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = if (checked) MaterialTheme.colorScheme.onSurface else OcxMuted, modifier = Modifier.weight(1f))
-        Text(if (checked) "ON" else "OFF", style = MaterialTheme.typography.labelSmall, color = if (checked) OcxAccent else OcxFaint)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = if (checked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+        Text(if (checked) "ON" else "OFF", style = MaterialTheme.typography.labelSmall, color = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+@Composable
+private fun ThemeModeRow(title: String, subtitle: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (selected) {
+            Icon(Icons.Rounded.Check, contentDescription = "Selected", tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        }
     }
 }

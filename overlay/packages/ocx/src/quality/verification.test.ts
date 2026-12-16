@@ -1,3 +1,6 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
 import { describe, expect, test } from "bun:test"
 import type { CheckResult } from "./runner.js"
 import { captureTreeIdentity, staleEvidence, summarizeVerification, verificationEvidence, type TreeIdentity } from "./verification.js"
@@ -34,10 +37,27 @@ describe("verification states", () => {
     expect(staleEvidence([verified], later)).toHaveLength(1)
   })
 
-  test("captures a stable tree identity in a git worktree", async () => {
-    const first = await captureTreeIdentity(process.cwd())
-    const second = await captureTreeIdentity(process.cwd())
+  test("captures a stable tree identity and detects untracked content changes", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-tree-"))
+    const run = (args: string[]) => Bun.spawnSync({ cmd: ["git", "-C", root, ...args], stdout: "pipe", stderr: "pipe" })
+    run(["init"])
+    run(["-c", "user.email=test@example.invalid", "-c", "user.name=test", "commit", "--allow-empty", "-m", "base"])
+    fs.writeFileSync(path.join(root, "tracked.txt"), "one")
+    const first = await captureTreeIdentity(root)
+    const second = await captureTreeIdentity(root)
     expect(first.digest).toBe(second.digest)
     expect(first.commit.length).toBeGreaterThan(0)
-  })
+    fs.writeFileSync(path.join(root, "untracked.txt"), "one")
+    const withUntracked = await captureTreeIdentity(root)
+    expect(withUntracked.digest).not.toBe(first.digest)
+    fs.writeFileSync(path.join(root, "untracked.txt"), "two")
+    const changed = await captureTreeIdentity(root)
+    expect(changed.digest).not.toBe(withUntracked.digest)
+    fs.writeFileSync(path.join(root, "large-untracked.bin"), Buffer.alloc(3 * 1024 * 1024, 1))
+    const large = await captureTreeIdentity(root)
+    fs.writeFileSync(path.join(root, "large-untracked.bin"), Buffer.alloc(3 * 1024 * 1024, 2))
+    expect((await captureTreeIdentity(root)).digest).not.toBe(large.digest)
+    await expect(captureTreeIdentity(root, { maxUntrackedBytes: 1024 })).rejects.toThrow(/verification limit/)
+    fs.rmSync(root, { recursive: true, force: true })
+  }, 20_000)
 })

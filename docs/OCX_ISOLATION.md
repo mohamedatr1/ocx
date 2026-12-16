@@ -34,30 +34,30 @@ files:
 ```
 
 `ocx service status` reported the same port, and `ocx service stop` stopped only
-the OCX service. A normal OpenCode service uses `0x70de`/`0xc0de` and
+the OCX service. A normal engine service uses `0x70de`/`0xc0de` and
 `service.json`, so it does not replace or restart OCX.
 
 ## Profile import
 
 Installing OCX (or running a direct binary with `OCX_IMPORT_OPENCODE=1`) copies
-the existing OpenCode global configuration and provider credentials into the OCX
+the existing upstream engine profileuration and provider credentials into the OCX
 namespace. The import is additive and does not overwrite existing OCX files:
 
 - `opencode.json(c)`, `cli.json`, `tui.json`, `agent/`, `command/`;
 - relative plugin/skill/instruction paths are rewritten to absolute paths;
-- `auth.json` and missing credential rows from the OpenCode engine database.
+- `auth.json` and missing credential rows from the upstream engine database.
 
 This restores provider and model entries such as `opencode-go`, but does not
-share the OpenCode database, sessions, service registration, or runtime state.
+share the upstream database, sessions, service registration, or runtime state.
 Re-running the opt-in import adds missing credential rows; existing OCX
 config files are preserved rather than overwritten.
 
 ## Notes
 
-- Existing sessions created before isolation live in the OpenCode data root and
+- Existing sessions created before isolation live in the upstream data root and
   are not copied or deleted. New OCX sessions are created in the OCX engine DB.
 - `OCX_HOME`, `OCX_DATA_DIR`, `OCX_CONFIG_DIR`, `OCX_STATE_DIR`, `OCX_CACHE_DIR`
   and `OCX_TMP_DIR` control the isolated roots.
-- OpenCode's own service remains untouched when OCX starts/stops.
+- the engine's own service remains untouched when OCX starts/stops.
 - This isolation changes runtime storage only; OCX still depends on the pinned
-  upstream engine code and reports it as `upstream: 2.4.1`.
+  upstream engine code and reports it as `upstream: 2.4.3`.

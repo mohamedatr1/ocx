@@ -3,7 +3,7 @@
 Date: 2026-11-30  
 Historical Phase 0 code: `414e9610c8`  
 Current final artifact: `251b3d9a40`; exact acceptance `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`)  
+Upstream: `4e517ca4987fd57daffef1b47dd16c31c165b114` (`2.4.3`)  
 Host: Windows 11 x64, 8 GB RAM, loaded workstation  
 Runtime: Bun 1.4.5  
 Historical artifact: host build `414e9610c8`, SHA-256 `5b899fac773df3a354ba89addb48f66e2430424497b909530842446dacd09078`

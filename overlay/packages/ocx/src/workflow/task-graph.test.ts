@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { addTask, blockTask, completeTask, createTaskGraph, failTask, readyTasks, startTask, taskGraphReadiness, updateTask } from "./task-graph.js"
+import { addTask, blockTask, cancelTask, completeTask, createTaskGraph, failTask, readyTasks, startTask, taskGraphReadiness, updateTask } from "./task-graph.js"
 
 const task = (id: string, dependencies: string[] = []) => ({
   id,
@@ -65,8 +65,31 @@ describe("engineering task graph", () => {
     graph = startTask(graph, "a")
     graph = completeTask(graph, "a", { status: "verified", evidence: [{ command: "test", exitCode: 0 }] })
     graph = startTask(graph, "b")
-    graph = completeTask(graph, "b", { status: "complete" })
+    graph = completeTask(graph, "b", { status: "verified", evidence: [{ command: "test", exitCode: 0 }] })
     expect(taskGraphReadiness(graph).ready).toBe(true)
+  })
+
+  test("requires explicit limitations for unverified completion and blocks readiness", () => {
+    let graph = createTaskGraph([task("a")])
+    graph = startTask(graph, "a")
+    expect(() => completeTask(graph, "a", { status: "complete" })).toThrow(/limitation/)
+    graph = completeTask(graph, "a", { status: "complete", limitations: ["manual UI check unavailable"] })
+    expect(graph.tasks[0]?.limitations).toEqual(["manual UI check unavailable"])
+    expect(taskGraphReadiness(graph).ready).toBe(false)
+    expect(taskGraphReadiness(graph).limitations).toEqual(["a: manual UI check unavailable"])
+  })
+
+  test("cancellation is terminal and cascades to dependents", () => {
+    let graph = createTaskGraph([task("a"), task("b", ["a"]), task("c", ["b"]), task("d")])
+    graph = startTask(graph, "a")
+    graph = startTask(graph, "d")
+    graph = cancelTask(graph, "a", "superseded")
+    expect(graph.tasks.find((item) => item.id === "a")?.status).toBe("cancelled")
+    expect(graph.tasks.find((item) => item.id === "b")?.status).toBe("cancelled")
+    expect(graph.tasks.find((item) => item.id === "c")?.status).toBe("cancelled")
+    expect(graph.tasks.find((item) => item.id === "d")?.status).toBe("in_progress")
+    expect(taskGraphReadiness(graph).ready).toBe(false)
+    expect(() => startTask(graph, "a")).toThrow()
   })
 
   test("supports incremental replanning", () => {

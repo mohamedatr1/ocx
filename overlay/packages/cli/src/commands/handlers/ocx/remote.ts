@@ -21,13 +21,32 @@ import {
   waitForTunnel,
   adminRequest,
   approvePairing,
+  companionRuntimeState,
   rejectPairing,
   revokeDevice,
   renameDevice,
   revokeAllDevices,
 } from "../../../remote/service"
-import { ALL_SCOPES, detectPrivateAddress, readConfig, readRemoteLog, updateConfig, writeConfig, type RemoteConfig, type RemoteRuntime, type Scope } from "../../../remote/store"
+import { ALL_SCOPES, detectPrivateAddresses, deviceActive, readConfig, readRemoteLog, sensitiveScopes, serverIdentity, updateConfig, writeConfig, type RemoteConfig, type RemoteRuntime, type Scope } from "../../../remote/store"
 import { discoverUpstream } from "../../../remote/upstream"
+
+function policyWarnings(config: RemoteConfig) {
+  const warnings: string[] = []
+  const sensitive = sensitiveScopes(config.policy.scopes)
+  if (sensitive.length) {
+    const labels = sensitive.map((scope) => {
+      if (scope === "approvals") return "approvals (can authorize host tool execution)"
+      if (scope === "commands") return "commands (can run registered host commands; templates can shell-interpolate)"
+      if (scope === "delete") return "delete (reserved file-delete capability)"
+      return scope
+    })
+    warnings.push(`Paired devices receive sensitive scopes: ${labels.join(", ")}.`)
+  }
+  if (config.policy.filesystem === "host") {
+    warnings.push("Host filesystem mode is enabled: devices with the files scope can read files and create folders anywhere this user can access.")
+  }
+  return warnings
+}
 
 function qrPayload(input: { publicUrl: string; code: string; fingerprint: string; publicKey?: string }) {
   const params = new URLSearchParams({
@@ -63,14 +82,15 @@ function printPairing(
   field("Expires", new Date(input.expiresAt).toLocaleString())
   field("Server", input.fingerprint)
   field("QR image", imagePath)
+  field("Pairing link", payload)
   line("")
   for (const row of rows) line("  " + row)
   line("")
   line("Scan with OCX Remote. The code is single-use and expires automatically.")
   line("If the terminal code is distorted, open the QR image above and scan that.")
-  line("Manual fallback: open OCX Remote -> Add computer -> Enter address and code.")
+  line("Manual fallback: open OCX Remote -> Add computer -> Enter address and code, or paste the pairing link.")
   if (input.publicUrl.includes("127.0.0.1") || input.publicUrl.includes("localhost")) {
-    line(color.yellow("This address is loopback-only; a phone cannot reach it. Use `ocx remote pair --remote` for cross-network pairing."))
+    line(color.yellow("This address is loopback-only; a phone cannot reach it. Use `ocx remote pair --remote`, or `--host <lan-or-tailscale-address>` after `ocx remote doctor` shows a reachable address."))
   }
   line("")
   return payload
@@ -82,6 +102,7 @@ async function waitForPairing(
   offer: { id: string; expiresAt: string; publicUrl: string },
   autoYes: boolean,
   json: boolean,
+  warnings: string[],
 ) {
   let approved = false
   let prompted = false
@@ -97,8 +118,9 @@ async function waitForPairing(
         if (!isInteractive()) {
           throw new OcxError("pair-confirm", "pairing requires an interactive terminal or --yes", 2)
         }
+        const warningText = warnings.length ? `\n${warnings.join("\n")}\n` : ""
         const ok = await confirm(
-          `Approve ${request.deviceName} (${request.platform}) from ${request.address ?? "unknown address"}?`,
+          `Approve ${request.deviceName} (${request.platform}) from ${request.address ?? "unknown address"}?${warningText}`,
           false,
         )
         if (!ok) {
@@ -180,7 +202,11 @@ export const stop = ocxHandler(Ocx.remote.commands.stop, async (input) => {
   const result = await stopCompanion(paths)
   await writeConfig(paths, { ...config, mode: "disabled", tunnel: { ...config.tunnel, enabled: false } })
   if (input.json) return printJson({ ...result, mode: "disabled" })
-  line(result.stopped ? "OCX Remote stopped; remote requests and pairings are closed." : "OCX Remote was not running.")
+  if (result.unverified) {
+    line(color.yellow("OCX Remote stop could not verify the running companion (admin endpoint unreachable); no process was signaled. Stop the companion manually before relying on remote access being closed."))
+  } else {
+    line(result.stopped ? "OCX Remote stopped; remote requests and pairings are closed." : "OCX Remote was not running.")
+  }
 })
 
 export const pair = ocxHandler(Ocx.remote.commands.pair, async (input) => {
@@ -193,7 +219,7 @@ export const pair = ocxHandler(Ocx.remote.commands.pair, async (input) => {
       const warning = [
         "This enables the secure OpenTunnel route for OCX Remote.",
         "The OpenTunnel relay carries encrypted TLS traffic and can see connection metadata, but terminates TLS in this OCX process.",
-        "The OpenCode server itself is not exposed; only the authenticated OCX Remote companion is reachable.",
+        "The engine server itself is not exposed; only the authenticated OCX Remote companion is reachable.",
       ].join("\n")
       if (!input.yes && !isInteractive()) {
         throw new OcxError("remote-consent", `${warning}\nRun interactively or pass --yes to continue.`, 2)
@@ -226,29 +252,27 @@ export const pair = ocxHandler(Ocx.remote.commands.pair, async (input) => {
   if (config.mode === "tunnel") runtime = await waitForTunnel(paths)
   const offer = await createPairingOffer(paths, runtime)
   if (!offer.publicUrl || offer.publicUrl.includes("127.0.0.1")) {
-    line(color.yellow("The companion has no reachable address. Restart with a Tailscale interface or use --remote."))
+    line(color.yellow("The companion has no reachable address. Use `--host <lan-or-tailscale-address>`, check `ocx remote doctor`, or use --remote."))
   }
-  const publicKey = runtime.serverFingerprint
-  const health = await fetch(`${offer.publicUrl.replace(/\/+$/, "")}/v1/health`, { signal: AbortSignal.timeout(4000) })
-    .then((response) => response.json())
-    .catch(() => undefined)
-  const identity =
-    health && typeof health === "object" && "serverFingerprint" in health && typeof health.serverFingerprint === "string"
-      ? {
-          serverFingerprint: health.serverFingerprint,
-          publicKey: "publicKey" in health && typeof health.publicKey === "string" ? health.publicKey : undefined,
-        }
-      : undefined
+  const identity = serverIdentity(paths)
   const payload = printPairing({
     code: offer.code,
     displayCode: offer.displayCode,
     expiresAt: offer.expiresAt,
     publicUrl: offer.publicUrl,
-    fingerprint: identity?.serverFingerprint ?? publicKey,
-    publicKey: identity?.publicKey,
+    fingerprint: identity.fingerprint,
+    publicKey: identity.publicKeyBase64,
   }, paths)
+  const reachable = await fetch(`${offer.publicUrl.replace(/\/+$/, "")}/v1/health`, { signal: AbortSignal.timeout(4000) })
+    .then((response) => response.ok)
+    .catch(() => false)
+  if (!reachable) {
+    line(color.yellow("The pairing address did not answer from this computer. Check the firewall, the bind address, or use `ocx remote pair --remote`."))
+  }
   if (input.json) printJson({ pairing: { ...offer, qr: payload } })
-  await waitForPairing(paths, runtime, offer, input.yes, input.json)
+  const warnings = policyWarnings(config)
+  if (!input.json) for (const warning of warnings) line(color.yellow(`Warning: ${warning}`))
+  await waitForPairing(paths, runtime, offer, input.yes, input.json, warnings)
 })
 
 export const devices = ocxHandler(Ocx.remote.commands.devices, async (input) => {
@@ -261,6 +285,7 @@ export const devices = ocxHandler(Ocx.remote.commands.devices, async (input) => 
     return
   }
   for (const device of list) {
+    const sensitive = sensitiveScopes(device.scopes)
     line(
       [
         device.name.padEnd(24),
@@ -268,7 +293,8 @@ export const devices = ocxHandler(Ocx.remote.commands.devices, async (input) => 
         device.platform.padEnd(10),
         device.revokedAt ? color.red("revoked") : color.green("active"),
         `last seen ${device.lastSeenAt ?? "never"}`,
-      ].join("  "),
+        sensitive.length ? color.yellow(`sensitive:${sensitive.join(",")}`) : "",
+      ].filter(Boolean).join("  "),
     )
   }
 })
@@ -349,8 +375,19 @@ export const configHandler = ocxHandler(Ocx.remote.commands.config, async (input
           break
         case "scopes": {
           if (value.includes("terminal")) throw new OcxError("config-usage", "terminal is not exposed in this release", 2)
-          const scopes = value.split(",").map((item) => item.trim()).filter(Boolean) as Scope[]
+          const scopes = [...new Set(value.split(",").map((item) => item.trim()).filter(Boolean))] as Scope[]
           if (scopes.some((scope) => !ALL_SCOPES.includes(scope))) throw new OcxError("config-usage", "unknown scope", 2)
+          if (scopes.includes("commands") && !config.policy.scopes.includes("commands")) {
+            const warning =
+              "Granting the commands scope allows paired devices to run registered host commands; command templates can shell-interpolate. Grant it only to a trusted device and re-pair after changing policy."
+            if (!input.yes) {
+              if (!isInteractive()) throw new OcxError("commands-consent", `pass --yes to grant the non-default commands scope. ${warning}`, 2)
+              line(color.yellow(warning))
+              if (!(await confirm("Grant the commands scope to paired devices?", false))) return
+            } else if (!input.json) {
+              line(color.yellow(`Warning: ${warning}`))
+            }
+          }
           next = { ...next, policy: { ...next.policy, scopes } }
           break
         }
@@ -387,8 +424,25 @@ export const configHandler = ocxHandler(Ocx.remote.commands.config, async (input
     }
     await updateConfig(paths, () => next)
     config = await readConfig(paths)
-    const runtime = await liveRuntime(paths)
-    if (runtime) await adminRequest(runtime, "/v1/admin/config/reload", { method: "POST" }).catch(() => undefined)
+    const runtimeState = await companionRuntimeState(paths)
+    if (runtimeState.runtime) {
+      try {
+        await adminRequest(runtimeState.runtime, "/v1/admin/config/reload", { method: "POST" })
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error)
+        throw new OcxError(
+          "config-reload",
+          `Remote config was saved but the running companion could not reload it (${message}). Restart the companion to apply the new policy.`,
+          1,
+        )
+      }
+    } else if (runtimeState.alive) {
+      throw new OcxError(
+        "config-reload",
+        "Remote config was saved but the running companion did not answer its admin endpoint. Restart the companion to apply the new policy.",
+        1,
+      )
+    }
   }
   if (input.json) return printJson(config)
   heading("OCX Remote configuration")
@@ -399,9 +453,11 @@ export const configHandler = ocxHandler(Ocx.remote.commands.config, async (input
   field("Tunnel", config.tunnel.enabled ? config.tunnel.route : "disabled")
   field("Scopes", config.policy.scopes.join(", "))
   field("Allowed projects", config.policy.allowedProjects.length ? config.policy.allowedProjects.join(", ") : "all")
+  field("Sensitive scopes", sensitiveScopes(config.policy.scopes).join(", ") || "none")
   field("Filesystem", config.policy.filesystem)
   field("Device TTL", `${config.policy.deviceTtlDays} days`)
   field("Pairing TTL", `${config.pairingTtlSeconds}s`)
+  for (const warning of policyWarnings(config)) line(color.yellow(`Warning: ${warning}`))
 })
 
 export const doctor = ocxHandler(Ocx.remote.commands.doctor, async (input) => {
@@ -409,10 +465,12 @@ export const doctor = ocxHandler(Ocx.remote.commands.doctor, async (input) => {
   const config = await readConfig(paths)
   const runtime = await liveRuntime(paths)
   const upstream = await discoverUpstream(paths, false)
-  const privateAddress = detectPrivateAddress()
+  const privateAddresses = detectPrivateAddresses()
+  const privateAddress = privateAddresses[0]?.address
+  const binding = resolveBind(config)
   const checks: Array<{ check: string; status: "ok" | "warn" | "error"; detail: string }> = []
   checks.push({
-    check: "OpenCode service",
+    check: "Engine service",
     status: upstream ? "ok" : "error",
     detail: upstream ? `${upstream.url} (${upstream.version ?? "unknown"})` : 'not discoverable; run "ocx service start"',
   })
@@ -421,6 +479,16 @@ export const doctor = ocxHandler(Ocx.remote.commands.doctor, async (input) => {
     status: runtime ? "ok" : "warn",
     detail: runtime ? `pid ${runtime.pid}, ${runtime.publicUrl ?? "no public URL"}` : "not running",
   })
+  if (runtime?.publicUrl) {
+    const reachable = await fetch(`${runtime.publicUrl.replace(/\/+$/, "")}/v1/health`, { signal: AbortSignal.timeout(3000) })
+      .then((response) => response.ok)
+      .catch(() => false)
+    checks.push({
+      check: "Pairing endpoint",
+      status: reachable ? "ok" : "warn",
+      detail: `${runtime.publicUrl} ${reachable ? "answers on this host" : "did not answer; check the phone route and firewall"}`,
+    })
+  }
   checks.push({
     check: "Pairing TTL",
     status: config.pairingTtlSeconds >= 60 && config.pairingTtlSeconds <= 900 ? "ok" : "error",
@@ -428,18 +496,47 @@ export const doctor = ocxHandler(Ocx.remote.commands.doctor, async (input) => {
   })
   checks.push({
     check: "Private route",
-    status: privateAddress ? "ok" : "warn",
-    detail: privateAddress ?? "no Tailscale CGNAT address detected; use tunnel mode or set a host",
+    status: privateAddress ? "ok" : config.mode === "tunnel" ? "ok" : "warn",
+    detail: privateAddress
+      ? `${privateAddress}${privateAddresses.length > 1 ? ` (also ${privateAddresses.slice(1).map((item) => item.address).join(", ")})` : ""}`
+      : config.mode === "tunnel"
+        ? "tunnel mode; no LAN/Tailscale address required"
+        : "no Tailscale or private LAN address detected; use tunnel mode or set --host",
+  })
+  checks.push({
+    check: "Bind mode",
+    status: binding.reachable ? "ok" : config.mode === "tunnel" ? "ok" : "warn",
+    detail: `${config.host}${binding.reachable ? "" : " (loopback only; a phone cannot connect)"}`,
   })
   checks.push({
     check: "Tunnel consent",
     status: config.tunnel.enabled ? (config.tunnel.consentAt ? "ok" : "error") : "ok",
     detail: config.tunnel.enabled ? `${config.tunnel.route} (${config.tunnel.consentAt ?? "no consent record"})` : "not enabled",
   })
+  const devices = offlineDevices(paths)
+  const activeDevices = devices.filter((device) => deviceActive(device))
+  const deviceSensitive = [...new Set(activeDevices.flatMap((device) => sensitiveScopes(device.scopes)))]
+  const policySensitive = sensitiveScopes(config.policy.scopes)
   checks.push({
     check: "Device store",
     status: "ok",
-    detail: `${offlineDevices(paths).length} device(s), mode 0600`,
+    detail: `${devices.length} device(s) (${devices.length - activeDevices.length} inactive/expired), mode 0600`,
+  })
+  checks.push({
+    check: "Sensitive scopes",
+    status: policySensitive.length || deviceSensitive.length ? "warn" : "ok",
+    detail:
+      policySensitive.length || deviceSensitive.length
+        ? `policy: ${policySensitive.join(", ") || "none"}; active devices: ${deviceSensitive.join(", ") || "none"} — review docs/remote/SENSITIVE_SCOPES.md`
+        : "approvals, commands and delete are not granted",
+  })
+  checks.push({
+    check: "Host filesystem",
+    status: config.policy.filesystem === "host" ? "warn" : "ok",
+    detail:
+      config.policy.filesystem === "host"
+        ? "enabled — devices with the files scope can read files and create folders across host roots"
+        : "project roots only",
   })
   if (input.json) {
     printJson({ checks, config: { ...config, tunnel: { ...config.tunnel, route: config.tunnel.enabled ? config.tunnel.route : undefined } } })

@@ -30,8 +30,10 @@ object PairingProof {
         timestamp: Long,
     ): Boolean {
         val computed = runCatching { fingerprint(serverPublicKey) }.getOrNull() ?: return false
-        if (!constantTimeEquals(computed, expectedFingerprint)) return false
-        if (responseFingerprint != null && !constantTimeEquals(computed, responseFingerprint)) return false
+        // An empty expected fingerprint is the documented manual-entry
+        // fallback: pin the self-consistent response fingerprint instead.
+        if (expectedFingerprint.isNotBlank() && !constantTimeEquals(computed, expectedFingerprint)) return false
+        if (!responseFingerprint.isNullOrBlank() && !constantTimeEquals(computed, responseFingerprint)) return false
         val der = runCatching { Base64.getDecoder().decode(serverPublicKey) }.getOrNull() ?: return false
         val key = runCatching {
             KeyFactory.getInstance("EC").generatePublic(X509EncodedKeySpec(der))

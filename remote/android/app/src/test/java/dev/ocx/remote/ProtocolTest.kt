@@ -41,10 +41,25 @@ class ProtocolTest {
     }
 
     @Test
-    fun urlPolicyAcceptsTunnelAndCgnatOnly() {
+    fun urlPolicyAcceptsHttpsPrivateLanAndTailscale() {
         assertEquals("host.ts.net", RemoteApi.validateBaseUrl("https://host.ts.net").host)
         assertEquals("100.100.20.30", RemoteApi.validateBaseUrl("http://100.100.20.30:47831").host)
-        val rejected = listOf("http://192.168.1.10:47831", "http://example.com", "https://user:pass@host", "ftp://host")
+        assertEquals("192.168.1.10", RemoteApi.validateBaseUrl("http://192.168.1.10:47831").host)
+        assertEquals("10.0.0.5", RemoteApi.validateBaseUrl("http://10.0.0.5:47831").host)
+        assertEquals("172.16.4.2", RemoteApi.validateBaseUrl("http://172.16.4.2:47831").host)
+        assertEquals("169.254.10.20", RemoteApi.validateBaseUrl("http://169.254.10.20:47831").host)
+        assertEquals("laptop.local", RemoteApi.validateBaseUrl("http://laptop.local:47831").host)
+    }
+
+    @Test
+    fun urlPolicyRejectsPublicPlainHttpAndCredentials() {
+        val rejected = listOf(
+            "http://example.com", "http://8.8.8.8", "http://fcbarcelona.example",
+            "https://user:pass@host", "ftp://host",
+            // Non-numeric labels must never be dropped to form a private IPv4 match.
+            "http://10.0.0.1.attacker.example", "http://192.168.1.1.example.com",
+            "http://100.64.0.1.example.com", "http://172.16.0.1.evil.test",
+        )
         for (value in rejected) {
             var failed = false
             try { RemoteApi.validateBaseUrl(value) } catch (_: RemoteApiException) { failed = true }

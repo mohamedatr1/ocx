@@ -11,6 +11,9 @@ describe("retry policy", () => {
     const aborted = new Error("cancelled")
     aborted.name = "AbortError"
     expect(classifyFailure(aborted)).toBe("cancelled")
+    const timedOut = new Error("request deadline exceeded")
+    timedOut.name = "TimeoutError"
+    expect(classifyFailure(timedOut)).toBe("transient")
   })
 
   test("backs off exponentially with bounded deterministic jitter", () => {

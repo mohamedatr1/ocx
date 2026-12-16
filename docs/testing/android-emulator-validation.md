@@ -14,7 +14,7 @@ is not physical-phone or cellular evidence.
 - Provisioned/unlocked the emulator user and launched `MainActivity`.
 - Manual pairing with the host URL, 12-character code and server fingerprint.
 - Host approved the pending device; the phone showed `Connected`,
-  `OpenCode 2.4.1`, and 21 projects.
+  `OpenCode 2.4.3`, and 21 projects.
 - Opened the `ocx-standalone` project and an existing session; composer,
   project/file/diff surfaces loaded.
 - Disabled Wi-Fi/data: the app showed `Reconnecting to host`.

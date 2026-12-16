@@ -1,12 +1,26 @@
 # OCX Documentation
 
-Current candidate: **OCX `1.0.0-rc.1` / OpenCode `2.4.1`**  
-Artifact build: `251b3d9a40`  
-Exact acceptance: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-Hosted CI: run `46527195985` (9/9)  
-Hosted six-target build: run `46520462724`  
-Tests: **270 pass / 0 fail**, 1,792 assertions  
-Final status: **INTERNAL VALIDATION READY — not production ready**
+Release: **OCX `1.0.0` / engine `2.4.3` / OCX Remote `1.0.0`** (2026-12-16)  
+Android: `dev.ocx.remote` `1.0.0` (versionCode 4)  
+Final status: **PRODUCTION RELEASE — documented supported scope**  
+Validation: owner physical Android + cross-network cellular + real voice passed
+(2026-12-16); independent internal security review pass completed with findings
+fixed (`REMOTE_SECURITY_AUDIT.md`). See [RELEASE_READINESS.md](../RELEASE_READINESS.md)
+and [remote/END_TO_END_GUIDE.md](remote/END_TO_END_GUIDE.md).
+
+Historical evidence for the 1.0.0-rc.1 cycle remains in this directory and
+`reports/`; engineering-excellence records below are retained as supporting
+history unless marked current.
+
+## Engineering excellence
+
+- [Baseline and evidence](excellence/BASELINE.md)
+- [Weakness register](excellence/WEAKNESS_REGISTER.md)
+- [Agent architecture](excellence/AGENT_ARCHITECTURE.md)
+- [Verification architecture](excellence/VERIFICATION_ARCHITECTURE.md)
+- [Threat model](excellence/OCX_THREAT_MODEL.md)
+- [Security validation](excellence/SECURITY_VALIDATION.md)
+- [Final excellence report](../OCX_ENGINEERING_EXCELLENCE_REPORT.md)
 
 ## Start here
 
@@ -14,7 +28,7 @@ Final status: **INTERNAL VALIDATION READY — not production ready**
 - [`engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md) — canonical phase/evidence index
 - [`engineering/OCX_FINAL_REVIEW.md`](engineering/OCX_FINAL_REVIEW.md) — final decision and claim boundaries
 - [`engineering/OCX_EXTERNAL_BLOCKERS.md`](engineering/OCX_EXTERNAL_BLOCKERS.md) — blocked external gates
-- [`OCX_ISOLATION.md`](OCX_ISOLATION.md) — OCX/OpenCode runtime separation
+- [`OCX_ISOLATION.md`](OCX_ISOLATION.md) — OCX runtime separation
 
 ## Product and operation
 
@@ -25,6 +39,7 @@ Final status: **INTERNAL VALIDATION READY — not production ready**
 - [`troubleshooting.md`](troubleshooting.md) — recovery
 - [`security.md`](security.md) and [`security/`](security/) — trust model
 - [`remote/`](remote/) and [`voice/`](voice/) — optional interfaces
+- [`remote/END_TO_END_GUIDE.md`](remote/END_TO_END_GUIDE.md) — OCX Remote end-to-end guide
 
 ## Engineering phases
 

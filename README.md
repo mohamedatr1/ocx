@@ -3,11 +3,11 @@
 [![ocx-ci](https://github.com/mohamedatr1/ocx/actions/workflows/ocx-ci.yml/badge.svg)](https://github.com/mohamedatr1/ocx/actions/workflows/ocx-ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-OCX is an independent, local-first extension project for OpenCode. It is not an official OpenCode release and does not require an OCX account, hosted service, or telemetry endpoint.
+OCX is an independent, local-first independent coding-agent environment built on a pinned upstream engine. It is not an official upstream release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0-rc.1 — INTERNAL VALIDATION READY, not production ready.** Artifact build `251b3d9a40`; exact acceptance `251b3d9a40`; 270 OCX tests pass; six artifacts identity-verified. OCX now runs in its own engine/session/service namespace (`service-ocx.json`, separate port), so it can coexist with OpenCode. Android release APK/AAB were rebuilt from the current source tree and the APK v2 signature verified; Android unit tests pass in hosted CI; physical-device validation remains blocked. Hosted CI is green for the prior feature build (run `46527195985`, 9/9 jobs at `4b9aaac`); a rerun for the profile-import commit failed at GitHub runner startup (no job steps executed). Hosted release builds six targets and verifies source; its assembly/signing is blocked by the absent owner signing secret, while local artifacts are project-key signed. Human multilingual voice, physical Android, independent review and a real external agent remain externally blocked. See [`reports/FINAL_REPORT.md`](reports/FINAL_REPORT.md), [`docs/engineering/OCX_FINAL_REVIEW.md`](docs/engineering/OCX_FINAL_REVIEW.md) and [`docs/OCX_ISOLATION.md`](docs/OCX_ISOLATION.md).
+> **Status: 1.0.0 — PRODUCTION RELEASE within the documented supported scope (2026-12-16).** Pinned engine `v2.4.3`; all 30 overlay patches apply; remote contract/auth tests 25/25 pass; Android unit tests pass and the release APK (`dev.ocx.remote`, versionName `1.0.0`, versionCode 4) is rebuilt and v2-signed. The owner validated physical Android use, cross-network cellular connectivity and real voice input (see [docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md)); an independent internal security review of OCX Remote companion/Android completed with all findings fixed ([REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md)). Release evidence: [RELEASE_READINESS.md](RELEASE_READINESS.md), [docs/remote/COMPATIBILITY_AND_UPGRADES.md](docs/remote/COMPATIBILITY_AND_UPGRADES.md), [docs/remote/SENSITIVE_SCOPES.md](docs/remote/SENSITIVE_SCOPES.md). Non-claims: no third-party external audit, no OS sandbox for untrusted child processes, no formal multilingual WER corpus, no remote terminal/writes/push; release keys are project-local with documented custody. Hosted CI runs on the public repository push/tag.
 
-OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`v2.4.1`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
+OCX is an **overlay repository**. Upstream engine is pinned at `4e517ca4987fd57daffef1b47dd16c31c165b114` (`v2.4.3`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
 ## What OCX adds
 
@@ -16,7 +16,10 @@ OCX is an **overlay repository**. Upstream OpenCode is pinned at `6f0514052a3c85
 - Project memory: opt-in, project-scoped notes with provenance, expiry, proposal evaluation/comparison, owner approval, export/import v2 and secret rejection.
 - Durable workflows: checkpoints, ownership conflicts, evidence freshness, activity timeline, and an explicitly approved external-agent runner.
 - Security tooling: secret scanning with redaction, dependency/OSV inventory, policy profiles, audit log, server/sandbox inspection.
-- Runtime isolation: OCX keeps its own engine data, sessions, config, state and `service-ocx.json`; it can run alongside OpenCode without sharing its service/database.
+- Runtime isolation: OCX keeps its own engine data, sessions, config, state and `service-ocx.json`; it can run alongside the upstream application without sharing its service/database.
+- OCX-owned updates: the embedded engine updater is disabled in OCX mode; `/update` and the background notice check only the signed OCX GitHub channel.
+- Remote pairing that works on real LANs: automatic Tailscale/LAN address selection, private-address validation, copy/paste pairing links, a pairing page with copy buttons and a connection test, and an Android `Test connection` preflight.
+- Actionable diagnostics: `ocx doctor` emits safe next-step commands, and `ocx remote doctor` reports every candidate address, bind mode and live endpoint reachability.
 - Verification gate: ecosystem-aware checks, changed/staged modes, JSON/Markdown evidence, and security integration.
 - Model routing, local benchmarks and an evaluation harness.
 - Prompt completion: local ghost-text word and next-word suggestions in the composer, plus a suggested next prompt after an assistant turn finishes. Accept either with `Tab` or `Right`; learned from your own prompts plus bundled English and software-term priors.
@@ -53,7 +56,7 @@ Completion is built on the MIT-licensed [opencode-quill](https://github.com/ozan
 
 ### From a release
 
-Download the archive for your platform from the [`ocx-v1.0.0-rc.1` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0-rc.1), then extract it. The release includes `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, the public key and the SBOM.
+Download the archive for your platform from the [`ocx-v1.0.0` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0), then extract it. The release includes `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, the public key and the SBOM.
 
 Windows:
 
@@ -77,9 +80,24 @@ git clone https://github.com/mohamedatr1/ocx.git
 ./ocx/overlay/packaging/install.sh --binary ./ocx-linux-x64/bin/ocx
 ```
 
-The installers copy the existing OpenCode global config and provider credentials into OCX once, without changing OpenCode. If you run the binary directly, trigger the same additive import with `OCX_IMPORT_OPENCODE=1 ocx version --json` (`$env:OCX_IMPORT_OPENCODE = "1"` in PowerShell). Existing OCX files are not overwritten; OpenCode sessions and databases are not copied. See [docs/installation.md](docs/installation.md#existing-opencode-profile).
+The installers copy the existing upstream engine profile and provider credentials into OCX once, without changing the upstream application. If you run the binary directly, trigger the same additive import with `OCX_IMPORT_OPENCODE=1 ocx version --json` (`$env:OCX_IMPORT_OPENCODE = "1"` in PowerShell). Existing OCX files are not overwritten; engine sessions and databases are not copied. See [docs/installation.md](docs/installation.md#existing-opencode-profile).
 
 The binaries are not code-signed by a public certificate authority. Windows SmartScreen and macOS Gatekeeper may warn. Only bypass those warnings if you trust the source and have verified the checksums below.
+
+### Local build outputs (1.0.0, 2026-12-16)
+
+Built from this tree against the upstream engine `v2.4.3`:
+
+| Artifact | Path | SHA-256 |
+| --- | --- | --- |
+| OCX host binary (Windows x64) | `artifacts/ocx-windows-x64/bin/ocx.exe` | `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7` |
+| Android release APK | `artifacts/ocx-remote-1.0.0.apk` | `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400` |
+
+The Windows host binary was built from this tree (single release binary;
+other five targets build in the six-target GitHub Actions `ocx-release`
+workflow). The APK is signed with APK Signature Scheme v2 and the project-local
+EC P-256 key; SHA-256, signer certificate fingerprint and test evidence are in
+[docs/remote/RELEASE.md](docs/remote/RELEASE.md) and `REMOTE_RELEASE_READINESS.md`.
 
 ### From source
 
@@ -121,7 +139,7 @@ ocx doctor
 ocx
 ```
 
-`ocx` starts the familiar OpenCode TUI. The OCX commands are additive. Inside the TUI:
+`ocx` starts the familiar OCX TUI. The OCX commands are additive. Inside the TUI:
 
 ```text
 /voice                 recording, microphone/model/language, status and setup
@@ -198,7 +216,7 @@ ocx config set voice.language en
 
 See [release evidence and rollback](docs/release-evidence.md), [license policy](docs/security/license-policy.md) and the [optional asset policy](docs/optional-assets.md). Read [release scope and evidence limits](docs/RELEASE_SCOPE.md) before treating any artifact as production-supported.
 
-The 1.0.0-rc.1 artifacts are signed with a project-local Ed25519 key. Public key: [docs/release-signing-key.pub](docs/release-signing-key.pub).
+The 1.0.0 host artifacts are signed with the project-local Ed25519 key; public key and custody/rotation process: [docs/release-signing-key.pub](docs/release-signing-key.pub), [docs/release-signing.md](docs/release-signing.md).
 
 ```powershell
 Get-FileHash .\ocx-windows-x64\bin\ocx.exe -Algorithm SHA256
@@ -247,36 +265,45 @@ Voice accuracy evidence is synthetic (Windows SAPI and Piper). Arabic is functio
 
 ## OCX Remote (Android)
 
-OCX Remote lets an Android phone control the real OCX/OpenCode environment on
-your computer over a private Tailscale/WireGuard route or an explicitly enabled
+OCX Remote lets an Android phone control the real OCX/OCX environment on
+your computer over a private LAN, Tailscale/WireGuard, or an explicitly enabled
 secure OpenTunnel route. The computer remains the execution host. Pairing uses a
 single-use five-minute QR code and a non-exportable ECDSA key in Android
-Keystore; the phone never receives the OpenCode password or a server-wide
-session token.
+Keystore; the phone never receives the engine password or a server-wide
+session token. On a normal LAN, `ocx remote pair` advertises the detected
+private address automatically; `ocx remote doctor` shows alternatives.
 
 ```bash
 ocx service start
 ocx remote start
-ocx remote pair                 # scan and approve
+ocx remote pair                 # scan and approve (Tailscale or private LAN)
 ocx remote pair --remote        # cross-network tunnel after explicit consent
-# in the TUI: /pair              show address, code and QR without blocking
+# in the TUI: /pair              browser page with QR, copy code/link and test
 #             /pair pending      list scanned devices
 #             /pair approve      approve a device after scanning
 ```
+
+Android can test the address before submitting a code: **Add computer → Enter
+address and code → Test connection**. If the camera cannot scan, paste the
+`ocx://pair?...` link printed by the CLI; the fingerprint field is optional for
+trust-on-first-use manual pairing.
 
 The companion exposes a narrow, project-scoped `/v1` API and filters the
 volatile upstream event feed. Live chat, tool events, permission approvals,
 agents/models, files and diffs are supported. Computer-files browsing includes
 “new session here” for any accessible host folder, voice dictation uses the
-phone recognizer, and registered OpenCode commands run against the active
+phone recognizer, and registered engine commands run against the active
 session only when the device has the explicit non-default `commands` scope. The remote terminal, file writes and
 Git mutations are intentionally not exposed in this release. See
 [docs/remote/README.md](docs/remote/README.md) and
 [docs/remote/SECURITY_MODEL.md](docs/remote/SECURITY_MODEL.md).
 
-Android source and build instructions are in `remote/android/`. The initial
-release is `1.0.0-rc.1`; a genuinely different-network phone test and physical
-device UX validation remain release gates.
+Android source and build instructions are in `remote/android/`. The 1.0.0
+release includes owner physical Android, cross-network cellular and real voice
+validation; connectivity/recovery procedures are in
+[docs/remote/CONNECTIVITY_TESTING.md](docs/remote/CONNECTIVITY_TESTING.md) and
+validation evidence in
+[docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md).
 
 ![OCX Remote onboarding](docs/remote/screenshots/onboarding.png)
 
@@ -285,9 +312,9 @@ device UX validation remain release gates.
 - No telemetry, no mandatory cloud, no account.
 - Voice audio stays on the machine. Transcripts stay local unless you explicitly enable `voice.polish: "ai"` in the TUI, which sends only the transcript to the configured model provider for cleanup.
 - Secret scanning never prints the secret value; it reports rule, file, line and a fingerprint.
-- The security profile edits the global OpenCode config only on explicit command, with a backup and exact-rule removal.
+- The security profile edits the global engine config only on explicit command, with a backup and exact-rule removal.
 - There is no OS-level sandbox backend. OCX reports capability, not isolation.
-- The release key is project-local; there is no external security/license audit or public update channel yet.
+- The release key is project-local with documented custody/rotation; there is no third-party external security/license audit. The default OCX update channel and GitHub publishing workflow are configured, and a release must be published with a signed manifest. An independent internal security review pass is recorded in [REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md).
 
 See [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md).
 
@@ -298,7 +325,7 @@ See [SECURITY.md](SECURITY.md) and [docs/security.md](docs/security.md).
 | `overlay/` | OCX-owned services, CLI handlers, TUI commands, docs-adjacent scripts and packaging |
 | `patches/` | Numbered patches against the pinned upstream files |
 | `scripts/` | Upstream pin, overlay apply, build, package and repository checks |
-| `upstream/` | Generated pinned OpenCode checkout, ignored by Git |
+| `upstream/` | Generated pinned upstream checkout, ignored by Git |
 | `artifacts/` | Generated build output, ignored by Git |
 | `docs/`, `reports/` | User and audit documentation |
 
@@ -320,10 +347,10 @@ The release repository is [mohamedatr1/ocx](https://github.com/mohamedatr1/ocx).
 
 ```sh
 git push origin main
-git push origin ocx-v1.0.0-rc.1
+git push origin ocx-v1.0.0
 ```
 
-Then create a GitHub pre-release for `ocx-v1.0.0-rc.1` and attach the signed artifacts:
+Then create a GitHub release for `ocx-v1.0.0` and attach the signed artifacts:
 
 - the six platform binaries, packaged as `.zip` or `.tar.gz`
 - `SHA256SUMS`

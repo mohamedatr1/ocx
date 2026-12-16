@@ -31,9 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import dev.ocx.remote.ui.theme.OcxAccent
 import dev.ocx.remote.ui.theme.OcxError
-import dev.ocx.remote.ui.theme.OcxMuted
 import dev.ocx.remote.ui.theme.OcxSuccess
 import dev.ocx.remote.ui.theme.OcxWarning
 
@@ -64,13 +62,13 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
                     }
                     Block.Kind.Bullet -> {
                         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                            Text("•", color = OcxAccent, modifier = Modifier.width(18.dp), style = MaterialTheme.typography.bodyLarge)
+                            Text("•", color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(18.dp), style = MaterialTheme.typography.bodyLarge)
                             InlineMarkdown(block.text, Modifier.weight(1f))
                         }
                     }
                     Block.Kind.Numbered -> {
                         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                            Text("›", color = OcxAccent, modifier = Modifier.width(18.dp), style = MaterialTheme.typography.bodyLarge)
+                            Text("›", color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(18.dp), style = MaterialTheme.typography.bodyLarge)
                             InlineMarkdown(block.text, Modifier.weight(1f))
                         }
                     }
@@ -91,11 +89,13 @@ fun MarkdownText(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 fun InlineMarkdown(text: String, modifier: Modifier = Modifier) {
-    val annotated = remember(text) { inline(text) }
+    val strong = MaterialTheme.colorScheme.primary
+    val codeBackground = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.13f)
+    val annotated = remember(text, strong, codeBackground) { inline(text, strong, codeBackground) }
     Text(annotated, modifier = modifier, style = MaterialTheme.typography.bodyLarge)
 }
 
-private fun inline(text: String): AnnotatedString = buildAnnotatedString {
+private fun inline(text: String, strong: Color, codeBackground: Color): AnnotatedString = buildAnnotatedString {
     var index = 0
     while (index < text.length) {
         when {
@@ -104,7 +104,7 @@ private fun inline(text: String): AnnotatedString = buildAnnotatedString {
                 if (end == -1) {
                     append(text[index]); index++
                 } else {
-                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = OcxAccent)) { append(text.substring(index + 2, end)) }
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = strong)) { append(text.substring(index + 2, end)) }
                     index = end + 2
                 }
             }
@@ -113,7 +113,7 @@ private fun inline(text: String): AnnotatedString = buildAnnotatedString {
                 if (end == -1) {
                     append(text[index]); index++
                 } else {
-                    withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = OcxMuted.copy(alpha = 0.13f), fontSize = 13.sp)) {
+                    withStyle(SpanStyle(fontFamily = FontFamily.Monospace, background = codeBackground, fontSize = 13.sp)) {
                         append(" " + text.substring(index + 1, end) + " ")
                     }
                     index = end + 1
@@ -183,13 +183,13 @@ fun CodeBlock(code: String, language: String = "") {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 5.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text(
                 language.ifBlank { "code" }.lowercase(),
-                color = OcxMuted,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = { clipboard.setText(AnnotatedString(code)) }, modifier = Modifier.width(34.dp)) {
-                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy code", tint = OcxMuted, modifier = Modifier.width(15.dp))
+                Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy code", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(15.dp))
             }
         }
         Text(
@@ -203,6 +203,7 @@ fun CodeBlock(code: String, language: String = "") {
     }
 }
 
+@Composable
 private fun highlight(code: String, language: String): AnnotatedString {
     val keywords = setOf(
         "fun", "val", "var", "class", "object", "interface", "if", "else", "when", "return", "import", "package",
@@ -217,11 +218,11 @@ private fun highlight(code: String, language: String): AnnotatedString {
             if (match.range.first > index) append(code.substring(index, match.range.first))
             val value = match.value
             val color = when {
-                value.startsWith("//") || value.startsWith("/*") || value.startsWith("#") -> OcxMuted
+                value.startsWith("//") || value.startsWith("/*") || value.startsWith("#") -> MaterialTheme.colorScheme.onSurfaceVariant
                 value.startsWith("\"") || value.startsWith("'") -> OcxSuccess
                 value.matches(Regex("\\d+(?:\\.\\d+)?")) -> OcxWarning
-                value in keywords -> OcxAccent
-                else -> MaterialThemeColor
+                value in keywords -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurface
             }
             withStyle(SpanStyle(color = color)) { append(value) }
             index = match.range.last + 1

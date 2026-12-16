@@ -210,13 +210,13 @@ export const profileStatus = ocxHandler(Ocx.security.commands.profile.commands.s
   const file = opencodeConfigFile(opencodePaths())
   if (input.json) return printJson({ installed: enabled, config: file, documents: policy.length })
   line(enabled ? color.green("OCX security profile is installed.") : "OCX security profile is not installed.")
-  field("OpenCode config", file)
+  field("Engine config", file)
 })
 
 export const profileInstall = ocxHandler(Ocx.security.commands.profile.commands.install, async (input) => {
   const paths = resolvePaths()
   if (!input.yes) {
-    if (!(await confirm("Add the conservative OCX rules to your global OpenCode config? A backup will be created.", false))) return
+    if (!(await confirm("Add the conservative OCX rules to your global engine config? A backup will be created.", false))) return
   }
   const result = await installProfile(paths, opencodePaths())
   appendAudit(paths, { event: "security.profile.install", file: result.file, permissions: result.addedPermissions, policies: result.addedPolicies })
@@ -229,7 +229,7 @@ export const profileInstall = ocxHandler(Ocx.security.commands.profile.commands.
 export const profileUninstall = ocxHandler(Ocx.security.commands.profile.commands.uninstall, async (input) => {
   const paths = resolvePaths()
   if (!input.yes) {
-    if (!(await confirm("Remove only OCX-owned rules from your global OpenCode config?", false))) return
+    if (!(await confirm("Remove only OCX-owned rules from your global engine config?", false))) return
   }
   const result = await uninstallProfile(paths, opencodePaths())
   appendAudit(paths, { event: "security.profile.uninstall", file: result.file, permissions: result.removedPermissions, policies: result.removedPolicies })

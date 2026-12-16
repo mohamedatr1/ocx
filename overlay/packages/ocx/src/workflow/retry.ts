@@ -11,7 +11,8 @@ export const DEFAULT_RETRY_POLICY: RetryPolicy = { maxAttempts: 3, baseDelayMs: 
 
 /** Classify only well-known transient failures; everything else is permanent. */
 export function classifyFailure(error: unknown): FailureClass {
-  if (error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError")) return "cancelled"
+  if (error instanceof Error && error.name === "TimeoutError") return "transient"
+  if (error instanceof Error && error.name === "AbortError") return "cancelled"
   const message = error instanceof Error ? error.message : String(error)
   const code = error && typeof error === "object" && "code" in error ? String((error as { code?: unknown }).code) : ""
   const status = error && typeof error === "object" && "status" in error ? Number((error as { status?: unknown }).status) : 0
@@ -47,6 +48,8 @@ export async function retryOperation<T>(
     readonly random?: () => number
     readonly sleep?: (ms: number, signal?: AbortSignal) => Promise<void>
     readonly onRetry?: (input: { attempt: number; error: unknown; classification: FailureClass; delayMs: number }) => void
+    /** Defaults to true for backwards-compatible read-only operations. */
+    readonly idempotent?: boolean
   } = {},
 ): Promise<RetryResult<T>> {
   const policy = options.policy ?? DEFAULT_RETRY_POLICY
@@ -57,6 +60,9 @@ export async function retryOperation<T>(
       return { value: await operation(attempt), attempts: attempt }
     } catch (error) {
       const classification = classifyFailure(error)
+      if (classification === "transient" && options.idempotent === false) {
+        throw new Error(`automatic retry refused for non-idempotent operation: ${error instanceof Error ? error.message : String(error)}`)
+      }
       if (classification !== "transient" || attempt >= policy.maxAttempts) throw error
       const delayMs = backoffDelay(attempt, policy, options.random)
       options.onRetry?.({ attempt, error, classification, delayMs })

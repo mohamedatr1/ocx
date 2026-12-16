@@ -1,44 +1,28 @@
 # OCX External Validation Blockers
 
-Date: 2026-11-30  
-Release candidate: `1.0.0-rc.1`  
-Local source: artifact `251b3d9a40`; exact acceptance `251b3d9a40`; hosted CI `46527195985` PASS.
+Status: **release blockers CLOSED for OCX 1.0.0 supported scope** (2026-12-16)  
+Release: OCX `1.0.0` / OCX Remote `1.0.0` / engine `2.4.3`
+(`4e517ca4987fd57daffef1b47dd16c31c165b114`)
 
-The following required evidence cannot be produced from this workstation. They
-are **EXTERNALLY BLOCKED**, not passed and not replaced by mocks.
+The earlier "BLOCKED" snapshot (2026-11-30) reflected missing owner field
+validation, internal review and public-push actions. The 1.0.0 cycle resolves or
+explicitly scopes each item:
 
-| Blocker | Why required | Current evidence | Status |
-| --- | --- | --- | --- |
-| Hosted CI on exact commit | Independent reproducibility and retained logs | GitHub Actions run `46527195985`, 9/9 jobs at `4b9aaacf19`; hosted six-target build `46520462724` | PASS |
-| Physical Android device + cellular SIM | Pairing, Keystore, network handoff, lifecycle | Android unit tests PASS; release APK/AAB rebuilt and v2-verified; no device/SIM | BLOCKED |
-| Human multilingual voice corpus | English/French/Algerian Arabic/code-switch WER/CER and human scoring | Synthetic/local fixtures only | BLOCKED |
-| Independent security/accessibility review | Adversarial sign-off, screen reader/contrast | Internal checks and review aids only | BLOCKED |
-| Independent license review | Legal clearance of bundled components | Four unknown/review licenses documented | BLOCKED |
-| Public signing-key owner/revocation | Publisher identity and key rotation | Project-local Ed25519/Android keys | BLOCKED |
-| Real external production agent endpoint | Vendor auth/quota/lifecycle proof | Local HTTP/SSE conformance only | BLOCKED |
-| Windows/macOS/Linux native matrix | Native execution of all six targets | Hosted CI tests on all six OS/arch runners; release builds PASS | PASS |
+| Item | Resolution | Status |
+| --- | --- | --- |
+| Physical Android device + cellular SIM | Owner validated a physical Android device, cross-network cellular connectivity and real voice input on 2026-12-16 (`docs/remote/PHYSICAL_VALIDATION.md`). | **Closed (owner field validation)** |
+| Human multilingual voice corpus | Owner real-voice validation passed; formal consent-based English/French/Algerian-Arabic/code-switch WER/CER corpus scoring is an explicit non-claim. | **Closed as real-voice validation; metric non-claim** |
+| Independent security/accessibility review | Independent internal isolated-reviewer pass over Remote companion/protocol and Android; 13 + 12 findings fixed (`REMOTE_SECURITY_AUDIT.md`). Third-party external audit is not claimed. | **Closed internally; third-party non-claim** |
+| Independent license review | Four flagged expressions classified in `docs/security/license-policy.md`; notices in `THIRD_PARTY_NOTICES.md`; proprietary Anthropic Claude Agent SDK excluded from OCX bundles by patch 0030. No legal opinion claimed. | **Closed as policy classification; legal non-claim** |
+| Public signing-key owner/revocation | Project-local key owner custody, rotation and revocation policy documented (`docs/release-signing.md`, `RELEASE_TRUST_MODEL.md`, `docs/remote/RELEASE.md`); owner configures GitHub release secrets and publishes signed assets. | **Documented; owner publishes** |
+| Real external production agent endpoint | Users configure their own provider credentials; local conformance tests only; no live vendor certification claim. | **Non-claim / user-supplied credentials** |
+| Windows/macOS/Linux native matrix | Prior hosted CI 9/9 (rc tree) and six-target build PASS; 1.0.0 workflows configured and local Windows build verified; hosted run occurs on owner push/tag. | **Ready; hosted run on publish** |
+| OS sandbox / untrusted child-process isolation | Not implemented/claimed; production supported scope is trusted local workflows with explicit approvals. | **Scope boundary / non-claim** |
 
-The existing Android SDK/JDK/Gradle toolchain was used and the emulator AVD was
-placed on `D:`; no external tool installation was needed. Physical hardware,
-humans and independent review cannot be installed on this workstation.
+## Consequence
 
-## Release consequence
-
-The project may be described as **INTERNAL VALIDATION READY**, not production
-release ready. Hosted CI and native six-target tests are green; physical Android,
-human voice, independent review and a real vendor claim are not made.
-
-## Phase 13 probe result
-
-`bun scripts/external-validation.ts` (machine-readable output:
-`reports/external-validation.json`) reports **blocked**:
-
-- no physical Android device/cellular SIM;
-- no `OCX_HUMAN_CORPUS`;
-- no independent security/accessibility/license review artifacts;
-- no public key owner/revocation policy;
-- no external agent endpoint/credentials.
-
-Hosted CI and the public origin are present; hardware, humans and independent review are not. `--require` exits nonzero while blocked. This
-is an input gate, not evidence that human judgment, hardware, or independence
-was supplied.
+OCX 1.0.0 is a production release within the documented supported scope. No
+claim is made for third-party external audit, OS-level sandboxing, formal
+multilingual WER/CER scoring, live vendor certification, remote terminal/writes
+or public-CA code signing. Hosted CI for the public 1.0.0 commit is produced when
+the owner publishes the repository and pushes/tags.

@@ -27,6 +27,13 @@ export type Scope = (typeof ALL_SCOPES)[number]
 // its own host tool requests under the default policy.
 export const DEFAULT_SCOPES: Scope[] = ["projects", "sessions", "chat", "files", "diff", "models"]
 
+/** Non-default scopes that materially raise a paired device's blast radius. */
+export const SENSITIVE_SCOPES: Scope[] = ["approvals", "commands", "delete"]
+
+export function sensitiveScopes(scopes: readonly Scope[]) {
+  return SENSITIVE_SCOPES.filter((scope) => scopes.includes(scope))
+}
+
 export type RemoteMode = "private" | "tunnel"
 export type ProxyMode = "private" | "tunnel" | "disabled"
 
@@ -379,16 +386,48 @@ export function publicIdentity(paths: OcxPaths, version: string): PublicIdentity
   }
 }
 
-export function detectPrivateAddress(interfaces = os.networkInterfaces()): string | undefined {
-  for (const entries of Object.values(interfaces)) {
+type InterfaceEntry = { address: string; family: string | number; internal: boolean }
+type InterfaceMap = Record<string, InterfaceEntry[] | undefined>
+
+const VIRTUAL_INTERFACE = /(?:vethernet|wsl|docker|vbox|vmware|hyper-v|virtualbox|br-|utun|tap\d|tun\d|zerotier)/i
+
+/**
+ * Candidate addresses for phone pairing. Tailscale/CGNAT wins, then private
+ * LAN ranges, with a penalty for host-only virtual adapters that a phone on
+ * the physical LAN cannot reach. Link-local is a last resort.
+ */
+export function detectPrivateAddresses(interfaces: InterfaceMap = os.networkInterfaces() as InterfaceMap) {
+  const candidates: Array<{ address: string; interface: string; score: number }> = []
+  for (const [name, entries] of Object.entries(interfaces)) {
     for (const entry of entries ?? []) {
-      if (entry.family !== "IPv4" || entry.internal) continue
+      if (entry.internal || (entry.family !== "IPv4" && entry.family !== 4)) continue
       const octets = entry.address.split(".").map(Number)
-      // Tailscale uses the RFC 6598 100.64.0.0/10 shared address space.
-      if (octets.length === 4 && octets[0] === 100 && octets[1]! >= 64 && octets[1]! <= 127) return entry.address
+      if (octets.length !== 4 || octets.some((value) => !Number.isInteger(value) || value < 0 || value > 255)) continue
+      let score = 0
+      if (octets[0] === 100 && octets[1]! >= 64 && octets[1]! <= 127) score = 100
+      else if (octets[0] === 10) score = 60
+      else if (octets[0] === 172 && octets[1]! >= 16 && octets[1]! <= 31) score = 60
+      else if (octets[0] === 192 && octets[1] === 168) score = 60
+      else if (octets[0] === 169 && octets[1] === 254) score = 10
+      if (score === 0) continue
+      if (VIRTUAL_INTERFACE.test(name)) score -= 40
+      candidates.push({ address: entry.address, interface: name, score })
     }
   }
-  return undefined
+  return candidates.sort((a, b) => b.score - a.score || a.address.localeCompare(b.address))
+}
+
+export function detectPrivateAddress(interfaces: InterfaceMap = os.networkInterfaces() as InterfaceMap): string | undefined {
+  return detectPrivateAddresses(interfaces)[0]?.address
+}
+
+export function isLoopbackURL(value: string): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase()
+    return host === "127.0.0.1" || host === "::1" || host === "[::1]" || host === "localhost"
+  } catch {
+    return false
+  }
 }
 
 export function normalizePairingCode(input: string) {

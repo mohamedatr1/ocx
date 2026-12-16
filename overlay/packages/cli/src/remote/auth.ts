@@ -46,6 +46,25 @@ export function signableRequest(method: string, pathWithQuery: string, body: Uin
   return `OCX1\n${method.toUpperCase()}\n${pathWithQuery}\n${timestamp}\n${nonce}\n${bodyHash}`
 }
 
+export function checkSignedEnvelope(
+  input: { timestamp: string; nonce: string; signature: string },
+  now = Date.now(),
+  notBefore = 0,
+) {
+  const timestamp = Number(input.timestamp)
+  if (!Number.isSafeInteger(timestamp) || Math.abs(now - timestamp) > MAX_CLOCK_SKEW_MS) {
+    return { ok: false as const, reason: "stale" as const }
+  }
+  // A request signed before the companion started cannot be trusted after a
+  // restart even though the in-memory nonce cache is empty; legitimate clients
+  // retry with a fresh timestamp (a clock behind by N seconds recovers within N
+  // seconds of startup).
+  if (notBefore > 0 && timestamp < notBefore) return { ok: false as const, reason: "before-start" as const }
+  if (!/^[A-Za-z0-9_-]{16,128}$/.test(input.nonce)) return { ok: false as const, reason: "nonce" as const }
+  if (!/^[A-Za-z0-9+/=]{40,200}$/.test(input.signature)) return { ok: false as const, reason: "signature" as const }
+  return { ok: true as const }
+}
+
 export function verifyRequestSignature(input: {
   method: string
   pathWithQuery: string
@@ -54,13 +73,14 @@ export function verifyRequestSignature(input: {
   nonce: string
   signature: string
   publicKey: string
+  notBefore?: number
 }) {
-  const timestamp = Number(input.timestamp)
-  if (!Number.isSafeInteger(timestamp) || Math.abs(Date.now() - timestamp) > MAX_CLOCK_SKEW_MS) {
-    return { ok: false as const, reason: "stale" }
-  }
-  if (!/^[A-Za-z0-9_-]{16,128}$/.test(input.nonce)) return { ok: false as const, reason: "nonce" }
-  if (!/^[A-Za-z0-9+/=]{40,200}$/.test(input.signature)) return { ok: false as const, reason: "signature" }
+  const envelope = checkSignedEnvelope(
+    { timestamp: input.timestamp, nonce: input.nonce, signature: input.signature },
+    Date.now(),
+    input.notBefore ?? 0,
+  )
+  if (!envelope.ok) return envelope
   const canonical = signableRequest(input.method, input.pathWithQuery, input.body, input.timestamp, input.nonce)
   try {
     const key = devicePublicKey(input.publicKey).key

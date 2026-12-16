@@ -1,8 +1,10 @@
-> **Current status (2026-11-30):** artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
+> **Current status (2026-12-02):** engine `v2.4.3`, 278 OCX tests, release APK built and v2-signed, **INTERNAL VALIDATION READY — not production ready**. Historical artifact evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
 
 # CLI reference
 
-Running `ocx` with no arguments launches the original OpenCode terminal experience. Native OpenCode commands keep their behavior except for the documented `update` name collision.
+Running `ocx` with no arguments launches the OCX terminal experience. Native engine commands keep their behavior except for the documented `update` name collision.
 
 In the TUI, `/voice` opens the local voice menu and accepts direct subcommands such as `/voice dictate 15 fr`. `/ocx` runs any OCX command and shows its output; `/index`, `/memory`, `/security`, `/verify`, `/doctor`, `/eval`, `/model`, `/config` and `/upstream` are shortcuts for the corresponding command families. `/ocx activity` shows recent audit events and workflow checkpoints as plain text. Set `OCX_TUI_ACCESSIBLE=1` (or `ACCESSIBLE=1`) for text-only voice status and `/voice stop` hints.
 
@@ -30,11 +32,11 @@ ocx upstream status|check|changelog [--json]
 ocx native <args...>
 ```
 
-- `version` prints OCX version, upstream version, build, platform and runtime. `ocx --version` prints `1.0.0-rc.1 (OpenCode 2.4.1)`; the native `opencode` build keeps its upstream version output.
-- `doctor --full` adds database integrity and deeper checks.
-- `update` requires an explicit HTTPS manifest configured by the build (`OCX_UPDATE_ENDPOINT`) or `update.endpoint`; no channel is configured in this build. Signed manifests are required by default (`update.requireSignature: true`); `--check` reports signature state and the platform artifact. Set `update.requireSignature: false` only for a self-hosted channel with another trust mechanism.
+- `version` prints OCX version, upstream version, build, platform, runtime, update channel/endpoint and signature policy. `ocx --version` prints `1.0.0-rc.1 (engine 2.4.3)`; the native `opencode` build keeps its upstream version output.
+- `doctor --full` adds database integrity and deeper checks; human output includes prioritized remediation commands.
+- `update` checks the OCX release manifest by default (GitHub `latest`), or an explicit HTTPS manifest from `OCX_UPDATE_ENDPOINT`/`update.endpoint`. Signed manifests are required by default (`update.requireSignature: true`); the official channel embeds the project key and `--check` reports signature state and the platform artifact. Set `update.requireSignature: false` only for a self-hosted channel with another trust mechanism. The TUI exposes `/update`; the engine's updater is disabled in OCX mode.
 - `upstream` reads `upstream.lock`; `check` queries the remote read-only and never merges.
-- `native` forwards arguments unchanged to the native OpenCode command surface.
+- `native` forwards arguments unchanged to the native engine command surface.
 
 
 ## Remote
@@ -53,13 +55,15 @@ ocx remote doctor [--json]
 ocx remote config [--set key=value ...] [--yes] [--json]
 ```
 
-`pair` creates a single-use five-minute code and prints a QR plus a fallback
-code. The owner approves the requesting device on the computer. `--remote`
-enables the maintained OpenTunnel route for the companion only; it never
-exposes the OpenCode port. `start` binds loopback unless `--host` names a
-private address; `host=auto` prefers a Tailscale CGNAT address. `stop` closes
-the public and admin listeners and disables remote mode without touching local
-OpenCode. `devices revoke` removes the device public key server-side; `revoke-all` does this for every device; `rename` changes only the display name. `config --set pairing=off` disables new pairing immediately in a running companion; `tunnel=on` requires consent or `--yes`. See
+`pair` creates a single-use five-minute code and prints the QR, a copyable
+`ocx://pair?...` link and a fallback code. The owner approves the requesting
+device on the computer. `--remote` enables the maintained OpenTunnel route for
+the companion only; it never exposes the engine port. `start` binds loopback
+unless `--host` names a private address; `host=auto` prefers Tailscale, then a
+private LAN address, then loopback. `doctor` lists candidate addresses, the
+bind mode and live endpoint reachability. `stop` closes
+the public and admin listeners and disables remote mode without touching the local
+engine. `devices revoke` removes the device public key server-side; `revoke-all` does this for every device; `rename` changes only the display name. `config --set pairing=off` disables new pairing immediately in a running companion; `tunnel=on` requires consent or `--yes`. See
 [remote/README.md](remote/README.md) and
 [remote/SECURITY_MODEL.md](remote/SECURITY_MODEL.md).
 
@@ -160,7 +164,7 @@ ocx security profile show|status|install|uninstall [--yes] [--json]
 - `audit` exits 1 for high/critical findings.
 - `sandbox` reports `verified`, `unavailable`, `misconfigured`, or `not-requested`. Detection is not proof.
 - `server` flags non-loopback listeners/unauthenticated exposure; `--live` inspects listening TCP sockets.
-- `profile install` edits the global OpenCode config with a backup; `uninstall` removes only exact OCX-owned rules.
+- `profile install` edits the global engine config with a backup; `uninstall` removes only exact OCX-owned rules.
 
 ## Verification
 

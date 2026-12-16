@@ -180,7 +180,10 @@ data class SessionListDto(val sessions: List<SessionDto> = emptyList(), val curs
 data class SingleSessionDto(val session: SessionDto)
 
 @Serializable
-data class MessageListDto(val data: List<JsonElement> = emptyList())
+data class MessageListDto(val data: List<JsonElement> = emptyList(), val cursor: MessageCursorDto? = null)
+
+@Serializable
+data class MessageCursorDto(val previous: String? = null, val next: String? = null)
 
 @Serializable
 data class ModelListDto(val models: List<JsonElement> = emptyList())
@@ -299,6 +302,7 @@ data class ToolPart(
     val input: String = "",
     val output: String = "",
     val error: String? = null,
+    val childSessionId: String? = null,
 )
 
 data class Approval(
@@ -339,145 +343,183 @@ data class ActivityItem(
 
 fun JsonElement.string(key: String): String? {
     val obj = this as? JsonObject ?: return null
-    return obj[key]?.let { if (it is JsonPrimitive && it.isString) it.content else it.toString().trim('"') }
+    val value = obj[key] as? JsonPrimitive ?: return null
+    return if (value.isString) value.content else value.content
 }
 
 fun JsonElement.long(key: String): Long? {
     val obj = this as? JsonObject ?: return null
-    val value = obj[key] ?: return null
-    return value.jsonPrimitive.contentOrNull?.toLongOrNull()
+    val value = obj[key] as? JsonPrimitive ?: return null
+    return value.contentOrNull?.toLongOrNull()
 }
 
-fun JsonElement.obj(key: String): JsonObject? = (this as? JsonObject)?.get(key)?.jsonObject
+fun JsonElement.obj(key: String): JsonObject? = (this as? JsonObject)?.get(key) as? JsonObject
 
 fun JsonElement.array(key: String): List<JsonElement>? = (this as? JsonObject)?.get(key)?.let { runCatching { it.jsonArray.toList() }.getOrNull() }
 
-fun JsonElement.bool(key: String): Boolean? = (this as? JsonObject)?.get(key)?.jsonPrimitive?.booleanOrNull
+fun JsonElement.bool(key: String): Boolean? = ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.booleanOrNull
 
-fun JsonElement.int(key: String): Int? = (this as? JsonObject)?.get(key)?.jsonPrimitive?.intOrNull
+fun JsonElement.int(key: String): Int? = ((this as? JsonObject)?.get(key) as? JsonPrimitive)?.intOrNull
+
+private fun JsonObject.prim(key: String): JsonPrimitive? = this[key] as? JsonPrimitive
+
+private fun JsonObject.text(key: String): String? = prim(key)?.contentOrNull
+
+private fun JsonObject.flag(key: String): Boolean? = prim(key)?.booleanOrNull
+
+private fun JsonObject.numberInt(key: String): Int? = prim(key)?.intOrNull
+
+/**
+ * Validates notification/deep-link extras before they are converted into a
+ * navigation route. Rejects path separators and oversized values from arbitrary
+ * intents so an exported launcher activity cannot inject navigation segments.
+ */
+fun chatDeepLink(projectId: String?, sessionId: String?): Pair<String, String>? {
+    fun safe(value: String?): String? {
+        val trimmed = value?.trim().orEmpty()
+        if (trimmed.isEmpty() || trimmed.length > 80) return null
+        return if (trimmed.all { it.isLetterOrDigit() || it == '_' || it == '-' }) trimmed else null
+    }
+    val project = safe(projectId) ?: return null
+    val session = safe(sessionId) ?: return null
+    return project to session
+}
 
 fun parseChatMessages(raw: List<JsonElement>): List<ChatEntry> {
     val entries = mutableListOf<ChatEntry>()
-    for (element in raw) {
-        val obj = element as? JsonObject ?: continue
-        val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: continue
-        val type = obj["type"]?.jsonPrimitive?.contentOrNull ?: continue
-        val created = obj["time"]?.long("created") ?: 0L
-        when (type) {
-            "user" -> entries += ChatEntry.User(
-                id = id,
-                createdAt = created,
-                text = obj["text"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-            )
-            "assistant" -> {
-                val content = obj["content"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty()
-                val text = StringBuilder()
-                val reasoning = StringBuilder()
-                val tools = mutableListOf<ToolPart>()
-                for (part in content) {
-                    val partObj = part as? JsonObject ?: continue
-                    when (partObj["type"]?.jsonPrimitive?.contentOrNull) {
-                        "text" -> text.append(partObj["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
-                        "reasoning" -> reasoning.append(partObj["text"]?.jsonPrimitive?.contentOrNull.orEmpty())
-                        "tool" -> tools += parseTool(partObj)
-                    }
-                }
-                val error = obj["error"]?.let { if (it is JsonObject) it["message"]?.jsonPrimitive?.contentOrNull else null }
-                entries += ChatEntry.Assistant(
-                    id = id,
-                    createdAt = created,
-                    text = text.toString(),
-                    reasoning = reasoning.toString(),
-                    tools = tools,
-                    error = error,
-                    agent = obj["agent"]?.jsonPrimitive?.contentOrNull,
-                    model = obj["model"]?.let { it.string("providerID")?.let { p -> "$p/${it.string("id")}" } },
-                )
-            }
-            "system", "synthetic" -> entries += ChatEntry.System(
-                id = id,
-                createdAt = created,
-                text = (obj["text"] ?: obj["description"])?.jsonPrimitive?.contentOrNull.orEmpty(),
-            )
-            "shell" -> entries += ChatEntry.Shell(
-                id = id,
-                createdAt = created,
-                command = obj["command"]?.jsonPrimitive?.contentOrNull.orEmpty(),
-                status = obj["status"]?.jsonPrimitive?.contentOrNull ?: "completed",
-                output = obj["output"]?.let { if (it is JsonPrimitive) it.content else it.toString() }.orEmpty(),
-            )
-            "compaction" -> entries += ChatEntry.System(id, created, "Context compacted")
-        }
-    }
+    for (element in raw) runCatching { parseChatMessageEntry(element) }.getOrNull()?.let { entries += it }
     return entries.sortedBy { it.createdAt }
+}
+
+private fun parseChatMessageEntry(element: JsonElement): ChatEntry? {
+    val obj = element as? JsonObject ?: return null
+    val id = obj.text("id") ?: return null
+    val type = obj.text("type") ?: return null
+    val created = (obj["time"] as? JsonObject)?.long("created") ?: 0L
+    return when (type) {
+        "user" -> ChatEntry.User(
+            id = id,
+            createdAt = created,
+            text = obj.text("text").orEmpty(),
+        )
+        "assistant" -> {
+            val content = obj["content"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty()
+            val text = StringBuilder()
+            val reasoning = StringBuilder()
+            val tools = mutableListOf<ToolPart>()
+            for (part in content) {
+                val partObj = part as? JsonObject ?: continue
+                when (partObj.text("type")) {
+                    "text" -> text.append(partObj.text("text").orEmpty())
+                    "reasoning" -> reasoning.append(partObj.text("text").orEmpty())
+                    "tool" -> tools += parseTool(partObj)
+                }
+            }
+            val error = (obj["error"] as? JsonObject)?.text("message")
+            val model = (obj["model"] as? JsonObject)?.let { value ->
+                value.string("providerID")?.let { provider -> "$provider/${value.string("id")}" }
+            }
+            ChatEntry.Assistant(
+                id = id,
+                createdAt = created,
+                text = text.toString(),
+                reasoning = reasoning.toString(),
+                tools = tools,
+                error = error,
+                agent = obj.text("agent"),
+                model = model,
+            )
+        }
+        "system", "synthetic" -> ChatEntry.System(
+            id = id,
+            createdAt = created,
+            text = obj.text("text") ?: obj.text("description").orEmpty(),
+        )
+        "shell" -> ChatEntry.Shell(
+            id = id,
+            createdAt = created,
+            command = obj.text("command").orEmpty(),
+            status = obj.text("status") ?: "completed",
+            output = obj["output"]?.let { if (it is JsonPrimitive) it.content else it.toString() }.orEmpty(),
+        )
+        "compaction" -> ChatEntry.System(id, created, "Context compacted")
+        else -> null
+    }
 }
 
 fun parseTool(obj: JsonObject): ToolPart {
     val state = obj["state"] as? JsonObject
-    val status = state?.get("status")?.jsonPrimitive?.contentOrNull ?: "running"
+    val status = state?.text("status") ?: "running"
     val input = state?.get("input")?.let { if (it is JsonPrimitive) it.content else it.toString() }.orEmpty()
     val content = state?.get("content")?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty()
     val output = content.joinToString("\n") { part ->
         val partObj = part as? JsonObject ?: return@joinToString ""
-        partObj["text"]?.jsonPrimitive?.contentOrNull
-            ?: partObj["content"]?.jsonPrimitive?.contentOrNull
+        partObj.text("text")
+            ?: partObj.text("content")
             ?: part.toString()
     }
     val error = state?.get("error")?.let {
-        if (it is JsonObject) it["message"]?.jsonPrimitive?.contentOrNull else it.toString()
+        if (it is JsonObject) it.text("message") else it.toString()
     }
+    val metadata = state?.get("metadata") as? JsonObject
     return ToolPart(
-        id = obj["id"]?.jsonPrimitive?.contentOrNull ?: "",
-        name = obj["name"]?.jsonPrimitive?.contentOrNull ?: "tool",
+        id = obj.text("id") ?: "",
+        name = obj.text("name") ?: "tool",
         status = status,
         input = input,
         output = output,
         error = error,
+        childSessionId = metadata?.text("sessionID") ?: metadata?.text("sessionId"),
     )
 }
 
-fun parseApproval(element: JsonElement, sessionId: String, projectId: String? = null): Approval? {
-    val obj = element as? JsonObject ?: return null
-    val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return null
-    val resources = obj["resources"]?.let { runCatching { it.jsonArray.mapNotNull { r -> r.jsonPrimitive.contentOrNull } }.getOrNull() }.orEmpty()
-    return Approval(
-        id = id,
-        sessionId = obj["sessionID"]?.jsonPrimitive?.contentOrNull ?: sessionId,
-        action = obj["action"]?.jsonPrimitive?.contentOrNull ?: "permission",
-        resources = resources,
-        message = obj["message"]?.jsonPrimitive?.contentOrNull,
-        source = obj["source"]?.let { if (it is JsonObject) it["type"]?.jsonPrimitive?.contentOrNull else null },
-        projectId = projectId,
-    )
-}
+fun parseApproval(element: JsonElement, sessionId: String, projectId: String? = null): Approval? =
+    runCatching {
+        val obj = element as? JsonObject ?: return@runCatching null
+        val id = obj.text("id") ?: return@runCatching null
+        val resources = obj["resources"]?.let { runCatching { it.jsonArray.mapNotNull { r -> (r as? JsonPrimitive)?.contentOrNull } }.getOrNull() }.orEmpty()
+        Approval(
+            id = id,
+            sessionId = obj.text("sessionID") ?: sessionId,
+            action = obj.text("action") ?: "permission",
+            resources = resources,
+            message = obj.text("message"),
+            source = (obj["source"] as? JsonObject)?.text("type"),
+            projectId = projectId,
+        )
+    }.getOrNull()
 
 fun parseAgents(raw: List<JsonElement>): List<AgentOption> = raw.mapNotNull { element ->
-    val obj = element as? JsonObject ?: return@mapNotNull null
-    val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-    val hidden = obj["hidden"]?.jsonPrimitive?.booleanOrNull ?: false
-    if (hidden) return@mapNotNull null
-    AgentOption(
-        id = id,
-        name = obj["name"]?.jsonPrimitive?.contentOrNull ?: id,
-        description = obj["description"]?.jsonPrimitive?.contentOrNull,
-    )
+    runCatching {
+        val obj = element as? JsonObject ?: return@runCatching null
+        val id = obj.text("id") ?: return@runCatching null
+        val hidden = obj.flag("hidden") ?: false
+        if (hidden) return@runCatching null
+        AgentOption(
+            id = id,
+            name = obj.text("name") ?: id,
+            description = obj.text("description"),
+        )
+    }.getOrNull()
 }
 
 fun parseModels(raw: List<JsonElement>): List<ModelOption> = raw.mapNotNull { element ->
-    val obj = element as? JsonObject ?: return@mapNotNull null
-    val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-    val provider = obj["providerID"]?.jsonPrimitive?.contentOrNull ?: ""
-    val enabled = obj["enabled"]?.jsonPrimitive?.booleanOrNull ?: true
-    if (!enabled) return@mapNotNull null
-    ModelOption(
-        providerId = provider,
-        id = id,
-        name = obj["name"]?.jsonPrimitive?.contentOrNull ?: id,
-        context = obj["limit"]?.int("context"),
-        cost = obj["cost"]?.let { cost ->
-            runCatching { cost.jsonArray.firstOrNull()?.obj("input")?.jsonPrimitive?.contentOrNull }.getOrNull()
-        },
-    )
+    runCatching {
+        val obj = element as? JsonObject ?: return@runCatching null
+        val id = obj.text("id") ?: return@runCatching null
+        val provider = obj.text("providerID") ?: ""
+        val enabled = obj.flag("enabled") ?: true
+        if (!enabled) return@runCatching null
+        ModelOption(
+            providerId = provider,
+            id = id,
+            name = obj.text("name") ?: id,
+            context = (obj["limit"] as? JsonObject)?.numberInt("context"),
+            cost = obj["cost"]?.let { cost ->
+                runCatching { cost.jsonArray.firstOrNull()?.obj("input")?.string("input") }.getOrNull()
+            },
+        )
+    }.getOrNull()
 }
 
 @Serializable
@@ -527,60 +569,64 @@ data class QuestionForm(
 )
 
 fun parseForms(raw: List<JsonElement>, sessionId: String): List<QuestionForm> = raw.mapNotNull { element ->
-    val obj = element as? JsonObject ?: return@mapNotNull null
-    val id = obj["id"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-    val status = obj["state"]?.let { if (it is JsonObject) it["status"]?.jsonPrimitive?.contentOrNull else null } ?: "pending"
-    if (status != "pending") return@mapNotNull null
+    runCatching { parseFormEntry(element, sessionId) }.getOrNull()
+}
+
+private fun parseFormEntry(element: JsonElement, sessionId: String): QuestionForm? {
+    val obj = element as? JsonObject ?: return null
+    val id = obj.text("id") ?: return null
+    val status = (obj["state"] as? JsonObject)?.text("status") ?: "pending"
+    if (status != "pending") return null
     val fields = obj["fields"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { parseFormField(it) }
-    QuestionForm(
+    return QuestionForm(
         id = id,
-        sessionId = obj["sessionID"]?.jsonPrimitive?.contentOrNull ?: sessionId,
-        title = obj["title"]?.jsonPrimitive?.contentOrNull ?: "Question",
-        description = obj["description"]?.jsonPrimitive?.contentOrNull,
+        sessionId = obj.text("sessionID") ?: sessionId,
+        title = obj.text("title") ?: "Question",
+        description = obj.text("description"),
         fields = fields,
         status = status,
     )
 }
 
-fun parseFormField(element: JsonElement): FormField? {
-    val obj = element as? JsonObject ?: return null
-    val key = obj["key"]?.jsonPrimitive?.contentOrNull ?: return null
-    val type = obj["type"]?.jsonPrimitive?.contentOrNull ?: return null
+fun parseFormField(element: JsonElement): FormField? = runCatching {
+    val obj = element as? JsonObject ?: return@runCatching null
+    val key = obj.text("key") ?: return@runCatching null
+    val type = obj.text("type") ?: return@runCatching null
     if (type == "external") {
-        return FormField(key, type, obj["title"]?.jsonPrimitive?.contentOrNull ?: "External question", obj["description"]?.jsonPrimitive?.contentOrNull)
+        return@runCatching FormField(key, type, obj.text("title") ?: "External question", obj.text("description"))
     }
     val options = obj["options"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { option ->
         val item = option as? JsonObject ?: return@mapNotNull null
-        val value = item["value"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
-        FormOption(value, item["label"]?.jsonPrimitive?.contentOrNull ?: value, item["description"]?.jsonPrimitive?.contentOrNull)
+        val value = item.text("value") ?: return@mapNotNull null
+        FormOption(value, item.text("label") ?: value, item.text("description"))
     }
     val conditions = obj["when"]?.let { runCatching { it.jsonArray }.getOrNull() }.orEmpty().mapNotNull { condition ->
         val item = condition as? JsonObject ?: return@mapNotNull null
-        val conditionKey = item["key"]?.jsonPrimitive?.contentOrNull ?: return@mapNotNull null
+        val conditionKey = item.text("key") ?: return@mapNotNull null
         FormCondition(
             key = conditionKey,
-            op = item["op"]?.jsonPrimitive?.contentOrNull ?: "eq",
+            op = item.text("op") ?: "eq",
             value = item["value"] ?: JsonNull,
         )
     }
-    return FormField(
+    FormField(
         key = key,
         type = type,
-        title = obj["title"]?.jsonPrimitive?.contentOrNull ?: key,
-        description = obj["description"]?.jsonPrimitive?.contentOrNull,
-        required = obj["required"]?.jsonPrimitive?.booleanOrNull ?: false,
-        placeholder = obj["placeholder"]?.jsonPrimitive?.contentOrNull,
+        title = obj.text("title") ?: key,
+        description = obj.text("description"),
+        required = obj.flag("required") ?: false,
+        placeholder = obj.text("placeholder"),
         defaultValue = obj["default"],
         options = options,
-        custom = obj["custom"]?.jsonPrimitive?.booleanOrNull ?: false,
-        minItems = obj["minItems"]?.jsonPrimitive?.intOrNull,
-        maxItems = obj["maxItems"]?.jsonPrimitive?.intOrNull,
-        minimum = obj["minimum"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-        maximum = obj["maximum"]?.jsonPrimitive?.contentOrNull?.toDoubleOrNull(),
-        format = obj["format"]?.jsonPrimitive?.contentOrNull,
+        custom = obj.flag("custom") ?: false,
+        minItems = obj.numberInt("minItems"),
+        maxItems = obj.numberInt("maxItems"),
+        minimum = obj.text("minimum")?.toDoubleOrNull(),
+        maximum = obj.text("maximum")?.toDoubleOrNull(),
+        format = obj.text("format"),
         whenConditions = conditions,
     )
-}
+}.getOrNull()
 
 fun formFieldActive(field: FormField, answers: Map<String, JsonElement>): Boolean {
     if (field.whenConditions.isEmpty()) return true

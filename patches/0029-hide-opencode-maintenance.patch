@@ -1,0 +1,19 @@
+diff --git a/packages/cli/src/commands/commands.ts b/packages/cli/src/commands/commands.ts
+--- a/packages/cli/src/commands/commands.ts
++++ b/packages/cli/src/commands/commands.ts
+@@ -99,6 +99,7 @@
+   commands: [
+     Spec.make("upgrade", {
+       description: "Upgrade OpenCode to the latest or a specific version",
++      hidden: ocxEnabled && !nativeOnly,
+       aliases: nativeOnly || !ocxEnabled ? ["update"] : [],
+       params: {
+         target: Argument.String("target").pipe(
+@@ -114,6 +115,7 @@
+     }),
+     Spec.make("uninstall", {
+       description: "Uninstall OpenCode, keeping session data, configuration, and state",
++      hidden: ocxEnabled && !nativeOnly,
+       params: {
+         dryRun: Flag.Boolean("dry-run").pipe(
+           Flag.withDescription("Show what would be removed without removing"),

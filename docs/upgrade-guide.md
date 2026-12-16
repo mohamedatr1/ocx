@@ -9,7 +9,8 @@
    ocx update --check
    ```
 
-   No public channel is configured in this build; the command exits 3. Configure `update.endpoint` only for a trusted HTTPS manifest.
+   OCX checks its own GitHub release manifest by default. A self-hosted mirror
+   can be selected with `update.endpoint`; only use a trusted HTTPS manifest.
 3. Download/stage and activate:
 
    ```sh
@@ -30,9 +31,9 @@
    ocx doctor
    ```
 
-An OCX update never updates an OpenCode installation and never deletes OCX user data.
+An OCX update never updates an upstream installation and never deletes OCX user data.
 
-## Syncing upstream OpenCode
+## Syncing the upstream engine
 
 OCX tracks a pinned upstream commit. Do not merge `dev` directly into a release.
 
@@ -58,5 +59,5 @@ OCX databases apply transactional migrations with a backup. Downgrading to an ol
 ## Compatibility promises
 
 - Native commands remain available; the only intentional collision is `update`, documented above and reachable through `ocx native`.
-- OCX data lives under its own roots and is not migrated into OpenCode.
+- OCX data lives under its own roots and is not migrated into the upstream application.
 - Breaking OCX command or config changes require a semver major/minor note and a changelog entry.

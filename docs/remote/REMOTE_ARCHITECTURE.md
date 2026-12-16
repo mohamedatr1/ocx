@@ -1,7 +1,7 @@
 # OCX Remote architecture
 
-Status: implementation for `1.0.0-rc.1`. Upstream is pinned to OpenCode `v2.4.1`
-(`6f0514052a3c859894ad01bb14cc14dda1e44b96`). This document describes the code
+Status: implementation for `1.0.0-rc.1`. Upstream is pinned to engine `v2.4.3`
+(`4e517ca4987fd57daffef1b47dd16c31c165b114`). This document describes the code
 in `overlay/packages/cli/src/remote/` and `remote/android/`.
 
 ## 1. What the pinned upstream provides
@@ -21,7 +21,7 @@ The audit found these real capabilities in `upstream/`:
 | Projects/worktrees | `/api/project`, `/api/worktree` | Yes |
 | Files/VCS | Read/list/find, status, diff, session diff | Yes, confined to allowed project roots |
 | PTY | REST create/update + WebSocket with one-use tickets | Not exposed in this release; host terminal remains local |
-| Remote tunnel | `@opentunnel/client` 0.6.1, blind TLS bridge, per-route target | Yes, for the companion only; never the raw OpenCode server |
+| Remote tunnel | `@opentunnel/client` 0.6.1, blind TLS bridge, per-route target | Yes, for the companion only; never the raw engine server |
 
 Important limits of the upstream primitives:
 
@@ -32,7 +32,7 @@ Important limits of the upstream primitives:
   cursor and a slow consumer can overflow it.
 - Upstream has no device registry, Android client, push notifications, remote
   policy profiles, or mobile-specific capability negotiation.
-- OpenTunnel is a hosted blind relay used by the pinned OpenCode service. It is
+- OpenTunnel is a hosted blind relay used by the pinned engine service. It is
   not a LAN discovery mechanism and does not itself authorize a device.
 
 Consequence: giving the upstream session token to a phone would violate
@@ -48,7 +48,7 @@ Android app (untrusted network client)
 OCX Remote companion (public listener; signed device requests only)
   │  loopback HTTP + Basic auth + host-owned password
   ▼
-Pinned OpenCode/OCX server (the only execution host)
+Pinned OCX server (the only execution host)
 ```
 
 Four deployable pieces:
@@ -63,7 +63,7 @@ Four deployable pieces:
 4. **CLI** — `ocx remote ...` management commands. The admin API is a separate
    loopback listener and is never exposed by the tunnel.
 
-The OpenCode server itself remains bound to its existing interface. OCX Remote
+The engine server itself remains bound to its existing interface. OCX Remote
 never changes its bind address, never enables upstream `--remote`, never opens
 a router port, and never forwards the upstream port.
 
@@ -77,18 +77,25 @@ a router port, and never forwards the upstream port.
    - `f`: ECDSA P-256 server identity fingerprint;
    - `s`: server public key;
    - `v=1`.
-   It never contains the OpenCode password, a provider key, or a device token.
+   It never contains the engine password, a provider key, or a device token.
 3. Android generates a non-exportable ECDSA P-256 key in Keystore and posts the
    code, device metadata and public key to `/v1/pair`.
 4. The companion marks the code used, creates a pending request and returns a
-   high-entropy poll token plus a signed server proof. Android verifies the
-   proof against the public key from the QR.
-5. The terminal displays the requesting device. The owner approves or rejects.
-   Approval is not implied by scanning.
-6. Android polls with the one-use poll token, receives its device ID and
-   scopes, then verifies the server proof binding code, device ID and public
-   key. If the proof fails, the connection is discarded and the local key is
-   deleted.
+   256-bit poll token plus a signed server proof. Android verifies the proof
+   against the public key from the QR. Pairing attempts are limited per code hash
+   (5/min); pending state is memory-only.
+5. The terminal displays the requesting device and prints sensitive-scope/
+   host-filesystem warnings when policy grants `approvals`, `commands`, `delete`
+   or `filesystem=host`. The owner approves or rejects. Approval is not implied
+   by scanning; `pairing=off` blocks redemption and approval and invalidates
+   outstanding offers/pending requests on reload.
+6. Android polls with the poll token (limited per pairing ID 120/min), receives
+   its device ID and scopes once the owner approves, then verifies the server
+   proof binding code, device ID and public key. Terminal status is delivered
+   once and then the poll token/request row is consumed. If the proof fails, the
+   connection is discarded and the local key is deleted. After approval,
+   deleting the pending row means a subsequent poll receives `pairing_expired`;
+   approved device records persist across companion restarts.
 7. Every subsequent request is signed over method, path+query, timestamp,
    nonce and body hash. The companion verifies the signature with the stored
    public key, rejects timestamps outside ±120 seconds and rejects reused
@@ -117,11 +124,22 @@ The companion checks both device and route scope:
 
 After scope authorization, the companion applies a method-aware capability check: `fs.read`, `fs.write`, `fs.delete`, `shell.exec`, `session.control`, `model.switch`, `command.execute` and `approval.decide`. `files` cannot delete; command execution requires `shell.exec` in addition to `command.execute`.
 
+Sensitive grants are explicitly opt-in and assessed in
+[SENSITIVE_SCOPES.md](SENSITIVE_SCOPES.md): `approvals` can authorize host tool
+execution; `commands` can run registered host commands whose templates may
+shell-interpolate (config change requires `--yes`/interactive confirmation);
+`filesystem=host` exposes host files beyond project roots and requires explicit
+consent (denylist protects companion/engine state and credential files such as
+`service*.json`, `runtime.json`, `server-key.pem`, `devices.json`). `ocx remote
+devices` marks sensitive scopes, pairing approval warns, and `ocx remote doctor`
+warns for sensitive scopes/host mode. Existing devices do not silently gain new
+scopes — re-pair after broadening policy.
+
 Default paired scopes exclude `commands`, `terminal` and `delete`; `approvals` is opt-in because a phone
 with that scope can authorize host tool execution. Effective scopes are the
 intersection of the device grant and the current host policy. Device records also have an expiry
 (default 90 days) and an owner-controlled project allowlist. Empty allowlist
-means all projects visible to the local OpenCode server; a non-empty list is
+means all projects visible to the local engine server; a non-empty list is
 matched by project ID. The companion resolves every project and session from
 the host; a client cannot submit an arbitrary directory.
 
@@ -150,8 +168,8 @@ a supported validation path.
 
 - `ocx remote pair --remote` requires explicit consent (or `--yes` in a
   non-interactive script) and enables a route through the same maintained
-  OpenTunnel client used by pinned OpenCode.
-- The tunnel targets `127.0.0.1:<companion port>`, never the OpenCode port.
+  OpenTunnel client used by the pinned engine.
+- The tunnel targets `127.0.0.1:<companion port>`, never the engine port.
 - OpenTunnel's TLS terminates in the companion process; the relay is a blind
   byte bridge and does not receive the certificate private key or plaintext
   HTTP. The relay operator can see connection metadata, route label,
@@ -163,7 +181,7 @@ a supported validation path.
   disable certificate validation.
 
 Neither mode is claimed to make a stopped or sleeping computer reachable. The
-host must be powered, online, running the OpenCode service and the companion.
+host must be powered, online, running the engine service and the companion.
 A changing public IP is handled at the tunnel or private-network layer; OCX
 Remote itself does not perform NAT traversal.
 
@@ -173,12 +191,19 @@ Remote itself does not perform NAT traversal.
 - The companion subscribes to the upstream volatile event feed. It drops events
   whose location is outside the project, and session events whose ID is not in
   the project session set. `session.created` adds the session; `session.deleted`
-  removes it.
+  removes it. Approval-bearing events re-check the current effective approvals
+  scope at dispatch.
+- Per-device streams are capped at 4 with the slot reserved synchronously before
+  awaits; each stream closes at the device's `expiresAt`, on revocation, on
+  companion stop, and when an admin config reload changes policy/allowlist so
+  clients reconnect under current scopes.
 - Every project stream starts with a `hello` event and sends heartbeats every
   20 seconds. The relay does not buffer missed upstream events.
 - On reconnect Android reloads the authoritative session document, messages,
   permissions, agents and models before resuming live UI. It does not replay a
-  prompt automatically.
+  prompt automatically. The app throttles event-driven reloads (≥1s) and home
+  refreshes (≥10s), and uses cursor paging (latest 200 newest-first, **Load
+  earlier** via `cursor.next`) for long transcripts.
 - Prompt IDs are generated by Android in the upstream message-ID format and
   sent as the upstream prompt ID. A duplicate produces a conflict; the
   companion maps that conflict to "accepted" so a retry cannot enqueue twice.
@@ -192,15 +217,19 @@ Remote itself does not perform NAT traversal.
 | --- | --- |
 | Pairing code expired/reused | 401, no device created |
 | Pairing rejected | Pending status `rejected`; key removed on Android |
-| Device revoked | Next signed request returns 401 |
+| Pairing disabled mid-offer | Public redemption/admin approval return 403 `pairing_disabled`; offers cleared/pending expired on reload |
+| Device revoked | Next signed request returns 401; active SSE streams closed immediately; unresponsive live companion refuses offline device edit |
 | Clock skew > 2 min | 401; user must correct device clock |
-| Companion stopped | Public listener closed; all remote requests fail; local OpenCode unaffected |
+| Request signed before companion restart | 401 (`before-start`); legitimate clients retry with a fresh timestamp |
+| Companion stopped | Public listener closed; admin-verified process signaled; all remote requests fail; local engine unaffected. `stop` reports `unverified` without signaling if admin identity cannot be proved |
 | Upstream stopped | Companion health remains but project/session calls fail with upstream error |
 | Tunnel down | Local companion stays available; CLI reports failure; Android shows unreachable |
-| SSE disconnect | Android reloads authoritative state after backoff |
+| SSE disconnect | Android reloads authoritative state after exponential backoff (1s→15s cap); status becomes Degraded after 3 failed probes, then Online after success |
 | Prompt response lost | UI shows Unknown; explicit refresh required, no automatic resend |
-| App process killed | Draft is persisted in encrypted storage; live stream stops; next launch reloads |
-| Server restart | Device records persist; signed requests work after the companion starts; sessions are reloaded |
+| App process killed | Draft survives when encrypted storage is healthy; live stream and local notifications stop; next launch reloads and resumes an offline-opened chat after connect |
+| Server restart | Device records/revocations/scopes/expiry persist; pending pairing offers/requests are dropped with `pairing_expired`; request timestamps before the new start are rejected; sessions reload |
+| Config reload | Active SSE streams close and clients reconnect under the new policy; CLI fails loudly if live companion cannot apply/acknowledge the update |
+| Notification process death | No system alerts while Android's app process is dead; reopening reloads approvals into Needs attention (see [NOTIFICATIONS.md](NOTIFICATIONS.md)) |
 
 ## 8. Deliberate non-duplication
 
@@ -212,7 +241,7 @@ filtering boundary around those primitives.
 
 ## 9. Current boundaries
 
-- Supported upstream minor version: `2.4.x`; tested exactly `2.4.1`.
+- Supported upstream minor version: `2.4.x`; tested exactly `2.4.3`.
 - Android does not yet expose a remote terminal. Terminal scope and data model
   are reserved; the host terminal stays local.
 - File writes, attachment uploads, worktree creation and Git mutations are not
@@ -220,5 +249,11 @@ filtering boundary around those primitives.
 - Notifications are local to the Android process; there is no FCM/push relay.
 - There is no server-signed HTTP response envelope. TLS protects tunnel
   responses; private mode relies on the encrypted WireGuard/Tailscale path.
-- Cross-network control must be validated on genuinely different networks
-  before a production claim. See `REMOTE_NETWORK_VALIDATION.md`.
+- Owner field validation on a physical Android device, cross-network cellular
+  connectivity and real voice input passed on 2026-12-16; see
+  [PHYSICAL_VALIDATION.md](PHYSICAL_VALIDATION.md). Connectivity testing and
+  poor-network recovery procedures are in
+  [CONNECTIVITY_TESTING.md](CONNECTIVITY_TESTING.md).
+- Security review status: an isolated-reviewer pass over companion/protocol and
+  Android is recorded in `REMOTE_SECURITY_AUDIT.md` (independent internal
+  review, not a third-party human audit).

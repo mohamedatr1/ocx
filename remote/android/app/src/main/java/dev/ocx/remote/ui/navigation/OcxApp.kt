@@ -19,6 +19,9 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,6 +47,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.ocx.remote.OcxViewModel
+import dev.ocx.remote.data.ConnectionStatus
 import dev.ocx.remote.data.PairingStage
 import dev.ocx.remote.ui.screens.ActivityScreen
 import dev.ocx.remote.ui.screens.ChatScreen
@@ -58,9 +62,6 @@ import dev.ocx.remote.ui.screens.ProjectsScreen
 import dev.ocx.remote.ui.screens.SessionsScreen
 import dev.ocx.remote.ui.screens.SettingsScreen
 import dev.ocx.remote.ui.components.HairlineRule
-import dev.ocx.remote.ui.theme.OcxAccent
-import dev.ocx.remote.ui.theme.OcxFaint
-import dev.ocx.remote.ui.theme.OcxMuted
 
 private data class Destination(val route: String, val label: String, val icon: ImageVector)
 
@@ -99,9 +100,11 @@ fun OcxApp(
         nav.popBackStack()
     }
 
-    LaunchedEffect(deepLink, state.connection) {
+    LaunchedEffect(deepLink, state.connection, state.status) {
         val link = deepLink
-        if (link != null && state.connection != null) {
+        // Cold-start notification taps must wait for the repository API to be
+        // online; openSession also resumes an offline-opened chat via connect().
+        if (link != null && state.connection != null && state.status == ConnectionStatus.Online) {
             nav.navigate("chat/${link.first}/${link.second}")
             onConsumeDeepLink()
         }
@@ -113,35 +116,28 @@ fun OcxApp(
             if (bottomVisible) {
                 Column(Modifier.background(MaterialTheme.colorScheme.surface).navigationBarsPadding()) {
                     HairlineRule()
-                    Row(Modifier.height(60.dp)) {
+                    NavigationBar(containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
                         tabs.forEach { destination ->
                             val selected = currentRoute == destination.route
-                            Column(
-                                Modifier.weight(1f).fillMaxSize().clickable {
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
                                     nav.navigate(destination.route) {
                                         popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                         launchSingleTop = true
                                         restoreState = true
                                     }
                                 },
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
-                            ) {
-                                Icon(
-                                    destination.icon,
-                                    contentDescription = destination.label,
-                                    tint = if (selected) OcxAccent else OcxFaint,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(Modifier.height(3.dp))
-                                Text(
-                                    destination.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (selected) OcxAccent else OcxFaint,
-                                    fontSize = 10.sp,
-                                    maxLines = 1,
-                                )
-                            }
+                                icon = { Icon(destination.icon, contentDescription = destination.label, modifier = Modifier.size(21.dp)) },
+                                label = { Text(destination.label, style = MaterialTheme.typography.labelMedium) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                ),
+                            )
                         }
                     }
                 }
@@ -155,6 +151,7 @@ fun OcxApp(
                         viewModel,
                         onOpenProject = { nav.navigate("project/$it") },
                         onOpenSession = { projectId, sessionId -> nav.navigate("chat/$projectId/$sessionId") },
+                        onSessions = { nav.navigate("sessions") },
                         onProjects = { nav.navigate("projects") },
                         onActivity = { nav.navigate("activity") },
                         onSettings = { nav.navigate("settings") },
@@ -174,7 +171,13 @@ fun OcxApp(
                     ActivityScreen(viewModel, onOpenSession = { p, s -> nav.navigate("chat/$p/$s") })
                 }
                 composable("settings") {
-                    SettingsScreen(viewModel, onAddComputer = { nav.navigate("pair") })
+                    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+                    SettingsScreen(
+                        viewModel,
+                        themeMode = themeMode,
+                        onThemeModeChange = { viewModel.setThemeMode(it) },
+                        onAddComputer = { nav.navigate("pair") },
+                    )
                 }
                 composable("pair") {
                     PairingFlowScreen(viewModel, onBack = {
@@ -219,6 +222,7 @@ fun OcxApp(
                         onProjects = { nav.navigate("projects") },
                         onNewSession = { nav.navigate("project/$projectId") },
                         onPair = { nav.navigate("pair") },
+                        onOpenChildSession = { childId -> nav.navigate("chat/$projectId/$childId") },
                     )
                 }
                 composable(

@@ -20,7 +20,7 @@ import {
   type WorkflowPhase,
   type WorkflowState,
 } from "@opencode/ocx/workflow/state"
-import { blockTask, completeTask, createTaskGraph, failTask, startTask, taskGraphReadiness, type TaskEvidence, type TaskInput } from "@opencode/ocx/workflow/task-graph"
+import { blockTask, cancelTask, completeTask, createTaskGraph, failTask, startTask, taskGraphReadiness, type TaskEvidence, type TaskInput } from "@opencode/ocx/workflow/task-graph"
 import { EffectJournal, idempotencyKey } from "@opencode/ocx/workflow/effects"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { codexCliAdapter } from "@opencode/ocx/ports/process-agent"
@@ -188,10 +188,11 @@ export const task = ocxHandler(Ocx.workflow.commands.task, async (input) => {
       else journal.release(key)
     }
     graph = completeTask(graph, input.task, { status: "verified", progress, evidence })
-  } else if (input.action === "complete") graph = completeTask(graph, input.task, { status: "complete", progress })
+  } else if (input.action === "complete") graph = completeTask(graph, input.task, { status: "complete", progress, limitations: input.limitation ?? [] })
   else if (input.action === "fail") graph = failTask(graph, input.task, progress ?? "task failed")
   else if (input.action === "block") graph = blockTask(graph, input.task, progress ?? "task blocked")
-  else throw new OcxError("workflow-task", "action must be start, verify, complete, fail or block", 2)
+  else if (input.action === "cancel") graph = cancelTask(graph, input.task, progress ?? "task cancelled")
+  else throw new OcxError("workflow-task", "action must be start, verify, complete, fail, block or cancel", 2)
   state = { ...state, graph, updatedAt: new Date().toISOString() }
   saveWorkflow(fileFor(state.id), state)
   const readiness = taskGraphReadiness(graph)

@@ -186,6 +186,16 @@ export function loadWorkflow(file: string): WorkflowState | null {
   if (!fs.existsSync(file)) return null
   const value = JSON.parse(fs.readFileSync(file, "utf8")) as WorkflowState
   if (value.version !== 1 || !Array.isArray(value.checkpoints)) throw new Error(`invalid workflow checkpoint: ${file}`)
+  // Workflows written before explicit limitations existed remain readable.
+  if (value.graph) {
+    return {
+      ...value,
+      graph: {
+        ...value.graph,
+        tasks: value.graph.tasks.map((task) => ({ ...task, limitations: task.limitations ?? [] })),
+      },
+    }
+  }
   return value
 }
 

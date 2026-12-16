@@ -8,11 +8,11 @@ This document records the immutable upstream source that OCX is built on. It is 
 | --- | --- |
 | Product | OCX (OpenCode eXtended) |
 | Upstream repository | https://github.com/anomalyco/opencode |
-| Baseline release | `v2.4.1` |
-| Baseline version | `2.4.1` |
-| Commit | `6f0514052a3c859894ad01bb14cc14dda1e44b96` |
+| Baseline release | `v2.4.3` |
+| Baseline version | `2.4.3` |
+| Commit | `4e517ca4987fd57daffef1b47dd16c31c165b114` |
 | Commit date | 2026-11-23T14:55:43Z |
-| Commit subject | `release: v2.4.1` |
+| Commit subject | `release: v2.4.3` |
 | Acquisition date | 2026-11-24 |
 | License | MIT, Copyright (c) 2025 opencode |
 | Declared Bun version | `1.4.4` (`packageManager` in the root `package.json`) |
@@ -23,30 +23,26 @@ This document records the immutable upstream source that OCX is built on. It is 
 ## Acquisition command and verification
 
 ```sh
-git clone --depth 1 --branch v2.4.1 https://github.com/anomalyco/opencode.git
-cd ocx
-git status --short
-git rev-parse HEAD
-git describe --tags --exact-match
+curl -L -o opencode-v2.4.3.tar.gz \
+  https://codeload.github.com/anomalyco/opencode/tar.gz/refs/tags/v2.4.3
+tar -xzf opencode-v2.4.3.tar.gz
+# cross-check the tag target through the GitHub commit API / git ls-remote
+git ls-remote --tags https://github.com/anomalyco/opencode.git refs/tags/v2.4.3
 ```
 
 Observed:
 
 ```text
-$ git rev-parse HEAD
-6f0514052a3c859894ad01bb14cc14dda1e44b96
+$ git ls-remote --tags https://github.com/anomalyco/opencode.git refs/tags/v2.4.3
+4e517ca4987fd57daffef1b47dd16c31c165b114	refs/tags/v2.4.3
 
-$ git describe --tags --exact-match
-v2.4.1
-
-$ git status --short
-(clean except for locally added OCX files)
+# GitHub commit API: commit 4e517ca4... = "release: v2.4.3"
 ```
 
-The Git tag `v2.4.1` is a **lightweight tag** that points directly at a commit. It is not an annotated, signed tag, and `git tag -v v2.4.1` reports:
+The Git tag `v2.4.3` is a **lightweight tag** that points directly at a commit. It is not an annotated, signed tag, and `git tag -v v2.4.3` reports:
 
 ```text
-error: v2.4.1: cannot verify a non-tag object of type commit.
+error: v2.4.3: cannot verify a non-tag object of type commit.
 ```
 
 Therefore no cryptographic tag signature verification was possible. This is recorded as a limitation. Release binary checksums are published in the upstream release assets (`SHA256SUMS`), but OCX builds from source rather than from those binaries.
@@ -55,9 +51,9 @@ Therefore no cryptographic tag signature verification was possible. This is reco
 
 The GitHub-generated source archive for the tag was downloaded and hashed during acquisition:
 
-- URL: `https://api.github.com/repos/anomalyco/opencode/tarball/v2.4.1`
-- Size: 79,679,113 bytes
-- SHA-256: `b23a2c9ff84d103c87997f32dc761c4068d16565baf3dd80b2a2269ccf037515`
+- URL: `https://api.github.com/repos/anomalyco/opencode/tarball/v2.4.3`
+- Size: 94,276,061 bytes
+- SHA-256: `d91c6b946249011ba86a93442daf0b4ffff7da2bb88d0260df265acc172e8c14`
 
 ## Working tree caveat on Windows
 

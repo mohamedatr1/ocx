@@ -1,32 +1,160 @@
 # OCX Final Report — Phases 0–15
 
-Date: 2026-11-30  
-Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.1`  
-Upstream pin: `6f0514052a3c859894ad01bb14cc14dda1e44b96`  
-Artifact build: `251b3d9a40`  
-Exact acceptance HEAD: `251b3d9a402b28a8de57f149b0977e085b65dfad`  
-Host binary SHA-256: `1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
+
+Date: 2026-12-04 (current local update; the 2026-11-30 snapshot remains below as historical evidence)  
+Candidate: OCX `1.0.0-rc.1` / OpenCode `2.4.3`  
+Upstream pin: `4e517ca4987fd57daffef1b47dd16c31c165b114` (`v2.4.3`)  
+Current local build: `8574b95`  
+Current host binary SHA-256: `e439ec8b4d530e9127490fdb7934257cb23ad29a5deac53558ce4631ec3ff019`  
+Current Android APK SHA-256: `897296c0a87a85285e5c7431295b2eb33f137a7c6bfd6d852f87fac92e1b91b0`
+
+Historical baseline (2026-11-30): OCX `1.0.0-rc.1` / OpenCode `2.4.1`, build
+`251b3d9a40`, exact acceptance `251b3d9a402b28a8de57f149b0977e085b65dfad`,
+270 tests / 1,792 assertions, host SHA-256
+`1dbce860466c537763f25e6aa1ffa3e5866b22c4cd9ece6bf382a4e8dc888b68`.
 
 ## Verdict
 
 **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY.**
 
-The local source is clean-tested, the six local artifacts are identity-verified
-and signed with the project-local key, and OCX now has its own runtime
-namespace. Hosted CI is green for the preceding feature build (run `46527195985`, 9/9 jobs
-at `4b9aaacf19`), and the hosted release workflow built all six targets and
-passed verify (`46520462724`). Both predate the OpenCode profile-import feature. A new hosted
-run for `251b3d9a40` failed at runner startup (no job steps executed); local
-270-test acceptance and builds pass. Its assembly/signing job remains blocked by the absent
-repository signing secret. Independent review, physical Android/cellular, human
-multilingual voice, public key ownership/revocation and a real production agent
-remain externally blocked.
+The current local tree pins OpenCode `v2.4.3`, all 29 OCX patches apply, CLI/TUI
+typechecks pass, 278 OCX package tests and 11 core egress tests pass, and the
+2026-12-04 provider-request truncation fix is verified end to end. A Windows
+host binary was rebuilt and smoke-tested on 2026-12-04; the existing signed
+host archive and signature predate that rebuild. A release APK from this tree
+was previously built and smoke-tested. Remote pairing now supports normal
+LANs, and OCX update notifications are separated from the embedded OpenCode
+updater. Hosted CI and six-target release evidence below are retained for the
+historical `251b3d9a40` snapshot; no new hosted run is claimed for the current
+local build.
 
-No phase is promoted to production readiness by this report. Phase 15 is
-defined in `docs/engineering/OCX_PHASE_15_PLAN.md`; its closure register and
-production acceptance leave high-severity blockers open.
+Independent review, physical Android/cellular validation, human multilingual
+voice, public key ownership/revocation, a real production agent, and the
+remaining OS-sandbox/TOCTOU/taint work stay open. No phase is promoted to
+production readiness by this report.
 
-## Current verification
+## 2026-12-04 update — provider HTTP 400 and egress body integrity
+
+Intermittent `Provider request failed with HTTP 400` errors from OpenCode Go
+were returning an empty response body. A captured outgoing request showed the
+JSON ending at `[REDACTED:private-key]`: the egress private-key rule matched an
+unterminated PEM block through `$` and replaced the rest of the request body.
+The provider received malformed JSON.
+
+### Fix
+
+- Complete PEM blocks are matched only across PEM characters and escaped
+  newlines, never across JSON structure.
+- Unterminated PEM blocks — for example a key cut off by a tool-output limit —
+  are matched separately and stop at the first non-PEM character instead of
+  consuming the remainder of the request.
+- Egress redaction now decodes and re-encodes gzip, deflate, Brotli and zstd
+  request bodies. Unknown encodings still fail closed.
+- Regression coverage: truncated PEM keeps valid JSON; complete PEM redacts
+  without damaging surrounding JSON; gzip bodies remain gzip and redacted;
+  unsupported encodings fail closed.
+
+Files: `overlay/packages/core/src/plugin/ocx-egress.ts`,
+`overlay/packages/core/test/ocx-egress.test.ts`.
+
+### Verification
+
+| Check | Result |
+| --- | --- |
+| Core egress tests | **11 pass / 0 fail**, 24 assertions |
+| Full OCX package tests | **278 pass / 0 fail**, 1,839 assertions |
+| Rebuilt host binary | `2.4.3`, build `8574b95`, 255,120,896 bytes |
+| Host binary SHA-256 | `e439ec8b4d530e9127490fdb7934257cb23ad29a5deac53558ce4631ec3ff019` |
+| Installed binary match | `~/.local/bin/ocx.exe` matches artifact SHA-256 |
+| Installed smoke | `ocx run --model opencode-go/deepseek-v4.1-flash#max` returned `OK` |
+| Previously failing session | Resumed and executed tool calls with no HTTP 400 before the test timeout |
+| Restart | TUI PID `11452`, background server PID `6760`, working directory `D:\Security-Operations-Platform` |
+
+The restarted TUI uses the rebuilt binary. This closes the observed empty-400
+failure path; it does not change the production-readiness verdict or the
+external gates below.
+
+## 2026-12-02 update — pairing, update separation, upstream 2.4.3
+
+### Remote pairing
+
+- Host address selection now prefers Tailscale, then private LAN
+  (`10/8`, `172.16/12`, `192.168/16`), then link-local/loopback. It ignores
+  internal interfaces and deprioritizes virtual-only adapters.
+- Android accepts plain HTTP for those private ranges plus `.local`/`.lan`
+  names; public HTTP remains rejected.
+- Manual pairing supports a pasted `ocx://pair?...` link and an empty
+  fingerprint via the documented trust-on-first-use proof/pin flow.
+- The Android manual screen has **Test connection**, reporting host name, OCX
+  version, latency and pairing state before a code is submitted.
+- The QR scanner re-arms after a rejected code instead of freezing.
+- `ocx remote pair` prints the copyable pairing link; its browser page adds
+  copy-code/copy-link buttons, a connection test and an expiry countdown.
+- `ocx remote doctor` lists every candidate address, bind mode and live
+  endpoint reachability.
+
+### OCX-owned updates
+
+- OCX processes set `OPENCODE_DISABLE_AUTOUPDATE=1`; the upstream TUI
+  `UpdateSource` is not passed in OCX mode. `ocx native` keeps upstream
+  behavior.
+- The TUI `/update` command and background notice use the OCX release channel
+  only, cached for 12 hours and shown once per version.
+- Default endpoint:
+  `https://github.com/mohamedatr1/ocx/releases/latest/download/update-manifest.json`.
+- The project Ed25519 public key is embedded for the official channel; custom
+  mirrors use `OCX_UPDATE_PUBLIC_KEY`. GitHub release redirects are restricted
+  to HTTPS GitHub hosts.
+- `ocx upgrade` and `ocx uninstall` are hidden and refused in OCX mode.
+- Release packaging emits flat `update-assets/*`; tag builds publish a GitHub
+  release with manifest, update assets, installer archives and checksums when
+  the signing secret is configured.
+
+### Usability
+
+- `ocx doctor` emits safe, prioritized **Next steps** commands in human and
+  JSON output.
+- `ocx version` reports update channel, endpoint and signature policy, and
+  falls back to defaults when the config is corrupt.
+
+### Current build evidence
+
+| Item | Value |
+| --- | --- |
+| Upstream | `v2.4.3`, `4e517ca4987fd57daffef1b47dd16c31c165b114` |
+| Patches | 29 apply; patch ownership check PASS |
+| OCX tests | **278 pass / 0 fail**, 1,839 assertions (OCX package); **11 / 0**, 24 assertions (core egress) |
+| CLI/TUI typecheck | PASS against v2.4.3 (2,313 / 2,019 files); 2026-12-03 evidence, not rerun after the egress change |
+| Repository gate | `bun run check`: PASS (2026-12-03; not rerun after the egress change) |
+| Windows host binary | `artifacts/ocx-windows-x64/bin/ocx.exe`, 255,120,896 bytes |
+| Host binary SHA-256 | `e439ec8b4d530e9127490fdb7934257cb23ad29a5deac53558ce4631ec3ff019` |
+| Host archive | `artifacts/ocx-windows-x64-1.0.0-rc.1.zip` (2026-12-03; predates the 2026-12-04 binary rebuild) |
+| Host archive SHA-256 | `c479c9ae9af3e301ba36d81dec1b088c54207c0a828a520e0bde0ebecf74f6dd` |
+| Host signing | Existing `SHA256SUMS.sig` predates the 2026-12-04 rebuild; the new binary is not re-signed |
+| Android APK | `artifacts/ocx-remote-1.0.0-rc.1.apk`, 35 MB, `dev.ocx.remote` |
+| APK signature | APK Signature Scheme v2 verified; EC P-256 project key |
+| APK SHA-256 | `897296c0a87a85285e5c7431295b2eb33f137a7c6bfd6d852f87fac92e1b91b0` |
+| Android tests | `ProtocolTest`, `PairingProofTest`, `PairingApiTest`: BUILD SUCCESSFUL |
+| Binary smoke | `ocx version --json` reports 2.4.3; `ocx upgrade` exits 2; help hides upgrade/uninstall. |
+
+The host binary in `artifacts/` was rebuilt on 2026-12-04 after the egress
+fix using normal minification and bytecode (no `OCX_BUILD_NO_*` overrides).
+The APK is the earlier release build and was not rebuilt for this egress-only
+change. The Gradle release build disabled lint (`-x lintVitalAnalyzeRelease -x
+lintVitalReportRelease -x lintVitalRelease`), so it still requires a normal CI
+lint run.
+
+### Remaining external gates
+
+Physical Android camera/Keystore/cellular validation, human multilingual voice
+corpus, independent security/accessibility/license review, public signing-key
+ownership/rotation/revocation, a real external production agent, and OS-level
+sandbox/TOCTOU/taint closure remain **blocked or incomplete**. The local APK
+signature is project-local, not a public CA or Play identity.
+
+## Current verification (historical 2026-11-30 snapshot)
 
 | Check | Result |
 | --- | --- |

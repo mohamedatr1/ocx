@@ -2,11 +2,12 @@
 
 ## Toolchain
 
-- JDK 17 (tested Temurin 17.0.21.1)
+- JDK 17+ (source/target compatibility is Java 17; the 1.0.0 release build was verified with JDK 21.0.7)
 - Android SDK platform 35, build-tools 35.0.0, platform-tools
 - Gradle 8.9
 - AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01
 - minSdk 26, target/compileSdk 35
+- App version: `dev.ocx.remote`, versionName `1.0.0`, versionCode 4 (see `version.json` and `scripts/verify-identity.ts`)
 
 `remote/android/local.properties` points at the SDK and is not portable:
 
@@ -14,17 +15,40 @@
 sdk.dir=/absolute/path/to/android-sdk
 ```
 
-Set `JAVA_HOME` to a JDK 17 installation, then:
+Set `JAVA_HOME` to a JDK 17 or newer installation and `ANDROID_HOME` to the SDK. This
+repository does not vendor a `gradlew` wrapper, so use an installed Gradle 8.9
+or invoke `gradle` from the toolchain:
 
 ```bash
 cd remote/android
 
-# debug APK
-./gradlew :app:assembleDebug
+# debug APK (separate application ID: dev.ocx.remote.debug)
+gradle :app:assembleDebug
 
-# release APK + AAB (requires keystore.properties)
-./gradlew :app:assembleRelease :app:bundleRelease
+# signed release APK + AAB (requires keystore.properties)
+gradle :app:assembleRelease :app:bundleRelease
 ```
+
+The release build was verified on this tree with:
+
+```bash
+apksigner verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk
+# Verifies; verified using v2 scheme: true
+```
+
+Outputs:
+
+- `app/build/outputs/apk/debug/app-debug.apk`
+- `app/build/outputs/apk/release/app-release.apk`
+- `app/build/outputs/bundle/release/app-release.aab`
+
+A built release APK is copied to
+`artifacts/ocx-remote-<version>.apk` with a `.sha256` file.
+
+Current 1.0.0 release build (2026-12-16): see [RELEASE.md](RELEASE.md) for the
+exact APK path, SHA-256 and signer-certificate fingerprint. Signature remains
+APK Signature Scheme v2, EC P-256, with the same project release signer so
+updates install in place over `1.0.0-rc.1`.
 
 The checked-in Gradle properties constrain Gradle and Kotlin compiler memory
 (1.5 GiB / 1 GiB) and use in-process Kotlin compilation on low-memory hosts.
@@ -39,14 +63,14 @@ java -Dorg.gradle.appname=gradle \
   org.gradle.launcher.GradleMain :app:assembleDebug --no-daemon
 ```
 
-Typography uses IBM Plex Mono under the SIL Open Font License; the license text is in `remote/android/licenses/OFL-IBM-Plex-Mono.txt`.
+Typography bundles Geist / Geist Mono for UI text (`remote/android/third_party/geist-OFL.txt`) and IBM Plex Mono for code/terminal text (`remote/android/licenses/OFL-IBM-Plex-Mono.txt`), both under the SIL Open Font License 1.1.
 
 ## Release signing
 
 Create `remote/android/keystore.properties` (not committed):
 
 ```properties
-storeFile=../keystore/ocx-remote-release.jks
+storeFile=keystore/ocx-remote-release.jks
 storePassword=...
 keyAlias=ocx-remote
 keyPassword=...
@@ -70,20 +94,29 @@ is not a production artifact.
 ./gradlew :app:testDebugUnitTest
 ```
 
-The unit tests cover pairing URI validation, URL policy, diff parsing and
-canonical request construction. Compose screenshot rendering uses Robolectric
-native graphics; see `app/src/test/...`.
+Unit tests cover pairing URI validation and URL policy (including mixed-label
+IPv4 policy bypasses), canonical request construction, pairing proof/API,
+model parsing robustness (malformed host JSON/SSE field shapes), approval/tool
+parsing, notification key/decision contracts, busy state, stop UI, interrupt
+handling and diff parsing. Compose screenshot rendering uses Robolectric native
+graphics; see `app/src/test/...`.
 
 ## Device install
 
 ```bash
+# release build (same signature as published OCX Remote builds)
+adb install -r app/build/outputs/apk/release/app-release.apk
+
+# debug build (can be installed beside release)
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-There is no emulator image or hypervisor on the build host used for this
-release. The APK was compiled and unit-tested, and Compose screens were rendered
-through Robolectric for visual review; physical-device execution and a live
-Play installation require the owner's device.
+The owner validated the Android client on a physical device, including
+cross-network cellular use and real voice input (2026-12-16); see
+[PHYSICAL_VALIDATION.md](PHYSICAL_VALIDATION.md). Emulator substitute evidence
+remains historical (`docs/testing/android-emulator-validation.md`). Upgrade,
+rollback and de-registration steps are in
+[COMPATIBILITY_AND_UPGRADES.md](COMPATIBILITY_AND_UPGRADES.md).
 
 ## SDK/API notes
 
@@ -94,3 +127,8 @@ Play installation require the owner's device.
   Android cannot express a CIDR in `network_security_config`; the app rejects
   any other HTTP host.
 - The app does not use a WebView; no remote content is rendered as code.
+- Notification/deep-link identifier extras are validated before navigation;
+  prompt drafts are not written to plaintext storage if encrypted preferences
+  are unavailable, and Settings surfaces an encryption warning.
+- Android release signing: the project-local keystore is not committed; back up
+  the keystore and passwords (see [RELEASE.md](RELEASE.md)).

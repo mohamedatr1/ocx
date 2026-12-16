@@ -1,4 +1,6 @@
 import crypto from "node:crypto"
+import fs from "node:fs"
+import path from "node:path"
 import type { CheckResult } from "./runner.js"
 
 export const VERIFICATION_STATES = ["VERIFIED", "FAILED", "NOT_VERIFIED", "BLOCKED", "SKIPPED", "STALE"] as const
@@ -40,17 +42,53 @@ export type VerificationSummary = {
 }
 
 /** Capture the current source tree. Untracked content changes are represented by status names plus tracked diff. */
-export async function captureTreeIdentity(root: string): Promise<TreeIdentity> {
+export async function captureTreeIdentity(root: string, options: { maxUntrackedBytes?: number } = {}): Promise<TreeIdentity> {
   const git = (args: string[]) => {
     const result = Bun.spawnSync({ cmd: ["git", "-C", root, ...args], stdout: "pipe", stderr: "ignore", timeout: 15_000 })
     return result.exitCode === 0 ? new TextDecoder().decode(result.stdout) : ""
   }
   const commit = git(["rev-parse", "HEAD"]).trim() || "no-git"
   const status = git(["status", "--porcelain=v1", "-z"])
-  const diff = git(["diff", "--binary", "--no-color"])
+  const diff = git(["diff", "--binary", "--no-color", ...(commit === "no-git" ? [] : ["HEAD"])])
+  const untracked = await digestUntracked(root, git(["ls-files", "-z", "--others", "--exclude-standard"]), options.maxUntrackedBytes)
   const statusDigest = digest(status)
   const diffDigest = digest(diff)
-  return { commit, statusDigest, diffDigest, digest: digest(`OCX-TREE1\n${commit}\n${statusDigest}\n${diffDigest}`) }
+  return { commit, statusDigest, diffDigest, digest: digest(`OCX-TREE1\n${commit}\n${statusDigest}\n${diffDigest}\n${untracked}`) }
+}
+
+/**
+ * Untracked files are not covered by `git diff`. Bind their contents (bounded)
+ * so an untracked edit cannot reuse stale verification evidence.
+ */
+async function digestUntracked(root: string, listing: string, maxBytes = 64 * 1024 * 1024) {
+  const hash = crypto.createHash("sha256")
+  const base = path.resolve(root)
+  let files = 0
+  let bytes = 0
+  for (const relative of listing.split("\0").filter(Boolean).sort().slice(0, 5_000)) {
+    const absolute = path.resolve(base, relative)
+    if (absolute !== base && !absolute.startsWith(base + path.sep)) continue
+    let stat: fs.Stats
+    try {
+      stat = fs.lstatSync(absolute)
+    } catch {
+      continue
+    }
+    if (!stat.isFile() || stat.isSymbolicLink()) {
+      hash.update(`skip:${relative}:${stat.mode}\n`)
+      continue
+    }
+    if (bytes + stat.size > maxBytes) {
+      throw new Error(`untracked content exceeds the ${maxBytes}-byte verification limit; commit or ignore large untracked files`)
+    }
+    bytes += stat.size
+    files++
+    hash.update(relative).update("\0")
+    // Hash contents in bounded chunks: a same-size edit must still invalidate evidence.
+    for await (const chunk of fs.createReadStream(absolute)) hash.update(chunk as Buffer)
+  }
+  hash.update(`files:${files}:bytes:${bytes}`)
+  return hash.digest("hex")
 }
 
 export function verificationEvidence(

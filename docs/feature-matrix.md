@@ -1,10 +1,12 @@
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
 > **Current status (2026-11-30):** artifact `251b3d9a40`, exact acceptance `251b3d9a40`, 270 OCX tests, **INTERNAL VALIDATION READY — not production ready**. Canonical evidence: [`docs/engineering/OCX_PHASE_0_14_EVIDENCE.md`](engineering/OCX_PHASE_0_14_EVIDENCE.md), [`reports/FINAL_REPORT.md`](../reports/FINAL_REPORT.md).
 
 # OCX feature matrix
 
-Baseline: OpenCode v2.4.1, commit `6f0514052a3c859894ad01bb14cc14dda1e44b96`. This matrix decides what OCX builds and what it must not rebuild. Source references come from the pinned checkout.
+Baseline: engine v2.4.3, commit `4e517ca4987fd57daffef1b47dd16c31c165b114`. This matrix decides what OCX builds and what it must not rebuild. Source references come from the pinned checkout.
 
-## Existing OpenCode capabilities that OCX uses as infrastructure
+## Existing upstream engine capabilities that OCX uses as infrastructure
 
 | Capability | Where it lives | OCX decision |
 | --- | --- | --- |
@@ -127,4 +129,4 @@ The native command tree already uses `update` as an alias of `upgrade` (`package
 
 ## TUI integration decision
 
-The public TUI plugin API at v2.4.1 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/complete`, `/voice` and the other OCX command families as TUI slash commands. `/ocx activity` projects recent audit events and workflow checkpoints as plain text; `OCX_TUI_ACCESSIBLE=1` hides waveform bars and keeps voice status textual. Failed commands show a `/ocx doctor` recovery hint. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. Prompt completion uses the same public editor and renderer APIs plus the `prompt.footer` slot to find the composer and paint ghost text after the cursor; after a successful assistant turn it offers a local next-move prompt in an empty composer. It never edits the draft until `Tab` or `Right` accepts the suggestion. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.
+The public TUI plugin API at v2.4.3 provides keymaps, commands, dialogs, routes, slots and storage. OCX registers `/complete`, `/voice` and the other OCX command families as TUI slash commands. `/ocx activity` projects recent audit events and workflow checkpoints as plain text; `OCX_TUI_ACCESSIBLE=1` hides waveform bars and keeps voice status textual. Failed commands show a `/ocx doctor` recovery hint. Dictation uses the renderer's focused editor for reviewed transcript insertion after an editable preview, without patching the composer. Prompt completion uses the same public editor and renderer APIs plus the `prompt.footer` slot to find the composer and paint ghost text after the cursor; after a successful assistant turn it offers a local next-move prompt in an empty composer. It never edits the draft until `Tab` or `Right` accepts the suggestion. `/ocx` runs command families through the same binary; activation is left to the terminal so a running TUI is never replaced underneath itself.

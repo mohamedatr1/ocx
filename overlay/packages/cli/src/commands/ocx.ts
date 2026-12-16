@@ -308,8 +308,9 @@ const Workflow = Spec.make("workflow", {
       params: {
         id: Argument.String("id"),
         task: Argument.String("task"),
-        action: Argument.String("action").pipe(Argument.withDescription("start | verify | complete | fail | block")),
+        action: Argument.String("action").pipe(Argument.withDescription("start | verify | complete | fail | block | cancel")),
         command: Flag.String("command").pipe(Flag.withDescription("Verification command (repeatable; executed for verify)"), Flag.atMost(20)),
+        limitation: Flag.String("limitation").pipe(Flag.withDescription("Documented limitation for complete (repeatable)"), Flag.atMost(20)),
         approveDestructive: Flag.Boolean("approve-destructive").pipe(Flag.withDescription("Explicitly approve a destructive verification command"), Flag.withDefault(false)),
         sandbox: Flag.Boolean("sandbox").pipe(Flag.withDescription("Require a verified OS sandbox; refuse host fallback"), Flag.withDefault(false)),
         progress: Flag.String("progress").pipe(Flag.optional),
@@ -419,8 +420,8 @@ const Security = Spec.make("security", {
       description: "Inspect, install or remove the optional conservative policy profile",
       commands: [
         Spec.make("show", { description: "Show the profile rules and effective policy", params: { json } }),
-        Spec.make("install", { description: "Install the profile into the global OpenCode config", params: { yes, json } }),
-        Spec.make("uninstall", { description: "Remove only OCX-owned rules from the OpenCode config", params: { yes, json } }),
+        Spec.make("install", { description: "Install the profile into the global engine config", params: { yes, json } }),
+        Spec.make("uninstall", { description: "Remove only OCX-owned rules from the engine config", params: { yes, json } }),
         Spec.make("status", { description: "Report whether OCX-owned rules are installed", params: { json } }),
       ],
     }),
@@ -607,7 +608,7 @@ const Remote = Spec.make("remote", {
 })
 
 const Native = Spec.make("native", {
-  description: "Run the original OpenCode command surface (escape hatch for OCX-owned names)",
+  description: "Run the native engine command surface (escape hatch for OCX-owned names)",
   params: {
     args: Argument.String("args").pipe(Argument.withDescription("Arguments forwarded unchanged"), Argument.variadic({ min: 0 })),
   },

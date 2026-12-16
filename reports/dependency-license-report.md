@@ -32,17 +32,25 @@ No new native dependency, HTTP client, telemetry SDK or speech-recognition npm p
 - Piper: MIT, optional external binary.
 - Piper voices: per-voice licenses; not bundled or downloaded by OCX.
 
-## Blockers
+## Release 1.0.0 license classification (2026-12-16)
 
-- Any upstream dependency with an undeclared or incompatible license must be resolved before release.
-- The SBOM must be published with checksums and reviewed by the release owner.
+Reviewed and classified in `docs/security/license-policy.md` with notices in
+`THIRD_PARTY_NOTICES.md` (engineering classification, not a legal opinion):
+
+- `@anthropic-ai/claude-agent-sdk` (`SEE LICENSE IN LICENSE.md`, Anthropic PBC
+  all rights reserved) — **excluded from OCX compiled bundles** by patch
+  `0030-exclude-proprietary-claude-sdk.patch`; optional provider is not
+  redistributed and requires separate user installation.
+- `@opentui/core-*` (`MIT AND LGPL-2.1-or-later`, with component notices in the
+  package) — allowed with notices/source attribution.
+- `caniuse-lite` (`CC-BY-4.0`) and `spdx-exceptions` (`CC-BY-3.0`) — allowed
+  with attribution notices.
+- `bun run license:audit` classifies these accordingly; the SBOM is published
+  with checksums. No independent legal review is claimed.
 
 ## Artifact bundled graph (Phase 10)
 
-The current six-target build has per-artifact `build-metafile.json` evidence and
-`artifacts/bundled-graph.json` with 316–317 bundled packages per artifact (64
-with source-import evidence). Four bundled packages have unknown/missing license
-expressions: `@anthropic-ai/claude-agent-sdk` (`SEE LICENSE`),
-`@opentui/core-*` binaries (`MIT AND LGPL-2.1-or-later`), `caniuse-lite`
-(`CC-BY-4.0`) and `spdx-exceptions` (`CC-BY-3.0`). These are explicit review
-items, not approvals. See `docs/engineering/OCX_SUPPLY_CHAIN.md`.
+Per-artifact `build-metafile.json` evidence and `artifacts/bundled-graph.json`
+list bundled packages. The initial 316–317-package graph flagged the four
+expressions above; the 1.0.0 host build externalizes the proprietary Claude
+Agent SDK. See `docs/engineering/OCX_SUPPLY_CHAIN.md`.

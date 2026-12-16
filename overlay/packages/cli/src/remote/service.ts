@@ -7,6 +7,7 @@ import { selfCommand } from "@opencode/ocx/util/self"
 import { createCompanion, type Companion } from "./server"
 import {
   DEFAULT_SCOPES,
+  isLoopbackURL,
   detectPrivateAddress,
   logRemote,
   pidAlive,
@@ -79,15 +80,36 @@ export async function pingRuntime(runtime: RemoteRuntime) {
   }
 }
 
-export async function liveRuntime(paths: OcxPaths): Promise<RemoteRuntime | undefined> {
+export async function companionRuntimeState(paths: OcxPaths) {
   const runtime = readRuntime(paths)
-  if (!runtime) return undefined
+  if (!runtime) return { runtime: undefined as RemoteRuntime | undefined, alive: false, responsive: false }
   if (!pidAlive(runtime.pid)) {
     removeRuntime(paths)
-    return undefined
+    return { runtime: undefined as RemoteRuntime | undefined, alive: false, responsive: false }
   }
-  if (!(await pingRuntime(runtime))) return undefined
-  return runtime
+  const responsive = await pingRuntime(runtime)
+  return { runtime: responsive ? runtime : undefined, alive: true, responsive }
+}
+
+export async function liveRuntime(paths: OcxPaths): Promise<RemoteRuntime | undefined> {
+  return (await companionRuntimeState(paths)).runtime
+}
+
+/**
+ * Admin mutations (revoke/rename) must only fall back to an offline file edit
+ * when no live companion process owns in-memory device state. A process that is
+ * alive but failed the admin ping would otherwise keep authorizing a device and
+ * overwrite the disk revocation on its next write.
+ */
+async function runtimeForAdminMutation(paths: OcxPaths, action: string) {
+  const state = await companionRuntimeState(paths)
+  if (state.runtime) return state.runtime
+  if (state.alive) {
+    throw new Error(
+      `The remote companion process is running but did not answer its admin endpoint; refusing to ${action} offline while the live process could overwrite it. Retry or stop the companion first.`,
+    )
+  }
+  return undefined
 }
 
 export function resolveBind(config: RemoteConfig) {
@@ -111,7 +133,7 @@ export async function startForeground(paths: OcxPaths = resolvePaths()): Promise
   if (config.mode === "disabled") throw new Error('Remote access is disabled. Run "ocx remote start" to enable it.')
   const endpoint = await discoverUpstream(paths, true)
   if (!endpoint) {
-    throw new Error('The OpenCode service is not running. Run "ocx service start" and retry.')
+    throw new Error('The OCX engine service is not running. Run "ocx service start" and retry.')
   }
   const upstream = new Upstream(endpoint)
   const info = assertCompatible(await upstream.info())
@@ -166,7 +188,7 @@ export async function startForeground(paths: OcxPaths = resolvePaths()): Promise
       [
         `OCX Remote listening on ${initialURL}`,
         `Admin IPC: ${adminURL(runtime)} (loopback only)`,
-        `Upstream: ${endpoint.url} (OpenCode ${info.version})`,
+        `Upstream: ${endpoint.url} (engine ${info.version})`,
         `Mode: ${config.mode}${binding.reachable ? "" : " (loopback only)"}`,
         "",
       ].join(os.EOL),
@@ -249,13 +271,27 @@ export async function waitForTunnel(paths: OcxPaths, timeoutMs = 180_000) {
 
 export async function stopCompanion(paths: OcxPaths = resolvePaths()) {
   const runtime = readRuntime(paths)
-  if (!runtime) return { stopped: false, revokedSessions: true }
+  if (!runtime) return { stopped: false, unverified: false, revokedSessions: true }
+  if (!pidAlive(runtime.pid)) {
+    removeRuntime(paths)
+    return { stopped: false, unverified: false, revokedSessions: true }
+  }
+  // Only signal a PID after the admin token has proven this process is the
+  // companion that wrote runtime.json. A stale runtime file whose PID was later
+  // reused by an unrelated process must never be killed.
+  let verified = false
   try {
     await adminRequest(runtime, "/v1/admin/shutdown", { method: "POST", timeout: 3000 })
+    verified = true
   } catch {}
   const deadline = Date.now() + 5000
   while (Date.now() < deadline && pidAlive(runtime.pid)) await Bun.sleep(200)
   if (pidAlive(runtime.pid)) {
+    if (!verified) verified = await pingRuntime(runtime)
+    if (!verified) {
+      logRemote(paths, { event: "remote.stop.unverified", pid: runtime.pid })
+      return { stopped: false, unverified: true, revokedSessions: true }
+    }
     try {
       process.kill(runtime.pid, "SIGTERM")
     } catch {}
@@ -268,7 +304,7 @@ export async function stopCompanion(paths: OcxPaths = resolvePaths()) {
   }
   removeRuntime(paths)
   logRemote(paths, { event: "remote.stop" })
-  return { stopped: true, revokedSessions: true }
+  return { stopped: true, unverified: false, revokedSessions: true }
 }
 
 export async function enablePrivate(paths: OcxPaths, host?: string) {
@@ -321,13 +357,26 @@ export type PendingPairing = {
 }
 
 export async function createPairingOffer(paths: OcxPaths, runtime: RemoteRuntime) {
-  return adminRequest<{
+  const config = await readConfig(paths)
+  // In tunnel mode the companion starts on loopback and only learns its public
+  // tunnel URL once the tunnel connects. Creating an offer before that point
+  // embeds http://127.0.0.1:<port> in the QR code, which a phone resolves to
+  // itself and can never reach. Wait for the tunnel URL first.
+  const current = config.mode === "tunnel" ? await waitForTunnel(paths) : runtime
+  const offer = await adminRequest<{
     id: string
     code: string
     displayCode: string
     expiresAt: string
     publicUrl: string
-  }>(runtime, "/v1/admin/pair", { method: "POST" })
+  }>(current, "/v1/admin/pair", { method: "POST" })
+  if (isLoopbackURL(offer.publicUrl)) {
+    throw new Error(
+      `Pairing offer points at ${offer.publicUrl}, which a phone cannot reach. ` +
+        "Start remote access with a reachable address (`ocx remote start`, `ocx remote doctor`, or `ocx remote pair --remote`).",
+    )
+  }
+  return offer
 }
 
 export async function listPending(runtime: RemoteRuntime) {
@@ -346,7 +395,7 @@ export async function rejectPairing(runtime: RemoteRuntime, id: string) {
 }
 
 export async function renameDevice(paths: OcxPaths, id: string, name: string) {
-  const runtime = await liveRuntime(paths)
+  const runtime = await runtimeForAdminMutation(paths, "rename device records")
   if (runtime) {
     return adminRequest<{ device: DeviceRecord }>(runtime, `/v1/admin/devices/${encodeURIComponent(id)}/rename`, {
       method: "POST",
@@ -363,7 +412,7 @@ export async function renameDevice(paths: OcxPaths, id: string, name: string) {
 }
 
 export async function revokeAllDevices(paths: OcxPaths) {
-  const runtime = await liveRuntime(paths)
+  const runtime = await runtimeForAdminMutation(paths, "revoke devices")
   if (runtime) {
     return adminRequest<{ revoked: number }>(runtime, "/v1/admin/devices/revoke-all", { method: "POST" })
   }
@@ -381,7 +430,7 @@ export async function revokeAllDevices(paths: OcxPaths) {
 }
 
 export async function revokeDevice(paths: OcxPaths, id: string) {
-  const runtime = await liveRuntime(paths)
+  const runtime = await runtimeForAdminMutation(paths, "revoke a device")
   if (runtime) {
     return adminRequest<{ revoked: boolean; device: DeviceRecord }>(
       runtime,

@@ -68,18 +68,27 @@ const base = process.env.OCX_RELEASE_BASE_URL?.replace(/\/+$/, "")
 if (base) {
   const url = new URL(base)
   if (url.protocol !== "https:") throw new Error("OCX_RELEASE_BASE_URL must use HTTPS")
+  // Update artifacts are flat, unique files so a GitHub release can serve them
+  // without directory paths. The release manifest keeps its nested layout for
+  // installers.
+  const updateDir = path.join(dist, "update-assets")
+  fs.mkdirSync(updateDir, { recursive: true })
   const update = {
     format: "ocx-update-manifest",
     version: 1,
     versionName: ocxPackage.version,
     channel: process.env.OCX_RELEASE_CHANNEL ?? "stable",
-    artifacts: artifacts.map((artifact) => ({
-      platform: artifact.platform,
-      url: `${base}/${ocxPackage.version}/${artifact.file}`,
-      sha256: artifact.sha256,
-      size: artifact.size,
-      file: path.basename(artifact.file),
-    })),
+    artifacts: artifacts.map((artifact) => {
+      const file = `ocx-${artifact.platform}${path.extname(artifact.file)}`
+      fs.copyFileSync(path.resolve(dist, artifact.file), path.join(updateDir, file))
+      return {
+        platform: artifact.platform,
+        url: `${base}/${file}`,
+        sha256: artifact.sha256,
+        size: artifact.size,
+        file,
+      }
+    }),
   }
   let signature: string | undefined
   if (signingKey) {

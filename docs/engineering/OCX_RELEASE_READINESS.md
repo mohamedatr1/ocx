@@ -1,29 +1,46 @@
 # OCX Release Readiness
 
-Date: 2026-11-30  
-Candidate: `1.0.0-rc.1`  
-Verdict: **INTERNAL VALIDATION ONLY — not production ready**
+- Date: 2026-12-16
+- Release: `1.0.0` / engine `2.4.3` (`4e517ca4987fd57daffef1b47dd16c31c165b114`)
+- Android: `dev.ocx.remote` `1.0.0` (versionCode 4)
+- Verdict: **PRODUCTION RELEASE — supported scope documented below**
 
-## Current evidence
+Canonical documents: root [`RELEASE_READINESS.md`](../../RELEASE_READINESS.md),
+[`OCX_FINAL_REVIEW.md`](OCX_FINAL_REVIEW.md),
+[`OCX_FINAL_PRODUCTION_REPORT.md`](OCX_FINAL_PRODUCTION_REPORT.md),
+[`OCX_PRODUCTION_CLOSURE_REGISTER.md`](OCX_PRODUCTION_CLOSURE_REGISTER.md),
+[`REMOTE_RELEASE_READINESS.md`](../../REMOTE_RELEASE_READINESS.md) and
+[`reports/FINAL_REPORT.md`](../../reports/FINAL_REPORT.md).
 
-- Exact acceptance: `251b3d9a40`, 270 pass / 0 fail, 1,792 assertions.
-- Artifact build: `251b3d9a40`, six targets identity-verified.
-- Artifact worktree is docs-only after the accepted code commit; `verify:release` passes against the current source.
-- Runtime isolation from OpenCode is implemented and smoke-tested.
-- Local artifact is signed with the project-local Ed25519 key; no public key owner/revocation process.
-- SBOM/bundled graph exists; four bundled license unknowns remain.
-- Android release APK/AAB were rebuilt and v2-verified; Android unit tests pass in hosted CI.
-- External validation gate: **BLOCKED**.
+## Verified
 
-## Required before promotion
+- Version identity (`version.json`, `upstream.lock`, OCX package, Android
+  versionCode/versionName, protocol 1).
+- Remote auth/contract tests 25/25; Android 10 test classes / 36 unit tests
+  pass; screenshots render.
+- Android release APK `artifacts/ocx-remote-1.0.0.apk`, v2-signed, SHA-256
+  `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`, signer
+  cert SHA-256 `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`.
+- Windows x64 host binary `artifacts/ocx-windows-x64/bin/ocx.exe` OCX `1.0.0`;
+  SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; companion deployed and `ocx remote doctor` verified.
+- OCX core suite: `278 pass / 0 fail, 1,839 assertions across 69 files`.
+- Repository isolation/patches/identity checks; 30 patches apply (patch 0030
+  externalizes the proprietary Claude Agent SDK).
+- Owner field validation: physical Android device + cross-network cellular +
+  real voice (`docs/remote/PHYSICAL_VALIDATION.md`).
+- Security: independent internal reviewer pass over Remote companion/protocol
+  and Android; findings fixed (`REMOTE_SECURITY_AUDIT.md`).
+- Remote operational docs complete: notification guarantees, sensitive scopes,
+  compatibility/upgrades/de-registration, connectivity testing/recovery and
+  updated architecture/security/API/pairing/device/troubleshooting.
 
-1. Keep `verify:release` green for the final source.
-2. OS sandbox and race-free Windows filesystem boundary, or explicitly narrow
-   supported scope.
-3. Independent security/accessibility/license review.
-4. Public signing-key ownership/rotation/revocation.
-5. Physical Android/cellular validation.
-6. Human multilingual voice corpus.
-7. Real external agent validation or explicit preview status.
+## Supported scope / boundaries
 
-Hosted CI is green (`46527195985`); hosted release built all six targets (`46520462724`). No production promotion is authorized.
+Production scope: local-first trusted host workflows with explicit approvals;
+OCX Remote for a trusted owner Android device over private/Tailscale or
+consented OpenTunnel routes. Not claimed: OS sandbox for arbitrary untrusted
+child processes, third-party external audit, formal multilingual WER/CER,
+live vendor certification, public CA identity, remote terminal/file writes/Git
+mutations/FCM push, cloud continuation for a powered-off host, auto prompt
+resend. Project-local signing custody/rotation documented; owner publishes
+GitHub signing secrets/assets. Hosted CI/release runs on owner push/tag.

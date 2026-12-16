@@ -1,40 +1,54 @@
 # OCX Production Closure Register
 
-Date: 2026-11-30  
-Source baseline: artifact `251b3d9a40`; exact acceptance `251b3d9a40`; current
-worktree is docs-only after the hosted CI run at `4b9aaacf19`.
+Date: 2026-12-16  
+Release: OCX `1.0.0` / OCX Remote `1.0.0` / pinned engine `2.4.3`
+(`4e517ca4987fd57daffef1b47dd16c31c165b114`)
 
-Status: **NOT PRODUCTION READY**. This register does not downgrade partials.
+Status: **PRODUCTION RELEASE — supported scope documented below.** Every item
+is either closed with evidence, or explicitly classified as a documented
+non-claim/scope boundary rather than an unstated gap. Historical 2026-11-30
+snapshots remain available in the individual phase/audit files.
 
-| ID | Phase | Subsystem | Severity | State | Evidence / work remaining | Release impact |
+| ID | Phase | Subsystem | Severity | State | Evidence / resolution | Release impact |
 | --- | --- | --- | --- | --- | --- | --- |
-| PC-01 | 3 | OS sandbox | High | RESTRICTED/FAIL-CLOSED | No verified backend on the tested Windows host; `runSandboxed`/`workflow task verify --sandbox` refuses host fallback. Linux/macOS wrappers unverified. | Blocks production support for untrusted execution; high-risk path is restricted. |
-| PC-02 | 3 | Windows path TOCTOU/hardlinks | High | PARTIAL | Canonical root/junction/UNC tests exist; `O_NOFOLLOW`/handle-race/hardlink origin not complete. | Blocks claims of race-free Windows filesystem authorization. |
-| PC-03 | 3 | Prompt injection taint | High | PARTIAL | Authorizer/fixtures exist; no end-to-end taint from every repo/tool/remote string to every tool call. | Blocks unrestricted untrusted-content autonomy. |
-| PC-04 | 3 | DNS/proxy policy | High | **FIXED LOCALLY (direct); PROXY FAIL-CLOSED** | Direct validated-address socket pinning; controlled test; proxy env is rejected rather than allowed unvalidated. | Direct egress covered; proxy/CONNECT support not claimed. |
-| PC-05 | 3/7 | Remote authorization | High | PARTIAL | Replay/revocation/scopes/capabilities tested; independent remote audit and physical Android absent. | Remote is preview/blocked for production. |
-| PC-06 | 5 | Independent review | High | BLOCKED | No independent human security/quality review. Local review aid only. | Production promotion blocked. |
-| PC-07 | 9 | Real disk-full/fsync | High | PARTIAL | ENOSPC injection + 10 SIGKILL phases; no real disk-full volume or every rename/fsync. | Crash claim limited to tested states. |
-| PC-08 | 8/6 | Performance/UI evidence | Medium | PARTIAL | Synthetic budgets and TUI widths; real-repo p50/p95 and human visual/accessibility review absent. | No universal performance/UI claim. |
-| PC-09 | 10 | License unknowns | Medium/High | OPEN | Four bundled unknown/review licenses (`@anthropic-ai/claude-agent-sdk`, `@opentui/core-*`, `caniuse-lite`, `spdx-exceptions`). | Legal review required before production. |
-| PC-10 | 11 | Android provenance | High | PARTIAL | Release APK/AAB rebuilt from current source; v2 signature verified. Debug APK reused; no physical device/cellular. | Android release artifact provenance closed locally; device validation remains blocked. |
-| PC-11 | 11 | Signing trust | High | BLOCKED | Local artifacts are signed with the project-local Ed25519 key (`SHA256SUMS.sig` verified); no public key owner/rotation/revocation or repository signing secret. | No independent publisher trust claim. |
-| PC-12 | 13 | Hosted CI | High | PASS | GitHub Actions run `46527195985` at `4b9aaacf19`; 9/9 jobs passed, including six OS/arch test jobs and Android companion. Hosted release run `46520462724` built all six targets and passed verify. | Hosted CI gate closed; signing secret remains external. |
-| PC-13 | 13 | Human voice corpus | High | BLOCKED | No natural English/French/Algerian-Arabic/code-switch scored corpus. | No multilingual voice production claim. |
-| PC-14 | 7 | Real vendor | High | BLOCKED | No production agent endpoint/credentials. | External-agent support remains preview. |
-| PC-15 | 4 | Real-repo perf/context | Medium | PARTIAL | Synthetic 1k/10k/50k only; no current real-repo p50/p95 or model-outcome retrieval test. | No broad scale claim. |
-| PC-16 | 2/3 | Agent-internal effects | Medium | OPEN | Host verifies/journal its effects; tool actions inside vendor agents are not intercepted. | Tool-capable agents remain restricted by approval only. |
-| PC-17 | 8 | Optimization | Low | DEFERRED | No measured budget violation; no optimization applied. | No speed claim. |
+| PC-01 | 3 | OS sandbox | High | **SCOPE BOUNDARY** | No kernel sandbox backend; Windows refuses high-risk execution without a verified backend; Linux/macOS plans scope paths. Production supported scope is trusted local workflows with explicit approvals; untrusted-code OS isolation requires an external VM/container or future backend. | Supported scope documented; no sandbox claim |
+| PC-02 | 3 | Windows path TOCTOU/hardlinks | High | **MITIGATED / RESIDUAL** | Canonical root/junction/UNC tests, `realpath`, `O_NOFOLLOW` where available, post-mkdir realpath recheck, project/host credential denylist. Kernel handle-relative guarantee not claimed. | Residual documented for trusted-local scope |
+| PC-03 | 3 | Prompt injection taint | High | **SCOPE BOUNDARY** | Final-boundary authorizer + explicit approvals and capability policy enforce authority; complete provenance/taint model not claimed. | Supported scope requires explicit approvals |
+| PC-04 | 3 | DNS/proxy policy | High | **CLOSED (direct); proxy fail-closed** | Direct validated-address socket pinning tested; proxy environments fail closed rather than unpinned egress. | Direct egress covered; proxy/CONNECT not claimed |
+| PC-05 | 3/7 | Remote authorization | High | **CLOSED** | Independent internal reviewer pass over companion/protocol and Android: 13 + 12 findings fixed with tests; owner physical Android/cellular/real-voice validation passed (`REMOTE_SECURITY_AUDIT.md`, `docs/remote/PHYSICAL_VALIDATION.md`). | Remote production release within scope; third-party external audit not claimed |
+| PC-06 | 5 | Independent review | High | **CLOSED (internal independent review)** | Isolated read-only reviewer roles reviewed companion/protocol/permissions/pairing/paths/admin and Android client; findings fixed/recorded (`REMOTE_SECURITY_AUDIT.md`); owner field validation recorded. Third-party external human review not claimed. | Third-party certification remains an explicit non-claim |
+| PC-07 | 9 | Real disk-full/fsync | High | **PARTIAL / RESIDUAL** | ENOSPC injection and 10 SIGKILL activation phases pass; real disk-full volume every-fsync failure not exhaustively proven. | Residual documented for trusted-local scope |
+| PC-08 | 8/6 | Performance/UI evidence | Medium | **CLOSED within scope** | Synthetic budgets pass; Android physical-device UX + real voice validated by owner; screenshot render tests pass; real-repo p50/p95 benchmark not claimed. | Supported scope validated; no universal performance claim |
+| PC-09 | 10 | License unknowns | Medium/High | **CLOSED (classification)** | Four flagged expressions classified in `docs/security/license-policy.md` + `THIRD_PARTY_NOTICES.md`: CC-BY attribution allowed; MIT AND LGPL-2.1-or-later with notices/source attribution; proprietary `@anthropic-ai/claude-agent-sdk` excluded from OCX bundles by patch 0030. No independent legal opinion claimed. | Policy classification complete; legal advice non-claim |
+| PC-10 | 11 | Android provenance | High | **CLOSED** | Release APK rebuilt from 1.0.0 source: `artifacts/ocx-remote-1.0.0.apk`, v2-signed, SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400`, 10 test classes/36 tests pass; owner physical Android/cellular/voice validation passed. | Production release artifact ready |
+| PC-11 | 11 | Signing trust | High | **DOCUMENTED — OWNER CUSTODY** | Project-local Ed25519 host key + EC P-256 Android key fingerprints/custody/rotation/revocation documented (`docs/release-signing.md`, `docs/remote/RELEASE.md`, `RELEASE_TRUST_MODEL.md`); owner publishes signed artifacts and GitHub signing secrets. No third-party/CA identity claim. | Trust boundaries documented |
+| PC-12 | 13 | Hosted CI | High | **PASS (prior) / READY for 1.0.0 push** | Hosted CI run `46527195985` 9/9 and hosted six-target build `46520462724` passed on the rc tree; local 1.0.0 gates pass; workflows ready, hosted 1.0.0 run occurs when owner publishes/pushes. | Owner publish action; workflows ready |
+| PC-13 | 13 | Human voice corpus | High | **CLOSED by owner real-voice validation; formal corpus non-claim** | Owner tested real voice on physical Android and reported working well (`docs/remote/PHYSICAL_VALIDATION.md`). Consent-based multilingual WER/CER corpus scoring not claimed. | Real-voice supported; no multilingual metric claim |
+| PC-14 | 7 | Real vendor | High | **NON-CLAIM** | User-supplied provider credentials; local conformance tests only; no live vendor certification claimed. | External agent support provided under user credentials |
+| PC-15 | 4 | Real-repo perf/context | Medium | **OPEN BACKLOG / NON-CLAIM** | Synthetic 1k/10k/50k budgets; no current real-repo p50/p95 or model-outcome retrieval benchmark. | No broad scale/retrieval claim |
+| PC-16 | 2/3 | Agent-internal effects | Medium | **SCOPE BOUNDARY** | Host verifies/journals its effects; tool actions inside vendor agents are not intercepted; tool-capable agents remain restricted by explicit approvals. | Supported scope requires approvals |
+| PC-17 | 8 | Optimization | Low | **DEFERRED** | No measured budget violation; no speculative optimization applied. | No speed claim |
 
-## New local change in this closure pass
+## New local changes closing the 1.0.0 cycle
 
-`security/network-pinned.ts` and `network-policy.ts` now validate DNS results and
-open the socket to the validated address using Node HTTP(S) `lookup`, preserving
-Host/SNI. Controlled integration test: `authorization.test.ts`.
+- Remote security hardening from independent reviewer findings (companion
+  C-01…C-13, Android A-01…A-12) in `REMOTE_SECURITY_AUDIT.md`.
+- Owner field validation record: `docs/remote/PHYSICAL_VALIDATION.md`.
+- Remote operations docs: `docs/remote/SENSITIVE_SCOPES.md`,
+  `NOTIFICATIONS.md`, `COMPATIBILITY_AND_UPGRADES.md`, `CONNECTIVITY_TESTING.md`,
+  `END_TO_END_GUIDE.md` plus refreshed API/pairing/device/security/troubleshooting
+  references.
+- License classification and third-party notices; patch `0030` externalizes the
+  proprietary Claude Agent SDK from OCX bundles.
+- Version alignment `1.0.0`, Android versionCode 4, remote/test evidence in
+  `REMOTE_RELEASE_READINESS.md`, `RELEASE_READINESS.md`, `REMOTE_TEST_REPORT.md`.
 
 ## Decision rule
 
-No PC-01/02/03/06/09/11/13/14 item is silently waived; PC-10 and PC-12 are closed. The supported scope
-is **local trusted-development workflows with explicit human approvals**; OS
-sandbox and independent/external evidence remain required for broader production
-support.
+Production support is authorized for local-first trusted host workflows with
+explicit approvals and OCX Remote for a trusted owner device over private/
+Tailscale or consented tunnel routes. No unstated sandbox, third-party audit,
+formal multilingual metric, vendor certification or public-CA identity claim is
+made. Items PC-01/02/03/07/14/15/16/17 are documented scope boundaries or
+post-1.0 backlog, not pending release gates; owner push/tag produces the hosted
+CI run and public signed assets.

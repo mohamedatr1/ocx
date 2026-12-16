@@ -1,10 +1,13 @@
 # OCX engineering roadmap
 
+> **Current release note (2026-12-16):** OCX `1.0.0` / OCX Remote `1.0.0` is a production release within its documented supported scope. This file is a historical evidence/design record from the 1.0.0-rc.1 cycle unless stated otherwise; current status and evidence are in [`RELEASE_READINESS.md`](../RELEASE_READINESS.md) and [`docs/remote/END_TO_END_GUIDE.md`](../docs/remote/END_TO_END_GUIDE.md).
+
+
 Status: **historical M0–M13 roadmap; current Phase 0–14 evidence is authoritative**  
 Artifact build: `251b3d9a40`; exact acceptance: `251b3d9a40`; 270 OCX tests.  
 Final decision: **INTERNAL VALIDATION READY — not production ready**.  
 Current evidence: `docs/engineering/OCX_PHASE_0_14_EVIDENCE.md` and `reports/FINAL_REPORT.md`.  
-Upstream: `6f0514052a3c859894ad01bb14cc14dda1e44b96` (`2.4.1`).
+Upstream: `4e517ca4987fd57daffef1b47dd16c31c165b114` (`2.4.3`).
 
 ## Operating rules for implementation
 

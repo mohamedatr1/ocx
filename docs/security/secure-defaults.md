@@ -49,5 +49,5 @@ OCX must be safe to run without a configuration ceremony. These are the defaults
 
 ## Update
 
-- Inactive until a build defines an official update channel. When active: strict semver, SHA-256, optional signature/attestation, staging, activation after verification, previous version retained for rollback.
+- OCX checks its own signed GitHub release manifest by default; no embedded OpenCode updater runs. Strict semver, SHA-256, signature verification, staging, activation after verification and previous-version rollback apply.
 - No arbitrary package specifiers, tarball URLs or remote scripts.

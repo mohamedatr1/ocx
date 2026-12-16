@@ -7,6 +7,8 @@ test("normalizes auth, rate limit, context overflow, empty and malformed respons
   expect(providerError({ status: 400, body: "maximum context length exceeded" }).kind).toBe("context-overflow")
   expect(providerError({ status: 204 }).kind).toBe("protocol")
   expect(providerError({ status: 503 }).retryable).toBe(true)
+  expect(providerError({ status: 408 })).toMatchObject({ kind: "timeout", retryable: true })
+  expect(providerError({ status: 425 })).toMatchObject({ kind: "timeout", retryable: true })
   expect(() => parseProviderJson("")).toThrow(ProviderError)
   expect(() => parseProviderJson("{not json")).toThrow(/malformed JSON/)
   expect(retryAfter(new Headers({ "retry-after": "1" }))).toBe(1_000)

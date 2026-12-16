@@ -36,6 +36,7 @@ export function providerError(input: {
   }
   if (status === 401 || status === 403) return new ProviderError("auth", `provider authentication failed (${status})`, { status, retryable: false })
   if (status === 429) return new ProviderError("rate-limit", `provider rate limit (429)`, { status, retryable: true, retryAfterMs: retryAfter(input.headers) })
+  if (status === 408 || status === 425) return new ProviderError("timeout", `provider request timed out (${status})`, { status, retryable: true })
   if (/context[_ ]?(?:length|window)|maximum context|too many tokens|token limit/i.test(body)) {
     return new ProviderError("context-overflow", "provider rejected the request because the context was too large", { status, retryable: false })
   }

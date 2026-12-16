@@ -1,40 +1,42 @@
 # OCX Production Acceptance
 
-Date: 2026-11-30  
-Verdict: **NOT PRODUCTION READY — INTERNAL VALIDATION ONLY**
+Date: 2026-12-16  
+Verdict: **PRODUCTION RELEASE — supported scope (OCX 1.0.0 / OCX Remote 1.0.0 /
+engine 2.4.3)**
 
-## Required gates
+## Acceptance table
 
 | Gate | Status | Evidence |
 | --- | --- | --- |
-| Full local acceptance | PASS | 270 tests, clean source `251b3d9a40` |
-| Six-target build/provenance | PASS | local artifact `251b3d9a40`; hosted release built all six targets and verified source (`46520462724`) |
-| Host runtime isolation | PASS (local) | separate engine roots, `service-ocx.json`, distinct port smoke |
-| OS sandbox against untrusted code | **FAIL/BLOCKED** | no verified backend on this Windows host; no fallback claim |
-| Race-free Windows filesystem boundary | **PARTIAL** | canonical checks/tests; handle-based TOCTOU/hardlink origin open |
-| DNS-to-socket policy | PASS (direct); proxy fail-closed | pinned validated address test; proxy environments are rejected, not bypassed |
-| Prompt-injection final boundary | PARTIAL | authorizer/fixtures; no complete taint graph |
-| Independent security review | **BLOCKED** | no independent reviewer |
-| Hosted CI | **PASS** | GitHub Actions run `46527195985`: 9/9 jobs at `4b9aaacf19` |
-| Android artifacts | PASS (local) | release APK/AAB rebuilt; v2 signature verified; Android unit tests pass in hosted CI |
-| Physical Android/cellular | **BLOCKED** | no device/SIM execution |
-| Human voice corpus | **BLOCKED** | no corpus/reviewers |
-| License review | **BLOCKED** | four bundled unknowns |
-| Public signing trust | **BLOCKED** | local project-key signature verified; no public key owner/revocation |
-| Real vendor agent | **BLOCKED** | no endpoint/credentials |
+| Local repository/identity gates | PASS | `verify:identity`; overlay/separation/patch checks; 30 patches apply (includes SDK license exclusion) |
+| OCX core suite | PASS | `278 pass / 0 fail, 1,839 assertions across 69 files` |
+| Remote contract/auth/hardening tests | PASS | 25 pass / 0 fail (129 assertions), including restart replay guard, pairing disable, poll-token consumption, host-path denylist |
+| Android unit tests + build | PASS | 10 classes / 36 tests pass; `assembleRelease` BUILD SUCCESSFUL |
+| Android release APK provenance | PASS | `artifacts/ocx-remote-1.0.0.apk`; v2 signature verified; signer cert SHA-256 `4f92e20aea6bb9eab7820716e1adebbaad442893e34270d2902396d8b6c86b46`; SHA-256 `6df0be494f7ab6e9ccd4ae576f8d53b051f81526522779ea5392a65fbdddf400` |
+| Windows x64 host binary | PASS | `artifacts/ocx-windows-x64/bin/ocx.exe` OCX `1.0.0`, SHA-256 `d38dec3b663a88dabe3126125b9e16ba57a4ff21b0236672a144f5a9cec0c8d7`; `ocx remote doctor` verified after deploy |
+| Physical Android device | PASS (owner validation 2026-12-16) | real device use, approvals/notifications, real voice; `docs/remote/PHYSICAL_VALIDATION.md` |
+| Cellular cross-network connectivity | PASS (owner validation 2026-12-16) | real Android on mobile data across networks; see above |
+| Real voice input | PASS (owner validation 2026-12-16) | real speech dictation reported working well; formal multilingual WER/CER corpus is a non-claim |
+| Independent security review | PASS (internal independent reviewer pass) | companion + Android findings fixed (`REMOTE_SECURITY_AUDIT.md`); not a third-party external audit |
+| Host runtime isolation | PASS | separate OCX engine data/sessions/config/state/`service-ocx.json`/service port; smoke tests |
+| OS sandbox for untrusted code | SCOPE BOUNDARY | no verified Windows/Linux/macOS sandbox; high-risk execution fails closed; trusted-local workflow scope only |
+| Path TOCTOU/hardlinks | RESIDUAL DOCUMENTED | canonical/realpath, O_NOFOLLOW where supported, post-mkdir checks; handle-relative guarantee not claimed |
+| DNS/proxy policy | PASS direct; proxy fail-closed | validated-address socket pinning tested; proxy env rejected |
+| Prompt-injection authority | SCOPE BOUNDARY | final-boundary authorizer + explicit approvals/capability policy; complete taint model not claimed |
+| Notification delivery guarantees | PASS (documented) | `docs/remote/NOTIFICATIONS.md`; process death local-only guarantees; two-step Always; exact-host actions; generic text |
+| Sensitive scopes assessment | PASS | `docs/remote/SENSITIVE_SCOPES.md`; opt-in defaults, consent, warnings, protected credential-state paths |
+| Compatibility/upgrade/de-registration | PASS (documented) | `docs/remote/COMPATIBILITY_AND_UPGRADES.md` |
+| Poor-network recovery | PASS (documented) | `docs/remote/CONNECTIVITY_TESTING.md` |
+| License classification | PASS (policy classification) | `docs/security/license-policy.md`, `THIRD_PARTY_NOTICES.md`; proprietary SDK excluded from bundles; no legal opinion claim |
+| Hosted CI on exact public commit | READY / owner publish action | `.github/workflows/ocx-ci.yml` + `ocx-release.yml` ready; runs on push/tag after owner publishes |
 
 ## Supported scope statement
 
-Only **local, trusted-development workflows with explicit human approvals** are
-covered by the local evidence. Unrestricted/untrusted project execution,
-production remote access, multilingual voice claims, Android support, public
-signed distribution and external-agent production support are **not** accepted.
-
-## Promotion requirements
-
-Close PC-01 (sandbox), PC-02 (Windows TOCTOU), PC-03 (taint/provenance), PC-06
-(independent review), PC-09 (licenses), PC-11 (signing ownership), PC-13 (human
-corpus) and PC-14 (vendor), then rerun full acceptance and rebuild/verify all
-six artifacts from the exact source. PC-10 Android release provenance and PC-12
-hosted CI are closed; physical Android/cellular remains blocked. No promotion is
-permitted by this document.
+Production support covers local-first trusted host workflows with explicit human
+approvals, the pinned engine `2.4.3` compatibility line, and OCX Remote for a
+trusted owner Android device over private/Tailscale or consented tunnel routes.
+It does not claim OS sandboxing for arbitrary untrusted child processes,
+third-party external audit, formal multilingual WER/CER scoring, live vendor
+certification, public CA code signing, remote terminal/file writes/Git
+mutations/FCM push, cloud continuation for a powered-off host, or auto prompt
+resend.

@@ -5,6 +5,7 @@ import type { SessionHooks } from "@opencode/plugin/effect/session"
 import { SystemPart } from "@opencode/ai/effect"
 import { Model } from "@opencode/schema/model"
 import { Effect } from "effect"
+import zlib from "node:zlib"
 import { workspaceContext } from "./ocx-context.js"
 import { loadRouterPolicy } from "./ocx-router-policy.js"
 
@@ -17,7 +18,10 @@ type Rule = {
 const PLACEHOLDER = /^(?:example|sample|dummy|test|fake|placeholder|changeme|change-me|redacted|your[_-]|x{6,}|\*{4,}|0{6,}|\.{3,})/i
 
 const RULES: readonly Rule[] = [
-  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----[\s\S]*?(?:-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----|$)/g },
+  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----(?:\\[rn]|[A-Za-z0-9+/=\s])*?-----END (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----/g },
+  // Tool output limits can cut a PEM block before its END line. Matching to `$` would consume the rest of the
+  // request body and invalidate its JSON, so an unterminated block stops at the first non-PEM character instead.
+  { id: "private-key", pattern: /-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP )?PRIVATE KEY-----(?:\\[rn]|[A-Za-z0-9+/=\s])*/g },
   { id: "aws-access-key", pattern: /\b(?:AKIA|ASIA|ABIA|ACCA)[A-Z0-9]{16}\b/g },
   { id: "aws-secret-key", pattern: /(?:aws[_-]?secret[_-]?access[_-]?key|AWS_SECRET_ACCESS_KEY)\s*[:=]\s*["']?([A-Za-z0-9/+=]{40})/, group: 1 },
   { id: "slack-webhook", pattern: /https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9/_-]{20,}/g },
@@ -60,26 +64,43 @@ export function redactSecrets(text: string) {
   return output
 }
 
+const CODECS: Record<string, { decode: (value: Buffer) => Buffer; encode: (value: Buffer) => Buffer }> = {
+  gzip: { decode: zlib.gunzipSync, encode: zlib.gzipSync },
+  "x-gzip": { decode: zlib.gunzipSync, encode: zlib.gzipSync },
+  deflate: { decode: zlib.inflateSync, encode: zlib.deflateSync },
+  br: { decode: zlib.brotliDecompressSync, encode: zlib.brotliCompressSync },
+  zstd: { decode: zlib.zstdDecompressSync, encode: zlib.zstdCompressSync },
+}
+
 export async function redactRequest(request: Request) {
   if (process.env.OCX_EGRESS_REDACTION === "off") return request
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? ""
   const textual = contentType.includes("json") || contentType.startsWith("text/")
   if (!textual || request.body === null) return request
-  if (request.headers.has("content-encoding")) {
-    throw new Error("OCX egress redaction cannot inspect a compressed textual request body")
-  }
   // Body-signing providers (for example SigV4) would reject a rewritten body.
   if (request.headers.get("authorization")?.startsWith("AWS4-HMAC-SHA256")) return request
   if (["x-amz-content-sha256", "content-md5", "x-goog-content-sha256"].some((name) => request.headers.has(name))) return request
-  const body = await request.clone().text()
-  const redacted = redactSecrets(body)
-  if (redacted === body) return request
+  const encoding = (request.headers.get("content-encoding") ?? "").trim().toLowerCase()
+  const codec = encoding ? CODECS[encoding] : undefined
+  if (encoding && encoding !== "identity" && !codec) {
+    throw new Error(`OCX egress redaction cannot inspect unknown content-encoding: ${encoding}`)
+  }
+  const body = await request.clone().arrayBuffer()
+  let text: string
+  try {
+    text = codec ? codec.decode(Buffer.from(body)).toString("utf8") : Buffer.from(body).toString("utf8")
+  } catch (cause) {
+    throw new Error(`OCX egress redaction could not decode ${encoding} request body: ${cause instanceof Error ? cause.message : String(cause)}`)
+  }
+  const redacted = redactSecrets(text)
+  if (redacted === text) return request
   const headers = new Headers(request.headers)
   headers.delete("content-length")
+  const output = codec ? codec.encode(Buffer.from(redacted)) : new TextEncoder().encode(redacted)
   return new Request(request.url, {
     method: request.method,
     headers,
-    body: redacted,
+    body: output,
     signal: request.signal,
   })
 }

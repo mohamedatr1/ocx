@@ -61,7 +61,7 @@ This document describes how the security controls are structured. It is intentio
 - Update manifests are fetched over HTTPS from the official OCX release endpoint.
 - Strict semantic versions; SHA-256 for every artifact; optional signature/attestation verification; staging; activation only after verification; rollback retained.
 - No arbitrary package specifiers, tarball URLs or remote scripts.
-- If no official update channel is configured in a build, `ocx update` reports that clearly instead of guessing.
+- OCX checks only its own signed release channel. If the configured channel is unavailable or unsigned, `ocx update` reports that clearly instead of guessing; it never falls back to an OpenCode release.
 
 ### 8. Filesystem safety
 

@@ -93,12 +93,20 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+      - name: Select update base URL
+        env:
+          OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
+        run: |
+          if [ -n "$OCX_RELEASE_BASE_URL" ]; then
+            echo "OCX_RELEASE_BASE_URL=$OCX_RELEASE_BASE_URL" >> "$GITHUB_ENV"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            echo "OCX_RELEASE_BASE_URL=https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}" >> "$GITHUB_ENV"
+          fi
       - name: Assemble manifests and checksums
         env:
           OCX_BUILD_COMMIT: ${{ github.sha }}
           OCX_RELEASE_SIGNING_KEY: ${{ secrets.OCX_RELEASE_SIGNING_KEY }}
           OCX_RELEASE_PUBLIC_KEY: ${{ secrets.OCX_RELEASE_PUBLIC_KEY }}
-          OCX_RELEASE_BASE_URL: ${{ vars.OCX_RELEASE_BASE_URL }}
           OCX_RELEASE_CHANNEL: ${{ vars.OCX_RELEASE_CHANNEL }}
           OCX_RELEASE_REQUIRE_SIGNING: "1"
         run: |
@@ -112,6 +120,40 @@ jobs:
           path: artifacts/**
       - name: Summary
         run: |
-          echo "Artifacts, checksums, release manifest, update manifest and SBOM are assembled in artifacts/."
-          echo "Publishing and official signing keys are intentionally not configured in this repository."
+          echo "Artifacts, checksums, release manifest, update manifest, flat update assets and SBOM are assembled in artifacts/."
+          echo "Tag builds publish a GitHub release only when the repository signing secret is configured."
           echo "Do not publish until a community release key and target-OS smoke tests are verified."
+
+  publish:
+    needs: release
+    if: startsWith(github.ref, 'refs/tags/ocx-v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ocx-release-assets
+          path: artifacts
+      - name: Create platform archives
+        run: |
+          for dir in artifacts/ocx-*/; do
+            name=$(basename "$dir")
+            tar -czf "artifacts/${name}.tar.gz" -C "$dir" .
+          done
+          ls -lh artifacts/ocx-*.tar.gz
+      - name: Publish GitHub release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes "OCX release $GITHUB_REF_NAME" --latest
+          gh release upload "$GITHUB_REF_NAME" --clobber \
+            artifacts/update-manifest.json \
+            artifacts/update-assets/* \
+            artifacts/ocx-*.tar.gz \
+            artifacts/release-manifest.json \
+            artifacts/SHA256SUMS \
+            artifacts/SHA256SUMS.sig \
+            artifacts/release-signing-key.pub \
+            artifacts/sbom.cdx.json

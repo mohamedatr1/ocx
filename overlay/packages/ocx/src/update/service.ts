@@ -41,14 +41,54 @@ export function updateEndpoint(config: OcxConfig) {
   return config.update.endpoint || OCX_UPDATE_ENDPOINT
 }
 
+// Project release key (docs/release-signing-key.pub). It verifies the official
+// OCX channel only; a custom endpoint must set OCX_UPDATE_PUBLIC_KEY explicitly.
+const DEFAULT_UPDATE_PUBLIC_KEY = `-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEAfGeq/BDLVmVUeXUgMt0MuJIBiOkfpsSY4cgX/Ce8Pns=
+-----END PUBLIC KEY-----`
+
+const GITHUB_REDIRECT_HOSTS: Record<string, true> = {
+  "github.com": true,
+  "objects.githubusercontent.com": true,
+  "release-assets.githubusercontent.com": true,
+  "raw.githubusercontent.com": true,
+}
+
+/**
+ * GitHub release downloads redirect to a CDN. Follow those redirects for
+ * github.com URLs only, and require every hop to remain on an HTTPS GitHub
+ * host. Self-hosted channels must serve the final URL directly.
+ */
+async function fetchUpdateURL(url: string, init: RequestInit, label: string): Promise<Response> {
+  let current = new URL(url)
+  const allowGithub = current.hostname === "github.com"
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const response = await fetch(current, { ...init, redirect: "manual" })
+    if (response.status < 300 || response.status >= 400) return response
+    if (!allowGithub) {
+      throw new OcxError("update-redirect", `${label} redirected; point the configured URL at the final HTTPS location`, 1)
+    }
+    const location = response.headers.get("location")
+    if (!location) throw new OcxError("update-redirect", `${label} redirected without a location`, 1)
+    const next = new URL(location, current)
+    if (next.protocol !== "https:" || !GITHUB_REDIRECT_HOSTS[next.hostname]) {
+      throw new OcxError("update-redirect", `${label} redirected to an untrusted host`, 1)
+    }
+    current = next
+  }
+  throw new OcxError("update-redirect", `${label} exceeded the redirect limit`, 1)
+}
+
 export async function fetchManifest(endpoint: string, options: { publicKey?: string } = {}): Promise<UpdateManifest> {
   const url = parseEndpoint(endpoint)
-  const response = await fetch(url, {
-    headers: { "user-agent": "ocx-update", accept: "application/json" },
-    redirect: "manual",
-    signal: AbortSignal.timeout(20_000),
-  })
-  rejectRedirect(response, "update manifest")
+  const response = await fetchUpdateURL(
+    url,
+    {
+      headers: { "user-agent": "ocx-update", accept: "application/json" },
+      signal: AbortSignal.timeout(20_000),
+    },
+    "update manifest",
+  )
   if (!response.ok) throw new OcxError("update-manifest", `update manifest request failed with HTTP ${response.status}`, 1)
   const contentLength = Number(response.headers.get("content-length") ?? 0)
   if (contentLength > 262_144) throw new OcxError("update-manifest", "update manifest is too large", 1)
@@ -132,12 +172,6 @@ function verifySignature(manifest: UpdateManifest, publicKey?: string) {
   return true
 }
 
-function rejectRedirect(response: Response, label: string) {
-  if (response.status >= 300 && response.status < 400) {
-    throw new OcxError("update-redirect", `${label} redirected; point the configured URL at the final HTTPS location`, 1)
-  }
-}
-
 export async function checkUpdate(options: { paths: OcxPaths; config: OcxConfig; publicKey?: string }): Promise<UpdateCheck> {
   const endpoint = updateEndpoint(options.config)
   if (!endpoint) {
@@ -147,7 +181,11 @@ export async function checkUpdate(options: { paths: OcxPaths; config: OcxConfig;
       3,
     )
   }
-  const manifest = await fetchManifest(endpoint, { publicKey: options.publicKey ?? process.env.OCX_UPDATE_PUBLIC_KEY })
+  const publicKey =
+    options.publicKey ??
+    process.env.OCX_UPDATE_PUBLIC_KEY ??
+    (endpoint === OCX_UPDATE_ENDPOINT ? DEFAULT_UPDATE_PUBLIC_KEY : undefined)
+  const manifest = await fetchManifest(endpoint, { publicKey })
   if (options.config.update.requireSignature && !manifest.signatureVerified) {
     throw new OcxError(
       "update-signature",
@@ -191,8 +229,11 @@ export async function stageUpdate(options: { paths: OcxPaths; config: OcxConfig;
   ensureDir(directory)
   const target = path.join(directory, artifact.file)
   if (fs.existsSync(target) && (await sha256File(target)) === artifact.sha256) return { check, staged: target }
-  const response = await fetch(artifact.url, { headers: { "user-agent": "ocx-update" }, redirect: "manual", signal: AbortSignal.timeout(30 * 60_000) })
-  rejectRedirect(response, "artifact download")
+  const response = await fetchUpdateURL(
+    artifact.url,
+    { headers: { "user-agent": "ocx-update" }, signal: AbortSignal.timeout(30 * 60_000) },
+    "artifact download",
+  )
   if (!response.ok) throw new OcxError("update-download", `artifact download failed with HTTP ${response.status}`, 1)
   const reader = response.body?.getReader()
   if (!reader) throw new OcxError("update-download", "artifact download response had no body", 1)

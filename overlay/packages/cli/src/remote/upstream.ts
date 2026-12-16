@@ -182,15 +182,41 @@ export class Upstream {
 
   async raw(
     pathname: string,
-    input: { method?: string; query?: Record<string, string | undefined>; body?: unknown; timeout?: number; headers?: Record<string, string> } = {},
+    input: { method?: string; query?: Record<string, string | undefined>; body?: unknown; timeout?: number; headers?: Record<string, string>; maxBytes?: number } = {},
   ) {
     const response = await this.request(input.method ?? "GET", pathname, input)
-    const buffer = new Uint8Array(await response.arrayBuffer())
-    return {
-      buffer,
-      contentType: response.headers.get("content-type") ?? "application/octet-stream",
-      status: response.status,
+    const contentType = response.headers.get("content-type") ?? "application/octet-stream"
+    if (input.maxBytes === undefined) {
+      const buffer = new Uint8Array(await response.arrayBuffer())
+      return { buffer, contentType, status: response.status }
     }
+    const reader = response.body?.getReader()
+    if (!reader) return { buffer: new Uint8Array(), contentType, status: response.status }
+    const chunks: Uint8Array[] = []
+    let total = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        total += value.byteLength
+        if (total > input.maxBytes) {
+          await reader.cancel().catch(() => {})
+          throw new UpstreamError("Response exceeds the requested byte limit", 413)
+        }
+        chunks.push(value)
+      }
+    } finally {
+      try {
+        reader.releaseLock()
+      } catch {}
+    }
+    const buffer = new Uint8Array(total)
+    let offset = 0
+    for (const chunk of chunks) {
+      buffer.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return { buffer, contentType, status: response.status }
   }
 
   async stream(pathname: string, query: Record<string, string | undefined>) {

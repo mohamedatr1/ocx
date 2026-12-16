@@ -90,6 +90,25 @@ describe("path authorization", () => {
     }
   })
 
+  test("executor filters ambient secrets from child environments", async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-auth-env-"))
+    try {
+      const authorizer = new Authorizer([allow("exec", "*"), allow("read", "*")])
+      const executor = new AuthorizedExecutor({ root, authorizer })
+      const previous = process.env.OCX_TEST_SECRET
+      process.env.OCX_TEST_SECRET = "must-not-leak"
+      try {
+        const result = await executor.exec(process.execPath, ["-e", "process.stdout.write(process.env.OCX_TEST_SECRET ?? 'missing')"], { cwd: root, env: process.env })
+        expect(result.stdout).toContain("missing")
+      } finally {
+        if (previous === undefined) delete process.env.OCX_TEST_SECRET
+        else process.env.OCX_TEST_SECRET = previous
+      }
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
+  })
+
   test("executor enforces policy for read, write and delete", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "ocx-auth-exec-"))
     try {

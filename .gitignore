@@ -22,3 +22,7 @@ remote/android/keystore/
 hs_err_pid*.log
 
 remote/android/.kotlin/
+
+# Generated single-file project dump (bun run dump)
+/all_project.md
+/ocx.exe

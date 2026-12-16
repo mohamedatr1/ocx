@@ -1,8 +1,8 @@
-import { loadConfig } from "@opencode/ocx/config"
+import { defaultConfig, loadConfig } from "@opencode/ocx/config"
 import { runDoctor, doctorMarkdown } from "@opencode/ocx/diagnostics/doctor"
 import { resolvePaths } from "@opencode/ocx/paths"
 import { upstreamChangelog, upstreamCheck, upstreamStatus } from "@opencode/ocx/upstream/service"
-import { activateUpdate, checkUpdate, rollbackUpdate, stageUpdate } from "@opencode/ocx/update/service"
+import { activateUpdate, checkUpdate, rollbackUpdate, stageUpdate, updateEndpoint } from "@opencode/ocx/update/service"
 import { OcxError } from "@opencode/ocx/util/errors"
 import { color, confirm, field, heading, isInteractive, line, printJson } from "@opencode/ocx/util/output"
 import { selfCommand } from "@opencode/ocx/util/self"
@@ -19,6 +19,13 @@ export const doctor = ocxHandler(Ocx.doctor, async (input) => {
 })
 
 export const version = ocxHandler(Ocx.version, async (input) => {
+  const paths = resolvePaths()
+  // Version output must remain available for troubleshooting even when the
+  // config file is corrupt; fall back to defaults instead of throwing.
+  let config = defaultConfig()
+  try {
+    config = (await loadConfig(paths)).config
+  } catch {}
   const value = {
     ocx: OCX_VERSION,
     upstream: OCX_UPSTREAM_VERSION,
@@ -27,13 +34,20 @@ export const version = ocxHandler(Ocx.version, async (input) => {
     arch: process.arch,
     bun: Bun.version,
     executable: process.execPath,
+    update: {
+      channel: config.update.channel,
+      endpoint: updateEndpoint(config),
+      requireSignature: config.update.requireSignature,
+    },
   }
   if (input.json) return printJson(value)
   heading(`OCX ${value.ocx}`)
-  field("OpenCode upstream", value.upstream)
+  field("Engine version", value.upstream)
   field("Build", value.build)
   field("Platform", `${value.platform}/${value.arch}`)
   field("Runtime", `Bun ${value.bun}`)
+  field("Update channel", `${value.update.channel}${value.update.requireSignature ? " (signed)" : ""}`)
+  field("Update endpoint", value.update.endpoint)
   field("Executable", value.executable)
 })
 

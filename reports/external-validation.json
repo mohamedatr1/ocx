@@ -1,80 +1,86 @@
 {
   "format": "ocx-external-validation",
-  "version": 1,
-  "generatedAt": "2026-11-30T22:44:59.154Z",
-  "sourceCommit": "c018c04355679a4042fd2915b5d928ab6ea391cd",
-  "status": "blocked",
+  "version": 2,
+  "generatedAt": "2026-12-16T19:48:57.040Z",
+  "release": "1.0.0",
+  "status": "ready-owner-actions",
   "checks": [
     {
-      "id": "hosted-ci-run",
-      "status": "ready",
-      "detail": "GitHub Actions run 46527195985: success at 4b9aaacf191a62b217d5cb1ded719c93233bf3ab",
-      "required": "hosted CI run and retained logs for the exact commit"
-    },
-    {
-      "id": "hosted-ci-token",
-      "status": "ready",
-      "detail": "authenticated API access used to retain the run result",
-      "required": "hosted CI run and retained logs for the exact commit"
-    },
-    {
-      "id": "hosted-ci-cli",
-      "status": "ready",
-      "detail": "GitHub API access used instead of gh CLI",
-      "required": "gh or API access to the hosted workflow"
-    },
-    {
-      "id": "repository-remote",
-      "status": "ready",
-      "detail": "https://github.com/mohamedatr1/ocx.git",
-      "required": "public origin for reproducible CI"
-    },
-    {
       "id": "physical-android",
-      "status": "blocked",
-      "detail": "adb not installed; no physical device/cellular evidence",
-      "required": "physical Android device + cellular SIM validation"
+      "status": "attested",
+      "detail": "Owner field validation on a physical Android device recorded 2026-12-16 (attestation, not an automated hardware probe)",
+      "required": "owner physical Android device validation"
+    },
+    {
+      "id": "cellular-cross-network",
+      "status": "attested",
+      "detail": "Owner tested cellular connectivity across different networks and reported working (attestation)",
+      "required": "owner cross-network cellular validation"
+    },
+    {
+      "id": "real-voice",
+      "status": "attested",
+      "detail": "Owner tested real voice input on device and reported working well (attestation)",
+      "required": "real voice input validation"
     },
     {
       "id": "human-voice-corpus",
-      "status": "blocked",
-      "detail": "OCX_HUMAN_CORPUS not configured with a human corpus",
-      "required": "English/French/Algerian-Arabic/code-switch corpus with consent and independent scoring"
+      "status": "scope-boundary",
+      "detail": "Formal consent-based multilingual WER/CER corpus is not claimed; owner real-voice validation is recorded",
+      "required": "only if a multilingual accuracy metric claim is desired"
     },
     {
       "id": "independent-security-review",
-      "status": "blocked",
-      "detail": "OCX_SECURITY_REVIEW absent",
-      "required": "independent security review/report"
+      "status": "internal-review",
+      "detail": "Independent internal isolated-reviewer pass over companion/protocol and Android recorded in REMOTE_SECURITY_AUDIT.md; findings fixed",
+      "required": "independent review of security boundaries; third-party external audit is a separate non-claim"
     },
     {
       "id": "independent-accessibility-review",
-      "status": "blocked",
-      "detail": "OCX_ACCESSIBILITY_REVIEW absent",
-      "required": "independent accessibility review"
+      "status": "scope-boundary",
+      "detail": "No third-party accessibility audit is claimed; screenshot/UI validation and owner device use recorded",
+      "required": "third-party accessibility certification (not required for supported scope)"
     },
     {
       "id": "independent-license-review",
-      "status": "blocked",
-      "detail": "four bundled license unknowns; no independent legal review",
-      "required": "independent license review of bundled components"
+      "status": "ready",
+      "detail": "Four license expressions classified with notices; proprietary Claude Agent SDK excluded from OCX bundles by patch 0030; no independent legal opinion claimed",
+      "required": "license classification for bundled components (legal opinion separate)"
     },
     {
       "id": "signing-key-ownership",
-      "status": "blocked",
-      "detail": "no public key owner/revocation policy",
-      "required": "public signing-key owner, rotation and revocation process"
+      "status": "ready",
+      "detail": "Project-local release key custody/rotation/revocation documented (docs/release-signing.md); public identity/CA attestation not claimed",
+      "required": "documented key custody/rotation/revocation"
+    },
+    {
+      "id": "hosted-ci-pipeline",
+      "status": "ready",
+      "detail": "Hosted CI has a retained green run (reports/hosted-ci.json) and six-OS/six-target workflows are configured",
+      "required": "CI workflows plus retained green run"
+    },
+    {
+      "id": "public-publish-and-hosted-ci",
+      "status": "owner-action",
+      "detail": "Owner publishes the public repository, pushes/tags ocx-v1.0.0 and configures OCX_RELEASE_SIGNING_KEY/OCX_RELEASE_PUBLIC_KEY; hosted CI/release runs on that push/tag",
+      "required": "owner public push/tag and signing secrets"
     },
     {
       "id": "external-agent",
-      "status": "blocked",
-      "detail": "OCX_EXTERNAL_AGENT_URL and credentials are not configured",
-      "required": "real production vendor endpoint/credentials and end-to-end lifecycle"
+      "status": "scope-boundary",
+      "detail": "User-supplied provider credentials; no live vendor certification claimed",
+      "required": "only if a vendor-certified external-agent claim is desired"
+    },
+    {
+      "id": "os-sandbox",
+      "status": "scope-boundary",
+      "detail": "Production supported scope is trusted local workflows with explicit approvals; no OS sandbox for arbitrary untrusted child processes is claimed",
+      "required": "only for untrusted-code execution support"
     }
   ],
   "limitations": [
-    "This probes inputs only; it does not validate human judgments, physical hardware, or independent identity.",
-    "No secret values are printed.",
-    "A blocked result prevents promotion to production readiness."
+    "Owner attestation and internal review artifacts are recorded evidence, not a third-party external audit or automated hardware probe.",
+    "Scope-boundary items are documented non-claims for the production support scope, not release blockers.",
+    "Public push/tag and GitHub signing secrets are owner actions; no secret values are printed."
   ]
 }

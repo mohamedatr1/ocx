@@ -19,6 +19,8 @@ export type WorkflowRunnerOptions = {
   readonly attemptTimeoutMs?: number
   /** Tool-capable adapters require an explicit host approval, not just a start approval. */
   readonly approveDestructive?: boolean
+  /** When false, an ambiguous transient failure is never retried automatically. */
+  readonly idempotent?: boolean
   readonly random?: () => number
 }
 
@@ -85,6 +87,7 @@ export async function runWorkflow(
       options.signal?.addEventListener("abort", onAbort, { once: true })
       const consume = (async () => {
         for await (const event of session!.events()) {
+          if (options.signal?.aborted) return
           if (event.type === "tool" && event.callId) {
             const key = `${event.callId}:${event.name}:${event.status}`
             if (seenToolCalls.has(key)) continue
@@ -138,6 +141,10 @@ export async function runWorkflow(
       return { state: next, outcome: "succeeded", attempts, events }
     }
     failures++
+    if (options.idempotent === false) {
+      next = finishCheckpoint(next, checkpointID, outcome === "interrupted" ? "cancelled" : "failed", `${reason}; automatic retry refused for non-idempotent operation`)
+      return { state: next, outcome: outcome === "interrupted" ? "cancelled" : "failed", attempts, events }
+    }
     if (!retryable) {
       next = finishCheckpoint(next, checkpointID, outcome === "interrupted" ? "cancelled" : "failed", reason)
       return { state: next, outcome: outcome === "interrupted" ? "cancelled" : "failed", attempts, events }

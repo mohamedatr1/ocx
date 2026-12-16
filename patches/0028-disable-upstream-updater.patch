@@ -1,0 +1,27 @@
+diff --git a/packages/cli/src/commands/handlers/default.ts b/packages/cli/src/commands/handlers/default.ts
+--- a/packages/cli/src/commands/handlers/default.ts
++++ b/packages/cli/src/commands/handlers/default.ts
+@@ -108,10 +108,10 @@
+     const runFork = Effect.runForkWith(context)
+     const runPromise = Effect.runPromiseWith(context)
+     const service = server.service
+-    const plugins =
+-      (OCX_BUILD_ENABLED || process.env.OCX_DEV === "1") && process.env.OCX_NATIVE !== "1"
+-        ? (yield* Effect.promise(() => import("../../ocx/tui"))).ocxTuiPlugins
+-        : undefined
++    const ocxMode = (OCX_BUILD_ENABLED || process.env.OCX_DEV === "1") && process.env.OCX_NATIVE !== "1"
++    const plugins = ocxMode
++      ? (yield* Effect.promise(() => import("../../ocx/tui"))).ocxTuiPlugins
++      : undefined
+     yield* run({
+       app: {
+         name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
+@@ -142,7 +142,7 @@
+         get: () => runPromise(config.get()),
+         update: (update) => runPromise(config.update(update)),
+       },
+-      updater: {
++      updater: ocxMode ? undefined : {
+         remote: requestedServer !== undefined,
+         subscribe: (notify) => {
+           if (latest) notify(latest)

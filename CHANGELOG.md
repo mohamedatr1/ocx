@@ -1,5 +1,158 @@
 # Changelog
 
+## 1.0.0 — Production release (2026-12-16)
+
+### Release and validation
+
+- OCX `1.0.0`, Android `dev.ocx.remote` `1.0.0` (versionCode 4), protocol `v1`,
+  pinned engine `2.4.3` (`4e517ca4987fd57daffef1b47dd16c31c165b114`).
+- Owner field validation on a physical Android device, cross-network cellular
+  connectivity and real voice input passed (`docs/remote/PHYSICAL_VALIDATION.md`).
+- Independent internal security review of the OCX Remote companion/protocol and
+  Android client completed; all findings fixed with regression coverage
+  (`REMOTE_SECURITY_AUDIT.md`).
+- New/updated docs: end-to-end guide, sensitive-scope risk assessment,
+  notification delivery guarantees, compatibility/upgrades/de-registration,
+  connectivity testing/recovery, production readiness and refreshed remote
+  architecture/security/API/pairing/device/troubleshooting references.
+
+### Security hardening (Remote)
+
+- Pre-auth gates validate signed headers, envelope shape and device state before
+  reading request bodies; malformed/unauthorized attempts are budgeted per
+  address; pairing bodies capped at 64 KiB; pair-code attempts keyed per code
+  hash (5/min) and pairing polls per pairing ID (120/min), removing shared
+  loopback address buckets in tunnel mode.
+- `pairing=off` blocks public redemption and admin approval, clears offers and
+  expires pending requests on config reload, and hides pending lists. Terminal
+  pairing status is delivered once (pending row/poll token consumed).
+- SSE streams close at device expiry, revocation, stop and config reload;
+  per-device stream slots are reserved synchronously before awaits; approval
+  events re-check current effective scope.
+- Requests signed before companion restart are rejected (`before-start`) so the
+  cleared in-memory nonce cache cannot enable pre-restart replay.
+- Config reload errors fail loudly; offline device revocation/rename is refused
+  when a live companion PID is unresponsive; stop signals a PID only after
+  admin-token verification (`unverified` otherwise).
+- Project file previews enforce the 2 MiB cap before/bounded during read and
+  apply the sensitive-name filter to the canonical realpath target (symlink
+  alias fix). Host filesystem mode denies companion/engine credential-state
+  directories and `service*.json`/`runtime.json`/`server-key.pem`/`devices.json`.
+- Sensitive scopes (`approvals`, `commands`, `filesystem=host`) gained explicit
+  warnings/consent, `devices`/`doctor` indicators and risk-assessment docs.
+- Android: strict all-numeric IPv4 allowlist parsing closes a cleartext hostname
+  bypass; exported-activity deep-link extras validated; malformed host JSON/SSE
+  parsing hardened against crashes.
+
+### Fixes and features (Android Remote)
+
+- Subagent/child sessions are visible and linked from task tool cards; task
+  cards show the subagent description.
+- Approvals reply from chat, Home **Needs attention** and notifications without
+  an open chat. Home uses two-step confirmation for Allow once and Always;
+  notifications use a two-step Always confirmation notification and send only
+  generic text (no session title/action/resource).
+- Notification actions target the exact saved connection; removal/expiry clears
+  drafts/notifications/state; stale approval notifications cancel on reply and
+  on permission resolution. Local-only delivery guarantees documented.
+- Fixed Home attention merge leaving stale approvals; fixed cross-session SSE
+  permission/form events mutating another chat or misattributing consent.
+- Connection switch race fixed with generation checks and state reset; cold
+  start/notification deep links gate on Online and resume an offline-opened chat
+  after reconnect; cancelling pairing cancels the job/key and late approval
+  cannot save a connection.
+- Prompt drafts are never written to the plaintext fallback when encrypted
+  storage is unavailable; Settings shows an encryption warning.
+- Chat opens at the latest 200 messages newest-first with **Load earlier**
+  cursor paging; rate-limit throttles for chat/home refresh.
+- Fixed Projects crash (unguarded worktree call) and empty Needs-attention
+  navigation fallback.
+
+### Verification
+
+- Remote contract/auth tests: 25 pass / 0 fail.
+- Android `:app:testDebugUnitTest :app:assembleRelease`: 10 test classes pass;
+  release APK v2-signed (project release key, in-place update from rc.1).
+- OCX `1.0.0` Windows x64 host binary rebuilt and verified with
+  `ocx remote doctor`; identity check passes.
+
+
+## Unreleased — Engineering excellence pass (2026-12-03)
+
+### Fixed
+
+- Provider-request egress redaction no longer treats an unterminated PEM block
+  (for example a private key cut off by a tool-output limit) as spanning the
+  rest of the JSON body. The resulting truncated request was rejected by
+  OpenCode Go with an empty HTTP 400. Redaction now preserves valid JSON.
+- Egress redaction inspects gzip, deflate, Brotli and zstd request bodies
+  instead of failing every compressed upstream request.
+- Verification tree identity now includes bounded untracked file contents and
+  staged tracked changes, so an untracked edit cannot reuse stale evidence.
+- `TimeoutError` is classified as transient (retryable); abort remains
+  cancellation. Provider HTTP 408/425 normalize to retryable timeout.
+- Unverified task completion requires an explicit limitation and is not
+  graph-ready; task graphs gain a terminal `cancelled` state and CLI action.
+- Older persisted workflows are normalized when loading.
+
+### Changed
+
+- User-facing branding now says OCX or “engine”; internal upstream package and
+  compatibility identifiers remain unchanged to preserve the overlay.
+- `ocx doctor` and `ocx version` expose actionable remediation/update metadata.
+
+### Verified
+
+- 278 OCX tests / 1,839 assertions pass.
+- CLI (2,313 files) and TUI (2,019 files) typechecks pass against upstream
+  v2.4.3; 29 patches apply; repository gate passes.
+- Android pairing tests pass; no physical-device or human-validation claim.
+
+## Unreleased — Remote pairing and OCX-owned updates (2026-12-02)
+
+### Fixed
+
+- Phone pairing on a normal LAN: the host now advertises a reachable private
+  LAN address when no Tailscale address exists, and Android accepts plain HTTP
+  for `10/8`, `172.16/12`, `192.168/16`, link-local and `.local`/`.lan` hosts in
+  addition to loopback and Tailscale.
+- Manual pairing with an empty fingerprint now uses the documented
+  trust-on-first-use flow instead of always failing the fingerprint check.
+- The QR scanner re-arms after a rejected code instead of freezing on the
+  camera view, and its error text explains the private-address policy.
+- Pairing QR generation reads the host identity directly from disk, so the
+  fingerprint and public key are present even when the health probe fails.
+- `ocx remote doctor` lists every detected pairing address, probes the live
+  pairing endpoint and reports the effective bind mode.
+- Manual pairing accepts a pasted `ocx://pair?...` link in the address field,
+  so a camera failure no longer blocks device setup.
+- The Android manual screen has a **Test connection** action that validates the
+  URL and shows the host name, OCX version, latency and pairing state before a
+  code is submitted.
+- The local pairing page now has copy-code/copy-link buttons, a connection test
+  link and a live expiry countdown; `ocx remote pair` prints the copyable
+  pairing link. Pairing-page values are HTML-escaped and covered by a test.
+- `ocx doctor` now appends prioritized, non-mutating "Next steps" commands
+  (both human and JSON output) instead of leaving failed checks unexplained.
+- `ocx version` reports the update channel, endpoint and signature policy.
+
+### Changed
+
+- OCX no longer runs, displays or accepts the embedded OpenCode updater. The
+  TUI `/update` command and background notice now use the OCX release channel
+  only; `ocx native` keeps upstream behavior.
+- OCX checks
+  `https://github.com/mohamedatr1/ocx/releases/latest/download/update-manifest.json`
+  by default. The result is cached for 12 hours and shown once per version.
+- Release packaging emits flat, uniquely named update assets. Tag builds now
+  create a GitHub release with the signed manifest, update assets, installer
+  archives and checksums when the release signing secret is configured.
+- Pinned upstream OpenCode advanced from `v2.4.1` to `v2.4.3`
+  (`4e517ca4987fd57daffef1b47dd16c31c165b114`). All 29 OCX patches apply and
+  the CLI/TUI typechecks pass against the new baseline.
+- Patch files are normalized to LF so `bun run apply` works on Windows
+  checkouts with `core.autocrlf=true`.
+
 ## Unreleased — OpenCode profile import (2026-12-01)
 
 ### Added
