@@ -1,8 +1,8 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
-index d9f1df9..d6c88ae 100755
+index c2909eb8..9077d97a 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -17,7 +17,9 @@ import { NativeArch } from "../../../script/native-arch"
+@@ -18,7 +18,9 @@ import { NativeArch } from "../../../script/native-arch"
  import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
  
  const dir = path.resolve(import.meta.dirname, "..")
@@ -13,7 +13,7 @@ index d9f1df9..d6c88ae 100755
  const outdir = path.resolve(
    dir,
    process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
-@@ -181,7 +183,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+@@ -198,7 +200,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      },
    }
    const target = targetName(item)
@@ -22,7 +22,7 @@ index d9f1df9..d6c88ae 100755
    const executablePath = await compileExecutable(item)
    console.log(`building ${name}`)
    const result = await Bun.build({
-@@ -222,10 +224,19 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+@@ -240,10 +242,19 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        windows: {},
      },
      define: {
@@ -45,7 +45,7 @@ index d9f1df9..d6c88ae 100755
        ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
        OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
        // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
-@@ -245,7 +256,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+@@ -269,7 +280,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      path.join(outdir, name, "package.json"),
      JSON.stringify(
        {

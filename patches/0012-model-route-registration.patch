@@ -1,7 +1,8 @@
 diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index d4d65b2c..72176fee 100755
 --- a/packages/cli/src/index.ts
 +++ b/packages/cli/src/index.ts
-@@ -197,6 +197,7 @@
+@@ -201,6 +201,7 @@ const Handlers = Runtime.handlers(Commands, {
    model: {
      list: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.list })),
      recommend: () => import("./commands/handlers/ocx/model").then((module) => ({ default: module.recommend })),

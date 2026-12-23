@@ -1,6 +1,7 @@
 # OCX Documentation
 
 Release: **OCX `1.0.0` / engine `2.4.3` / OCX Remote `1.0.0`** (2026-12-16)  
+Current `main` engine sync: **OpenCode `v2.6.7` (`e78283a2…`)** (2026-12-23)
 Android: `dev.ocx.remote` `1.0.0` (versionCode 4)  
 Final status: **PRODUCTION RELEASE — documented supported scope**  
 Validation: owner physical Android + cross-network cellular + real voice passed

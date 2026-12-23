@@ -1,16 +1,16 @@
 diff --git a/packages/cli/src/commands/commands.ts b/packages/cli/src/commands/commands.ts
-index 60ea1ba..f9f1fbf 100644
+index 3f928206..d391f386 100644
 --- a/packages/cli/src/commands/commands.ts
 +++ b/packages/cli/src/commands/commands.ts
 @@ -4,6 +4,7 @@ import { CliFlag } from "../framework/flag"
  import { Spec } from "../framework/spec"
- import { parseServerURL } from "../services/service-urls"
+ import { inferServerURL, parseServerURL } from "../services/service-urls"
  import { Updater } from "../services/updater"
 +import { OcxCommandList } from "./ocx"
  
  export const PrintLogs = GlobalFlag.Setting("print-logs")({
    flag: Flag.Boolean("print-logs").pipe(
-@@ -30,6 +31,11 @@ const ServerFlags = [Standalone, Server] as const
+@@ -31,6 +32,11 @@ const ServerFlags = [Standalone, Server] as const
  
  declare const OPENCODE_CLI_NAME: string | undefined
  
@@ -22,7 +22,7 @@ index 60ea1ba..f9f1fbf 100644
  const ServerParams = {
    standalone: Standalone.flag,
    server: Server.flag,
-@@ -69,8 +75,8 @@ const LoginParams = {
+@@ -70,8 +76,8 @@ const LoginParams = {
    ),
  }
  
@@ -33,7 +33,7 @@ index 60ea1ba..f9f1fbf 100644
    params: {
      ...ServerParams,
      ...PermissionParams,
-@@ -93,7 +99,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
+@@ -94,7 +100,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
    commands: [
      Spec.make("upgrade", {
        description: "Upgrade OpenCode to the latest or a specific version",
@@ -42,7 +42,7 @@ index 60ea1ba..f9f1fbf 100644
        params: {
          target: Argument.String("target").pipe(
            Argument.withDescription("Version to upgrade to (with or without a leading v)"),
-@@ -623,6 +629,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
+@@ -648,6 +654,7 @@ const Root = Spec.make(typeof OPENCODE_CLI_NAME === "string" ? OPENCODE_CLI_NAME
          stdio: Flag.Boolean("stdio").pipe(Flag.withDefault(false)),
        },
      }),

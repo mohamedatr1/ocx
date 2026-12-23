@@ -1,8 +1,8 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
-index d9f1df9..580cecc 100755
+index 9077d97a..5af851ac 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -200,8 +200,8 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
+@@ -220,8 +220,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      ],
      external: ["node-gyp"],
      format: "esm",

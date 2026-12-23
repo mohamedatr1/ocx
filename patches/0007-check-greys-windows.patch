@@ -1,5 +1,5 @@
 diff --git a/script/check-greys.ts b/script/check-greys.ts
-index d1669c8..884ecce 100644
+index f11b7492..0d4569a6 100644
 --- a/script/check-greys.ts
 +++ b/script/check-greys.ts
 @@ -62,7 +62,7 @@ const scale = new Set([...SCALE.light, ...SCALE.dark, "#000000"])

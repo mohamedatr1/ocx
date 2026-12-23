@@ -296,7 +296,7 @@ describe("OCX Remote hardening", () => {
     config.mode = "private"
     config.host = "127.0.0.1"
     config.port = 47831
-    const upstream = new Upstream({ url: "http://127.0.0.1:9", password: "unused", version: "2.4.3" })
+    const upstream = new Upstream({ url: "http://127.0.0.1:9", password: "unused", version: "2.6.7" })
     let companion: ReturnType<typeof createCompanion> | undefined
     try {
       companion = createCompanion({ paths, config, upstream, host: "127.0.0.1", port: 0, publicUrl: "http://127.0.0.1" })
@@ -338,7 +338,7 @@ describe("OCX Remote hardening", () => {
     config.mode = "private"
     config.host = "127.0.0.1"
     config.port = 0
-    const upstream = new Upstream({ url: "http://127.0.0.1:9", password: "unused", version: "2.4.3" })
+    const upstream = new Upstream({ url: "http://127.0.0.1:9", password: "unused", version: "2.6.7" })
     const options = { paths, config, upstream, host: "127.0.0.1", port: 0, publicUrl: "http://127.0.0.1" }
     let first: ReturnType<typeof createCompanion> | undefined
     let second: ReturnType<typeof createCompanion> | undefined

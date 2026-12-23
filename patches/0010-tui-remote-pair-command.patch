@@ -1,7 +1,8 @@
 diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+index ba0c531b..28cd5e3f 100644
 --- a/packages/tui/src/app.tsx
 +++ b/packages/tui/src/app.tsx
-@@ -1118,7 +1118,7 @@
+@@ -1128,7 +1128,7 @@ function App() {
        {
          name: "server.pair",
          title: "Pair device",

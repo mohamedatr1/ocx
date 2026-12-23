@@ -1,7 +1,8 @@
 diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
+index 28cd5e3f..fdaa8831 100644
 --- a/packages/tui/src/app.tsx
 +++ b/packages/tui/src/app.tsx
-@@ -662,15 +662,16 @@
+@@ -687,15 +687,16 @@ function App() {
      if (session) active = { id: session.id, title: session.title }
      if (!terminalTitleEnabled()) return
  
@@ -21,9 +22,10 @@ diff --git a/packages/tui/src/app.tsx b/packages/tui/src/app.tsx
        }
  
 diff --git a/packages/tui/src/util/presentation.ts b/packages/tui/src/util/presentation.ts
+index d6416a02..836588e8 100644
 --- a/packages/tui/src/util/presentation.ts
 +++ b/packages/tui/src/util/presentation.ts
-@@ -28,15 +28,16 @@
+@@ -28,15 +28,16 @@ export type SessionEpilogue = { readonly title: string; readonly sessionID?: str
  // Printed after the TUI closes.
  export function epilogue(input: { readonly session?: SessionEpilogue; readonly updatedVersion?: string }) {
    if (!input.session && !input.updatedVersion) return

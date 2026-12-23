@@ -1,13 +1,12 @@
 diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index c96f523b..4eb43e03 100755
 --- a/packages/cli/src/index.ts
 +++ b/packages/cli/src/index.ts
-@@ -203,8 +203,9 @@
+@@ -206,6 +206,7 @@ const Handlers = Runtime.handlers(Commands, {
+   verify: () => import("./commands/handlers/ocx/verify").then((module) => ({ default: module.verify })),
    workflow: {
      start: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.start })),
 +    task: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.task })),
      list: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.list })),
      status: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.status })),
      checkpoint: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.checkpoint })),
-     done: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.done })),
-     run: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.run })),
-     integrate: () => import("./commands/handlers/ocx/workflow").then((module) => ({ default: module.integrate })),

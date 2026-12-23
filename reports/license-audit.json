@@ -1,10 +1,11 @@
 {
   "format": "ocx-license-audit",
   "version": 1,
-  "generatedAt": "2026-11-27T21:15:36.398Z",
+  "generatedAt": "2026-12-23T15:18:47.839Z",
   "modules": "F:\\ocx-standalone\\upstream\\node_modules",
   "summary": {
-    "allowed": 18,
+    "allowed": 19,
+    "excluded": 0,
     "review": 0,
     "missing": 0
   },

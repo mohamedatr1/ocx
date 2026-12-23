@@ -1,5 +1,5 @@
 diff --git a/packages/util/src/global-roots.ts b/packages/util/src/global-roots.ts
-index a9324e4..9325588 100644
+index a9324e49..93255888 100644
 --- a/packages/util/src/global-roots.ts
 +++ b/packages/util/src/global-roots.ts
 @@ -1,19 +1,26 @@

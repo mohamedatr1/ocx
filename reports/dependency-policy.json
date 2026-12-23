@@ -36,7 +36,8 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/core/test/aisdk.test.ts"
+        "upstream/packages/core/test/aisdk.test.ts",
+        "upstream/packages/core/test/model-resolver.test.ts"
       ],
       "path": "upstream/node_modules/.bun/@ai-sdk+openai-compatible@2.0.41+969a6d035afea0f4/node_modules/@ai-sdk/openai-compatible"
     },
@@ -91,6 +92,43 @@
       "path": "upstream/node_modules/.bun/@ampproject+remapping@2.3.0/node_modules/@ampproject/remapping"
     },
     {
+      "name": "@anomaly/tear",
+      "version": "0.3.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "importEvidence": "source-import",
+      "importFiles": [
+        "upstream/packages/core/models/event-bus.detailed.tear.ts",
+        "upstream/packages/core/models/event-bus.simple.tear.ts",
+        "upstream/packages/core/models/interactions.detailed.tear.ts",
+        "upstream/packages/core/models/interactions.simple.tear.ts",
+        "upstream/packages/core/models/location-lifecycle.detailed.tear.ts",
+        "upstream/packages/core/models/location-lifecycle.simple.tear.ts",
+        "upstream/packages/core/models/plugin-config.detailed.tear.ts",
+        "upstream/packages/core/models/plugin-config.simple.tear.ts",
+        "upstream/packages/core/models/session-history.detailed.tear.ts",
+        "upstream/packages/core/models/session-history.simple.tear.ts"
+      ],
+      "path": "upstream/node_modules/@anomaly/tear"
+    },
+    {
+      "name": "@anomaly/tear-cli-win32-x64",
+      "version": "0.3.1",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "importEvidence": "none",
+      "importFiles": [],
+      "path": "upstream/node_modules/.bun/@anomaly+tear-cli-win32-x64@0.3.1/node_modules/@anomaly/tear-cli-win32-x64"
+    },
+    {
       "name": "@anthropic-ai/claude-agent-sdk",
       "version": "0.3.301",
       "license": "SEE LICENSE IN README.md",
@@ -107,12 +145,12 @@
         "upstream/packages/core/src/plugin/provider/claude-agent/claude/io.ts",
         "upstream/packages/core/src/plugin/provider/claude-agent/claude/probe.ts",
         "upstream/packages/core/src/plugin/provider/claude-agent/claude/query-options.ts",
-        "upstream/packages/core/src/plugin/provider/claude-agent/claude/sdk.ts",
         "upstream/packages/core/src/plugin/provider/claude-agent/claude/session.ts",
         "upstream/packages/core/src/plugin/provider/claude-agent/claude/sessions.ts",
-        "upstream/packages/core/src/plugin/provider/claude-agent/claude/websearch.ts"
+        "upstream/packages/core/src/plugin/provider/claude-agent/language-model/claude-agent-error.ts",
+        "upstream/packages/core/src/plugin/provider/claude-agent/language-model/claude-agent-language-model.ts"
       ],
-      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+ddb411d2a89f02e9/node_modules/@anthropic-ai/claude-agent-sdk"
+      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+04dbf60e214c1e72/node_modules/@anthropic-ai/claude-agent-sdk"
     },
     {
       "name": "@anthropic-ai/claude-agent-sdk-darwin-arm64",
@@ -229,7 +267,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+ddb411d2a89f02e9/node_modules/@anthropic-ai/sdk"
+      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+04dbf60e214c1e72/node_modules/@anthropic-ai/sdk"
     },
     {
       "name": "@anycable/core",
@@ -712,7 +750,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/core"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/core"
     },
     {
       "name": "@babel/generator",
@@ -725,7 +763,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/generator"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/generator"
     },
     {
       "name": "@babel/helper-annotate-as-pure",
@@ -751,7 +789,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/helper-compilation-targets"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/helper-compilation-targets"
     },
     {
       "name": "@babel/helper-create-class-features-plugin",
@@ -842,7 +880,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/helper-module-transforms"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/helper-module-transforms"
     },
     {
       "name": "@babel/helper-optimise-call-expression",
@@ -972,7 +1010,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/helpers"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/helpers"
     },
     {
       "name": "@babel/parser",
@@ -988,7 +1026,7 @@
         "overlay/packages/ocx/src/index/symbols.ts",
         "upstream/packages/ocx/src/index/symbols.ts"
       ],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/parser"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/parser"
     },
     {
       "name": "@babel/plugin-bugfix-firefox-class-in-computed-class-key",
@@ -1911,7 +1949,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/template"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/template"
     },
     {
       "name": "@babel/traverse",
@@ -1924,7 +1962,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/traverse"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/traverse"
     },
     {
       "name": "@babel/types",
@@ -1937,7 +1975,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@babel/types"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@babel/types"
     },
     {
       "name": "@betteroffice/docx",
@@ -1948,17 +1986,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/microsoft-office/document.worker.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/document.worker.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/document.worker.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/document.worker.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/fonts.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/word-images.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/word-images.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/word-text.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@betteroffice+docx@0.4.3+77c4349d7dcc80cf/node_modules/@betteroffice/docx"
     },
     {
@@ -1970,11 +1999,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/microsoft-office/fonts.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/slide-fonts.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@betteroffice+docx@0.4.3+77c4349d7dcc80cf/node_modules/@betteroffice/fonts"
     },
     {
@@ -1986,14 +2012,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/microsoft-office/presentation.worker.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/slide-fonts-machine.test.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/slide-fonts-machine.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/slide-fonts.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/slide-text.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@betteroffice+pptx@0.2.0/node_modules/@betteroffice/pptx"
     },
     {
@@ -2005,19 +2025,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-activate.test.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-activate.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-cells.test.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-cells.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-cells.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-frame.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-paint.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-pick-machine.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-pointer-machine.ts",
-        "upstream/packages/gui-plugins/src/microsoft-office/sheet-protocol.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@betteroffice+xlsx@0.3.0/node_modules/@betteroffice/xlsx"
     },
     {
@@ -2029,10 +2038,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/script/picker.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@brendonovich+vite-plugin-opencode@0.1.3+6320056debc46c96/node_modules/@brendonovich/vite-plugin-opencode"
     },
     {
@@ -2252,10 +2259,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/shell/mobile-drawer.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@corvu+drawer@0.2.4+5acd844aa9e09af0/node_modules/@corvu/drawer"
     },
     {
@@ -2306,13 +2311,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/session/composer/queue-panel.tsx",
-        "upstream/packages/app/src/shell/titlebar/recent-sessions.tsx",
-        "upstream/packages/app/src/shell/titlebar/sidebar-pins.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@dnd-kit+abstract@0.5.0/node_modules/@dnd-kit/abstract"
     },
     {
@@ -2337,15 +2337,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/session/composer/queue-panel.tsx",
-        "upstream/packages/app/src/session/composer/queue-panel.tsx",
-        "upstream/packages/app/src/shell/titlebar/recent-sessions.tsx",
-        "upstream/packages/app/src/shell/titlebar/sidebar-pins.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@dnd-kit+dom@0.5.0/node_modules/@dnd-kit/dom"
     },
     {
@@ -2370,17 +2363,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/session/composer/queue-panel.tsx",
-        "upstream/packages/app/src/session/composer/queue-panel.tsx",
-        "upstream/packages/app/src/shell/titlebar/recent-sessions.tsx",
-        "upstream/packages/app/src/shell/titlebar/recent-sessions.tsx",
-        "upstream/packages/app/src/shell/titlebar/sidebar-pins.tsx",
-        "upstream/packages/app/src/shell/titlebar/sidebar-pins.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@dnd-kit+solid@0.5.0+5acd844aa9e09af0/node_modules/@dnd-kit/solid"
     },
     {
@@ -2418,10 +2402,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/util/src/observability/otlp.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@effect+opentelemetry@4.1.0+539c5b13a6390655/node_modules/@effect/opentelemetry"
     },
     {
@@ -2435,16 +2417,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/ai/example/tutorial.ts",
+        "upstream/packages/ai/examples/media/decisions.effect.ts",
+        "upstream/packages/ai/examples/media/inputs.effect.ts",
+        "upstream/packages/ai/examples/media/transcription-jobs.effect.ts",
+        "upstream/packages/ai/examples/media/transcription.effect.ts",
+        "upstream/packages/ai/examples/tools/bash-agent.effect.ts",
+        "upstream/packages/ai/examples/tutorial.ts",
         "upstream/packages/ai/script/setup-recording-env.ts",
+        "upstream/packages/ai/test/examples-runner.ts",
         "upstream/packages/ai/test/media.test.ts",
-        "upstream/packages/ai/test/recorded-test.ts",
-        "upstream/packages/cli/script/service-smoke.ts",
-        "upstream/packages/cli/src/index.ts",
-        "upstream/packages/cli/src/server-process.ts",
-        "upstream/packages/cli/src/ssh-askpass.ts",
-        "upstream/packages/cli/test/config.test.ts",
-        "upstream/packages/cli/test/cors.test.ts"
+        "upstream/packages/ai/test/recorded-test.ts"
       ],
       "path": "upstream/node_modules/.bun/@effect+platform-node@4.1.0+cdfe17b7ee0d326d/node_modules/@effect/platform-node"
     },
@@ -2462,7 +2444,10 @@
         "upstream/packages/http-recorder/src/http/recorder.ts",
         "upstream/packages/http-recorder/src/websocket/recorder.ts",
         "upstream/packages/http-recorder/test/support.ts",
+        "upstream/packages/server/src/handlers/experimental/browser-tunnel.ts",
         "upstream/packages/server/src/handlers/machine.ts",
+        "upstream/packages/server/src/process.ts",
+        "upstream/packages/server/test/browser-tunnel.test.ts",
         "upstream/packages/server/test/machine-link.test.ts"
       ],
       "path": "upstream/node_modules/.bun/@effect+platform-node-shared@4.1.0+2155bb14b3e64f80/node_modules/@effect/platform-node-shared"
@@ -2481,6 +2466,7 @@
         "upstream/packages/core/src/database/sqlite.bun.ts",
         "upstream/packages/core/test/database-drizzle.test.ts",
         "upstream/packages/core/test/database-migration.test.ts",
+        "upstream/packages/core/test/fixture/recorded-sql.ts",
         "upstream/packages/core/test/session-search-index.test.ts",
         "upstream/packages/core/test/v1-migration.test.ts"
       ],
@@ -3180,16 +3166,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/happydom.ts",
-        "upstream/packages/gui-plugins/happydom.ts",
-        "upstream/packages/gui-plugins/src/browser/artifact-preview.test.ts",
-        "upstream/packages/gui-plugins/src/browser/remote-preview.test.ts",
-        "upstream/packages/gui-plugins/src/debug/server-heap.test.ts",
-        "upstream/packages/nav-menus/test/happydom.ts",
-        "upstream/packages/session-ui/src/components/line-comment-annotations.test.ts",
-        "upstream/packages/session-ui/src/components/markdown-clipboard.test.ts",
-        "upstream/packages/session-ui/src/components/markdown-fragment-links.test.ts",
-        "upstream/packages/session-ui/src/components/markdown-image.test.ts"
+        "upstream/packages/nav-menus/test/happydom.ts"
       ],
       "path": "upstream/node_modules/.bun/@happy-dom+global-registrator@20.0.11/node_modules/@happy-dom/global-registrator"
     },
@@ -3204,16 +3181,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/perf/composer.bench.ts",
-        "upstream/packages/app/perf/desktop.bench.ts",
-        "upstream/packages/app/perf/diff.bench.ts",
-        "upstream/packages/app/perf/docks.bench.ts",
-        "upstream/packages/app/perf/fixtures/drag.ts",
-        "upstream/packages/app/perf/fixtures/mock.ts",
-        "upstream/packages/app/perf/fixtures/storage.ts",
-        "upstream/packages/app/perf/home.bench.ts",
-        "upstream/packages/app/perf/model-picker.bench.ts",
-        "upstream/packages/app/perf/navigation.bench.ts"
+        "upstream/packages/core/perf/location.bench.ts",
+        "upstream/packages/core/perf/session.bench.ts",
+        "upstream/packages/core/perf/snapshot.bench.ts",
+        "upstream/packages/desktop/perf/binary-size.bench.ts",
+        "upstream/packages/desktop/perf/content.bench.ts",
+        "upstream/packages/desktop/perf/interactions-headless.bench.ts",
+        "upstream/packages/desktop/perf/interactions.bench.ts",
+        "upstream/packages/desktop/perf/launch.bench.ts",
+        "upstream/packages/desktop/perf/streaming.bench.ts",
+        "upstream/packages/desktop/perf/update-restart.bench.ts"
       ],
       "path": "upstream/node_modules/@hona/strobe"
     },
@@ -3722,7 +3699,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/@jridgewell/remapping"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/@jridgewell/remapping"
     },
     {
       "name": "@jridgewell/resolve-uri",
@@ -3826,11 +3803,23 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/session-ui/src/tools/tool-renderer.tsx",
         "upstream/packages/ui/src/components/motion-spring.tsx",
         "upstream/packages/ui/src/navigation/segmented-control/segmented-control.tsx"
       ],
       "path": "upstream/node_modules/.bun/@kitlangton+solid-motion@0.2.2+5acd844aa9e09af0/node_modules/@kitlangton/solid-motion"
+    },
+    {
+      "name": "@kobalte/.bun-tmp-e3267e8fe98e2af1",
+      "version": "0.13.13",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "importEvidence": "none",
+      "importFiles": [],
+      "path": "upstream/node_modules/.bun/@kobalte+core@0.13.13+5acd844aa9e09af0/node_modules/@kobalte/.bun-tmp-e3267e8fe98e2af1"
     },
     {
       "name": "@kobalte/core",
@@ -3843,16 +3832,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/components-lab/focus-visibility.stories.tsx",
-        "upstream/packages/app/src/home/projects/view.tsx",
-        "upstream/packages/app/src/new-session/workspace/selector.tsx",
-        "upstream/packages/app/src/providers/models/select-dialog.tsx",
-        "upstream/packages/app/src/session/composer/plugin-pills.tsx",
-        "upstream/packages/app/src/session/composer/todo-pill.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-popover.tsx",
         "upstream/packages/data/app/src/routes/breadcrumb-select.tsx",
-        "upstream/packages/gui-plugins/src/browser/panel.tsx",
-        "upstream/packages/gui-plugins/src/details/popover.tsx"
+        "upstream/packages/ui/src/actions/button/button.tsx",
+        "upstream/packages/ui/src/actions/icon-button/icon-button.tsx",
+        "upstream/packages/ui/src/components/collapsible.tsx",
+        "upstream/packages/ui/src/components/context-menu.tsx",
+        "upstream/packages/ui/src/components/diagram-preview.tsx",
+        "upstream/packages/ui/src/components/hover-card.tsx",
+        "upstream/packages/ui/src/components/image-preview.tsx",
+        "upstream/packages/ui/src/components/popover.tsx",
+        "upstream/packages/ui/src/components/progress.tsx"
       ],
       "path": "upstream/node_modules/.bun/@kobalte+core@0.13.13+5acd844aa9e09af0/node_modules/@kobalte/core"
     },
@@ -3880,8 +3869,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/core/src/pty/pty.node.ts",
-        "upstream/packages/gui-plugins/src/wsl/runtime.ts"
+        "upstream/packages/core/src/pty/pty.node.ts"
       ],
       "path": "upstream/node_modules/.bun/@lydell+node-pty@1.2.0-beta.12/node_modules/@lydell/node-pty"
     },
@@ -4000,7 +3988,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/@mdx-js/mdx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/@mdx-js/mdx"
     },
     {
       "name": "@modelcontextprotocol/client",
@@ -4014,15 +4002,15 @@
       "importEvidence": "source-import",
       "importFiles": [
         "upstream/packages/client/test/mcp.test.ts",
+        "upstream/packages/core/src/identity/oidc.ts",
+        "upstream/packages/core/src/mcp/client.ts",
+        "upstream/packages/core/src/mcp/client.ts",
+        "upstream/packages/core/src/mcp/client.ts",
         "upstream/packages/core/src/mcp/client.ts",
         "upstream/packages/core/src/mcp/connection.ts",
         "upstream/packages/core/src/mcp/index.ts",
         "upstream/packages/core/src/mcp/oauth.ts",
-        "upstream/packages/core/src/mcp/pool.ts",
-        "upstream/packages/core/src/mcp/socket-client.ts",
-        "upstream/packages/core/src/mcp/stdio.ts",
-        "upstream/packages/core/test/fixture/event-server.ts",
-        "upstream/packages/core/test/mcp-attach.test.ts"
+        "upstream/packages/core/src/mcp/pool.ts"
       ],
       "path": "upstream/node_modules/.bun/@modelcontextprotocol+client@2.4.0/node_modules/@modelcontextprotocol/client"
     },
@@ -4037,6 +4025,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/core/src/mcp/client.ts",
         "upstream/packages/core/src/mcp/oauth.ts"
       ],
       "path": "upstream/node_modules/.bun/@modelcontextprotocol+client@2.4.0/node_modules/@modelcontextprotocol/core"
@@ -4052,7 +4041,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+ddb411d2a89f02e9/node_modules/@modelcontextprotocol/sdk"
+      "path": "upstream/node_modules/.bun/@anthropic-ai+claude-agent-sdk@0.3.301+04dbf60e214c1e72/node_modules/@modelcontextprotocol/sdk"
     },
     {
       "name": "@modelcontextprotocol/server",
@@ -4070,11 +4059,11 @@
         "upstream/packages/core/src/plugin/provider/claude-agent/tools/server.ts",
         "upstream/packages/core/src/plugin/provider/claude-agent/tools/server.ts",
         "upstream/packages/core/test/fixture/mcp-echo.ts",
-        "upstream/packages/core/test/fixture/mcp-modern-stdio.ts",
-        "upstream/packages/core/test/fixture/mcp-modern-stdio.ts",
-        "upstream/packages/core/test/fixture/mcp-output-schema.ts",
-        "upstream/packages/core/test/fixture/mcp-output-schema.ts",
-        "upstream/packages/core/test/fixture/mcp-prompts.ts"
+        "upstream/packages/core/test/mcp/fixture/fake-stdio.ts",
+        "upstream/packages/core/test/mcp/fixture/http.ts",
+        "upstream/packages/core/test/mcp/fixture/server.ts",
+        "upstream/packages/core/test/mcp/fixture/server.ts",
+        "upstream/packages/core/test/mcp/fixture/stdio.ts"
       ],
       "path": "upstream/node_modules/.bun/@modelcontextprotocol+server@2.4.0/node_modules/@modelcontextprotocol/server"
     },
@@ -4167,7 +4156,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+759ce506b1ed1a42/node_modules/@npmcli/agent"
+      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+2b91fc17bf64bdfd/node_modules/@npmcli/agent"
     },
     {
       "name": "@npmcli/arborist",
@@ -4182,7 +4171,7 @@
       "importFiles": [
         "upstream/packages/util/src/npm.ts"
       ],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/arborist"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/arborist"
     },
     {
       "name": "@npmcli/config",
@@ -4211,7 +4200,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/fs"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/fs"
     },
     {
       "name": "@npmcli/git",
@@ -4237,7 +4226,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/installed-package-contents"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/installed-package-contents"
     },
     {
       "name": "@npmcli/map-workspaces",
@@ -4250,7 +4239,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/map-workspaces"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/map-workspaces"
     },
     {
       "name": "@npmcli/metavuln-calculator",
@@ -4263,7 +4252,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/metavuln-calculator"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/metavuln-calculator"
     },
     {
       "name": "@npmcli/name-from-folder",
@@ -4276,7 +4265,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/name-from-folder"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/name-from-folder"
     },
     {
       "name": "@npmcli/node-gyp",
@@ -4289,7 +4278,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/node-gyp"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/node-gyp"
     },
     {
       "name": "@npmcli/package-json",
@@ -4302,7 +4291,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/package-json"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/package-json"
     },
     {
       "name": "@npmcli/promise-spawn",
@@ -4328,7 +4317,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/query"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/query"
     },
     {
       "name": "@npmcli/redact",
@@ -4341,7 +4330,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/redact"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/redact"
     },
     {
       "name": "@npmcli/run-script",
@@ -4354,7 +4343,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/@npmcli/run-script"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/@npmcli/run-script"
     },
     {
       "name": "@number0/iroh",
@@ -4790,7 +4779,7 @@
     },
     {
       "name": "@opencode/client",
-      "version": "2.4.1",
+      "version": "2.6.7",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "runtime",
@@ -4801,20 +4790,20 @@
       "importFiles": [
         "overlay/packages/cli/src/commands/handlers/ocx/model.ts",
         "overlay/packages/cli/src/commands/handlers/ocx/model.ts",
-        "upstream/packages/app/component-tests/plugin-host.fixture.tsx",
-        "upstream/packages/app/component-tests/plugin-host.spec.ts",
-        "upstream/packages/app/component-tests/session-containment.fixture.tsx",
-        "upstream/packages/app/component-tests/sources-experiment.spec.ts",
-        "upstream/packages/app/e2e/regression/background-read-failure.spec.ts",
-        "upstream/packages/app/e2e/regression/command-palette.spec.ts",
-        "upstream/packages/app/e2e/regression/home.spec.ts",
-        "upstream/packages/app/e2e/regression/new-session.spec.ts"
+        "upstream/packages/cli/script/service-smoke.ts",
+        "upstream/packages/cli/src/acp/agent.ts",
+        "upstream/packages/cli/src/acp/catalog.ts",
+        "upstream/packages/cli/src/acp/client.ts",
+        "upstream/packages/cli/src/acp/compaction.ts",
+        "upstream/packages/cli/src/acp/directories.ts",
+        "upstream/packages/cli/src/acp/elicitation.ts",
+        "upstream/packages/cli/src/acp/permission.ts"
       ],
       "path": "upstream/node_modules/@opencode/client"
     },
     {
       "name": "@opencode/plugin",
-      "version": "2.4.1",
+      "version": "2.6.7",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "runtime",
@@ -4990,10 +4979,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/util/src/observability/otlp.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@anthropic-ai+sdk@1.3.0+969a6d035afea0f4/node_modules/@opentelemetry/api"
     },
     {
@@ -5018,10 +5005,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/util/src/observability/otlp.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@opentelemetry+context-async-hooks@2.8.0+460773ef8ff1e07c/node_modules/@opentelemetry/context-async-hooks"
     },
     {
@@ -5046,10 +5031,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/util/src/observability/otlp.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@opentelemetry+exporter-trace-otlp-http@0.219.0+460773ef8ff1e07c/node_modules/@opentelemetry/exporter-trace-otlp-http"
     },
     {
@@ -5152,10 +5135,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/util/src/observability/otlp.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@effect+opentelemetry@4.1.0+539c5b13a6390655/node_modules/@opentelemetry/sdk-trace-base"
     },
     {
@@ -5186,7 +5167,7 @@
     },
     {
       "name": "@opentui/core",
-      "version": "0.9.4",
+      "version": "0.9.18",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "runtime",
@@ -5206,7 +5187,7 @@
         "upstream/packages/cli/src/ocx/complete/ghost.test.ts",
         "upstream/packages/cli/src/ocx/complete/ghost.test.ts"
       ],
-      "path": "upstream/node_modules/.bun/@opentui+core@0.9.4+eff4d38d6a4a2cd9/node_modules/@opentui/core"
+      "path": "upstream/node_modules/.bun/@opentui+core@0.9.18+eff4d38d6a4a2cd9/node_modules/@opentui/core"
     },
     {
       "name": "@opentui/core-darwin-arm64",
@@ -5301,7 +5282,7 @@
     },
     {
       "name": "@opentui/core-win32-x64",
-      "version": "0.9.4",
+      "version": "0.9.18",
       "license": "MIT AND LGPL-2.1-or-later",
       "licenseStatus": "missing",
       "reachability": "runtime",
@@ -5310,11 +5291,11 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@opentui+core-win32-x64@0.9.4/node_modules/@opentui/core-win32-x64"
+      "path": "upstream/node_modules/.bun/@opentui+core-win32-x64@0.9.18/node_modules/@opentui/core-win32-x64"
     },
     {
       "name": "@opentui/keymap",
-      "version": "0.9.4",
+      "version": "0.9.18",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "not-reached",
@@ -5323,22 +5304,22 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/shell/commands/command.tsx",
-        "upstream/packages/app/src/shell/commands/key-sequence.tsx",
-        "upstream/packages/app/src/shell/commands/keymap.ts",
-        "upstream/packages/app/src/shell/commands/keymap.ts",
-        "upstream/packages/app/src/shell/commands/keymap.ts",
         "upstream/packages/cli-rs/parity/oracle/U.2-keymap/harness.ts",
         "upstream/packages/tui/src/config/index.tsx",
         "upstream/packages/tui/src/config/keybind.ts",
         "upstream/packages/tui/src/config/keybind.ts",
-        "upstream/packages/tui/src/config/v1/index.tsx"
+        "upstream/packages/tui/src/config/v1/index.tsx",
+        "upstream/packages/tui/src/config/v1/keybind.ts",
+        "upstream/packages/tui/src/config/v1/keybind.ts",
+        "upstream/packages/tui/src/context/keymap.tsx",
+        "upstream/packages/tui/src/context/keymap.tsx",
+        "upstream/packages/tui/src/context/keymap.tsx"
       ],
-      "path": "upstream/node_modules/.bun/@opentui+keymap@0.9.4+90ea2d58dfd47307/node_modules/@opentui/keymap"
+      "path": "upstream/node_modules/.bun/@opentui+keymap@0.9.18+46ae89f1d41a9485/node_modules/@opentui/keymap"
     },
     {
       "name": "@opentui/solid",
-      "version": "0.9.4",
+      "version": "0.9.18",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "runtime",
@@ -5358,7 +5339,7 @@
         "upstream/packages/cli-rs/parity/component/P.2-latex.tsx",
         "upstream/packages/cli-rs/parity/component/P.3-markdown.tsx"
       ],
-      "path": "upstream/node_modules/.bun/@opentui+keymap@0.9.4+90ea2d58dfd47307/node_modules/@opentui/solid"
+      "path": "upstream/node_modules/.bun/@opentui+keymap@0.9.18+46ae89f1d41a9485/node_modules/@opentui/solid"
     },
     {
       "name": "@opentunnel/client",
@@ -6204,16 +6185,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/custom-elements.d.ts",
-        "upstream/packages/session-ui/component-tests/file-viewer.fixture.tsx",
-        "upstream/packages/session-ui/src/components/file-comment-selection.tsx",
-        "upstream/packages/session-ui/src/components/file.tsx",
-        "upstream/packages/session-ui/src/components/file.tsx",
-        "upstream/packages/session-ui/src/components/line-comment-annotations.test.ts",
-        "upstream/packages/session-ui/src/components/line-comment-annotations.tsx",
-        "upstream/packages/session-ui/src/components/line-comment-machine.test.ts",
-        "upstream/packages/session-ui/src/components/line-comment-machine.ts",
-        "upstream/packages/session-ui/src/components/session-diff.test.ts"
+        "upstream/packages/ui/src/custom-elements.d.ts"
       ],
       "path": "upstream/node_modules/.bun/@kitlangton+knobs@0.4.0-next.22+11d428d624801fd6/node_modules/@pierre/diffs"
     },
@@ -6228,7 +6200,6 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/session-ui/src/components/markdown.worker.ts",
         "upstream/packages/ui/src/context/highlight-theme.tsx",
         "upstream/packages/ui/src/context/marked-parser.tsx"
       ],
@@ -6269,12 +6240,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/workspaces/selection/dialog.tsx",
-        "upstream/packages/gui-plugins/src/file/list.tsx",
-        "upstream/packages/gui-plugins/src/file/pierre-tree.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@pierre+trees@1.0.0-beta.6+80fae9dc76ad7d1d/node_modules/@pierre/trees"
     },
     {
@@ -6304,7 +6271,8 @@
         "upstream/packages/data/core/src/database.ts",
         "upstream/packages/data/core/src/domain/home.ts",
         "upstream/packages/data/core/src/ensure-unique-users.ts",
-        "upstream/packages/data/core/src/honeycomb-backfill.ts"
+        "upstream/packages/data/core/src/honeycomb-backfill.ts",
+        "upstream/packages/data/core/src/stat-sync.test.ts"
       ],
       "path": "upstream/node_modules/.bun/@planetscale+database@1.19.0/node_modules/@planetscale/database"
     },
@@ -6317,19 +6285,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/component-tests/browser-pane-restore.spec.ts",
-        "upstream/packages/app/component-tests/browser-pane.spec.ts",
-        "upstream/packages/app/component-tests/browser-settings.spec.ts",
-        "upstream/packages/app/component-tests/browser-site-chooser.spec.ts",
-        "upstream/packages/app/component-tests/dialog-popups.spec.ts",
-        "upstream/packages/app/component-tests/focus-rescue.spec.ts",
-        "upstream/packages/app/component-tests/grow.spec.ts",
-        "upstream/packages/app/component-tests/image-preview.spec.ts",
-        "upstream/packages/app/component-tests/new-session-wordmark.spec.ts",
-        "upstream/packages/app/component-tests/plugin-host.spec.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@playwright+test@1.60.0/node_modules/@playwright/test"
     },
     {
@@ -7279,14 +7236,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/app.tsx",
-        "upstream/packages/app/src/entry.tsx",
-        "upstream/packages/app/src/shell/errors/error.tsx",
-        "upstream/packages/app/src/shell/errors/error.tsx",
-        "upstream/packages/desktop/src/renderer/startup/sentry.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@sentry+solid@10.71.0+9ce5e037b2716af7/node_modules/@sentry/solid"
     },
     {
@@ -7298,10 +7249,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/vite.config.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@sentry+vite-plugin@5.4.0+ead0f4022f3656eb/node_modules/@sentry/vite-plugin"
     },
     {
@@ -7471,7 +7420,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@sigstore+sign@4.1.1+759ce506b1ed1a42/node_modules/@sigstore/sign"
+      "path": "upstream/node_modules/.bun/@sigstore+sign@4.1.1+2b91fc17bf64bdfd/node_modules/@sigstore/sign"
     },
     {
       "name": "@sigstore/tuf",
@@ -7484,7 +7433,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@sigstore+tuf@4.0.2+759ce506b1ed1a42/node_modules/@sigstore/tuf"
+      "path": "upstream/node_modules/.bun/@sigstore+tuf@4.0.2+2b91fc17bf64bdfd/node_modules/@sigstore/tuf"
     },
     {
       "name": "@sigstore/verify",
@@ -7515,7 +7464,7 @@
         "upstream/packages/core/src/image/photon-wasm.bun.ts",
         "upstream/packages/core/test/fixture/photon-exit.ts",
         "upstream/packages/core/test/image-photon.test.ts",
-        "upstream/packages/core/test/tool-read.test.ts",
+        "upstream/packages/core/test/project-icon.test.ts",
         "upstream/packages/core/test/tool-read.test.ts",
         "upstream/packages/core/test/tool-read.test.ts",
         "upstream/packages/core/test/tool-read.test.ts",
@@ -7573,6 +7522,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/ai/src/protocols/bedrock-event-stream.ts",
         "upstream/packages/ai/src/protocols/bedrock-event-stream.ts",
         "upstream/packages/ai/test/provider/bedrock-converse.test.ts"
       ],
@@ -7709,7 +7659,6 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/runtime/server/client.tsx",
         "upstream/packages/tui/src/context/client.tsx",
         "upstream/packages/tui/test/context/session-retention.test.ts"
       ],
@@ -7726,16 +7675,15 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/components-lab/browser.tsx",
-        "upstream/packages/app/src/composer/attachments/attachments.ts",
-        "upstream/packages/app/src/composer/composer.tsx",
-        "upstream/packages/app/src/composer/editor/quote-comment.tsx",
-        "upstream/packages/app/src/home/sessions/alt-hold.ts",
-        "upstream/packages/app/src/home/sessions/search.ts",
-        "upstream/packages/app/src/new-session/location/dialog.tsx",
-        "upstream/packages/app/src/new-session/workspace/selector.tsx",
-        "upstream/packages/app/src/providers/models/select-dialog.tsx",
-        "upstream/packages/app/src/runtime/plugin/app-links.ts"
+        "upstream/packages/ui/src/components/diagram-preview.tsx",
+        "upstream/packages/ui/src/components/image-preview.tsx",
+        "upstream/packages/ui/src/components/list.tsx",
+        "upstream/packages/ui/src/context/dialog.tsx",
+        "upstream/packages/ui/src/data-display/line-comment/line-comment.tsx",
+        "upstream/packages/ui/src/hooks/create-auto-scroll.tsx",
+        "upstream/packages/ui/src/navigation/menu/menu.tsx",
+        "upstream/packages/ui/src/overlays/tooltip/tooltip.tsx",
+        "upstream/packages/ui/src/theme/context.tsx"
       ],
       "path": "upstream/node_modules/.bun/@kobalte+utils@0.9.2+5acd844aa9e09af0/node_modules/@solid-primitives/event-listener"
     },
@@ -7748,19 +7696,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/composer/editor/editor.tsx",
-        "upstream/packages/app/src/home/sessions/view.tsx",
-        "upstream/packages/app/src/session/composer/activity-chips.tsx",
-        "upstream/packages/app/src/session/timeline/virtualizer.tsx",
-        "upstream/packages/app/src/settings/workspaces/projects.tsx",
-        "upstream/packages/app/src/settings/workspaces/workspaces.tsx",
-        "upstream/packages/app/src/shell/titlebar/pinned-area.tsx",
-        "upstream/packages/app/src/shell/titlebar/recent-sessions.tsx",
-        "upstream/packages/app/src/shell/titlebar/sidebar-pins.tsx",
-        "upstream/packages/app/src/shell/titlebar/tab-strip.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@kobalte+utils@0.9.2+5acd844aa9e09af0/node_modules/@solid-primitives/keyed"
     },
     {
@@ -7785,19 +7722,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/composer/composer.tsx",
-        "upstream/packages/app/src/composer/editor/editor.tsx",
-        "upstream/packages/app/src/home/route.tsx",
-        "upstream/packages/app/src/runtime/plugin/host-apis.tsx",
-        "upstream/packages/app/src/runtime/plugin/panels.tsx",
-        "upstream/packages/app/src/runtime/plugin/side-region.tsx",
-        "upstream/packages/app/src/session/header/session-header.tsx",
-        "upstream/packages/app/src/session/model.ts",
-        "upstream/packages/app/src/session/timeline/quote.tsx",
-        "upstream/packages/app/src/session/timeline/virtualizer.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@kobalte+utils@0.9.2+5acd844aa9e09af0/node_modules/@solid-primitives/media"
     },
     {
@@ -7850,16 +7776,15 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/composer/editor/editor.tsx",
-        "upstream/packages/app/src/composer/editor/quote-comment.tsx",
-        "upstream/packages/app/src/home/projects/view.tsx",
-        "upstream/packages/app/src/new-session/view.tsx",
-        "upstream/packages/app/src/new-session/workspace/selector.tsx",
-        "upstream/packages/app/src/providers/models/select-dialog.tsx",
-        "upstream/packages/app/src/runtime/plugin/side-region.tsx",
-        "upstream/packages/app/src/session/requests/session-question-dock-classic.tsx",
-        "upstream/packages/app/src/session/requests/session-question-dock-experimental.tsx",
-        "upstream/packages/app/src/session/screen-layout.ts"
+        "upstream/packages/ui/src/components/diagram-preview.tsx",
+        "upstream/packages/ui/src/components/image-preview.tsx",
+        "upstream/packages/ui/src/components/menu-scroll.tsx",
+        "upstream/packages/ui/src/components/scroll-view.tsx",
+        "upstream/packages/ui/src/components/text-strikethrough.lab.tsx",
+        "upstream/packages/ui/src/components/text-strikethrough.tsx",
+        "upstream/packages/ui/src/components/truncated-text.tsx",
+        "upstream/packages/ui/src/forms/search-list/search-list.tsx",
+        "upstream/packages/ui/src/forms/typeahead/typeahead.tsx"
       ],
       "path": "upstream/node_modules/.bun/@kobalte+core@0.13.13+5acd844aa9e09af0/node_modules/@solid-primitives/resize-observer"
     },
@@ -7885,12 +7810,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/browser/panel.tsx",
-        "upstream/packages/gui-plugins/src/browser/viewport-controls.tsx",
-        "upstream/packages/gui-plugins/src/review/model.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@solid-primitives+memo@1.5.1+5acd844aa9e09af0/node_modules/@solid-primitives/scheduled"
     },
     {
@@ -7915,17 +7836,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/runtime/persistence/drafts.ts",
-        "upstream/packages/app/src/runtime/persistence/namespace.ts",
-        "upstream/packages/app/src/runtime/persistence/persist.test.ts",
-        "upstream/packages/app/src/runtime/persistence/persist.ts",
-        "upstream/packages/app/src/runtime/persistence/storage.ts",
-        "upstream/packages/app/src/runtime/platform/platform.tsx",
-        "upstream/packages/app/test-browser/prompt-persistence.test.ts",
-        "upstream/packages/app/test-browser/server-notification-state.test.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@solid-primitives+storage@4.4.0+5acd844aa9e09af0/node_modules/@solid-primitives/storage"
     },
     {
@@ -7965,16 +7877,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/app.tsx",
-        "upstream/packages/app/src/session/route.tsx",
-        "upstream/packages/app/test-browser/solid-router-cleanup.test.ts",
         "upstream/packages/data/app/src/app.tsx",
         "upstream/packages/data/app/src/component/agent-meta.tsx",
         "upstream/packages/data/app/src/component/locale-links.tsx",
         "upstream/packages/data/app/src/component/model-compare-detail.tsx",
         "upstream/packages/data/app/src/component/not-found-meta.tsx",
         "upstream/packages/data/app/src/routes/compare/index.tsx",
-        "upstream/packages/data/app/src/routes/compare/[firstFamily]/[secondFamily].tsx"
+        "upstream/packages/data/app/src/routes/compare/[firstFamily]/[secondFamily].tsx",
+        "upstream/packages/data/app/src/routes/embed/[section].tsx",
+        "upstream/packages/data/app/src/routes/index.tsx",
+        "upstream/packages/data/app/src/routes/[...404].tsx"
       ],
       "path": "upstream/node_modules/.bun/@solidjs+meta@0.29.4+5acd844aa9e09af0/node_modules/@solidjs/meta"
     },
@@ -7989,16 +7901,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/e2e/utils/app-direction.fixture.tsx",
-        "upstream/packages/app/e2e/utils/settings-wsl.fixture.tsx",
-        "upstream/packages/app/e2e/utils/windows-menu.fixture.tsx",
-        "upstream/packages/app/src/app.tsx",
-        "upstream/packages/app/src/components-lab/lab.tsx",
-        "upstream/packages/app/src/composer/comments.tsx",
-        "upstream/packages/app/src/composer/persistence.tsx",
-        "upstream/packages/app/src/home/projects/actions.tsx",
-        "upstream/packages/app/src/home/projects/landing.tsx",
-        "upstream/packages/app/src/new-session/route.tsx"
+        "upstream/packages/data/app/src/app.tsx",
+        "upstream/packages/data/app/src/component/model-compare-detail.tsx",
+        "upstream/packages/data/app/src/routes/compare/index.tsx",
+        "upstream/packages/data/app/src/routes/compare/[firstFamily]/[secondFamily].tsx",
+        "upstream/packages/data/app/src/routes/embed/[section].tsx",
+        "upstream/packages/data/app/src/routes/index.tsx",
+        "upstream/packages/data/app/src/routes/model-catalog.ts",
+        "upstream/packages/data/app/src/routes/stats-shell.tsx",
+        "upstream/packages/data/app/src/routes/[lab]/index.tsx",
+        "upstream/packages/data/app/src/routes/[lab]/[model].tsx"
       ],
       "path": "upstream/node_modules/.bun/@sentry+solid@10.71.0+9ce5e037b2716af7/node_modules/@solidjs/router"
     },
@@ -8019,9 +7931,10 @@
         "upstream/packages/data/app/src/entry-server.tsx",
         "upstream/packages/data/app/src/lib/noindex.ts",
         "upstream/packages/data/app/src/middleware.ts",
+        "upstream/packages/data/app/src/routes/oembed.ts",
         "upstream/packages/data/app/vite.config.ts"
       ],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/@solidjs/start"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/@solidjs/start"
     },
     {
       "name": "@speed-highlight/core",
@@ -8060,6 +7973,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/ai/src/tool.ts",
         "upstream/packages/core/src/rpc.ts",
         "upstream/packages/core/src/tool/runtime.ts",
         "upstream/packages/schema/src/rpc.ts",
@@ -8271,12 +8185,9 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/vite.js",
-        "upstream/packages/stories/vite.config.ts"
-      ],
-      "path": "upstream/node_modules/.bun/@tailwindcss+vite@4.1.11+f9f86384e22dc9a2/node_modules/@tailwindcss/vite"
+      "importEvidence": "none",
+      "importFiles": [],
+      "path": "upstream/node_modules/.bun/@tailwindcss+vite@4.1.11+bb71decfb748ce99/node_modules/@tailwindcss/vite"
     },
     {
       "name": "@tanstack/query-core",
@@ -8300,19 +8211,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/app.tsx",
-        "upstream/packages/app/src/components-lab/dialog-story-runtime.tsx",
-        "upstream/packages/app/src/home/projects/browse-view.tsx",
-        "upstream/packages/app/src/home/sessions/controller.tsx",
-        "upstream/packages/app/src/home/sessions/queries.ts",
-        "upstream/packages/app/src/runtime/server/global-sync/bootstrap.test.ts",
-        "upstream/packages/app/src/runtime/server/global-sync/bootstrap.ts",
-        "upstream/packages/app/src/runtime/server/sync.tsx",
-        "upstream/packages/app/src/session/commands/rename-session.ts",
-        "upstream/packages/app/src/session/commands/use-session-commands.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@tanstack+solid-query@5.91.4+5acd844aa9e09af0/node_modules/@tanstack/solid-query"
     },
     {
@@ -8324,16 +8224,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/e2e/reproduction/timeline-suspense/main.tsx",
-        "upstream/packages/app/src/session/timeline/observe-element-offset.test.ts",
-        "upstream/packages/app/src/session/timeline/observe-element-offset.ts",
-        "upstream/packages/app/src/session/timeline/virtualizer.tsx",
-        "upstream/packages/app/test-browser/solid-virtual.test.ts",
-        "upstream/packages/gui-plugins/src/browser/site-chooser.tsx",
-        "upstream/packages/gui-plugins/src/file/list.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@tanstack+solid-virtual@3.13.37+5acd844aa9e09af0/node_modules/@tanstack/solid-virtual"
     },
     {
@@ -8360,7 +8252,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+cd1ae6e3855c78da/node_modules/@textjs/app"
+      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+728fc9dc4fc9b487/node_modules/@textjs/app"
     },
     {
       "name": "@textjs/core",
@@ -8373,7 +8265,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+cd1ae6e3855c78da/node_modules/@textjs/core"
+      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+728fc9dc4fc9b487/node_modules/@textjs/core"
     },
     {
       "name": "@textjs/opencode",
@@ -8386,7 +8278,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+cd1ae6e3855c78da/node_modules/@textjs/opencode"
+      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+728fc9dc4fc9b487/node_modules/@textjs/opencode"
     },
     {
       "name": "@textjs/react",
@@ -8399,7 +8291,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+cd1ae6e3855c78da/node_modules/@textjs/react"
+      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+728fc9dc4fc9b487/node_modules/@textjs/react"
     },
     {
       "name": "@trickfilm400/rollup-plugin-off-main-thread",
@@ -8609,7 +8501,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/@types/babel__traverse"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/@types/babel__traverse"
     },
     {
       "name": "@types/braces",
@@ -8728,7 +8620,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/@types/estree"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/@types/estree"
     },
     {
       "name": "@types/estree-jsx",
@@ -8741,7 +8633,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/@types/estree-jsx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/@types/estree-jsx"
     },
     {
       "name": "@types/fs-extra",
@@ -8767,7 +8659,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/@types/hast"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/@types/hast"
     },
     {
       "name": "@types/http-cache-semantics",
@@ -8819,7 +8711,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/@types/mdx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/@types/mdx"
     },
     {
       "name": "@types/micromatch",
@@ -8832,7 +8724,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/@types/micromatch"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/@types/micromatch"
     },
     {
       "name": "@types/mime-types",
@@ -9422,6 +9314,24 @@
       "path": "upstream/node_modules/.bun/@ungap+structured-clone@1.3.3/node_modules/@ungap/structured-clone"
     },
     {
+      "name": "@valibot/to-json-schema",
+      "version": "1.8.0",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "importEvidence": "source-import",
+      "importFiles": [
+        "upstream/packages/ai/examples/tools/schemas.effect.ts",
+        "upstream/packages/ai/examples/tools/schemas.ts",
+        "upstream/packages/ai/test/tool-standard-schema.test.ts",
+        "upstream/packages/ai/test/tool.types.ts"
+      ],
+      "path": "upstream/node_modules/.bun/@valibot+to-json-schema@1.8.0+86b61b8ddb44984a/node_modules/@valibot/to-json-schema"
+    },
+    {
       "name": "@vitejs/plugin-react",
       "version": "4.7.0",
       "license": "MIT",
@@ -9432,7 +9342,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+cd1ae6e3855c78da/node_modules/@vitejs/plugin-react"
+      "path": "upstream/node_modules/.bun/@textjs+app@1.6.1+728fc9dc4fc9b487/node_modules/@vitejs/plugin-react"
     },
     {
       "name": "@webgpu/types",
@@ -9612,10 +9522,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/src/main/native/logging.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@zip.js+zip.js@2.7.62/node_modules/@zip.js/zip.js"
     },
     {
@@ -9657,7 +9565,7 @@
       "importFiles": [
         "upstream/packages/codemode/src/codemode/scan.ts"
       ],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/acorn"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/acorn"
     },
     {
       "name": "acorn-jsx",
@@ -9683,7 +9591,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+759ce506b1ed1a42/node_modules/agent-base"
+      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+2b91fc17bf64bdfd/node_modules/agent-base"
     },
     {
       "name": "ajv",
@@ -9709,7 +9617,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/ajv-formats"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/ajv-formats"
     },
     {
       "name": "ansi-colors",
@@ -9759,12 +9667,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/script/windows-installer.test.ts",
-        "upstream/packages/desktop/script/windows-installer.test.ts",
-        "upstream/packages/desktop/script/windows-installer.test.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/app-builder-lib@26.15.7+12eeda16c03d730e/node_modules/app-builder-lib"
     },
     {
@@ -9996,11 +9900,11 @@
       "version": "5.0.2",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of @opentui/solid"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/@opentui+solid@0.9.4+955bd0e0a59cdfb4/node_modules/babel-plugin-module-resolver"
     },
@@ -10054,7 +9958,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.4+955bd0e0a59cdfb4/node_modules/babel-preset-solid"
+      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.18+b50d6bd07c24affe/node_modules/babel-preset-solid"
     },
     {
       "name": "bail",
@@ -10145,7 +10049,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/bin-links"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/bin-links"
     },
     {
       "name": "blake3-wasm",
@@ -10184,7 +10088,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/body-parser"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/body-parser"
     },
     {
       "name": "boolbase",
@@ -10340,7 +10244,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@opentui+core@0.9.4+eff4d38d6a4a2cd9/node_modules/bun-ffi-structs"
+      "path": "upstream/node_modules/.bun/@opentui+core@0.9.18+eff4d38d6a4a2cd9/node_modules/bun-ffi-structs"
     },
     {
       "name": "bun-pty",
@@ -10394,7 +10298,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/bytes"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/bytes"
     },
     {
       "name": "bytestreamjs",
@@ -10433,7 +10337,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/cacache"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/cacache"
     },
     {
       "name": "cacheable-lookup",
@@ -10771,7 +10675,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/collapse-white-space"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/collapse-white-space"
     },
     {
       "name": "color-convert",
@@ -10849,7 +10753,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/common-ancestor-path"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/common-ancestor-path"
     },
     {
       "name": "common-tags",
@@ -10873,10 +10777,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/patchmark/test/fuzz.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/commonmark@0.31.2/node_modules/commonmark"
     },
     {
@@ -10888,11 +10790,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/patchmark/test/commonmark-spec.test.ts",
-        "upstream/packages/patchmark/test/fuzz.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/commonmark-spec@0.31.2/node_modules/commonmark-spec"
     },
     {
@@ -10971,7 +10870,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/content-type"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/content-type"
     },
     {
       "name": "convert-source-map",
@@ -10984,7 +10883,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/convert-source-map"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/convert-source-map"
     },
     {
       "name": "cookie",
@@ -11010,7 +10909,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/cookie-es"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/cookie-es"
     },
     {
       "name": "cookie-signature",
@@ -11062,7 +10961,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/cors"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/cors"
     },
     {
       "name": "cross-dirname",
@@ -11092,7 +10991,7 @@
     },
     {
       "name": "cross-spawn",
-      "version": "7.0.6",
+      "version": "7.1.0",
       "license": "MIT",
       "licenseStatus": "allowed",
       "reachability": "not-reached",
@@ -11431,7 +11330,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/debug"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/debug"
     },
     {
       "name": "decimal.js",
@@ -11574,7 +11473,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/defu"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/defu"
     },
     {
       "name": "delayed-stream",
@@ -11652,7 +11551,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/devlop"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/devlop"
     },
     {
       "name": "devtools-protocol",
@@ -11663,19 +11562,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/browser/cdp.ts",
-        "upstream/packages/gui-plugins/src/browser/chromium.ts",
-        "upstream/packages/gui-plugins/src/browser/diagnostics-machine.test.ts",
-        "upstream/packages/gui-plugins/src/browser/diagnostics-machine.ts",
-        "upstream/packages/gui-plugins/src/browser/diagnostics.ts",
-        "upstream/packages/gui-plugins/src/browser/field-value.test.ts",
-        "upstream/packages/gui-plugins/src/browser/mobile-emulation.ts",
-        "upstream/packages/gui-plugins/src/browser/native-page-menu.ts",
-        "upstream/packages/gui-plugins/src/browser/snapshot.test.ts",
-        "upstream/packages/gui-plugins/src/browser/snapshot.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/chromium-bidi@17.0.2+18cda80f7086e1b9/node_modules/devtools-protocol"
     },
     {
@@ -11702,18 +11590,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/e2e/regression/patch-border.spec.ts",
-        "upstream/packages/app/e2e/regression/patch-sticky-header.spec.ts",
-        "upstream/packages/app/e2e/regression/timeline-geometry.spec.ts",
-        "upstream/packages/app/e2e/regression/timeline-stream.spec.ts",
-        "upstream/packages/app/e2e/stability/file-matrix.spec.ts",
-        "upstream/packages/app/e2e/stability/file-mutation.spec.ts",
-        "upstream/packages/app/e2e/stability/interaction.spec.ts",
-        "upstream/packages/app/e2e/stability/scroll-interaction.spec.ts",
-        "upstream/packages/app/e2e/utils/session-fixture.ts",
-        "upstream/packages/app/perf/fixtures/diffs.ts"
+        "upstream/packages/cli/src/acp/permission.ts",
+        "upstream/packages/cli/test/acp/prompt.test.ts",
+        "upstream/packages/cli/test/acp/wire-fixture.ts",
+        "upstream/packages/cli-rs/script/gen/structured-patch.ts",
+        "upstream/packages/core/src/instruction-discovery.ts",
+        "upstream/packages/core/src/tool/plugin/file-diff.ts",
+        "upstream/packages/core/src/vcs/patch.ts",
+        "upstream/packages/core/test/tool/file-diff.test.ts"
       ],
-      "path": "upstream/node_modules/.bun/@opentui+core@0.9.4+eff4d38d6a4a2cd9/node_modules/diff"
+      "path": "upstream/node_modules/.bun/@opentui+core@0.9.18+eff4d38d6a4a2cd9/node_modules/diff"
     },
     {
       "name": "dir-compare",
@@ -11789,10 +11675,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/session-ui/src/components/markdown-cache.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/dompurify@3.4.17/node_modules/dompurify"
     },
     {
@@ -11859,8 +11743,7 @@
       "importEvidence": "source-import",
       "importFiles": [
         "upstream/packages/core/drizzle.config.ts",
-        "upstream/packages/data/core/drizzle.config.ts",
-        "upstream/packages/desktop/drizzle.config.ts"
+        "upstream/packages/data/core/drizzle.config.ts"
       ],
       "path": "upstream/node_modules/.bun/drizzle-kit@1.0.0-rc.5-ab785fc/node_modules/drizzle-kit"
     },
@@ -11875,16 +11758,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/core/models/event-bus.detailed.tear.ts",
+        "upstream/packages/core/models/event-bus.simple.tear.ts",
+        "upstream/packages/core/models/session-history.detailed.tear.ts",
+        "upstream/packages/core/models/session-history.simple.tear.ts",
         "upstream/packages/core/src/account/sql.ts",
+        "upstream/packages/core/src/artifact/sql.ts",
+        "upstream/packages/core/src/artifact.ts",
         "upstream/packages/core/src/automation/sql.ts",
         "upstream/packages/core/src/automation/sql.ts",
-        "upstream/packages/core/src/automation.ts",
-        "upstream/packages/core/src/bus.ts",
-        "upstream/packages/core/src/credential/sql.ts",
-        "upstream/packages/core/src/credential.ts",
-        "upstream/packages/core/src/database/batch.ts",
-        "upstream/packages/core/src/database/drizzle/effect-sqlite/driver.ts",
-        "upstream/packages/core/src/database/drizzle/effect-sqlite/driver.ts"
+        "upstream/packages/core/src/automation.ts"
       ],
       "path": "upstream/node_modules/.bun/drizzle-orm@1.0.0-rc.5-169397b+615addbc028ae414/node_modules/drizzle-orm"
     },
@@ -11970,12 +11853,12 @@
         "overlay/packages/cli/src/commands/ocx.ts",
         "overlay/packages/core/src/plugin/ocx-egress.ts",
         "overlay/packages/core/test/ocx-egress.test.ts",
-        "upstream/packages/ai/example/tutorial.ts",
-        "upstream/packages/ai/example/tutorial.ts",
-        "upstream/packages/ai/script/setup-recording-env.ts",
-        "upstream/packages/ai/script/setup-recording-env.ts"
+        "upstream/packages/ai/examples/basics/conversation.effect.ts",
+        "upstream/packages/ai/examples/basics/generate.effect.ts",
+        "upstream/packages/ai/examples/basics/messages.effect.ts",
+        "upstream/packages/ai/examples/basics/outcomes.effect.ts"
       ],
-      "path": "upstream/node_modules/.bun/@effect+opentelemetry@4.1.0+539c5b13a6390655/node_modules/effect"
+      "path": "upstream/node_modules/.bun/@anomaly+tear@0.3.1+64f39b9bbd3fb4f0/node_modules/effect"
     },
     {
       "name": "ejs",
@@ -12001,16 +11884,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/runtime/plugin/module.test.ts",
-        "upstream/packages/desktop/electron.vite.config.ts",
-        "upstream/packages/desktop/src/main/constants.ts",
-        "upstream/packages/desktop/src/main/deep-links/index.ts",
-        "upstream/packages/desktop/src/main/desktop.ts",
-        "upstream/packages/desktop/src/main/files/index.ts",
-        "upstream/packages/desktop/src/main/index.ts",
-        "upstream/packages/desktop/src/main/ipc-events.ts",
-        "upstream/packages/desktop/src/main/ipc-handlers/app.ts",
-        "upstream/packages/desktop/src/main/ipc-handlers/menu.ts"
+        "upstream/packages/desktop/crates/opencode-i18n/sync.ts"
       ],
       "path": "upstream/node_modules/.bun/electron@44.9.1+759ce506b1ed1a42/node_modules/electron"
     },
@@ -12023,11 +11897,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/electron-builder.config.test.ts",
-        "upstream/packages/desktop/electron-builder.config.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/electron-builder@26.15.7+8ea5546a1e815fd1/node_modules/electron-builder"
     },
     {
@@ -12052,10 +11923,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/src/main/lifecycle/environment.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/electron-context-menu@5.0.0/node_modules/electron-context-menu"
     },
     {
@@ -12093,10 +11962,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/src/main/native/logging.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/electron-log@5.4.4/node_modules/electron-log"
     },
     {
@@ -12134,10 +12001,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/updater/platform.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/electron-updater@6.8.9+759ce506b1ed1a42/node_modules/electron-updater"
     },
     {
@@ -12149,12 +12014,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/electron.vite.config.test.ts",
-        "upstream/packages/desktop/electron.vite.config.ts",
-        "upstream/packages/desktop/script/picker.test.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/electron-vite@6.0.0-beta.1+194c70885b6d4b53/node_modules/electron-vite"
     },
     {
@@ -12233,7 +12094,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+759ce506b1ed1a42/node_modules/engine.io-client"
+      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+2b91fc17bf64bdfd/node_modules/engine.io-client"
     },
     {
       "name": "engine.io-parser",
@@ -12246,7 +12107,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+759ce506b1ed1a42/node_modules/engine.io-parser"
+      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+2b91fc17bf64bdfd/node_modules/engine.io-parser"
     },
     {
       "name": "enhanced-resolve",
@@ -12288,7 +12149,7 @@
         "upstream/packages/cli-rs/script/gen/entities.ts",
         "upstream/packages/merman/src/core/mermaid.ts"
       ],
-      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.4+955bd0e0a59cdfb4/node_modules/entities"
+      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.18+b50d6bd07c24affe/node_modules/entities"
     },
     {
       "name": "env-paths",
@@ -12340,7 +12201,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/error-stack-parser-es"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/error-stack-parser-es"
     },
     {
       "name": "es-abstract",
@@ -12386,11 +12247,11 @@
       "version": "1.3.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of resolve"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/arraybuffer.prototype.slice@1.0.4/node_modules/es-errors"
     },
@@ -12600,7 +12461,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/estree-util-is-identifier-name"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/estree-util-is-identifier-name"
     },
     {
       "name": "estree-util-scope",
@@ -12613,7 +12474,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/estree-util-scope"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/estree-util-scope"
     },
     {
       "name": "estree-util-to-js",
@@ -12652,7 +12513,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/estree-walker"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/estree-walker"
     },
     {
       "name": "esutils",
@@ -12743,7 +12604,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/express"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/express"
     },
     {
       "name": "express-rate-limit",
@@ -12756,7 +12617,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/express-rate-limit"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/express-rate-limit"
     },
     {
       "name": "exsolve",
@@ -12834,8 +12695,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/core/test/mcp/lifecycle.test.ts",
+        "upstream/packages/core/test/mcp/pool.test.ts",
+        "upstream/packages/core/test/mcp/quirks.test.ts",
+        "upstream/packages/core/test/mcp/socket-client.test.ts",
         "upstream/packages/core/test/state-replay.test.ts",
-        "upstream/packages/server/test/pty-socket.property.test.ts"
+        "upstream/packages/server/test/pty-socket.property.test.ts",
+        "upstream/packages/tui/test/cli/tui/group-view.test.tsx",
+        "upstream/packages/tui/test/cli/tui/session-gallery.test.ts",
+        "upstream/packages/tui/test/component/media-file.test.ts",
+        "upstream/packages/tui/test/component/media-model.test.ts"
       ],
       "path": "upstream/node_modules/.bun/fast-check@4.9.0/node_modules/fast-check"
     },
@@ -12863,7 +12732,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/fast-glob"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/fast-glob"
     },
     {
       "name": "fast-json-stable-stringify",
@@ -12952,13 +12821,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/src/main/windows/attention.ts",
-        "upstream/packages/gui-plugins/src/browser/disk/handle-path.fixture.ts",
-        "upstream/packages/gui-plugins/src/browser/disk/handle-path.ts",
-        "upstream/packages/gui-plugins/src/browser/disk/handle-path.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@ff-labs+fff-node@0.10.5/node_modules/ffi-rs"
     },
     {
@@ -13011,18 +12875,18 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/finalhandler"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/finalhandler"
     },
     {
       "name": "find-babel-config",
       "version": "2.1.2",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of babel-plugin-module-resolver"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/babel-plugin-module-resolver@5.0.2/node_modules/find-babel-config"
     },
@@ -13031,11 +12895,11 @@
       "version": "5.0.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of pkg-up"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/@sentry+bundler-plugins@10.71.0+ead0f4022f3656eb/node_modules/find-up"
     },
@@ -13115,7 +12979,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/fresh"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/fresh"
     },
     {
       "name": "fs-extra",
@@ -13174,11 +13038,11 @@
       "version": "1.1.2",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of hasown"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/call-bind-apply-helpers@1.0.2/node_modules/function-bind"
     },
@@ -13219,16 +13083,16 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/src/providers/connect/mcp-dialog.tsx",
-        "upstream/packages/app/src/runtime/plugin/dialogs.tsx",
-        "upstream/packages/app/src/settings/keybinds/keybinds.tsx",
-        "upstream/packages/app/src/settings/search-results.ts",
-        "upstream/packages/app/src/workspaces/selection/domain.ts",
         "upstream/packages/core/src/filesystem/search.ts",
         "upstream/packages/core/test/filesystem/search.test.ts",
-        "upstream/packages/gui-plugins/src/wsl/model.ts",
         "upstream/packages/tui/src/component/dialog-model-free.tsx",
-        "upstream/packages/tui/src/component/dialog-model.tsx"
+        "upstream/packages/tui/src/component/dialog-model.tsx",
+        "upstream/packages/tui/src/component/prompt/autocomplete.tsx",
+        "upstream/packages/tui/src/mini/footer.command.tsx",
+        "upstream/packages/tui/src/mini/footer.prompt.tsx",
+        "upstream/packages/tui/src/ui/dialog-select.tsx",
+        "upstream/packages/tui/test/cli/cmd/tui/model-options.test.ts",
+        "upstream/packages/ui/src/hooks/list-machine.ts"
       ],
       "path": "upstream/node_modules/.bun/fuzzysort@3.1.0/node_modules/fuzzysort"
     },
@@ -13247,7 +13111,7 @@
     },
     {
       "name": "gcp-metadata",
-      "version": "8.1.4",
+      "version": "8.1.2",
       "license": "Apache-2.0",
       "licenseStatus": "allowed",
       "reachability": "not-reached",
@@ -13256,7 +13120,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.4+759ce506b1ed1a42/node_modules/gcp-metadata"
+      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.2+2b91fc17bf64bdfd/node_modules/gcp-metadata"
     },
     {
       "name": "generator-function",
@@ -13282,7 +13146,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/gensync"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/gensync"
     },
     {
       "name": "get-caller-file",
@@ -13399,14 +13263,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/terminal/hover-label.ts",
-        "upstream/packages/gui-plugins/src/terminal/model.ts",
-        "upstream/packages/gui-plugins/src/terminal/quote.tsx",
-        "upstream/packages/gui-plugins/src/terminal/terminal.fixture.tsx",
-        "upstream/packages/gui-plugins/src/terminal/terminal.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/ghostty-web@github+anomalyco+ghostty-web+e91e38a/node_modules/ghostty-web"
     },
     {
@@ -13446,9 +13304,9 @@
       "version": "13.0.5",
       "license": "BlueOak-1.0.0",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of babel-plugin-module-resolver"
+        "not reachable from entry manifests"
       ],
       "importEvidence": "source-import",
       "importFiles": [
@@ -13506,14 +13364,15 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/ai/src/providers/google-vertex-shared.ts",
-        "upstream/packages/ai/src/providers/google-vertex-shared.ts"
+        "upstream/packages/ai/src/protocols/utils/google-adc.ts",
+        "upstream/packages/ai/src/protocols/utils/google-adc.ts",
+        "upstream/packages/ai/src/providers/google-vertex.ts"
       ],
       "path": "upstream/node_modules/.bun/google-auth-library@10.5.0+759ce506b1ed1a42/node_modules/google-auth-library"
     },
     {
       "name": "google-logging-utils",
-      "version": "1.1.3",
+      "version": "1.2.0",
       "license": "Apache-2.0",
       "licenseStatus": "allowed",
       "reachability": "not-reached",
@@ -13522,7 +13381,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.4+759ce506b1ed1a42/node_modules/google-logging-utils"
+      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.2+2b91fc17bf64bdfd/node_modules/google-logging-utils"
     },
     {
       "name": "gopd",
@@ -13629,7 +13488,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/h3"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/h3"
     },
     {
       "name": "happy-dom",
@@ -13740,11 +13599,11 @@
       "version": "2.0.4",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of is-core-module"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/es-abstract@1.24.2/node_modules/hasown"
     },
@@ -13772,7 +13631,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/hast-util-to-estree"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/hast-util-to-estree"
     },
     {
       "name": "hast-util-to-html",
@@ -13798,7 +13657,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/hast-util-to-jsx-runtime"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/hast-util-to-jsx-runtime"
     },
     {
       "name": "hast-util-to-text",
@@ -13824,7 +13683,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/hast-util-whitespace"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/hast-util-whitespace"
     },
     {
       "name": "he",
@@ -13889,7 +13748,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/hosted-git-info"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/hosted-git-info"
     },
     {
       "name": "html-entities",
@@ -13915,7 +13774,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/html-to-image"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/html-to-image"
     },
     {
       "name": "html-void-elements",
@@ -13970,7 +13829,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/http-errors"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/http-errors"
     },
     {
       "name": "http-link-header",
@@ -13996,9 +13855,9 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/core/src/effect/websocket-constructor.ts"
+        "upstream/packages/core/src/effect/websocket-constructor/websocket-constructor.node.ts"
       ],
-      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+759ce506b1ed1a42/node_modules/http-proxy-agent"
+      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+2b91fc17bf64bdfd/node_modules/http-proxy-agent"
     },
     {
       "name": "http2-wrapper",
@@ -14024,9 +13883,9 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/core/src/effect/websocket-constructor.ts"
+        "upstream/packages/core/src/effect/websocket-constructor/websocket-constructor.node.ts"
       ],
-      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+759ce506b1ed1a42/node_modules/https-proxy-agent"
+      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+2b91fc17bf64bdfd/node_modules/https-proxy-agent"
     },
     {
       "name": "httpxy",
@@ -14065,8 +13924,8 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/data/app/src/routes/index.tsx",
-        "upstream/packages/data/app/src/routes/[lab]/[model].tsx"
+        "upstream/packages/data/app/src/routes/[lab]/[model].tsx",
+        "upstream/packages/data/app/src/share/sections.ts"
       ],
       "path": "upstream/node_modules/.bun/i18n-iso-countries@7.14.0/node_modules/i18n-iso-countries"
     },
@@ -14081,7 +13940,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/iconv-lite"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/iconv-lite"
     },
     {
       "name": "idb",
@@ -14257,7 +14116,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express-rate-limit@8.7.1+4225f8f839b49104/node_modules/ip-address"
+      "path": "upstream/node_modules/.bun/express-rate-limit@8.7.1+004e23cafc14df94/node_modules/ip-address"
     },
     {
       "name": "ipaddr.js",
@@ -14368,11 +14227,11 @@
       "version": "2.16.2",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of resolve"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/is-core-module@2.16.2/node_modules/is-core-module"
     },
@@ -15027,7 +14886,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.4+759ce506b1ed1a42/node_modules/json-bigint"
+      "path": "upstream/node_modules/.bun/gcp-metadata@8.1.2+2b91fc17bf64bdfd/node_modules/json-bigint"
     },
     {
       "name": "json-buffer",
@@ -15053,7 +14912,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+metavuln-calculator@9.0.3+759ce506b1ed1a42/node_modules/json-parse-even-better-errors"
+      "path": "upstream/node_modules/.bun/@npmcli+metavuln-calculator@9.0.3+2b91fc17bf64bdfd/node_modules/json-parse-even-better-errors"
     },
     {
       "name": "json-schema",
@@ -15105,7 +14964,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/json-schema-typed"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/json-schema-typed"
     },
     {
       "name": "json-stringify-nice",
@@ -15118,7 +14977,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/json-stringify-nice"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/json-stringify-nice"
     },
     {
       "name": "json-stringify-safe",
@@ -15157,7 +15016,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+759ce506b1ed1a42/node_modules/json5"
+      "path": "upstream/node_modules/.bun/@babel+core@7.29.7+2b91fc17bf64bdfd/node_modules/json5"
     },
     {
       "name": "jsonc-parser",
@@ -15391,10 +15250,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/browser/lighthouse.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/lighthouse@13.4.1+48d273300e99a50c/node_modules/lighthouse"
     },
     {
@@ -15597,11 +15454,11 @@
       "version": "3.0.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of find-up"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/find-up@3.0.0/node_modules/locate-path"
     },
@@ -15744,10 +15601,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/desktop/script/picker.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/@rollup+plugin-replace@6.0.3+0665d9dd205f1c2c/node_modules/magic-string"
     },
     {
@@ -15761,7 +15616,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@sigstore+sign@4.1.1+759ce506b1ed1a42/node_modules/make-fetch-happen"
+      "path": "upstream/node_modules/.bun/@sigstore+sign@4.1.1+2b91fc17bf64bdfd/node_modules/make-fetch-happen"
     },
     {
       "name": "markdown-extensions",
@@ -15774,7 +15629,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/markdown-extensions"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/markdown-extensions"
     },
     {
       "name": "markdown-table",
@@ -15800,6 +15655,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/plugins/s3-artifacts/index.ts",
         "upstream/packages/ui/src/context/marked-base.tsx",
         "upstream/packages/ui/src/context/marked-parser.tsx",
         "upstream/packages/ui/src/context/marked-regression.test.ts"
@@ -15856,7 +15712,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+759ce506b1ed1a42/node_modules/mdast-util-directive"
+      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+2b91fc17bf64bdfd/node_modules/mdast-util-directive"
     },
     {
       "name": "mdast-util-find-and-replace",
@@ -15882,7 +15738,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+759ce506b1ed1a42/node_modules/mdast-util-from-markdown"
+      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+2b91fc17bf64bdfd/node_modules/mdast-util-from-markdown"
     },
     {
       "name": "mdast-util-gfm",
@@ -15895,7 +15751,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-gfm@3.1.0+759ce506b1ed1a42/node_modules/mdast-util-gfm"
+      "path": "upstream/node_modules/.bun/mdast-util-gfm@3.1.0+2b91fc17bf64bdfd/node_modules/mdast-util-gfm"
     },
     {
       "name": "mdast-util-gfm-autolink-literal",
@@ -15921,7 +15777,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-gfm-footnote@2.1.0+759ce506b1ed1a42/node_modules/mdast-util-gfm-footnote"
+      "path": "upstream/node_modules/.bun/mdast-util-gfm-footnote@2.1.0+2b91fc17bf64bdfd/node_modules/mdast-util-gfm-footnote"
     },
     {
       "name": "mdast-util-gfm-strikethrough",
@@ -15934,7 +15790,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-gfm-strikethrough@2.0.0+759ce506b1ed1a42/node_modules/mdast-util-gfm-strikethrough"
+      "path": "upstream/node_modules/.bun/mdast-util-gfm-strikethrough@2.0.0+2b91fc17bf64bdfd/node_modules/mdast-util-gfm-strikethrough"
     },
     {
       "name": "mdast-util-gfm-table",
@@ -15947,7 +15803,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-gfm-table@2.0.0+759ce506b1ed1a42/node_modules/mdast-util-gfm-table"
+      "path": "upstream/node_modules/.bun/mdast-util-gfm-table@2.0.0+2b91fc17bf64bdfd/node_modules/mdast-util-gfm-table"
     },
     {
       "name": "mdast-util-gfm-task-list-item",
@@ -15960,7 +15816,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-gfm-task-list-item@2.0.0+759ce506b1ed1a42/node_modules/mdast-util-gfm-task-list-item"
+      "path": "upstream/node_modules/.bun/mdast-util-gfm-task-list-item@2.0.0+2b91fc17bf64bdfd/node_modules/mdast-util-gfm-task-list-item"
     },
     {
       "name": "mdast-util-mdx",
@@ -15973,7 +15829,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-mdx@3.0.0+759ce506b1ed1a42/node_modules/mdast-util-mdx"
+      "path": "upstream/node_modules/.bun/mdast-util-mdx@3.0.0+2b91fc17bf64bdfd/node_modules/mdast-util-mdx"
     },
     {
       "name": "mdast-util-mdx-expression",
@@ -15986,7 +15842,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/mdast-util-mdx-expression"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/mdast-util-mdx-expression"
     },
     {
       "name": "mdast-util-mdx-jsx",
@@ -15999,7 +15855,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/mdast-util-mdx-jsx"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/mdast-util-mdx-jsx"
     },
     {
       "name": "mdast-util-mdxjs-esm",
@@ -16012,7 +15868,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/mdast-util-mdxjs-esm"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/mdast-util-mdxjs-esm"
     },
     {
       "name": "mdast-util-phrasing",
@@ -16051,7 +15907,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+759ce506b1ed1a42/node_modules/mdast-util-to-markdown"
+      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+2b91fc17bf64bdfd/node_modules/mdast-util-to-markdown"
     },
     {
       "name": "mdast-util-to-string",
@@ -16064,7 +15920,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/mdast-util-to-string"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/mdast-util-to-string"
     },
     {
       "name": "mdurl",
@@ -16116,7 +15972,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/merge-descriptors"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/merge-descriptors"
     },
     {
       "name": "merge2",
@@ -16153,12 +16009,9 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/patchmark/test/fuzz-known.ts",
-        "upstream/packages/patchmark/test/fuzz.ts"
-      ],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark"
+      "importEvidence": "none",
+      "importFiles": [],
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark"
     },
     {
       "name": "micromark-core-commonmark",
@@ -16195,10 +16048,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/patchmark/test/fuzz.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/micromark-extension-gfm@3.0.0/node_modules/micromark-extension-gfm"
     },
     {
@@ -16485,7 +16336,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark-util-decode-numeric-character-reference"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark-util-decode-numeric-character-reference"
     },
     {
       "name": "micromark-util-decode-string",
@@ -16498,7 +16349,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark-util-decode-string"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark-util-decode-string"
     },
     {
       "name": "micromark-util-encode",
@@ -16550,7 +16401,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark-util-normalize-identifier"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark-util-normalize-identifier"
     },
     {
       "name": "micromark-util-resolve-all",
@@ -16602,7 +16453,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark-util-symbol"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark-util-symbol"
     },
     {
       "name": "micromark-util-types",
@@ -16615,7 +16466,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+759ce506b1ed1a42/node_modules/micromark-util-types"
+      "path": "upstream/node_modules/.bun/mdast-util-from-markdown@2.0.3+2b91fc17bf64bdfd/node_modules/micromark-util-types"
     },
     {
       "name": "micromatch",
@@ -16670,6 +16521,7 @@
         "upstream/packages/cli-rs/script/gen/mime.ts",
         "upstream/packages/core/src/artifact.ts",
         "upstream/packages/core/src/codemode/job.ts",
+        "upstream/packages/core/src/session/runner/to-llm-message.ts",
         "upstream/packages/core/src/tool/mcp.ts",
         "upstream/packages/util/src/fs-util.ts"
       ],
@@ -16699,6 +16551,7 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/core/test/machine-noise-workerd.test.ts",
         "upstream/packages/sdk/script/verify-package.ts"
       ],
       "path": "upstream/node_modules/.bun/@cloudflare+runtime-types@0.1.7+4ece0cffe9718641/node_modules/miniflare"
@@ -16742,11 +16595,11 @@
       "version": "7.1.3",
       "license": "BlueOak-1.0.0",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of glob"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/@isaacs+fs-minipass@4.0.1/node_modules/minipass"
     },
@@ -16774,7 +16627,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/make-fetch-happen@15.0.6+759ce506b1ed1a42/node_modules/minipass-fetch"
+      "path": "upstream/node_modules/.bun/make-fetch-happen@15.0.6+2b91fc17bf64bdfd/node_modules/minipass-fetch"
     },
     {
       "name": "minipass-flush",
@@ -16930,7 +16783,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/debug@4.4.3+759ce506b1ed1a42/node_modules/ms"
+      "path": "upstream/node_modules/.bun/debug@4.4.3+2b91fc17bf64bdfd/node_modules/ms"
     },
     {
       "name": "nanoevents",
@@ -17140,7 +16993,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/nopt"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/nopt"
     },
     {
       "name": "normalize-url",
@@ -17179,7 +17032,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/npm-install-checks"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/npm-install-checks"
     },
     {
       "name": "npm-normalize-package-bin",
@@ -17205,9 +17058,10 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/util/src/npm.ts",
         "upstream/packages/util/src/npm.ts"
       ],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/npm-package-arg"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/npm-package-arg"
     },
     {
       "name": "npm-packlist",
@@ -17233,7 +17087,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/npm-pick-manifest"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/npm-pick-manifest"
     },
     {
       "name": "npm-registry-fetch",
@@ -17246,7 +17100,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/npm-registry-fetch"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/npm-registry-fetch"
     },
     {
       "name": "nth-check",
@@ -17337,7 +17191,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/on-finished"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/on-finished"
     },
     {
       "name": "once",
@@ -17430,7 +17284,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/oxc-parser"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/oxc-parser"
     },
     {
       "name": "oxlint",
@@ -17463,11 +17317,11 @@
       "version": "3.1.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of p-locate"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/dir-compare@4.2.0/node_modules/p-limit"
     },
@@ -17476,11 +17330,11 @@
       "version": "3.0.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of locate-path"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/locate-path@3.0.0/node_modules/p-locate"
     },
@@ -17537,7 +17391,7 @@
         "upstream/packages/util/src/npm.ts",
         "upstream/packages/util/src/npm.ts"
       ],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/pacote"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/pacote"
     },
     {
       "name": "pagefind",
@@ -17576,7 +17430,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/parse-conflict-json"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/parse-conflict-json"
     },
     {
       "name": "parse-css-color",
@@ -17602,7 +17456,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+759ce506b1ed1a42/node_modules/parse-entities"
+      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+2b91fc17bf64bdfd/node_modules/parse-entities"
     },
     {
       "name": "parse-latin",
@@ -17641,18 +17495,18 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/parseurl"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/parseurl"
     },
     {
       "name": "path-exists",
       "version": "4.0.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of find-up"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/find-up@5.0.0/node_modules/path-exists"
     },
@@ -17687,11 +17541,11 @@
       "version": "1.0.7",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of resolve"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/path-parse@1.0.7/node_modules/path-parse"
     },
@@ -17700,11 +17554,11 @@
       "version": "1.11.1",
       "license": "BlueOak-1.0.0",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of glob"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/glob@10.5.0/node_modules/path-scurry"
     },
@@ -17719,7 +17573,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/path-to-regexp"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/path-to-regexp"
     },
     {
       "name": "pathe",
@@ -17732,7 +17586,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/pathe"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/pathe"
     },
     {
       "name": "pe-library",
@@ -17756,10 +17610,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/session-ui/src/components/markdown-mermaid.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/pele@1.7.0/node_modules/pele"
     },
     {
@@ -17808,11 +17660,11 @@
       "version": "3.1.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of babel-plugin-module-resolver"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/babel-plugin-module-resolver@5.0.2/node_modules/pkg-up"
     },
@@ -17991,8 +17843,8 @@
         "upstream/packages/core/script/migration.ts",
         "upstream/packages/core/script/migration.ts",
         "upstream/packages/core/script/migration.ts",
-        "upstream/packages/desktop/script/migration.ts",
-        "upstream/packages/httpapi-codegen/src/index.ts"
+        "upstream/packages/httpapi-codegen/src/index.ts",
+        "upstream/packages/httpapi-codegen/test/generate.test.ts"
       ],
       "path": "upstream/node_modules/prettier"
     },
@@ -18020,7 +17872,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/proc-log"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/proc-log"
     },
     {
       "name": "process-nextick-args",
@@ -18046,7 +17898,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/proggy"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/proggy"
     },
     {
       "name": "progress",
@@ -18072,7 +17924,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/promise-all-reject-late"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/promise-all-reject-late"
     },
     {
       "name": "promise-call-limit",
@@ -18085,7 +17937,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/promise-call-limit"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/promise-call-limit"
     },
     {
       "name": "promise-retry",
@@ -18124,7 +17976,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/property-information"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/property-information"
     },
     {
       "name": "proxy-addr",
@@ -18137,7 +17989,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/proxy-addr"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/proxy-addr"
     },
     {
       "name": "proxy-from-env",
@@ -18165,8 +18017,11 @@
       "importFiles": [
         "upstream/packages/codemode/src/codemode/codemode.ts",
         "upstream/packages/codemode/src/codemode/extension.ts",
+        "upstream/packages/codemode/src/codemode/extension.ts",
         "upstream/packages/codemode/src/codemode/scan.ts",
-        "upstream/packages/codemode/src/codemode/tool-runtime.ts"
+        "upstream/packages/codemode/src/codemode/tool-runtime.ts",
+        "upstream/packages/codemode/src/index.ts",
+        "upstream/packages/codemode/test/codemode.test.ts"
       ],
       "path": "upstream/node_modules/.bun/psychoscript@0.2.1+2155bb14b3e64f80/node_modules/psychoscript"
     },
@@ -18257,10 +18112,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/src/servers/connect/scanner.tsx"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/qr-scanner@1.4.2/node_modules/qr-scanner"
     },
     {
@@ -18274,7 +18127,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/qs"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/qs"
     },
     {
       "name": "queue-microtask",
@@ -18313,7 +18166,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/radix3"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/radix3"
     },
     {
       "name": "range-parser",
@@ -18326,7 +18179,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/range-parser"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/range-parser"
     },
     {
       "name": "raw-body",
@@ -18339,7 +18192,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/raw-body"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/raw-body"
     },
     {
       "name": "react",
@@ -18391,7 +18244,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@vitejs+plugin-react@4.7.0+f68c22ebb1059b4d/node_modules/react-refresh"
+      "path": "upstream/node_modules/.bun/@vitejs+plugin-react@4.7.0+6bb1f42153c3e3f6/node_modules/react-refresh"
     },
     {
       "name": "read-binary-file-arch",
@@ -18443,7 +18296,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/recma-build-jsx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/recma-build-jsx"
     },
     {
       "name": "recma-jsx",
@@ -18456,7 +18309,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/recma-jsx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/recma-jsx"
     },
     {
       "name": "recma-parse",
@@ -18482,7 +18335,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/recma-stringify"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/recma-stringify"
     },
     {
       "name": "redis",
@@ -18638,7 +18491,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/rehype-recma"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/rehype-recma"
     },
     {
       "name": "remark-directive",
@@ -18651,7 +18504,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/remark-directive@4.0.0+759ce506b1ed1a42/node_modules/remark-directive"
+      "path": "upstream/node_modules/.bun/remark-directive@4.0.0+2b91fc17bf64bdfd/node_modules/remark-directive"
     },
     {
       "name": "remark-gfm",
@@ -18664,7 +18517,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/remark-gfm@4.0.1+759ce506b1ed1a42/node_modules/remark-gfm"
+      "path": "upstream/node_modules/.bun/remark-gfm@4.0.1+2b91fc17bf64bdfd/node_modules/remark-gfm"
     },
     {
       "name": "remark-mdx",
@@ -18677,7 +18530,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/remark-mdx"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/remark-mdx"
     },
     {
       "name": "remark-parse",
@@ -18690,7 +18543,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/remark-parse"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/remark-parse"
     },
     {
       "name": "remark-rehype",
@@ -18703,7 +18556,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/remark-rehype"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/remark-rehype"
     },
     {
       "name": "remark-smartypants",
@@ -18729,7 +18582,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/remark-gfm@4.0.1+759ce506b1ed1a42/node_modules/remark-stringify"
+      "path": "upstream/node_modules/.bun/remark-gfm@4.0.1+2b91fc17bf64bdfd/node_modules/remark-stringify"
     },
     {
       "name": "remeda",
@@ -18810,11 +18663,11 @@
       "version": "4.1.8",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of babel-plugin-module-resolver"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/babel-plugin-module-resolver@5.0.2/node_modules/reselect"
     },
@@ -18823,11 +18676,11 @@
       "version": "1.22.12",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of babel-plugin-module-resolver"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/@babel+helper-define-polyfill-provider@0.6.8+497cea1c68b2b111/node_modules/resolve"
     },
@@ -18996,11 +18849,8 @@
       "evidence": [
         "dev dependency of vite"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/vite.js",
-        "upstream/packages/app/vite.js"
-      ],
+      "importEvidence": "manifest-only",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/nitro@3.0.260903-beta/node_modules/rolldown"
     },
     {
@@ -19040,7 +18890,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/router"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/router"
     },
     {
       "name": "run-applescript",
@@ -19079,7 +18929,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.4+955bd0e0a59cdfb4/node_modules/s-js"
+      "path": "upstream/node_modules/.bun/@opentui+solid@0.9.18+b50d6bd07c24affe/node_modules/s-js"
     },
     {
       "name": "safe-array-concat",
@@ -19252,7 +19102,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/send"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/send"
     },
     {
       "name": "serialize-error",
@@ -19291,7 +19141,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/seroval"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/seroval"
     },
     {
       "name": "seroval-plugins",
@@ -19304,7 +19154,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/seroval-plugins"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/seroval-plugins"
     },
     {
       "name": "serve-static",
@@ -19317,7 +19167,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/serve-static"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/serve-static"
     },
     {
       "name": "set-function-length",
@@ -19499,7 +19349,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/pacote@21.5.1+759ce506b1ed1a42/node_modules/sigstore"
+      "path": "upstream/node_modules/.bun/pacote@21.5.1+2b91fc17bf64bdfd/node_modules/sigstore"
     },
     {
       "name": "simple-update-notifier",
@@ -19590,7 +19440,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/socket.io-client@4.8.3+759ce506b1ed1a42/node_modules/socket.io-parser"
+      "path": "upstream/node_modules/.bun/socket.io-client@4.8.3+2b91fc17bf64bdfd/node_modules/socket.io-parser"
     },
     {
       "name": "socks",
@@ -19603,7 +19453,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/socks-proxy-agent@8.0.5+759ce506b1ed1a42/node_modules/socks"
+      "path": "upstream/node_modules/.bun/socks-proxy-agent@8.0.5+2b91fc17bf64bdfd/node_modules/socks"
     },
     {
       "name": "socks-proxy-agent",
@@ -19616,7 +19466,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+759ce506b1ed1a42/node_modules/socks-proxy-agent"
+      "path": "upstream/node_modules/.bun/@npmcli+agent@4.0.2+2b91fc17bf64bdfd/node_modules/socks-proxy-agent"
     },
     {
       "name": "solid-dismissible",
@@ -19659,12 +19509,12 @@
         "overlay/packages/cli/src/ocx/complete/plugin.tsx",
         "overlay/packages/cli/src/ocx/complete/plugin.tsx",
         "overlay/packages/cli/src/ocx/tui.tsx",
-        "upstream/packages/app/component-tests/browser-pane-restore.spec.ts",
-        "upstream/packages/app/component-tests/grow.fixture.tsx",
-        "upstream/packages/app/component-tests/grow.fixture.tsx",
-        "upstream/packages/app/component-tests/plugin-host.fixture.tsx",
-        "upstream/packages/app/component-tests/plugin-host.fixture.tsx",
-        "upstream/packages/app/component-tests/plugin-host.fixture.tsx"
+        "upstream/packages/cli/dev/error-overlay.tsx",
+        "upstream/packages/cli/dev/refresh.ts",
+        "upstream/packages/cli/dev/route.tsx",
+        "upstream/packages/cli/dev/route.tsx",
+        "upstream/packages/cli/src/ocx/complete/learning-store.ts",
+        "upstream/packages/cli/src/ocx/complete/plugin.tsx"
       ],
       "path": "upstream/node_modules/.bun/@corvu+dialog@0.2.4+5acd844aa9e09af0/node_modules/solid-js"
     },
@@ -19805,7 +19655,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/source-map"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/source-map"
     },
     {
       "name": "source-map-js",
@@ -19844,7 +19694,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/space-separated-tokens"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/space-separated-tokens"
     },
     {
       "name": "spdx-exceptions",
@@ -19922,7 +19772,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/srvx"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/srvx"
     },
     {
       "name": "ssri",
@@ -19935,7 +19785,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/ssri"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/ssri"
     },
     {
       "name": "standardwebhooks",
@@ -19974,7 +19824,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/express@5.3.0+759ce506b1ed1a42/node_modules/statuses"
+      "path": "upstream/node_modules/.bun/express@5.3.0+2b91fc17bf64bdfd/node_modules/statuses"
     },
     {
       "name": "stop-iteration-iterator",
@@ -20223,7 +20073,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/style-to-js"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/style-to-js"
     },
     {
       "name": "style-to-object",
@@ -20269,11 +20119,11 @@
       "version": "1.0.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of resolve"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/resolve@1.22.12/node_modules/supports-preserve-symlinks-flag"
     },
@@ -20379,7 +20229,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/terracotta"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/terracotta"
     },
     {
       "name": "terser",
@@ -20494,11 +20344,8 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/gui-plugins/src/browser/profile/review.ts",
-        "upstream/packages/gui-plugins/src/browser/profile/sites.ts"
-      ],
+      "importEvidence": "none",
+      "importFiles": [],
       "path": "upstream/node_modules/.bun/tldts@7.5.1/node_modules/tldts"
     },
     {
@@ -20616,7 +20463,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/treeverse"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/treeverse"
     },
     {
       "name": "trim-lines",
@@ -20694,7 +20541,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@sigstore+tuf@4.0.2+759ce506b1ed1a42/node_modules/tuf-js"
+      "path": "upstream/node_modules/.bun/@sigstore+tuf@4.0.2+2b91fc17bf64bdfd/node_modules/tuf-js"
     },
     {
       "name": "turbo",
@@ -20746,7 +20593,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/body-parser@2.4.0+759ce506b1ed1a42/node_modules/type-is"
+      "path": "upstream/node_modules/.bun/body-parser@2.4.0+2b91fc17bf64bdfd/node_modules/type-is"
     },
     {
       "name": "typed-array-buffer",
@@ -20824,7 +20671,10 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/script/sdk-docs.ts"
+        "upstream/packages/ai/script/promise-surface.ts",
+        "upstream/packages/ai/test/promise-surface.test.ts",
+        "upstream/packages/sdk/script/verify-package.ts",
+        "upstream/packages/ui/script/generate-icon-usage.ts"
       ],
       "path": "upstream/node_modules/typescript"
     },
@@ -20958,7 +20808,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/unified"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/unified"
     },
     {
       "name": "unique-string",
@@ -21023,7 +20873,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/unist-util-position"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/unist-util-position"
     },
     {
       "name": "unist-util-position-from-estree",
@@ -21036,7 +20886,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/unist-util-position-from-estree"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/unist-util-position-from-estree"
     },
     {
       "name": "unist-util-stringify-position",
@@ -21049,7 +20899,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/unist-util-stringify-position"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/unist-util-stringify-position"
     },
     {
       "name": "unist-util-visit",
@@ -21062,7 +20912,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/unist-util-visit"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/unist-util-visit"
     },
     {
       "name": "unist-util-visit-children",
@@ -21088,7 +20938,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+759ce506b1ed1a42/node_modules/unist-util-visit-parents"
+      "path": "upstream/node_modules/.bun/mdast-util-directive@3.1.0+2b91fc17bf64bdfd/node_modules/unist-util-visit-parents"
     },
     {
       "name": "universal-github-app-jwt",
@@ -21247,6 +21097,24 @@
       "path": "upstream/node_modules/.bun/postcss-selector-parser@7.1.6/node_modules/util-deprecate"
     },
     {
+      "name": "valibot",
+      "version": "1.5.0",
+      "license": "MIT",
+      "licenseStatus": "allowed",
+      "reachability": "not-reached",
+      "evidence": [
+        "not reachable from entry manifests"
+      ],
+      "importEvidence": "source-import",
+      "importFiles": [
+        "upstream/packages/ai/examples/tools/schemas.effect.ts",
+        "upstream/packages/ai/examples/tools/schemas.ts",
+        "upstream/packages/ai/test/tool-standard-schema.test.ts",
+        "upstream/packages/ai/test/tool.types.ts"
+      ],
+      "path": "upstream/node_modules/.bun/@valibot+to-json-schema@1.8.0+86b61b8ddb44984a/node_modules/valibot"
+    },
+    {
       "name": "validate-npm-package-name",
       "version": "7.0.2",
       "license": "ISC",
@@ -21283,7 +21151,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+759ce506b1ed1a42/node_modules/vfile"
+      "path": "upstream/node_modules/.bun/@mdx-js+mdx@3.1.1+2b91fc17bf64bdfd/node_modules/vfile"
     },
     {
       "name": "vfile-message",
@@ -21309,16 +21177,11 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/e2e/reproduction/timeline-suspense/vite.config.ts",
-        "upstream/packages/app/e2e/service-worker/cache.spec.ts",
-        "upstream/packages/app/vite.config.ts",
-        "upstream/packages/app/vite.icons.test.ts",
-        "upstream/packages/app/vite.icons.ts",
-        "upstream/packages/app/vite.js",
-        "upstream/packages/app/vite.js",
         "upstream/packages/cli/dev/tui.ts",
         "upstream/packages/cli/script/build-node.ts",
-        "upstream/packages/cli/vite.node.config.ts"
+        "upstream/packages/cli/vite.node.config.ts",
+        "upstream/packages/data/app/vite.config.ts",
+        "upstream/packages/ui/vite.config.ts"
       ],
       "path": "upstream/node_modules/.bun/@brendonovich+vite-plugin-opencode@0.1.3+6320056debc46c96/node_modules/vite"
     },
@@ -21335,7 +21198,7 @@
       "importFiles": [
         "upstream/packages/ui/vite.config.ts"
       ],
-      "path": "upstream/node_modules/.bun/vite-plugin-icons-spritesheet@3.0.1+f9f86384e22dc9a2/node_modules/vite-plugin-icons-spritesheet"
+      "path": "upstream/node_modules/.bun/vite-plugin-icons-spritesheet@3.0.1+8b932943344c6d5f/node_modules/vite-plugin-icons-spritesheet"
     },
     {
       "name": "vite-plugin-pwa",
@@ -21346,11 +21209,9 @@
       "evidence": [
         "not reachable from entry manifests"
       ],
-      "importEvidence": "source-import",
-      "importFiles": [
-        "upstream/packages/app/vite.pwa.ts"
-      ],
-      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+51ecba0ba26708b8/node_modules/vite-plugin-pwa"
+      "importEvidence": "none",
+      "importFiles": [],
+      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+0639d65498daff87/node_modules/vite-plugin-pwa"
     },
     {
       "name": "vite-plugin-solid",
@@ -21363,15 +21224,11 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
-        "upstream/packages/app/e2e/reproduction/timeline-suspense/vite.config.ts",
-        "upstream/packages/app/vite.js",
         "upstream/packages/cli/dev/tui.ts",
         "upstream/packages/cli/vite.node.config.ts",
-        "upstream/packages/plugin/src/gui/vite.ts",
-        "upstream/packages/stories/vite.config.ts",
         "upstream/packages/ui/vite.config.ts"
       ],
-      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+e00ea9adf92bd4ff/node_modules/vite-plugin-solid"
+      "path": "upstream/node_modules/.bun/@solidjs+start@2.1.0+19f7aed54643e94c/node_modules/vite-plugin-solid"
     },
     {
       "name": "vitefu",
@@ -21410,7 +21267,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+759ce506b1ed1a42/node_modules/walk-up-path"
+      "path": "upstream/node_modules/.bun/@npmcli+arborist@9.4.0+2b91fc17bf64bdfd/node_modules/walk-up-path"
     },
     {
       "name": "wawoff2",
@@ -21465,7 +21322,7 @@
       ],
       "importEvidence": "manifest-only",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@opentui+core@0.9.4+eff4d38d6a4a2cd9/node_modules/web-tree-sitter"
+      "path": "upstream/node_modules/.bun/@opentui+core@0.9.18+eff4d38d6a4a2cd9/node_modules/web-tree-sitter"
     },
     {
       "name": "webcrypto-core",
@@ -21650,7 +21507,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+51ecba0ba26708b8/node_modules/workbox-build"
+      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+0639d65498daff87/node_modules/workbox-build"
     },
     {
       "name": "workbox-cacheable-response",
@@ -21819,7 +21676,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+51ecba0ba26708b8/node_modules/workbox-window"
+      "path": "upstream/node_modules/.bun/vite-plugin-pwa@1.3.0+0639d65498daff87/node_modules/workbox-window"
     },
     {
       "name": "workerd",
@@ -21967,7 +21824,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+759ce506b1ed1a42/node_modules/xmlhttprequest-ssl"
+      "path": "upstream/node_modules/.bun/engine.io-client@6.6.6+2b91fc17bf64bdfd/node_modules/xmlhttprequest-ssl"
     },
     {
       "name": "y18n",
@@ -22008,7 +21865,7 @@
       "importFiles": [
         "upstream/packages/codemode/test/extensions.test.ts"
       ],
-      "path": "upstream/node_modules/.bun/vite@6.4.5+f333e1accf208b85/node_modules/yaml"
+      "path": "upstream/node_modules/.bun/vite@6.4.5+e3122414ce8010ba/node_modules/yaml"
     },
     {
       "name": "yargs",
@@ -22041,11 +21898,11 @@
       "version": "0.1.0",
       "license": "MIT",
       "licenseStatus": "allowed",
-      "reachability": "runtime",
+      "reachability": "not-reached",
       "evidence": [
-        "dependency of p-limit"
+        "not reachable from entry manifests"
       ],
-      "importEvidence": "manifest-only",
+      "importEvidence": "none",
       "importFiles": [],
       "path": "upstream/node_modules/.bun/p-limit@3.1.0/node_modules/yocto-queue"
     },
@@ -22099,6 +21956,11 @@
       ],
       "importEvidence": "source-import",
       "importFiles": [
+        "upstream/packages/ai/examples/tools/bash-agent.ts",
+        "upstream/packages/ai/examples/tools/schemas.effect.ts",
+        "upstream/packages/ai/examples/tools/schemas.ts",
+        "upstream/packages/ai/test/tool-standard-schema.test.ts",
+        "upstream/packages/ai/test/tool.types.ts",
         "upstream/packages/core/src/tool/runtime.ts",
         "upstream/packages/core/test/tool-registry.test.ts",
         "upstream/packages/core/test/tool-schema.test.ts",
@@ -22117,7 +21979,7 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+759ce506b1ed1a42/node_modules/zod-to-json-schema"
+      "path": "upstream/node_modules/.bun/@modelcontextprotocol+sdk@1.32.2+2b91fc17bf64bdfd/node_modules/zod-to-json-schema"
     },
     {
       "name": "zwitch",
@@ -22130,17 +21992,17 @@
       ],
       "importEvidence": "none",
       "importFiles": [],
-      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+759ce506b1ed1a42/node_modules/zwitch"
+      "path": "upstream/node_modules/.bun/hast-util-to-estree@3.1.3+2b91fc17bf64bdfd/node_modules/zwitch"
     }
   ],
   "summary": {
-    "allowed": 1592,
+    "allowed": 1597,
     "review": 1,
     "denied": 0,
     "missing": 45,
-    "runtime": 157,
+    "runtime": 137,
     "dev-only": 81,
-    "not-reached": 1400
+    "not-reached": 1425
   },
   "policy": {
     "allow": [

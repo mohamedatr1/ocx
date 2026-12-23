@@ -186,8 +186,8 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 ## 0019 - OCX command-palette key
 
 - **File:** `packages/tui/src/config/keybind.ts`
-- **Change:** bind the command palette to `Ctrl+K` as well as the upstream `Ctrl+P`.
-- **Reason:** match the OCX keyboard-first design while preserving the upstream binding.
+- **Change:** bind the command palette to `Ctrl+K` in addition to the upstream `Ctrl+P`, `Ctrl+Shift+P` and `Super+K` bindings.
+- **Reason:** match the OCX keyboard-first design while preserving all upstream bindings.
 - **Verification:** TUI keybind/palette tests and host smoke.
 - **Upstream status:** OCX-only shortcut alias.
 - **Owner:** OCX TUI owner
@@ -258,7 +258,7 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 ## 0026 - OCX service registration isolation
 
 - **File:** `packages/cli/src/services/service-config.ts`
-- **Change:** when `OCX_ISOLATED=1`, use the `ocx` service channel/registration and a distinct derived port.
+- **Change:** when `OCX_ISOLATED=1`, use the `ocx` service channel/registration and a distinct derived port, including `ServiceConfig.storageKey` lookups for explicit connections.
 - **Reason:** starting OCX and OpenCode together must not restart or replace each other's background service.
 - **Verification:** `ocx-isolation.test.ts`, service config tests, concurrent TUI/service smoke.
 - **Upstream status:** OCX-only.
@@ -307,12 +307,12 @@ The patch series is applied by `scripts/apply.ts` in filename order and checked 
 - **Upstream status:** OCX-only license compliance.
 
 
-## 0031 - Upgrade vulnerable Vite and cross-spawn dev/runtime dependency pins
+## 0031 - Upgrade vulnerable Vite dev/site dependency pins
 
-- **File:** `package.json`, `packages/app/package.json`, `packages/desktop/package.json`, `packages/stories/package.json`, `packages/data/app/package.json`, `services/site/package.json`, `patches/vite@8.2.6.patch`
-- **Change:** raise the workspace `vite` catalog from 7.3.7 to 7.3.8, direct Vite pins from 8.2.4 to 8.2.6 (upstream patch updated to `vite@8.2.6.patch`), and `cross-spawn` from 7.0.6 to 7.1.0. `overlay/bun.lock` resolves Vite 6.4.6/7.3.8/8.2.6 and cross-spawn 7.1.0.
-- **Reason:** OSV reports critical advisories GHSA-p4f5-76q4-ffq7 (Vite network-exposed dev server RCE) on 6.4.5/7.3.7/8.2.4 and GHSA-ghv9-86vm-4v8m (cross-spawn Windows batch command injection) on 7.0.6. Patch 0031 closes the CI critical dependency gate with available fixed releases.
-- **Verification:** `bun install --frozen-lockfile`, `bun run dev:ocx security deps --online --json` reports 0 critical findings; full CI runs typecheck, tests, smoke/acceptance and Android/security jobs.
+- **File:** `package.json`, `packages/data/app/package.json`, `services/site/package.json`, `patches/vite@8.2.4.patch`, `patches/vite@8.2.6.patch`
+- **Change:** raise the workspace `vite` catalog from 7.3.7 to 7.3.8 and direct Vite pins from 8.2.4 to 8.2.6 (upstream patch renamed to `vite@8.2.6.patch`). Upstream v2.6.7 already raises `cross-spawn` to 7.1.2. `overlay/bun.lock` resolves Vite 6.4.6/7.3.8/8.2.6.
+- **Reason:** OSV reports critical advisory GHSA-p4f5-76q4-ffq7 (Vite network-exposed dev server RCE) on 6.4.5/7.3.7/8.2.4. Patch 0031 closes the CI critical dependency gate with available fixed releases.
+- **Verification:** `bun install --frozen-lockfile --os=* --cpu=* --libc=*`, `bun run dev:ocx security deps --online --json` reports 0 critical findings; full CI runs typecheck, tests, smoke/acceptance and Android/security jobs.
 - **Owner:** OCX security/build owner
-- **Removal condition:** upstream updates its Vite/cross-spawn pins or drops the affected dev/site tooling.
-- **Upstream status:** OCX-specific security maintenance while OCX pins engine v2.4.3.
+- **Removal condition:** upstream updates its Vite pins or drops the affected dev/site tooling.
+- **Upstream status:** OCX-specific security maintenance on pinned engine v2.6.7.

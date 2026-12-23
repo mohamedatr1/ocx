@@ -1,7 +1,8 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index 8536ba36..de478667 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -186,8 +186,11 @@
+@@ -203,8 +203,11 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
    const name = ocxBuild ? target : target.replace(binary, "cli")
    const executablePath = await compileExecutable(item)
    console.log(`building ${name}`)

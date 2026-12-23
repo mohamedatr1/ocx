@@ -28,7 +28,7 @@ function modelsFor(cwd: string) {
 
 function catalogModels() {
   return Effect.gen(function* () {
-    const snapshots = yield* decodeSnapshot(bundledSnapshotText, false, false)
+    const snapshots = yield* decodeSnapshot(bundledSnapshotText)
     return snapshots.flatMap((snapshot) =>
       snapshot.models.map((model) => toInfo({ ...model, providerID: model.providerID || snapshot.info.id })),
     )

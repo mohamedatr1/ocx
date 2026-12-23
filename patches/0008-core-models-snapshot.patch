@@ -1,11 +1,12 @@
 diff --git a/packages/core/src/models-dev.ts b/packages/core/src/models-dev.ts
-index 274224a..3d2091d 100644
+index c8bfa942..9bedd074 100644
 --- a/packages/core/src/models-dev.ts
 +++ b/packages/core/src/models-dev.ts
-@@ -17,6 +17,7 @@ import { Provider } from "./provider.js"
+@@ -18,6 +18,8 @@ import { Provider } from "./provider.js"
  import { Variant } from "./variant.js"
  import { KV } from "./kv.js"
- import snapshotText from "./models-dev/snapshot.txt" with { type: "text" }
+ import { bundled } from "./models-dev/bundled.js"
++import snapshotText from "./models-dev/snapshot.txt" with { type: "text" }
 +export { snapshotText as bundledSnapshotText }
  import { isV1, toV2 } from "./models-dev/v1.js"
  

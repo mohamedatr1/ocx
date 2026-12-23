@@ -1,7 +1,8 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index de478667..d00a0ee3 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -203,7 +203,7 @@
+@@ -221,7 +221,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        simulationGraphPlugin,
        modelsSnapshot,
      ],

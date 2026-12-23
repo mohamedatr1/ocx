@@ -1,22 +1,34 @@
 diff --git a/packages/cli/src/services/service-config.ts b/packages/cli/src/services/service-config.ts
-index 483db31..5ac0f3c 100644
+index b55809dc..0e68e65c 100644
 --- a/packages/cli/src/services/service-config.ts
 +++ b/packages/cli/src/services/service-config.ts
-@@ -38,12 +38,18 @@ const decodeLegacy = Schema.decodeUnknownOption(
+@@ -48,7 +48,13 @@ const decodeLegacy = Schema.decodeUnknownOption(
  )
  const decodeRegistration = Schema.decodeUnknownEffect(Schema.fromJsonString(Service.Info))
  
 -export function filename(channel = OPENCODE_CHANNEL) {
 +// OCX uses a distinct service registration and port so it can coexist with an
 +// OpenCode service. The compiled OCX entrypoint sets OCX_ISOLATED.
-+function serviceChannel() {
-+  return process.env.OCX_ISOLATED === "1" ? "ocx" : OPENCODE_CHANNEL
++function serviceChannel(channel = OPENCODE_CHANNEL) {
++  return process.env.OCX_ISOLATED === "1" ? "ocx" : channel
 +}
 +
 +export function filename(channel = serviceChannel()) {
    if (channel === "latest" || channel === "dev" || channel === "beta" || channel === "next") return "service.json"
    return `service-${channel.replace(/[^a-zA-Z0-9._-]/g, "-")}.json`
  }
+@@ -58,7 +64,7 @@ export const storageKey = Effect.fn("ServiceConfig.storageKey")(function* (serve
+   const global = yield* Global.Service
+   const fs = yield* FileSystem.FileSystem
+   const registration = yield* fs
+-    .readFileString(path.join(global.state, filename(channel)))
++    .readFileString(path.join(global.state, filename(serviceChannel(channel))))
+     .pipe(Effect.flatMap(decodeRegistration), Effect.option)
+   const url = new URL(server)
+   const address = url.origin + url.pathname.replace(/\/+$/, "")
+@@ -66,7 +72,7 @@ export const storageKey = Effect.fn("ServiceConfig.storageKey")(function* (serve
+   return Hash.sha256(address)
+ })
  
 -export function defaultPort(channel = OPENCODE_CHANNEL, platform = process.platform) {
 +export function defaultPort(channel = serviceChannel(), platform = process.platform) {

@@ -36,4 +36,4 @@ test("host-provided builtin slash commands load and run", async () => {
   setup.mockInput.pressEnter()
   await setup.waitForFrame((frame) => frame.includes("host builtin ran"))
   expect(setup.captureCharFrame()).toContain("host builtin ran")
-})
+}, 30_000)

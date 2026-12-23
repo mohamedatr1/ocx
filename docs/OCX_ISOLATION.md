@@ -60,4 +60,4 @@ config files are preserved rather than overwritten.
   and `OCX_TMP_DIR` control the isolated roots.
 - the engine's own service remains untouched when OCX starts/stops.
 - This isolation changes runtime storage only; OCX still depends on the pinned
-  upstream engine code and reports it as `upstream: 2.4.3`.
+  upstream engine code and reports it as `upstream: 2.6.7` (current `main` pin).

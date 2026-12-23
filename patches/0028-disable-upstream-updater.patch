@@ -1,10 +1,11 @@
 diff --git a/packages/cli/src/commands/handlers/default.ts b/packages/cli/src/commands/handlers/default.ts
+index e28c3326..c9bf6ca2 100644
 --- a/packages/cli/src/commands/handlers/default.ts
 +++ b/packages/cli/src/commands/handlers/default.ts
-@@ -108,10 +108,10 @@
-     const runFork = Effect.runForkWith(context)
-     const runPromise = Effect.runPromiseWith(context)
+@@ -110,10 +110,10 @@ export default Runtime.handler(Commands, (input) =>
      const service = server.service
+     const channel = process.env.OPENCODE_TUI_CHANNEL ?? OPENCODE_CHANNEL
+     const { run } = yield* Effect.promise(() => import("@opencode/tui"))
 -    const plugins =
 -      (OCX_BUILD_ENABLED || process.env.OCX_DEV === "1") && process.env.OCX_NATIVE !== "1"
 -        ? (yield* Effect.promise(() => import("../../ocx/tui"))).ocxTuiPlugins
@@ -16,7 +17,7 @@ diff --git a/packages/cli/src/commands/handlers/default.ts b/packages/cli/src/co
      yield* run({
        app: {
          name: process.env.OPENCODE_CLIENT ?? OPENCODE_ARTIFACT,
-@@ -142,7 +142,7 @@
+@@ -146,7 +146,7 @@ export default Runtime.handler(Commands, (input) =>
          get: () => runPromise(config.get()),
          update: (update) => runPromise(config.update(update)),
        },

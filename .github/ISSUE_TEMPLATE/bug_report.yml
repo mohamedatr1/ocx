@@ -13,7 +13,7 @@ body:
     attributes:
       label: OCX version
       description: Output of `ocx version --json`
-      placeholder: '{"ocx":"0.1.0","upstream":"2.4.3","build":"..."}'
+      placeholder: '{"ocx":"0.1.0","upstream":"2.6.7","build":"..."}'
     validations:
       required: true
   - type: input

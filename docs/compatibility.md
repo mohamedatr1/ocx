@@ -2,7 +2,7 @@
 
 ## Upstream baseline
 
-- engine `v2.4.3`, commit `4e517ca4987fd57daffef1b47dd16c31c165b114`, MIT.
+- engine `v2.6.7`, commit `e78283a2217c8c7501c5b45a4687ab1781f8e8c2`, MIT (current `main` pin; the published 1.0.0 release remains engine `v2.4.3`).
 - Bun `1.4.4` is required for source builds.
 - The shipping TypeScript CLI is `packages/cli`. The Rust `packages/cli-rs` implementation is not used and upstream documents that it does not ship at this baseline.
 
@@ -48,9 +48,9 @@ The upstream CLI test suite on the Windows build host has known environment-sens
 
 ## Versioning
 
-- OCX version: `1.0.0-rc.1`.
-- Upstream version: `2.4.3`.
-- `ocx --version` prints `1.0.0-rc.1 (engine 2.4.3)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
+- OCX version: `1.0.0` (maintenance sync).
+- Upstream version: `2.6.7`.
+- `ocx --version` prints `ocx v1.0.0 (OpenCode 2.6.7)`; `ocx version --json` prints both versions, build and platform. The upstream `opencode` build is unchanged.
 - OCX follows semantic versioning for its own surface. Upstream syncs are recorded in `upstream.lock` and `docs/upstream/local-patches.md`.
 
 ## Compatibility testing

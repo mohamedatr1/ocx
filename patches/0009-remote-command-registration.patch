@@ -1,7 +1,8 @@
 diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index 3f4ccd27..d4d65b2c 100755
 --- a/packages/cli/src/index.ts
 +++ b/packages/cli/src/index.ts
-@@ -110,6 +110,22 @@
+@@ -114,6 +114,22 @@ const Handlers = Runtime.handlers(Commands, {
      unset: () => import("./commands/handlers/service/unset"),
    },
    serve: () => import("./commands/handlers/serve"),

@@ -4,34 +4,34 @@
   "ocxVersion": "1.0.0",
   "upstream": {
     "repository": "https://github.com/anomalyco/opencode",
-    "baselineRelease": "v2.4.3",
-    "version": "2.4.3",
-    "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114",
-    "commitDate": "2026-11-29T18:46:36Z",
-    "commitSubject": "release: v2.4.3",
-    "acquiredAt": "2026-12-02",
-    "acquisitionCommand": "curl -L --retry 3 -o opencode-v2.4.3.tar.gz https://codeload.github.com/anomalyco/opencode/tar.gz/refs/tags/v2.4.3",
+    "baselineRelease": "v2.6.7",
+    "version": "2.6.7",
+    "commit": "e78283a2217c8c7501c5b45a4687ab1781f8e8c2",
+    "commitDate": "2026-12-22T08:36:28Z",
+    "commitSubject": "release: v2.6.7",
+    "acquiredAt": "2026-12-23",
+    "acquisitionCommand": "curl -L --retry 3 -o opencode-v2.6.7.tar.gz https://codeload.github.com/anomalyco/opencode/tar.gz/refs/tags/v2.6.7",
     "license": "MIT",
     "copyright": "Copyright (c) 2025 opencode",
     "tagType": "lightweight",
     "tagSigned": false,
-    "tagVerification": "not available: v2.4.3 is a lightweight tag that points directly at a commit; `git tag -v v2.4.3` reports 'cannot verify a non-tag object of type commit'",
+    "tagVerification": "not available: v2.6.7 is a lightweight tag that points directly at a commit; `git tag -v v2.6.7` reports 'cannot verify a non-tag object of type commit'",
     "sourceArchive": {
-      "url": "https://api.github.com/repos/anomalyco/opencode/tarball/v2.4.3",
-      "sha256": "d91c6b946249011ba86a93442daf0b4ffff7da2bb88d0260df265acc172e8c14",
-      "sizeBytes": 94276061,
+      "url": "https://api.github.com/repos/anomalyco/opencode/tarball/v2.6.7",
+      "sha256": "0f77d5d2b259c8149bc89bbb5ef4d18cc659f336c64bca553aa8f103f2ef1f1c",
+      "sizeBytes": 125133827,
       "note": "GitHub-generated source tarball, hashed during acquisition."
     },
-    "releaseChecksums": "https://github.com/anomalyco/opencode/releases/download/v2.4.3/SHA256SUMS",
+    "releaseChecksums": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/SHA256SUMS",
     "bunVersion": "1.4.4"
   },
   "verification": {
     "headMatchesTag": true,
-    "gitDescribe": "v2.4.3",
+    "gitDescribe": "v2.6.7",
     "workingTreeCleanAtAcquisition": true,
     "notes": [
       "The source tarball was verified against the GitHub commit for the lightweight tag before the overlay patch series was applied.",
-      "All 29 OCX patches apply cleanly to the v2.4.3 source tree.",
+      "All 31 OCX patches apply cleanly to the v2.6.7 source tree.",
       "Release binary checksums published by upstream are not used as the OCX build input; OCX builds from source."
     ]
   }

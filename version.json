@@ -3,8 +3,8 @@
   "product": "OCX",
   "ocx": "1.0.0",
   "upstream": {
-    "version": "2.4.3",
-    "commit": "4e517ca4987fd57daffef1b47dd16c31c165b114"
+    "version": "2.6.7",
+    "commit": "e78283a2217c8c7501c5b45a4687ab1781f8e8c2"
   },
   "android": {
     "versionCode": 4,

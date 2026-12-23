@@ -12,7 +12,7 @@ writes `reports/license-audit.json`.
 - Optional voice/model assets are governed by the optional-asset policy and
   must not be redistributed without their license.
 
-Current local inventory: 18 top-level linked packages audited, all allowed. The
+Current local inventory: 19 top-level linked packages audited, all allowed. The
 upstream lockfile contains a larger transitive graph; a full registry/license
 scan still needs a clean install and network access.
 

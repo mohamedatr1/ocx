@@ -5,9 +5,9 @@
 
 OCX is an independent, local-first coding-agent environment built on a pinned upstream engine. It is not an official upstream release and does not require an OCX account, hosted service, or telemetry endpoint.
 
-> **Status: 1.0.0 — PRODUCTION RELEASE within the documented supported scope (2026-12-16).** Pinned engine `v2.4.3`; all 31 overlay patches apply; remote contract/auth tests 25/25 pass; Android unit tests pass and the release APK (`dev.ocx.remote`, versionName `1.0.0`, versionCode 4) is rebuilt and v2-signed. The owner validated physical Android use, cross-network cellular connectivity and real voice input (see [docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md)); an independent internal security review of OCX Remote companion/Android completed with all findings fixed ([REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md)). Signed GitHub Release: [GitHub Release `ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) ([OCX release run 49918820632](https://github.com/mohamedatr1/ocx/actions/runs/49918820632)). Release evidence: [RELEASE_READINESS.md](RELEASE_READINESS.md), [docs/remote/COMPATIBILITY_AND_UPGRADES.md](docs/remote/COMPATIBILITY_AND_UPGRADES.md), [docs/remote/SENSITIVE_SCOPES.md](docs/remote/SENSITIVE_SCOPES.md). Non-claims: no third-party external audit, no OS sandbox for untrusted child processes, no formal multilingual WER corpus, no remote terminal/writes/push; release keys are project-local with documented custody. Hosted CI runs on the public repository push/tag.
+> **Status: OCX `1.0.0` maintenance — pinned engine updated to OpenCode `v2.6.7` (`e78283a2…`) on 2026-12-23.** All 31 overlay patches apply; OCX, CLI/TUI, remote and identity gates pass on the synced tree. The signed GitHub Release [`ocx-v1.0.0`](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) remains the 2026-12-16 artifact set built on engine `v2.4.3`; current `main` rebuilds against `v2.6.7`. Owner physical Android/voice validation, internal security review and documented scope boundaries are unchanged ([docs/remote/PHYSICAL_VALIDATION.md](docs/remote/PHYSICAL_VALIDATION.md), [REMOTE_SECURITY_AUDIT.md](REMOTE_SECURITY_AUDIT.md), [RELEASE_READINESS.md](RELEASE_READINESS.md)).
 
-OCX is an **overlay repository**. Upstream engine is pinned at `4e517ca4987fd57daffef1b47dd16c31c165b114` (`v2.4.3`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
+OCX is an **overlay repository**. Upstream engine is pinned at `e78283a2217c8c7501c5b45a4687ab1781f8e8c2` (`v2.6.7`) and cloned into `upstream/`. OCX code lives in `overlay/`; changes to upstream files are limited to the small, reviewable patch series in `patches/`.
 
 ## What OCX adds
 
@@ -56,7 +56,7 @@ Completion is built on the MIT-licensed [opencode-quill](https://github.com/ozan
 
 ### From a release
 
-Download the archive for your platform from the [`ocx-v1.0.0` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0), then extract it. The release includes `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, the public key and the SBOM.
+Download the archive for your platform from the [`ocx-v1.0.0` release](https://github.com/mohamedatr1/ocx/releases/tag/ocx-v1.0.0) (the signed 1.0.0 artifact set built on engine `v2.4.3`), then extract it. The release includes `SHA256SUMS`, `SHA256SUMS.sig`, `release-manifest.json`, the public key and the SBOM.
 
 Windows:
 
@@ -84,9 +84,9 @@ The installers copy the existing upstream engine profile and provider credential
 
 The binaries are not code-signed by a public certificate authority. Windows SmartScreen and macOS Gatekeeper may warn. Only bypass those warnings if you trust the source and have verified the checksums below.
 
-### Local build outputs (1.0.0, 2026-12-16)
+### Published 1.0.0 release outputs (2026-12-16)
 
-Built from this tree against the upstream engine `v2.4.3`:
+Signed release artifacts built on upstream engine `v2.4.3`; current `main` is synced to engine `v2.6.7` and rebuilds with `bun run build`:
 
 | Artifact | Path | SHA-256 |
 | --- | --- | --- |

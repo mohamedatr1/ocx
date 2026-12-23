@@ -223,7 +223,7 @@ fun SettingsScreen(
                 Column {
                     InfoLine("OCX Remote", BuildConfig.VERSION_NAME)
                     InfoLine("Protocol", "OCX Remote 1")
-                    InfoLine("Host requirement", "OCX 1.0.0-rc.1 / engine 2.4.3")
+                    InfoLine("Host requirement", "OCX 1.0.0 / engine 2.6.7")
                     Spacer(Modifier.height(6.dp))
                     Text("Independent remote layer for OCX. The computer remains the execution host.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }

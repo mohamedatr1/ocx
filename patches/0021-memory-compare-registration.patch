@@ -1,11 +1,12 @@
 diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index 7056b4fb..c96f523b 100755
 --- a/packages/cli/src/index.ts
 +++ b/packages/cli/src/index.ts
-@@ -172,6 +172,7 @@
+@@ -175,6 +175,7 @@ const Handlers = Runtime.handlers(Commands, {
+     propose: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.propose })),
      proposals: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.proposals })),
      evaluate: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.evaluate })),
 +    compare: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.compare })),
      approve: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.approve })),
      reject: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.reject })),
      edit: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.edit })),
-     delete: () => import("./commands/handlers/ocx/memory").then((module) => ({ default: module.deleteHandler })),

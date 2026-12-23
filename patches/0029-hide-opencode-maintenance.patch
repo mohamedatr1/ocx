@@ -1,7 +1,8 @@
 diff --git a/packages/cli/src/commands/commands.ts b/packages/cli/src/commands/commands.ts
+index d391f386..dfd0118a 100644
 --- a/packages/cli/src/commands/commands.ts
 +++ b/packages/cli/src/commands/commands.ts
-@@ -99,6 +99,7 @@
+@@ -100,6 +100,7 @@ const Root = Spec.make(cliName, {
    commands: [
      Spec.make("upgrade", {
        description: "Upgrade OpenCode to the latest or a specific version",
@@ -9,7 +10,7 @@ diff --git a/packages/cli/src/commands/commands.ts b/packages/cli/src/commands/c
        aliases: nativeOnly || !ocxEnabled ? ["update"] : [],
        params: {
          target: Argument.String("target").pipe(
-@@ -114,6 +115,7 @@
+@@ -115,6 +116,7 @@ const Root = Spec.make(cliName, {
      }),
      Spec.make("uninstall", {
        description: "Uninstall OpenCode, keeping session data, configuration, and state",

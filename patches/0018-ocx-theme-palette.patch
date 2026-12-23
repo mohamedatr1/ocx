@@ -1,4 +1,5 @@
 diff --git a/packages/tui/src/theme/assets/v2/opencode.json b/packages/tui/src/theme/assets/v2/opencode.json
+index 9c1052d8..2607614d 100644
 --- a/packages/tui/src/theme/assets/v2/opencode.json
 +++ b/packages/tui/src/theme/assets/v2/opencode.json
 @@ -322,26 +322,26 @@

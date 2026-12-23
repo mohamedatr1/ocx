@@ -2,7 +2,7 @@
 
 | Upstream area | Baseline version | OCX integration | Local patch | Compatibility test |
 | --- | --- | --- | --- | --- |
-| CLI command tree | v2.4.3 | OCX commands appended; native commands preserved | yes | `packages/cli/test/ocx-contract.test.ts` |
+| CLI command tree | v2.6.7 | OCX commands appended; native commands preserved | yes | `packages/cli/test/ocx-contract.test.ts` |
 | CLI name | `OPENCODE_CLI_NAME` | build define `ocx` | build parameterization | built binary smoke test |
 | `upgrade`/`update` | `upgrade` alias `update` | `update` owned by OCX; native alias via `ocx native` | yes | contract test + manual native run |
 | Session engine | core | unchanged | no | upstream suite |
@@ -21,4 +21,4 @@
 
 ## Affected-version discipline
 
-A security advisory’s affected range is recorded exactly. OCX does not label the pinned v2.4.3 release vulnerable merely because an older version was affected. Each advisory is evaluated against the pinned code and the OCX integration path.
+A security advisory’s affected range is recorded exactly. OCX does not label the pinned v2.6.7 release vulnerable merely because an older version was affected. Each advisory is evaluated against the pinned code and the OCX integration path.

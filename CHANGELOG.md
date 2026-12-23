@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased — OpenCode 2.6.7 upstream sync (2026-12-23)
+
+- Pinned engine updated from `v2.4.3` (`4e517ca`) to `v2.6.7`
+  (`e78283a2217c8c7501c5b45a4687ab1781f8e8c2`, lightweight tag).
+- Rebased all 31 OCX patches onto v2.6.7: kept TUI builtin plugin hooks with the
+  new MediaProvider wrapper, OCX command/plugin injection with the dynamic TUI
+  import and storage key support, service isolation for `storageKey`, and the
+  models snapshot export adapted to the new `decodeSnapshot` signature.
+- Updated the Vite security pin to 7.3.8/8.2.6 and renamed the upstream Vite
+  patch to `vite@8.2.6.patch`; upstream v2.6.7 already carries cross-spawn 7.1.2.
+- Updated version identity, Android/demo engine labels, compatibility matrices,
+  upstream baseline evidence and patch documentation to `2.6.7`.
+- Verified: repository gates, OCX suite (278 pass), CLI/TUI/remote tests,
+  egress tests, installer purge tests, upstream lint, frozen lockfile and
+  cross-platform install, online OSV scan (0 critical), and host build/smoke.
+
 ## 1.0.0 — Production release (2026-12-16)
 
 ### Release and validation

@@ -1,7 +1,8 @@
 diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
+index 5af851ac..8536ba36 100755
 --- a/packages/cli/script/build.ts
 +++ b/packages/cli/script/build.ts
-@@ -208,6 +208,7 @@
+@@ -224,6 +224,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
      bytecode: process.env.OCX_BUILD_NO_BYTECODE !== "1",
      sourcemap: Script.channel === "dev" || Script.channel === "local" ? "inline" : "none",
      splitting: true,
@@ -9,8 +10,7 @@ diff --git a/packages/cli/script/build.ts b/packages/cli/script/build.ts
      compile: {
        autoloadBunfig: false,
        autoloadDotenv: false,
-@@ -258,6 +259,7 @@
-       null,
+@@ -292,6 +293,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
        2,
      ),
    )

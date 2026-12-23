@@ -1,7 +1,8 @@
 diff --git a/packages/cli/src/index.ts b/packages/cli/src/index.ts
+index 72176fee..a6d0ac76 100755
 --- a/packages/cli/src/index.ts
 +++ b/packages/cli/src/index.ts
-@@ -194,6 +194,15 @@
+@@ -198,6 +198,15 @@ const Handlers = Runtime.handlers(Commands, {
      },
    },
    verify: () => import("./commands/handlers/ocx/verify").then((module) => ({ default: module.verify })),

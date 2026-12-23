@@ -28,7 +28,7 @@ class PairingApiTest {
                 val socket: Socket = server.accept()
                 socket.use {
                     readHead(it.getInputStream())
-                    val payload = """{"name":"STUDIO-MAC","protocol":1,"version":"1.0.0-rc.1","serverFingerprint":"fp","upstream":"2.4.3","pairing":true}"""
+                    val payload = """{"name":"STUDIO-MAC","protocol":1,"version":"1.0.0","serverFingerprint":"fp","upstream":"2.6.7","pairing":true}"""
                     val response = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${payload.length}\r\nConnection: close\r\n\r\n$payload"
                     it.getOutputStream().use { out -> out.write(response.toByteArray()); out.flush() }
                 }
@@ -38,7 +38,7 @@ class PairingApiTest {
         try {
             val probe = PairingApi().health("http://127.0.0.1:${server.localPort}/")
             assertEquals("STUDIO-MAC", probe.health.name)
-            assertEquals("2.4.3", probe.health.upstream)
+            assertEquals("2.6.7", probe.health.upstream)
             assertTrue(probe.health.pairing)
             assertTrue(probe.latencyMs >= 0)
             worker.join(5_000)

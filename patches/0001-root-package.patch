@@ -1,5 +1,5 @@
 diff --git a/package.json b/package.json
-index 1e23975..a17267a 100644
+index 5386b8f2..da0303c8 100644
 --- a/package.json
 +++ b/package.json
 @@ -8,6 +8,7 @@
@@ -10,7 +10,7 @@ index 1e23975..a17267a 100644
      "dev:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev \"$@\" --server \"$(opencode service status)\"' --",
      "dev:vite": "bun run --cwd packages/cli --conditions=browser dev/vite.ts",
      "dev:vite:live": "sh -c 'OPENCODE_TUI_CHANNEL=dev OPENCODE_PASSWORD=\"$(opencode service get password)\" exec bun run dev:vite \"$@\" --server \"$(opencode service status)\"' --",
-@@ -26,6 +27,9 @@
+@@ -25,6 +26,9 @@
      "typecheck:profile": "bun script/profile-typecheck.ts",
      "typecheck:profile:packages": "bun script/profile-typecheck-packages.ts",
      "pack": "bun run script/pack.ts",
